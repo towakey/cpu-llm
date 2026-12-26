@@ -21202,3 +21202,16 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - expenses 11 keys (食費/光熱費 — 正月明け家計)、nabe 8 keys、clinic2 12 keys、memos 9 keys
 - negative results: particle-present inputs 29/29 (飽和確認)、年末調整 0 keys (完全飽和)、winterseafood半飽和
 - pin-audit 19,574+1,418+93 pins violations 0
+
+## wave-199: 年末年始detail matrix群 — 418 rows
+
+- otoshidama-prep 45 keys (ポチ袋/新札/両替 — 年末直撃の盲点vein)
+- snowroad 28 keys (スタッドレス/チェーン規制/雪道 — 帰省直撃)、nanakusa 27 keys (七草粥 1/7)
+- wintercar 22 keys (バッテリー/フロントガラス凍結)、post 22 keys (ポスト/ゆうパック — 年賀状投函)
+- jikka-detail 20 keys (仏壇/神棚/座敷 — 帰省先)、kanterms 18 keys (寒中見舞い/大寒)
+- winterskin 17 keys (しもやけ/あかぎれ)、exam-result 40 keys (合格/不合格/繰り上げ — 受験シーズン)
+- xmas-cleanup 26 keys (ツリー/イルミネーション片付け)、mochi 15 keys (餅つき — 年末直撃)
+- flu 16 keys (インフル/予防接種 — インフル季節)、shrine-visit 15 keys (参拝/賽銭/鈴)
+- nyushi 14 keys (入試/面接/小論文 — 1-2月直撃)、comiket 13 keys (冬コミ — 年末直撃)
+- negative results: kanji-direct seasonal 0/28 None飽和、gradprep 0 keys完全飽和、tv-ny 0 keys
+- 方向逆転リスクprune: なついた系conversion未生成を確認済み、はってんした noise keys 10件prune

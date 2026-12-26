@@ -21950,4 +21950,36 @@ prototype計測（8種混合入力、VM）:
 
 - pin-audit: 27,498 tuple pins + 1,418 direct + 93 canon pins、`VIOLATIONS: 0`
 - full validation: false 19（documented Saturday set完全一致）、g1213 True、wave97 guard True、game1943zzzzs honest-None 59/59、Traceback/AssertionErrorなし
+- battery788 FULL GREEN: correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability True
+
+
+## wave-245 — purchase venue/ticket consistency + calendar/person/state noise pruning (2026-12-26)
+
+### hypothesis / scope
+
+`SA/PA`は既存の`サービスエリア/パーキングエリア`と同じvenue shorthandなので`Xで買った`へ揃え、鉄道系もwave-241の`新幹線かった→新幹線の切符を買った` doctrineに沿って修復できる。一方、calendar event/person/state/life-phase nounsは購入objectとして成立しないか非一意なので、implicit objectを推測せずhonest-Noneへ寄せる。
+
+### changes
+
+- venue repair 2 keys: `SA/PAかった→SA/PAで買った`
+- train-ticket repair 4 keys: `在来線かった→在来線の切符を買った`、`特急かった→特急券を買った`、`終電/始発かった→終電/始発の切符を買った`
+- honest-None conversion 24 keys:
+  - calendar/event: `誕生日/ホワイトデー/冬コミ/コミケ/端午の節句/桃の節句/初節句/節分/クリスマス/バレンタイン/弥生`
+  - person/subject: `コスプレイヤー/花見客/新一年生/新入生/一年生`
+  - state/attribute/life phase: `結露/体重/体脂肪/体脂肪率/湿気/一人暮らし/新生活/解禁`
+- corrupt fixture rows 24件を除去し、`game1944zzzzt` honest-None guardを追加
+- venue/ticket fixture rows 6件をtruthful outputへ更新
+
+### validation
+
+- iso guard probe: 24/24 inputs -> None
+- venue/ticket probes: `SA/PA` -> `Xで買った`、`在来線/特急/終電/始発` -> ticket purchase forms
+- pin-audit: 27,474 tuple pins + 1,418 direct + 93 canon pins、`VIOLATIONS: 0`
+- full validation: false 19（documented Saturday set完全一致）、g1213 True、wave97 guard True、game1944zzzzt honest-None 24/24、Traceback/AssertionErrorなし
+
+### notes / boundaries
+
+- `終電/始発の切符`はややmarkedだが、wave-241の`新幹線の切符` doctrineの一致適用。ticket商品でない読み（模型等）を拾わない代わりに、日記頻出の乗車券readingを優先。
+- `クリスマス/バレンタイン`等は「グッズを買った」可能性もあるが、objectが一意でないためinsertしない。
+- `体重/体脂肪`は商品購入ではなくmeasurement/state。`弥生`はmonth/time expressionでpurchase objectではない。
 

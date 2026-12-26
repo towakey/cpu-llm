@@ -2184,3 +2184,9 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - abstract purchase noiseはclass単位で残っている: medical/procedure/disease、credentials/documents、events/actions、time/phenomena/statusを`Xを買った`へ変換してはいけない。service/package/product readingが一意な場合だけ残し、非一意ならhonest-None。
 - suffix-chain boundaryに注意: `路面凍結かった`はexact keyをno-op化しても`凍結かった`が発火する。compoundをpruneするときはshorter suffix keyの有無を必ずprobeすること。
 - leading-は corruptionはfixture outputで検出できる: `はたちかった`のpinは`昨日たちを買った`になっていた。no-op後にhonest-Noneへ戻るか必ずparse probeすること。
+
+### wave-245追記(2026-12-26)
+
+- venue shorthandは表記揺れも揃える: full formが`Xで買った`ならabbreviationも同じにする（`サービスエリア`→`SA`、`パーキングエリア`→`PA`）。
+- 鉄道ticket shorthandはwave-241 doctrineに沿ってgeneric ticketへ寄せる。`特急`だけは`特急券`が一意に近い。`終電/始発の切符`はmarkedなので将来より自然なtargetがあれば再検討。
+- calendar event/person/state/life phaseは購入objectへ変換しない。グッズ/プレゼント等のimplicit objectは一意でないのでinsertしない。

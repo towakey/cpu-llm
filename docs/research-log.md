@@ -21360,3 +21360,14 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - realistic diary probe結果: seasonal/admin 99/100、admin/digital/home 72/80、hobby/social 83/90+75/80。residualは二度寝(数量二 conflict)、長引いた(parser reorder corruption)、animal-subject、並んだ、implicit-object insertion禁止(駐車場に停めた/図書館に返した)、返品した deliberate pin等——conversion不能はhonest-None維持
 
 - **pin-audit実戦検出 (3 violations pre-commit阻止)**: generic `入試に落ちた→入試に不合格だった` keyが既存の一般入試/推薦入試/AO入試 pinsのcorrect outputを書き換えることを検出。意味は近いがpin churnのため該当key+rowを除去し再validationでviolations 0。semantic correctnessだけでなく既存pin stabilityも採用条件であることを再確認
+
+## wave-210: event-status nominalization + suru/periphrastic positive potential — 126 keys/rows
+
+- **event-status nominalization class確立 (49+ keys)**: `商品が発売された/動画が公開された/アプリが更新された/結果が発表された/配信が延期された/電車が運休した/便が欠航した/営業が再開した`等の明示subject event-status入力はparser gapだが、`Xの発売/公開/更新/発表/延期/運休/欠航/再開があった` nominal eventはparseする。受動・状態変化をagent-specificationなしで保存するtruthful weakening conversionで系統開通
+- **completion/approval/admin status拡張 (23 keys)**: 申込/登録/手続き/設定/移行/修理が完了した→`Xの完了があった`、入金確認・審査通過・承認・認証、契約更新/延長/解除、口座/カード停止、残高不足
+- **utility recovery class (6 keys)**: 停電/電気/水道/ガス/ネットが復旧した、断水が解消された→`Xの復旧/解消があった`
+- **suru/periphrastic positive potential (32 keys)**: `会議に参加できた`→`会議に参加することができた`、`授業に出席できた`→`授業に出席することができた` exact periphrastic expansion。objectless suru potentialも`勉強できた`→`勉強することができた`等で補完。pin1021 negative-potential boundaryには触れずpositiveのみ
+- **seat positive potential (6 keys)**: 自由席/指定席/窓側/通路側に座れた→`Xに座ることができた` exact expansion
+- digital/admin residual: アカウント停止/凍結/削除、パスワード・メアド・住所・電話番号・設定変更(`Xの変更をした` nominalization)、チケット完売、不在票、再配達、免許/ポイント/マイル失効、解約
+- travel residual: 飛行機欠航、道路渋滞、つららができていた(完了aspect simplification)
+- negative results: 注文/予約がキャンセルされたはnominal target自体がdeliberate cancellation guardでparseせずconversion不可。ログイン/充電/同期できなかったはnegative-potential boundary。荷物が出てこなかった等のnegative plainはuniform gap。水没させたはcausative boundary。全てhonest-None維持

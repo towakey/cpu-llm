@@ -21823,3 +21823,34 @@ negative results / residual risks:
 - `つくし`/`たけのこ`は植物ではあるが、日記で`咲いた`の主体にはならないと判断した。
 - `花見さいた`/`お花見さいた`は花見時に花が咲いていた意図の可能性があるが、参加/観賞/開花のどれとも一意に決まらないためhonest-None。
 - `芽`/`苗`/`種`は将来開花し得るが、入力時点で開花した entailはない。
+
+## wave-241: transitive-drop inversion + abstract purchase noise repair (2026-12-26)
+
+### 変更
+
+63 keysをin-place rewrite。15件をtruthful targetへ修復し、48件をinput→input no-opへ neutralizeした。corrupt tuple rows48件は削除し、`game1940zzzzp`でhonest-None guard化。
+
+**修復(15):**
+- selection failure inversion: `アルバイト/バイト/サークル/ゼミおちた`を`Xに落ちた`へ。従来は`Xを落とした`で、不選を意味するintransitive shorthandを「Xという物体を手で落とした」へ inversionしていた
+- amount decrease: `授業料おちた→授業料が落ちた`
+- snow-activity fall: `雪下ろし/雪かきおちた→X中に落ちた`、`路面凍結おちた→路面凍結での転倒があった`。activity/condition自体が落ちるsevere nonsenseを、dominant human-fall readingへ修復
+- purchase shorthand: `ふるさと納税かった→ふるさと納税で買った`、`入学準備かった→入学準備品を買った`、`耳/風呂掃除かった→X用品を買った`、`新幹線かった→新幹線の切符を買った`、`不動産屋かった→不動産屋で買った`、`飾り付けかった→飾り付け用品を買った`
+
+**honest-None化(48):**
+- fall/drop ambiguity: `レポート/課題/図書館/学食おちた`
+- impossible washing/service object: `給食費/給食/給食当番/クリーニング類/柔軟剤/クエン酸/電気あらった`
+- event/location object nonsense: `ひなまつり/梅まつり/雛祭り飾った`、`郵便局おくった`
+- abstract purchase noise: `合格発表/発表/申告/自動車税/花粉症/保険証/税理士/風邪/裁縫/手術/訓練/参拝/BBQ/カット/ワクチン/健康診断/散歩等かった`
+
+### negative result / 境界
+
+- `かぜ食べた/かぜ飲んだ`はcanonicalizeをno-opへ戻してもparser自体が`かぜを食べた/飲んだ`として受け入れるため、honest-None guard化できない。これはwave-239の`X入った`と同じparser-level overgenerationで、conversion layerの範囲外として未修正
+- `運転免許かった`も同様にshorter suffix key `免許かった`がchain発火するため、exact no-opだけではhonest-None化できない。generic `免許かった`はsoftware licenseなど正当readingがあるため触らない
+- `花粉症かった`は薬がdominantだがマスク/対策グッズもあり得るため、non-unique implicit object insertion doctrineにより`花粉症の薬を買った`へは寄せずhonest-None
+- service purchaseは一部（延長保証・切符・診察券など）正当なため、明確にaction/process/institutionだけをpruneした
+
+### validation証拠
+
+- `/tmp/apply_w241.py`: `wave241 rewrites 63 rows updated 15 noop rows removed 48`
+- pin-audit: 27,576 tuple pins + 1,418 direct + 93 canon pins、`VIOLATIONS: 0`
+- full validation: bools 2704 / false 19（documented Saturday set完全一致）、g1213 True、game1940zzzzp honest-none 48/48、Traceback/AssertionErrorなし

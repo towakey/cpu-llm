@@ -2160,3 +2160,8 @@ legacy matrixの`Xを買った/を着た/を植えた/が咲いた`はsuffix-cla
 
 ### performance watch(2026-12-26)
 canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyahocorasick prototypeでは39k keysのautomaton build約0.056sec、scan約0.0006ms/input、replace-only exact active-chain prototype約0.005ms/inputまで高速化できたが、本家canonicalizeには49 re.sub linesと71 for-loop生成blockがinterleaveしているため単純置換禁止。将来やるならregex/for-loopをbarrierとするsegment単位でexact semanticsを保証し、全fixture出力一致+pin-auditが必須。
+### wave-241追記(2026-12-26)
+
+- fall/drop inversion repair: `バイトおちた`系はselection failureなら`Xに落ちた`、amountなら`Xが落ちた`、雪作業なら`X中に落ちた`へ。`Xを落とした`はagent inversionなのでmatrix生成時にintransitive readingを必ず分類すること。
+- abstract purchase noiseは大きい: `税/申告/手術/訓練/病気/発表/散歩/カット/BBQ/参拝`等を`を買った`へ機械変換するのはcorruption。迷う場合はimplicit objectを補わずinput→input honest-None。`新幹線かった`の切符、`入学準備かった`の準備品、`掃除かった`の用品のようにgeneric categoryがtruthful weakeningになる場合だけ補完可。
+- parser-level overgenerationはconversion no-opでは消えない: `かぜ食べた/飲んだ`はno-op後もparserが`かぜを食べた/飲んだ`を返す。運転免許もshorter suffix key `免許かった`がchain発火する。こういうcaseをhonest-None guardへ無理に入れない。

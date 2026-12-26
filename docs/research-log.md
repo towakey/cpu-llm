@@ -20953,3 +20953,11 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - corruption発見filed: 新年会で長引いた→「長を新年会で引いた」 severe reorder(長引く compound-verb inversion family instance)、温泉から上がった→「温泉からが上がった」 spurious が-insertion
 - validation: json false 19 = documented Saturday set完全一致、unexpected 0、zzyl 125/125、pin violations 0
 - battery742 FULL GREEN
+
+## wave-185 (2026-12-26)
+
+- game1893zzzm: 108 rows — 確定申告(e-Tax/税務署/還付が来た——2-3月直撃)、花粉症先取り(杉・檜花粉/目をこすった/マスク)、新年会(開いた/すっぽかした/断った)、期末テスト(満点/100点/赤点/成績表)、塾・予備校・家庭教師、水泳(25メートル泳げた/級が上がった)、バドミントン・卓球、バレー・バスケ(サーブ/スパイク/シュート/スリーポイント matrix)、合格発表(合格通知/番号がなかった/合格で泣いた——2-3月直撃)、スノボ(リフト券/ゲレンデ)、ペット(犬をワクチンに連れて行った)、冬の寝具(湯たんぽ/電気毛布/こたつでうたた寝)
+- corruption repair: ごうかくはっぴょ海に行った(Xみいった corruption class instance #2——合格発表を見に行った)、うたた寝をした spurious を-insertion repair(こたつ/そふぁ)
+- validation: json false 19 = documented Saturday set完全一致、unexpected 0、zzzm 108/108、pin violations 0
+- battery743 FULL GREEN
+- negative-pin audit: 改善migration候補ゼロ(documented 3 defensive false-positive のみ)——pin hygiene健全

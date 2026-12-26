@@ -21457,3 +21457,31 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - **software lifecycle**: `Xがインストールできた/更新できた/起動できた` を `Xを...` へ開通。アプリ/ソフト/ゲーム/OS/ドライバー/ブラウザ等
 - all conversions preserve positive potential exactly; occurrence strengtheningなし。polite `ました` inputはplain memory canonicalへregister normalization
 - negative results: 登録系はcase directionがnoun依存、`開けた`系はphysical open/file open/abilityのambiguityが大きく今waveでは不採用
+
+## wave-232 (2026-12-26): たてた/いけた/うたえた generic corruption repair + fixture migration
+
+**severe corruption repair**: unanchored positive-potential keys `いけた→行くことができた`, `たてた→立つことができた`, `うたえた→歌うことができた` were firing inside object/compound inputs:
+
+- `花をいけた`（生けた/arranged flowers）→「花を行くことができた」
+- `旗をたてた`（立てた/put up）→「旗を立つことができた」
+- `会社をうたえた`（訴えた/sued）→「会社を歌うことができた」
+
+3 keysをsentence-start + documented adverb prefixのみに発火するanchored regexへin-place rewrite。bare potential coverageは維持しつつ、object/compound readingを保護。
+
+**improvement-migration #58-68**: pin-auditが11件のcorruption-fixtureを検出。fixtureは設計通り腐敗pinを固定していたため、正しい出力へmigration:
+
+- `べっどくみたてた` → `ベッドを組み立てた`
+- `くりすますつりー(を)たてた` → `クリスマスツリーを立てた`（truthful conversion 2 keys追加）
+- `あつもり(で)いえたてた` → `あつもりで家を建てた`
+- `りょこう(の)よていをたてた` → `旅行の予定を立てた`
+- `りょこうのけいかくをたてた` → `旅行の計画を立てた`
+- `まいくら(で)いえたてた` → `家をマイクラで建てた`
+- `ぱそこんくみたてた` → `パソコンを組み立てた`
+
+regression rows 9件追加: bare `いけた/たてた/うたえた`はperiphrastic potential維持、`花をいけた/旗をたてた/会社をうたえた/歌をうたえた`はcorruptionせずsurface preserving parseまたはhonest-None。
+
+negative results:
+- bare `たてた`はtransitive object omissionとのambiguityが残るが、longstanding pinかつbareではpotential readingが支配的なためanchored conversion維持。object/compoundは保護。
+- `歌をうたえた`はsafeにpotentialへ確定できるが、parserのsurface preserving parseがあるため追加変換しない。
+
+iso quick: 13/13。pin-auditは11 violationsを全てintentional migrationとして特定済み。

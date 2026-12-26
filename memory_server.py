@@ -19252,9 +19252,9 @@ def canonicalize_hh_event_input(content):
     content = content.replace("新幹線とれた", "新幹線を取れた")
     content = content.replace("すわれた", "座ることができた")
     content = content.replace("あるけた", "歩くことができた")
-    content = content.replace("いけた", "行くことができた")
-    content = content.replace("うたえた", "歌うことができた")
-    content = content.replace("たてた", "立つことができた")
+    content = re.sub(r"^((?:きのう|昨日|今日|今朝|さっき|先週|先月)?(?:やっと|ようやく|少しだけ|少し|無事|ちゃんと|よく|ゆっくり)?)いけた", r"\1行くことができた", content)
+    content = re.sub(r"^((?:きのう|昨日|今日|今朝|さっき|先週|先月)?(?:やっと|ようやく|少しだけ|少し|無事|ちゃんと|よく|ゆっくり)?)うたえた", r"\1歌うことができた", content)
+    content = re.sub(r"^((?:きのう|昨日|今日|今朝|さっき|先週|先月)?(?:やっと|ようやく|少しだけ|少し|無事|ちゃんと|よく|ゆっくり)?)たてた", r"\1立つことができた", content)
     content = content.replace("およげた", "泳ぐことができた")
     content = content.replace("はしれた", "走ることができた")
     content = content.replace("ねむれた", "眠ることができた")
@@ -46514,6 +46514,8 @@ def canonicalize_hh_event_input(content):
     content = content.replace("情報が更新できた", "情報を更新できた")
     content = content.replace("設定が更新できた", "設定を更新できた")
     content = content.replace("表が印刷できた", "表を印刷できた")
+    content = content.replace("クリスマスツリーをたてた", "クリスマスツリーを立てた")
+    content = content.replace("クリスマスツリーたてた", "クリスマスツリーを立てた")
     return content
 
 

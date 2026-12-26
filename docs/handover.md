@@ -2190,3 +2190,10 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - venue shorthandは表記揺れも揃える: full formが`Xで買った`ならabbreviationも同じにする（`サービスエリア`→`SA`、`パーキングエリア`→`PA`）。
 - 鉄道ticket shorthandはwave-241 doctrineに沿ってgeneric ticketへ寄せる。`特急`だけは`特急券`が一意に近い。`終電/始発の切符`はmarkedなので将来より自然なtargetがあれば再検討。
 - calendar event/person/state/life phaseは購入objectへ変換しない。グッズ/プレゼント等のimplicit objectは一意でないのでinsertしない。
+
+### wave-246追記(2026-12-26)
+
+- purchase matrixの残りは「physical productとして買えるか」ではなく「service/activity/document/money/place/stateを商品扱いしていないか」で監査する。service purchaseでもobject/readingが一意でないものはconservativeにhonest-Noneへ寄せる。false memoryよりcoverage lossを優先。
+- `replace(x, x)`のidentity conversionはchain semantics上dead opであり、shorter suffix keyを遮断しない。honest-None化はidentity行を残すより行削除でよい。削除後はguard fixtureで再発を検出する。
+- suffix collisionはexact keyだけでは防げない: `テニスかった`は`ニスかった`に埋め込み発火する。short product key側をnegative lookbehind regexへ変えるか、generic key自体をpruneすること。
+- sales venue shorthandはobject purchaseにせず`Xで買った`へ寄せる: `物販/屋台/デパ地下/バレンタインコーナー/ワゴン`。`ゲレンデ/新幹線ホーム`等は販売venueとして一意でないのでhonest-None側。

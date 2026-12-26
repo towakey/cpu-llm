@@ -21976,10 +21976,47 @@ prototype計測（8種混合入力、VM）:
 - venue/ticket probes: `SA/PA` -> `Xで買った`、`在来線/特急/終電/始発` -> ticket purchase forms
 - pin-audit: 27,474 tuple pins + 1,418 direct + 93 canon pins、`VIOLATIONS: 0`
 - full validation: false 19（documented Saturday set完全一致）、g1213 True、wave97 guard True、game1944zzzzt honest-None 24/24、Traceback/AssertionErrorなし
+- battery789 FULL GREEN: correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability True
 
 ### notes / boundaries
 
 - `終電/始発の切符`はややmarkedだが、wave-241の`新幹線の切符` doctrineの一致適用。ticket商品でない読み（模型等）を拾わない代わりに、日記頻出の乗車券readingを優先。
 - `クリスマス/バレンタイン`等は「グッズを買った」可能性もあるが、objectが一意でないためinsertしない。
 - `体重/体脂肪`は商品購入ではなくmeasurement/state。`弥生`はmonth/time expressionでpurchase objectではない。
+
+
+## wave-246 — purchase matrix activity/service/abstract noise pruning + dead-op cleanup (2026-12-26)
+
+### hypothesis / scope
+
+`Xかった→Xを買った` matrixには、activity/service/action/ceremony/document/money/place/stateを商品として扱う残件が多い。これらは物理商品として買えないか、service/package/goods等のreadingが一意でないため、implicit objectを推測せずhonest-Noneへ寄せる。identity化したno-op replacementはchain semantics上dead opなので、今回は行を残さず削除する。
+
+### changes
+
+- purchase conversion 133 keysを削除しhonest-None化:
+  - activity/sport/service/action: `舞台挨拶/内見/試食/うがい/種まき/見学/ボウリング/筋トレ/ゴルフ/テニス/ヨガ/記念撮影/苺狩り/いちご狩り/雪かき/除雪/トレッキング/サイクリング/ウォーキング/ランニング/ジョギング/焚き火/現像/ダイエット/手洗い/検温/除菌/スクワット`等
+  - ceremony/event/travel/procedure: `新婚旅行/お墓参り/墓参り/お通夜/葬儀/法事/年始回り/合格祈願/もちつき/お焚き上げ/出願/引っ越し業者/宅配便`等
+  - documents/responses: `合格通知/年賀状の返事/喪中の知らせ/入学案内/レシート/返事`
+  - money/offering/finance: `お香典/ご祝儀/お年玉/お賽銭/両替/小銭/新札/千円札/五千円札/一万円札/住宅ローン/チャージ`
+  - sale/discount/method: `特売/半額/割引/福引/福引き/抽選/大売り出し/まとめ買い/買い出し/買い置き`
+  - place/state/nature/body/media-version/beauty-service: `カビ/窓際/半身浴/お風呂/風呂/ゲレンデ/ゴンドラ/雪山/玄関/吹き替え/字幕/図書室/乾燥/保湿/桜のトンネル/桜並木/衣替え/夜桜/渓流/通学路/菖蒲湯/ウェディング/ブライダル/花粉対策/レビュー/坊主/改札/ドッグラン/縮毛矯正/ブリーチ/ヘッドスパ/ピラティス/シェービング/マツエク/バドミントン`等
+  - license/credential/place/misc: `運転免許/免許/新幹線ホーム/志望校/ノミダニ/エンドロール/体操服採寸/炭酸泉/レンタルシューズ/UFOキャッチャー/キルティング`
+- corrupt fixture rows 133件を削除し、`game1945zzzzu` honest-None guard（133 inputs）を追加
+- venue repair 5 keys: `物販/屋台/デパ地下/バレンタインコーナー/ワゴンかった→Xで買った`
+- suffix collision repair: `テニスかった`が`ニスかった→ニスを買った`に埋め込み発火していたため、`ニスかった`を`(?<!テ)ニスかった`のnegative lookbehind regexへ変更。`ニスかった`自体のpurchase conversionは維持
+- behavior-preserving cleanup: `content.replace(x, x)`形式のdead identity replacement 269行を削除。fixture canonicalize 27,298件とrandom fuzz 1,000件でcleanup前後完全一致
+
+### validation
+
+- iso guard probe: 133/133 inputs -> None
+- `ニスかった`は`ニスを買った`を維持、`テニスかった`はNone
+- pin-audit: 27,341 tuple pins + 1,418 direct + 93 canon pins、`VIOLATIONS: 0`
+- full validation: false 19（documented Saturday set完全一致）、g1213 True、wave97 guard True、game1945zzzzu honest-None 133/133、Traceback/AssertionErrorなし
+
+### notes / boundaries
+
+- service purchase readingが強いものでも、physical objectが一意でない場合はconservativeにhonest-Noneへ寄せた（例: `新婚旅行/宅配便/縮毛矯正`）。coverageは落ちるがfalse memoryより安全側。
+- `ポイント`はdigital points自体を購入するreadingが成立するため残した。`御朱印`もcolloquial purchase readingがあり得るため残した。
+- `延長保証/模試/点検`はservice purchase readingが残るため今回も未prune。
+- identity replacement削除はreference chain上`x->x`が常に無変換なためbehavior-preserving。position-dependent chain semanticsには影響しない。
 

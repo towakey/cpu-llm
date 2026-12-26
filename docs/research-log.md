@@ -21435,3 +21435,9 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - **weather progressive (2 keys)**: 雹が降っていた/降ってた→雹が降った
 - **chain repair**: generic `ついてた→運が良かった` が `エアコンがついてた` を「エアコンが運が良かった」へcorruptしていたため、negative lookbehindで直前 `が` のpower-on構文を除外しつつ、bare luck readingと `運がついてた` は従来通り開通
 - negative results: はしご borrowing formsはparserがleading `は`をstripし `しご` corruptionするため4 keys不採用（conversion後target自体がcorrupt）。full `借りられた` はpassive/potential ambiguityがあるため34 keys不採用とし、short `借りれました` のみ採用。`連絡がついた→連絡を取れた` はsubject/initiative ambiguityのため不採用。`霧が出ていた/虹が出ていた` はresultative stateで当日occurrence entailmentなし。`風が吹いていた` はsimple target自体parseせずconversion parityで不採用
+
+## wave-217: positive-potential particle normalization matrix — 319 keys/rows
+
+- **media access matrix (165 keys)**: `Xが見れた/読めた/聞けた/買えた/取れた/確保できた` を `Xを...` へcase normalization。映画/ドラマ/本/記事/音楽/商品/チケット/席/資格/休み/宿/駐車場/時間等。potentialはpotentialのまま保持し、occurrence conversionはしない
+- **creation/use/send matrix (154 keys)**: `Xが作れた/使えた/送れた` を `Xを作れた/使えた/送れた` へ開通。料理/作品/資料/スマホ/アプリ/Wi-Fi/クーポン/電子マネー/メール/写真/書類/荷物/申請等
+- negative results: `夜景が見れた` はtarget `夜景を見れた` 自体parseせず不採用。`Xが入れた` はinput/insert/enter等のpolysemy、`Xができた` はcompletion/ability/character readingのambiguityが大きくbulk対象外。登録系は `を登録` と `に登録` のcase directionがnounごとに分かれるため今waveでは不採用

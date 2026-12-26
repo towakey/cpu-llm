@@ -20976,3 +20976,19 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - game1893zzzo: 100 rows — 新幹線・バスdetail(帰省ピーク直撃: 新幹線で疲れた/切符確認/自由席が混んでた/バスターミナル/バスを長く待った/降り損ねた)、兄弟・従兄弟との再会(妹・弟・兄・姉に会えた——年末年始直撃)、初夢(悪かった/覚えてない)、七草粥・鏡開き(1/7・1/11直撃: 七草粥が美味しかった/鏡餅をおしるこ・ぜんざいにした)、お年玉・来客(配った/喜ばれた/おもてなしで疲れた)、大晦日detail(12/31直撃: 大晦日が忙しかった/紅白を最後まで見た・見ながら寝た/年越しパーティー/年末大掃除・買いだめ)、豆まき・節分(2/3先取り: 豆を噛んでた/鬼が来た/鬼の役/年男の役)、バレンタインベーキング(2/14先取り: ガトーショコラ/トリュフ/ブラウニー/デコった)、仕事始め(1/5-6直撃: 会社が忙しかった/ノルマ/ミス)、子供と遊ぶ(肩車/笑わせた/絵本読んであげた——冬休み直撃)
 - validation: json false 19 = documented Saturday set完全一致、unexpected 0、zzzo 100/100、pin violations 0
 - battery745 FULL GREEN
+
+## wave-188 (2026-12-26): 144 rows — script-mix repair axis確立 + corruption 3 classes documented
+
+### 成果
+- 144 keys/rows。vein: jan-weight(体重減らした/正月太り)、calendar-diary(カレンダー/手帳/日記始め——正月直撃)、ny-games2(かるた/百人一首/すごろく/サイコロ)、hakone-detail(最後まで/テレビで/現場で+X区matrix、1/2-3直撃)、fukubukuro-detail(アウター/セーター/買いすぎた)、toshikoshi-detail(そば熱かった/天ぷら乗せた/えび天)、script-mix大量開通(年賀状数えた/お年玉入れた/初売り混んでた/初日の出昇った/餅/豆投げた/恵方巻残った/スケート転んだ/ソリ遊んだ/友達来た/遊んだ/家族行った/病院混んでた/終わった/本終わった/テレビ寝た/買い物多かった等)
+- **script-mix repair axis確立**(wave-167の系統化): kanji noun+hh verb混合入力(IME自然パターン)はhh-keyed/kanji-parsesのどちらでも落ちる。hh-only scanの盲点で、mix variant専用keyが必要。今waveで初めて意図的にbatch probeし大量開通——次wave以降の主収穫軸
+- validation: json false 19 = documented Saturday set完全一致、unexpected 0、zzzp 144/144、pin violations 0
+
+### corruption発見(parser-level、conversion不能、deep arc filed)
+1. **Xに書き始めた → Xにを書き始めた**: に-marked locative+書き始める compoundでspurious を-insertion。全名詞でsystematic(手帳/ノート/紙/カレンダー)。を-marked object版は正常。parser object-insertion logic bug。issue #13 validator minimal-coreの対象外(をを doublingとは別型)
+2. **振り出しに戻った → 振りを出しに戻った**: Xり出し split inversion。意味完全反転。Xめ reorder/授業参観splitと同族
+3. 追記: かいものおおかった系hh入力はtemporal prefix残存のpartial parseだった——keyingでfull parseに改善(script-mix scanの副産物)
+
+### honest negative(uniform確認)
+- 初夢が変だった/怖かった(evaluative)、夢でXした系、並んだ/売り切れてた/伸びた/跳ねた/はかどった/捗った(verb gap)、すいてた(inverse crowding)、大きかった/硬かった(evaluative)、犬猫喜んだ系(animal-subject、既documented再確認)
+

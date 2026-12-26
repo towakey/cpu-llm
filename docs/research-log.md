@@ -20933,3 +20933,8 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - **validation midnight-rollover flake(wave-181)**: json false 11出現も原因はkey regressionではなくUTC midnight跨ぎ——`10日後Xを予約する` writeが23:55(12/25基準=1/4)でcancel post`やっぱり10日後Xを見ない`が00:01(12/26基準=1/5)になりplan date不一致。negative_time/all_plan_altも同型。**validationはUTC 00:00を跨いではいけない**——23:50以降のlaunch禁止または00:05以降に開始。再validation(00:09-00:19完全同日)でflaky確認
 - **Xうふ corruption class(wave-182 staging)**: `もうふを洗った`→「ふを洗った」のsystematic corruption発見根治——parse machineryが`もう`を副詞としてstrip、毛布kana入力全般がcorrupt memory化。canon repair key`もうふを→毛布を`でparse到達前にkanji化し根治(5+ inputs修復)。副詞strip誤爆の新クラス
 - **X休み+に reorder corruption(wave-182観測)**: `冬休みにいとことゲームをした`→「みにゲームをいとこと冬休した」のsevere reorder corruption——Xめ複合名詞reorderと同型の`み`分断。hh入力はNoneのまま維持(honest)、kanji targetはkey禁止。parser-level deep arcとしてXめreorder arcに統合
+
+## wave-182 (2026-12-26)
+
+- game1890zzyj: 197 rows — お絵かき(絵の具/クレヨン/塗り絵/褒められた)、大掃除detail(レンジ/台所/洗面所/カビ/物を減らした/手伝われた)、帰り道family(疲れた/暗かった/濡れた/お腹空いた等10 forms)等他 — 年末大掃除シーズン直撃
+- validation: json false 19 = documented Saturday date-dependent set完全一致(weekday-parallel 8+casual_time×5+bare_wkday+game717/741/800/895/904/1474/1503/1506/1510)、unexpected 0、zzyj 197/197、pin violations 0

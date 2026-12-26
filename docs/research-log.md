@@ -21215,3 +21215,21 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - nyushi 14 keys (入試/面接/小論文 — 1-2月直撃)、comiket 13 keys (冬コミ — 年末直撃)
 - negative results: kanji-direct seasonal 0/28 None飽和、gradprep 0 keys完全飽和、tv-ny 0 keys
 - 方向逆転リスクprune: なついた系conversion未生成を確認済み、はってんした noise keys 10件prune
+
+## wave-200: 春先取りmatrix群 mega-wave — 651 rows
+
+- calendar-ahead継続: 2-4月行事を先取り開通
+- springfish2 47 keys (渓流釣り解禁/ヤマメ/イワナ — 3月解禁直撃、fishing未開vein)
+- sansai 37 keys (山菜採り/わらび/つくし/たけのこ掘り — 春先取り)
+- shiohigari 34 keys (潮干狩り/あさり掘り — 3-4月先取り)
+- springtransit 29 keys (ダイヤ改正/修学旅行生 — 3月直撃)
+- sakura-bloom 25 keys (開花宣言/満開/桜前線)、springfish 25 keys (初鰹/あさり/はまぐり)
+- kansougei 23 keys (歓送迎会 — 3-4月直撃)、gradtrip 22 keys (卒業旅行/袴)
+- springprep 21 keys (衣替え/春物)、springbaseball 20 keys (センバツ/開幕戦)
+- springflowers 20 keys (チューリップ/ネモフィラ)、bukatsu-spring 20 keys (新歓/入部)
+- nendomatsu 24 keys (年度末/決算/棚卸し — 3月決算期直撃)
+- koromogae 17 keys (こたつ/冬物しまった)、newterm 17 keys (新年度/時間割)
+- hinadetail 17 keys (雛壇/ぼんぼり)、springcreatures 19 keys (つばめ/うぐいす)
+- subject-animate nuance: keyed conversion target parses (新しい上司が来た) — bare uniform boundary does not extend to noun-anchored conversion
+- negative results: gradprep完全飽和、whiteday準飽和、petgoods飽和
+- contradiction audit再確認clean (FAILING 0/conflicts 0)

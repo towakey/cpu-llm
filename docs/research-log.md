@@ -21381,3 +21381,15 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - digital failure/status extension: 印刷がずれた→印刷のずれがあった、スキャンが失敗した→スキャンに失敗した、エラーが解消した→エラーの解消があった、設定がリセットされた→設定のリセットがあった
 - casual completion: 締切過ぎちゃった→締切を過ぎた（chatta regret marker削除+particle補正）
 - negative results: 雪が積もっていたは前日以前の積雪残存と両立するため`昨日雪が積もった`をentailせずconversion禁止。列に並んでいた/並んでたはsimple past自体がuniform gap。風が吹いていた、猫が寝ていた、犬が寝ていた/走っていたはanimal/nature-subject boundary。反応しなかった/印刷できなかった/届かなかった等negative系は既存boundary。画面が真っ暗になった→画面が消えたは意味差があり不採用
+
+## wave-212: institutional/disaster/medical event-status nominalization — 105 keys/rows
+
+- **disaster/weather infrastructure status (17 keys)**: 道路冠水、床下/床上浸水、川の増水/氾濫、土砂崩れ/雪崩/事故/火事/洪水が起きた、路面/水道管凍結、渋滞解消、台風接近/上陸→`XのYがあった`または`Xがあった`。明示subjectの発生報告をagent inventionなしでnominal eventとして保存
+- **housing failure (2 keys)**: 水管/給湯管が破裂した→`Xの破裂があった`
+- **work/organization status (21 keys)**: 人事異動・組織変更発表、締切/期限/納期延長、納期/締切前倒し、予算/企画/提案通過・承認・却下、契約が取れた、出勤/営業/業務停止。`会議が早く終わった/仕事が早く終わった`はearly adjunctを落とすtruthful weakeningで`Xが終わった`へ
+- **school status (25 keys)**: 授業/講義休講、試験/テスト/学校行事延期、提出期限延長、締切/期限延び、成績/合否発表、奨学金承認、授業料/学費免除、休学/復学承認
+- **life events/orthography (3 keys)**: 離婚成立、婚約解消、子ども→子供 orthographic normalization
+- **closure/called-off status (29 keys)**: 仕事/学校/会社/バイト/塾/習い事/部活/保育園/幼稚園が休みになった→`Xの休みがあった`、休校/休園/休業/休館/臨時休校/閉店→`XのYがあった`。中止nominal target自体はdeliberate guardでparseせずconversion不可
+- **medical status (9 keys)**: 手術延期、病状/容体悪化、回復/退院/手術/入院承認、薬変更、通院再開
+- **正直記録**: `地震が起きた→地震があった`は意味的にはtruthfulだが既存hh fixture pins(`じしんおきた/おこった`)のcanonical echoを書き換えるためpre-commit除外。pin stability優先
+- negative results: 予約/注文キャンセル系はdeliberate cancellation guardでconversion不可。ブレーキが効かなかった等negative、ボタンが取れた/靴底が剥がれた等verb-lexicon gap、容体/病状安定・手術成功はnominal echoが不自然すぎるため不採用

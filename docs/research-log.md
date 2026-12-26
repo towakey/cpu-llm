@@ -21920,4 +21920,34 @@ prototype計測（8種混合入力、VM）:
 - chain内で`import re as alias`を使うとtraceを逃れる。現行の`_re1766`はdirect `re.sub`へ統一した
 
 - full validation: bools 2704 / false 19（documented Saturday set完全一致）、g1213 True、game1942zzzzr canonicalize-equivalence 10/10、Traceback/AssertionErrorなし。validation wall timeはこのrunで約6.5分（従来約12-13分）まで短縮
+- battery787 FULL GREEN: correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability True
+
+
+## wave-244: abstract/object purchase noise pruning batch (2026-12-26)
+
+### 変更
+
+60 keysをin-place rewrite。`雑誌コーナーかった→雑誌コーナーで買った`をvenue purchase repairし、59件をinput→input no-opへneutralizeした。corrupt tuple rows59件は削除し、`game1943zzzzs`でhonest-None guard化。
+
+**venue repair(1):**
+- `雑誌コーナーかった→雑誌コーナーで買った`。書店内の売り場readingが支配的で、corner自体購入はsevere nonsense
+
+**honest-None化(59):**
+- medical/procedure/disease/symptom: `注射/避妊/去勢/アレルギー/フィラリア/目のかゆみ/くしゃみ`
+- credential/document/application: `社員証/入学許可証/合格証書/保証書/処方箋/受験票/願書`
+- event/action/activity/service ambiguity: `登山/フェス/漫画喫茶/収納/配送/お参り/車検/披露宴/初詣/豆まき/水やり/部屋干し/外干し/通学/昼寝/寝正月/換気/乗り換え`
+- time/calendar/phenomenon/state/abstract: `初日の出/雪解け/春一番/啓蟄/立春/結果/交通安全/通学路の安全/風呂上がり/おつり/二十歳/はたち/巳年/蛇年/午年/厄年/年男/年女/当選/初夢/吉夢/夢/路面凍結/凍結/必勝/現金`
+- place/route noise: `登山道`
+
+### negative result / 境界
+
+- `路面凍結かった`はexact no-opだけではshorter suffix `凍結かった`が発火したため、generic `凍結かった`も同時にneutralizeした。suffix-chain boundaryの実例
+- `はたちかった`はcorrupt fixture outputが`昨日たちを買った`へleading-はstrip corruptionしていた。no-op後はhonest-Noneになることを確認した
+- `診察券/点検/模試/延長保証`等はservice purchaseまたは purchasable product readingが残るため保守的に untouched
+- `コンサートかった`は既存`コンサートで買った` doctrineに従い untouched。`フェス`はticket/merch/venue purchaseが非一意なのでhonest-None
+
+### validation証拠
+
+- pin-audit: 27,498 tuple pins + 1,418 direct + 93 canon pins、`VIOLATIONS: 0`
+- full validation: false 19（documented Saturday set完全一致）、g1213 True、wave97 guard True、game1943zzzzs honest-None 59/59、Traceback/AssertionErrorなし
 

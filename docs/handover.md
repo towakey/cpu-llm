@@ -2178,3 +2178,9 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - 将来canonicalizeへcontent-dependent `if`を入れてはいけない。入れる場合はacceleratorを削除/再設計すること。`import re as alias`をchain内で使うとtraceを逃れるので、`re.sub`へ統一するかaccelerator側を直すこと。
 - pyahocorasick missing時はcorrectness優先でslow fallbackする。requirements入りだが、fast activeは`game1942zzzzr`でfixture化済み。fixture1000件計測でcanonicalize 2.48ms→0.12ms/input、parse raw inputは約7.0ms→1.2ms/input。RSSは約+19MB。
 
+
+### wave-244追記(2026-12-26)
+
+- abstract purchase noiseはclass単位で残っている: medical/procedure/disease、credentials/documents、events/actions、time/phenomena/statusを`Xを買った`へ変換してはいけない。service/package/product readingが一意な場合だけ残し、非一意ならhonest-None。
+- suffix-chain boundaryに注意: `路面凍結かった`はexact keyをno-op化しても`凍結かった`が発火する。compoundをpruneするときはshorter suffix keyの有無を必ずprobeすること。
+- leading-は corruptionはfixture outputで検出できる: `はたちかった`のpinは`昨日たちを買った`になっていた。no-op後にhonest-Noneへ戻るか必ずparse probeすること。

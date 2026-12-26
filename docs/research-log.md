@@ -21371,3 +21371,13 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - digital/admin residual: アカウント停止/凍結/削除、パスワード・メアド・住所・電話番号・設定変更(`Xの変更をした` nominalization)、チケット完売、不在票、再配達、免許/ポイント/マイル失効、解約
 - travel residual: 飛行機欠航、道路渋滞、つららができていた(完了aspect simplification)
 - negative results: 注文/予約がキャンセルされたはnominal target自体がdeliberate cancellation guardでparseせずconversion不可。ログイン/充電/同期できなかったはnegative-potential boundary。荷物が出てこなかった等のnegative plainはuniform gap。水没させたはcausative boundary。全てhonest-None維持
+
+## wave-211: progressive/aspect simplification + event status extension — 135 keys/rows
+
+- **progressive aspect simplification class確立 (75+ keys)**: `電車に乗っていた/乗ってた`→`電車に乗った`、`病院に行っていた/行ってた`→`病院に行った`、`雨が降っていた/降ってた`→`雨が降った`等。進行・継続中ならその動作が生じたこと自体はtrueなので、simple pastへのtruthful weakeningとして開通。compact contracted `てた` variantも同時カバー
+- coverageはtransportation（電車/バス/車/タクシー/自転車/新幹線/飛行機/船/地下鉄/モノレール）、destination movement（学校/会社/病院/買い物/塾/バイト/美容院/図書館/映画館/銀行/郵便局/役所/習い事/パート/面接/コンビニ/スーパー/薬局/歯医者/床屋/神社/お寺/公園/海/山/温泉/プール/ジム/実家/友達の家）、weather/sound（雨/雪/雷/電話/アラーム/目覚まし/インターホン）、animal voice（犬が吠えていた、猫/鳥が鳴いていた）、lodging（実家/ホテル/旅館に泊まっていた）
+- event/health status extension: 花粉が飛んでいた→花粉の飛散があった、体調が戻った→体調の回復があった、腰痛が悪化した→腰痛の悪化があった、猫が脱走した→猫の脱走があった
+- booking/application status extension: 予約/注文/配送/配達の変更・完了、発送/到着/出発延期、申込/申請通過・却下、本選/決勝進出、認可が下りた。`予約が通った`はintermediate-targetingに従いparse形`予約を取れた`へ直接変換
+- digital failure/status extension: 印刷がずれた→印刷のずれがあった、スキャンが失敗した→スキャンに失敗した、エラーが解消した→エラーの解消があった、設定がリセットされた→設定のリセットがあった
+- casual completion: 締切過ぎちゃった→締切を過ぎた（chatta regret marker削除+particle補正）
+- negative results: 雪が積もっていたは前日以前の積雪残存と両立するため`昨日雪が積もった`をentailせずconversion禁止。列に並んでいた/並んでたはsimple past自体がuniform gap。風が吹いていた、猫が寝ていた、犬が寝ていた/走っていたはanimal/nature-subject boundary。反応しなかった/印刷できなかった/届かなかった等negative系は既存boundary。画面が真っ暗になった→画面が消えたは意味差があり不採用

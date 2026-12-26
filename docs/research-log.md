@@ -21154,3 +21154,18 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 ### 方法論: contradiction audit実戦導入
 - pin-audit（behavioral diff）に加え、canon-verbatim guards 102件・None-pin guards 40件とasserting rowsの相互矛盾走査をpipeline化——HEAD内在冬眠violationの検出軸
 - wave-195 state: violations 0 / FAILING 0 / conflicts 0
+
+## wave-196 (2026-12-26): 人事異動・確定申告・初売りmatrix群 — 473 keys / 473 rows
+
+### 収穫matrix
+- **transfer 50/50（30 keys最大）**: 異動/転勤/辞令/内示/着任/赴任/単身赴任/転職/退職/定年 — 3月末人事異動シーズン先取り
+- **sales 39/50（29 keys）**: 初売り/福袋/ワゴン/ガラガラ/抽選会/大売り出し/歳末セール/アウトレットモール — 1月直撃
+- **bodyache 50/50（29 keys）**: 冷え性/肩こり/腰痛/膝/関節/背中/首/頭痛 — 冬の体調直撃
+- **entrance 45/50（29 keys）**: 門松/しめ縄/玄関/表札/正月飾り — 大晦日直撃
+- **photos 50/50（29 keys）**: 家族写真/記念写真/初日の出/証明写真/フォトブック — 正月直撃
+- **tax 50/50（28 keys）**: 医療費控除/住宅ローン控除/扶養控除/還付申告/青色申告/税務署 — 確定申告2-3月直撃
+- **cinema 50/50（24 keys）**: 映画館/ポップコーン/試写会/舞台挨拶/アニメ映画 — 年末年始映画直撃
+- **gardening 50/50（24 keys）**: 家庭菜園/冬野菜/プランター/種/苗/ベランダ菜園
+- **yatai 39/50（21 keys）**: 屋台/出店/たこ焼き/焼きそば/りんご飴/ベビーカステラ — 初詣直撃
+- **neighbors 49/50（18 keys）**、**biglaundry 50/50（18 keys）**、**stockup 48/50（16 keys）**、**onsen2 50/50（16 keys）**、**wedding 50/50（16 keys）**、**messaging 50/50（15 keys年賀LINE）**、**ec 50/50（15 keys）**、**seijin 40/50（14 keys成人式直撃）**、**vet 50/50（14 keys）**、**winter-vacation 50/50（13 keys冬休み宿題直撃）**、**remote 45/50**、**koshogatsu 50/50（15 keys小正月・どんど焼き1月中旬直撃）**、**salary 50/50（13 keys冬ボーナス）**、**sun 4/6（2 keys）**
+- **正直記録**: nature-subject evaluative adjective（月が丸かった/風が強かった/空が青かった/夕方が綺麗だった）・朝日が差した・寝癖がついたは全てuniform boundary（kanji入力None）——conversion禁止を再確認。broad natural-events acceptance測定28/36（77.8%）の残failはほぼuniform

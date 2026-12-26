@@ -20970,3 +20970,9 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - negative-pin audit: migration候補ゼロ
 - validation: json false 19 = documented Saturday set完全一致、unexpected 0、zzzn 97/97、pin violations 0
 - battery744 FULL GREEN
+
+## wave-187 (2026-12-26)
+
+- game1893zzzo: 100 rows — 新幹線・バスdetail(帰省ピーク直撃: 新幹線で疲れた/切符確認/自由席が混んでた/バスターミナル/バスを長く待った/降り損ねた)、兄弟・従兄弟との再会(妹・弟・兄・姉に会えた——年末年始直撃)、初夢(悪かった/覚えてない)、七草粥・鏡開き(1/7・1/11直撃: 七草粥が美味しかった/鏡餅をおしるこ・ぜんざいにした)、お年玉・来客(配った/喜ばれた/おもてなしで疲れた)、大晦日detail(12/31直撃: 大晦日が忙しかった/紅白を最後まで見た・見ながら寝た/年越しパーティー/年末大掃除・買いだめ)、豆まき・節分(2/3先取り: 豆を噛んでた/鬼が来た/鬼の役/年男の役)、バレンタインベーキング(2/14先取り: ガトーショコラ/トリュフ/ブラウニー/デコった)、仕事始め(1/5-6直撃: 会社が忙しかった/ノルマ/ミス)、子供と遊ぶ(肩車/笑わせた/絵本読んであげた——冬休み直撃)
+- validation: json false 19 = documented Saturday set完全一致、unexpected 0、zzzo 100/100、pin violations 0
+- battery745 FULL GREEN

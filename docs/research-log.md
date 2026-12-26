@@ -21191,3 +21191,14 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 
 ### 季節coverage方針の明文化
 - wave-193〜197で**calendar-ahead matrix strategy確立**: 現在（年末年始）の直撃veinに加え、1-4月の行事（節分/バレンタイン/ひな祭り/卒業/入学/花粉/桜/選抜）を先取り開通——日記入力は行事当日に spike するため事前coverageが効く
+
+## wave-198: 冬季生活detail matrix群 — 262 rows
+
+- skating 30 keys (スケート/アイススケート — 冬季直撃)、prizes 30 keys (福引き景品/商品券/クオカード — 年末福引)
+- pickup 22 keys (送り迎え/習い事/保育園/学童)、office-warm 20 keys (膝掛け/デスクヒーター)
+- outdoor-clean 37 keys (窓サッシ/ベランダ/雨樋 — 大掃除直撃)、seijin-prep 17 keys (振袖レンタル/着付け — 成人式直撃)
+- coldwave 17 keys (寒波/氷点下)、shrine-goods 13 keys (お守り/おみくじ/破魔矢 — 初詣直撃)
+- boardgames 13 keys (トランプ/UNO/人生ゲーム — 正月の遊び)、ekiden2 12 keys (往路/復路/たすき — 箱根駅伝)
+- expenses 11 keys (食費/光熱費 — 正月明け家計)、nabe 8 keys、clinic2 12 keys、memos 9 keys
+- negative results: particle-present inputs 29/29 (飽和確認)、年末調整 0 keys (完全飽和)、winterseafood半飽和
+- pin-audit 19,574+1,418+93 pins violations 0

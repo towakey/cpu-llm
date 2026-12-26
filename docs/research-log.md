@@ -20961,3 +20961,12 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - validation: json false 19 = documented Saturday set完全一致、unexpected 0、zzzm 108/108、pin violations 0
 - battery743 FULL GREEN
 - negative-pin audit: 改善migration候補ゼロ(documented 3 defensive false-positive のみ)——pin hygiene健全
+
+## wave-186 (2026-12-26)
+
+- game1893zzzn: 97 rows — 成人式detail(1/12直撃: 後撮り/振袖を借りた・買った/袴/草履)、高校受験(1-2月直撃: 高校・私立受験/受験番号確認/願書を書いた・提出した/推薦に受かった)、年末ジャンボ・宝くじ(年末年始直撃: 当たった/確認した/千円・一万円当たった/売り場/スクラッチ)、初売り・バーゲン・セール、ゲームdetail(レベル上げ/レアアイテム/フレンド/ボイチャ/どハマり)、授業参観・保護者会・三者面談・進路面談(先生と話した matrix)、三学期始業式(1/7-8直撃: 始業式に出た/寒かった/宿題を手伝われた・見られた)、衣類shopping(ブランド/新作/古着屋/リサイクルショップ)、美容院・床屋(年末散髪: パーマ/ばっさり切った/失敗された/ネイル)
+- corruption repair 2件: ①授業参観に出た→「授業参を観に出た」severe split corruption(X観 family——kanji入力自体で発生、conversion迂回で根治) ②しんしょひん→新書ひん cross-word corruption(新商品——新曲→新居 class instance)
+- corruption filed: のぞみ leading-の strip——parse-level corruptionでconversion不能(数量+もらったと同構造)、honest-None維持
+- negative-pin audit: migration候補ゼロ
+- validation: json false 19 = documented Saturday set完全一致、unexpected 0、zzzn 97/97、pin violations 0
+- battery744 FULL GREEN

@@ -21449,3 +21449,11 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - **change/confirmation matrix**: `Xが変更できた/確認できた` を `Xを変更できた/確認できた` へ開通。予約/日程/住所/設定/支払い方法/配送先、注文/結果/合否/残高/明細/在庫/配送状況等
 - all conversions preserve positive potential/periphrastic potential exactly; occurrence strengtheningなし
 - negative results: 登録系は `を登録`/`に登録` のcase direction ambiguityが大きく不採用。旅行/サービス/カード類の申し込みは `に`/`を` がnoun依存でuniformに決まらず対象外
+
+## wave-219: digital operation positive-potential matrix — 228 keys/rows
+
+- **file operations**: `Xが保存できた/ダウンロードできた/アップロードできた/印刷できた` を `Xを...` へcase normalization。ファイル/データ/写真/動画/画像/書類/資料/PDF/年賀状/領収書等
+- **restore/sync**: `Xが復元できた/同期できた` を `Xを復元できた/同期できた` へ開通。データ/バックアップ/連絡先/カレンダー/アカウント/スマホ/パソコン等
+- **software lifecycle**: `Xがインストールできた/更新できた/起動できた` を `Xを...` へ開通。アプリ/ソフト/ゲーム/OS/ドライバー/ブラウザ等
+- all conversions preserve positive potential exactly; occurrence strengtheningなし。polite `ました` inputはplain memory canonicalへregister normalization
+- negative results: 登録系はcase directionがnoun依存、`開けた`系はphysical open/file open/abilityのambiguityが大きく今waveでは不採用

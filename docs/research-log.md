@@ -21318,3 +21318,20 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - illumination 11 keys、hobby 12 keys (ガンプラ/レゴ)、stationery/medicine/tv2等
 - venue de-insertion適用: 売り場/参道を買った→で買った(matrix生成時fix pipeline化)
 - **negative results — 完全飽和確認**: mochi (餅/雑煮 50/50)、setsubun2、chinese-food、nabe——冬の食event veinは深く飽和
+
+## wave-207: 季節先取りprep + 生活detail — 280 keys/rows
+
+- diet2 30 keys (体重/体脂肪率/腹筋/スクワット——正月太り1月直撃)
+- valentine-prep 27 keys (製菓材料/チョコ型/デコペン/アラザン——バレンタインprep 1-2月先取り)
+- solar-term 21 keys (立春/大寒/寒の明け/春一番——二十四節気calendar vein)
+- bath 21 keys (柚子湯/入浴剤/追い焚き——冬の入浴)
+- resolution2 20 keys (抱負/新年の目標/決意——元旦直撃)
+- seijin-day 20 keys (着付け/ヘアセット/前撮り/後撮り——成人式当日1/12直撃)
+- snowfest 20 keys (さっぽろ雪まつり/氷祭り/かまくら祭り——2月先取り)
+- taxprep 19 keys (税理士/会計ソフト/freee/青色申告——確定申告1-3月直撃)
+- hygiene 18 keys (うがい/手洗い/検温——インフル季節直撃)
+- snowscene 17 keys (樹氷/氷瀑/雪化粧/粉雪——冬の絶景)
+- medical-cost 16 keys (領収書/医療費/お薬手帳——確定申告prep)
+- nyuuen-goods 10 keys (お名前シール/レッスンバッグ——入園準備1-3月先取り)
+- kanbai 9 keys (湯島天神/偕楽園/観梅——2月先取り)
+- **negative results — uniform boundary確認**: frost vein (霜/氷/薄氷)はnature-subject uniform boundary内でconversion不可26件——parity doctrine通りhonest-None維持。mochi/otoshidama2完全飽和確認

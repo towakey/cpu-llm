@@ -21503,3 +21503,19 @@ iso quick: 80/80。noun-incompatible readingを選ばない場合のみkey化し
 
 pre-auditではwave-232 regression pin 4件がstale化（surface-preserving pinからexact normalization pinへ）。これはcorruption pinではなくintentional improvementのため、landing時にimprovement-migration #69-72として更新する: `花を生けた`/`旗を立てた`/`会社を訴えた`/`歌を歌うことができた`。
 - `歌詞/メロディーを歌う`はやや非自然なためsemantic pruningで除外（計4件）。
+
+## wave-230 (2026-12-26): きれた generic corruption repair + waking/living potential 19 keys/rows
+
+**corruption repair**: wave-156のgeneric `きれた→切れた`が、colloquial potential `起きれた/生きれた`を`起切れた/生切れた`へsevere corruptionしていました。negative lookbehind `(?<![起生飽])きれた`へin-place rewriteし、supply-out nouns（シャンプー/ティッシュ/電池/洗剤等）のintended conversionは維持しつつ、potential stemsを保護。pin-audit violations 0。
+
+repair後に開通したpositive potential:
+
+- `起きれた` bare + `少し/やっと/ようやく/少しだけ/一人で/自分で` → `起きることができた`
+- `生きれた/生きれました` bare + 同prefix群 → `生きることができた/できました`
+
+negative results:
+- polite `起きれました` variants remain unopened in this wave; only `生きれました` variants are included.
+- `飽きれた`はpotentialではなくevaluative state readingが主なため変換せず、corruption防止のみ。
+- `生きれた`はcontextで深い意味になり得るが、periphrasisも同じpotential meaningでobject/causeを追加していない。
+
+iso quick: 19/19。pin-audit 25,960 pinsでviolations 0。

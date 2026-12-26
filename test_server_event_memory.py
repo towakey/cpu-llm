@@ -59808,6 +59808,41 @@ def game1923zzzy():
 
 game1923zzzy()
 
+
+def game1924zzzz():
+    rows = [
+               ('きのう起きれた', '昨日起きることができた'),
+               ('きのう生きれた', '昨日生きることができた'),
+               ('きのう生きれました', '昨日生きることができました'),
+               ('きのう少し起きれた', '昨日少し起きることができた'),
+               ('きのう少し生きれた', '昨日少し生きることができた'),
+               ('きのうやっと起きれた', '昨日起きることができた'),
+               ('きのうやっと生きれた', '昨日生きることができた'),
+               ('きのうやっと生きれました', '昨日生きることができました'),
+               ('きのうようやく起きれた', '昨日起きることができた'),
+               ('きのうようやく生きれた', '昨日生きることができた'),
+               ('きのうようやく生きれました', '昨日生きることができました'),
+               ('きのう少しだけ起きれた', '昨日少し起きることができた'),
+               ('きのう少しだけ生きれた', '昨日少し生きることができた'),
+               ('きのう一人で起きれた', '昨日一人で起きることができた'),
+               ('きのう一人で生きれた', '昨日一人で生きることができた'),
+               ('きのう一人で生きれました', '昨日一人で生きることができました'),
+               ('きのう自分で起きれた', '昨日自分で起きることができた'),
+               ('きのう自分で生きれた', '昨日自分で生きることができた'),
+               ('きのう自分で生きれました', '昨日自分で生きることができました'),
+   ]
+    bad = []
+    for inp, want in rows:
+        r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+        got = r[1] if r else None
+        if got != want:
+            bad.append((inp, want, got))
+    print("game1924zzzz:", len(rows) - len(bad), "of", len(rows), "bad:", bad[:5], flush=True)
+    assert not bad
+
+
+game1924zzzz()
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

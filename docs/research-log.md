@@ -21413,3 +21413,13 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - **documents/tickets (11 keys)**: 免許/許可証/認定証/資格証/診断書/証明書の発行、ビザ交付、チケット発券、整理券配布、席/予約確保
 - **support/status (10 keys)**: 対応/問い合わせ/受付完了、メール/通知/返信送信、申込み/応募締切
 - negative results: `案が通った→案が採用された` はtarget自体parseせず不採用。訴え/主張/異議が認められたは `承認` nominalが法的recognitionと語義ずれするため不採用。大当たりしたは `大当たりがあった` だと誰の当選か弱まりすぎ、`大当たりをした` は非自然なため不採用。`Xが工事された` はnominal echoはparseするがhome applianceには非自然なpairが多くmatrix対象外
+
+## wave-215: symptom/procedure/creation completion normalization — 388 keys/rows
+
+- **creation completion variants (148 keys)**: 食事/菓子/作品/資料/写真等37項目の `Xが出来た/出来上がった/完成した/できあがった` をkanji parse済みの `Xができた` へlexical normalization。agent insertionなし、出来上がり/完成のevent typeを保存
+- **symptom relief/worsening matrix (119 keys)**: 頭痛/腹痛/腰痛/関節痛/咳/鼻水/湿疹/むくみ/動悸等31症状の `Xが引いた/楽になった→Xの軽減があった`、`Xが増した/ひどくなった→Xの増悪があった`、傷の治癒、包帯/ギプス除去、診断確定
+- **procedure/task completion (49 keys)**: `Xが済んだ` をagentをinventしない `Xの完了があった` へ開通。引越し/住所変更/確定申告/健康診断/車検/免許更新/入退院手続き/注文/返品/修理/荷造り/発送/予約/申請等
+- **device recovery matrix (42 keys)**: 家電・車の `Xが復旧した/復活した` を `Xの復旧/復活があった` へ開通
+- **digital recovery/connection (21 keys)**: Wi-Fi/通信/サーバー/サイト/アプリ/メールサーバーの復旧・復活、ネット/回線等のhiragana `つながった` を接続nominalへ開通
+- **medication prescription (9 keys)**: 薬/湿布/痛み止め/抗生物質/漢方薬/目薬/軟膏の処方、薬をもらえた
+- negative results: `動かなくなった/使えなくなった→故障` は状態変化から故障原因へのstrengtheningのため不採用。`霧が出ていた/虹が出ていた` はresultative stateでsimple past occurrenceの時間帯entailmentがなく不採用。`風が吹いていた` はsimple target `風が吹いた` 自体parseせずconversion parityで不採用。device failure matrixは水漏れ/破裂/フリーズ/強制終了のsemantic compatibilityがitemごとに大きく、bulk生成は不採用

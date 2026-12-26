@@ -21028,3 +21028,32 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 ### honest negative
 - evaluative adjective frame(映画が嬉しかった等13 nouns×6 emotions)はkanji入力自体不通のuniform boundary確認(65/78 no-target)——大きかった/新しかったと同族
 - improvement-migration #44: きのうでんきもうふをつかった pin「電気もうふ」hh echoは前waveの毛布正規化keyで既に陳腐化——kanji出力「昨日電気毛布を使った」にfixture更新(33480行の温かったpinと同方向)
+
+## wave-191 (2026-12-26): 785 rows — matrix量産 + pin-audit pipeline確立
+
+### 成果
+- 785 keys/rows( wave-190の619を更新し過去最大)。matrix体系化による量産:
+  - food matrix(ハンバーガー/サンドイッチ/ラーメン等×美味しかった/熱かった/冷たかった)
+  - body-part matrix、seasonal、daily-items、instruments/sports、furniture(ベッド/布団/枕/ソファ等×買った/洗った/直した/開けた/閉めた)、ちかかった repair拡張、body-cold/hot
+  - cooking matrix(肉/魚/野菜×焼いた/煮た/蒸した/炒めた/揚げた/茹でた)84/90
+  - transit matrix(電車/バス/新幹線等×乗り遅れた/間に合った/混んでた/遅れた/止まった)50/50完全閉
+  - car detail(タイヤ/エンジン/バッテリー×替えた/交換した/直した/入れた)50/50
+  - rooms matrix(部屋/リビング/台所×掃除した/片付けた/広かった/狭かった/暗かった/明るかった)72/72
+  - appliances 40/50、leisure 50/50、study items 50/50、grooming 28/35、baby items 40/40、garden 50/50、events 60/60、gifts 50/50、work docs 50/50、medical 59/60、weather 48/48、errand 40/48
+- validation: json false 19 = documented Saturday set完全一致、zzzs 785/785、pin violations 0
+
+### pin-audit pipeline確立(本wave最大の方法論成果)
+- wave-190で確立したin-process audit(全fixture pairs HEAD vs new-keys比較)を初めて本格運用——**28件のpin violationをpre-commit検出し全除去**
+- 主要violation pattern分類:
+  1. **chain-collision after pin**: pin key出力(正しいsurface)を後段のnormalization keyが書き換える(さいふ見つけた→財布を見つけた等)
+  2. **substring embedding**: うでつかれた keyが`れんしゅ`+`うでつかれた`(練習で疲れた)に埋め込み発火しsevere corruption「れんしゅ腕が疲れた」生成——excess-stem collisionと同型の新variant
+  3. **noun-substring embedding**: もち食べた keyがあんこもち/きなこもち/しょうゆもち/わらびもち/いそべもちに埋め込み発火
+  4. **homophone narrowing**: 日本酒が温かった→熱かった(あつい homophoneでpinが正しかった)、かぜ入った→風邪に入った(風/風邪)
+  5. **reverse-script key**: カーテンを付けた→つけた(kanji→hh逆方向keyが混入——matrix生成時のtarget指定ミス)
+- **date-in-value bug修正**: matrix harnessがparse output(昨日prefix付き)をそのままconversion valueに使うと`きのう昨日X`二重date化——input-form target使用に修正(23 keys一括修正)
+- iso順序そのままinsert(chain order保存——sorted()再ソートはchain破壊の既知bug)
+
+### honest negative(uniform確認)
+- evaluative emotion frame(映画が嬉しかった等 noun-subject evaluative)はkanji入力自体不通——65/78 no-target、conversion不能のuniform boundary
+- すいてた(inverse crowding)再確認、appliance ついた/とまった partial gap、伸びた(grooming)verb gap
+- **direct-input pin gap発見**: audit initial版はtuple fixtureのみcover——`parse_event_write("胸痛かった")==("胸","胸痛かった")`型のdirect-parse pins(1418件)+canon-wrapped pins(93件)を見逃し、歯痛かった/胸痛かった keysがverbatim pinを破壊しvalidation 21-falseで検出。audit拡張版(/tmp/pin_audit.py化)で全3形式cover——pipelineに組込み

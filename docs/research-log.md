@@ -21402,3 +21402,14 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - **subscription/contract status (28 keys)**: 契約終了/満了/自動更新、サブスク更新、退会完了、登録解除/削除、認証完了、本人確認/審査承認、プラン/コース/支払い方法変更、引き落とし失敗/完了、請求/料金確定、料金/価格変更、値上げ/値下げ
 - **sports/event status (12 keys)**: 試合再開/終了/開始、大会開催、優勝/順位発表、順位確定、記録更新/打破、出場承認/停止
 - negative results: 月額が値上がりしたはnominal target自体がparseせずconversion不可。店が潰れたはbusiness failure/physical collapse ambiguityのため不採用。アカウントが復活したはservice-side復旧かuser-side access回復か不明で不採用。手数料が引かれたは自然なnominal targetがなく不採用
+
+## wave-214: appointment/document/maintenance passive nominalization — 210 keys/rows
+
+- **home maintenance passive matrix (113 keys)**: 家電・住宅設備の `Xが修理された/交換された/設置された/回収された/撤去された` を `Xの修理/交換/設置/回収/撤去があった` へ開通。エアコン/給湯器/洗濯機/冷蔵庫/テレビ/水道管/窓ガラス/雨樋等29項目。passive surfaceをagent inventionなしでevent nominalへtruthful weakening
+- **appointment/schedule status (29 keys)**: 約束/面会/面談/面接/ミーティング/飲み会/同窓会/予約/日程の延期・変更・確定、予約の前倒し、約束を取れた
+- **education/admin approval (30 keys)**: 出席/単位/卒業/進級/編入/転校/留学/入学/受講/研修の承認・許可、資格/免許取得、合否通知、講座/研修完了
+- **institutional approval/money (9 keys)**: 補助金/助成金/給付金の支給、融資/住宅ローン/予算承認、面接/選考合格
+- **awards/selection (8 keys)**: 表彰/受賞/選出/抽選当選
+- **documents/tickets (11 keys)**: 免許/許可証/認定証/資格証/診断書/証明書の発行、ビザ交付、チケット発券、整理券配布、席/予約確保
+- **support/status (10 keys)**: 対応/問い合わせ/受付完了、メール/通知/返信送信、申込み/応募締切
+- negative results: `案が通った→案が採用された` はtarget自体parseせず不採用。訴え/主張/異議が認められたは `承認` nominalが法的recognitionと語義ずれするため不採用。大当たりしたは `大当たりがあった` だと誰の当選か弱まりすぎ、`大当たりをした` は非自然なため不採用。`Xが工事された` はnominal echoはparseするがhome applianceには非自然なpairが多くmatrix対象外

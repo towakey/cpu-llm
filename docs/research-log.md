@@ -21073,3 +21073,26 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 
 ### honest negative(uniform確認)
 - X予定だった past-intention frame(kanji自体不通)、硬かった evaluative再確認、あいてた/しまってた partial verb gap、disaster semantic non-pairs
+
+## wave-193 (2026-12-26): 年末年始行事・冠婚葬祭・雪遊びmatrix群 — 234 keys / 234 rows
+
+### 収穫matrix（全て50/50または近似完全閉）
+- **yearend-events 50/50（29 keys）**: 大掃除/年賀状書き/仕事納め/仕事始め/初出勤/成人式/新年会/初釜/どんど焼き/成人の集い × 終わった/行った/あった/始まった/疲れた — 年末〜1月上旬の行事カバレッジ直撃
+- **ceremonies 50/50（31 keys）**: お香典/ご祝儀/喪服/礼服/葬儀/告別式/お通夜/法事/お墓参り/墓参り × 行った/包んだ/着た/買った/あった — 冠婚葬祭veinの系統開通
+- **snow 50/50（15 keys）**: 雪だるま/かまくら/雪合戦/そり/スキー/スノボ/スケート/雪かき/雪/つらら × 作った/した/楽しかった/滑った/転んだ — 年末年始の雪遊び直撃
+- **appointments 50/50（15 keys）**: 約束/待ち合わせ/予定/面接/面談/打ち合わせ/デート/見合い/相談/予約 × あった/行った/終わった/長かった/キャンセルした
+- **condiments 50/50（15 keys）**: 味噌汁/豚汁/吸い物/味噌/醤油/だし/出汁/ふりかけ/のり/梅干し × 作った/飲んだ/食べた/買った/入れた
+- **onsen 50/50（9 keys）**: 温泉/旅館/露天風呂/大浴場/朝風呂/足湯 × 入った/泊まった/予約した/良かった/気持ちよかった — 年末温泉旅行直撃
+- **cleaning-detail 30/50（14 keys）**: 網戸/窓ガラス/床/天井/換気扇/レンジフード/エアコンフィルター/排水溝 × 掃除した/拭いた/洗った — 大掃除直撃。汚れてた/カビてたは20件no-target（uniform verb gap）
+- **yasumu family 8/8（3 keys）**: 仕事を休まなかった/学校を休まなかった/授業を休んだ — negative-past `休まなかった`開通
+- **trains 45/50（6 keys）**: 満員電車/通勤電車/終電/始発/急行/快速/各停/グリーン車/優先席 × 乗った/混んでた/遅れた/間に合った/乗り遅れた
+
+### 正直記録（negative results）
+- **negative-potential scope再確認**: 起きられなかった/歩けなかった/掃除できなかった/買い物できなかったはkanji入力もNoneのuniform boundary——pin1021のdeliberate scopeと整合、conversion禁止
+- **masu-form（丁寧形）12/12完全カバー済み**: 食べました/飲みました/行きました等は全て既にparse——収穫なしのnegative result
+- **汚れてた/カビてた系20件**: kanji入力自体不通のuniform verb gap
+
+### 品質
+- pin-audit: 17,461 tuple pairs + 1,418 direct pins + 93 canon pins 全比較で**violations 0**（pre-commit検出）
+- zzzu fixture 234/234 rows、validation ALL GREEN（false 19 = documented Saturday date-dependent set完全一致）
+

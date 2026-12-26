@@ -21300,3 +21300,21 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - **negative results — 完全飽和確認**: nenga2 (年賀状/寒中見舞い 50/50)、whiteday2、valentine2——seasonal event veinの深掘り限界が見え始めた
 - pin-audit 22,443+ pins対象 violations 0。override 0件のclean append wave
 - **pin-audit実戦検出 (43 violations pre-commit阻止)**: `のしかった→のしを買った` key(のし=熨斗、newyear-gift matrix由来)が`たのしかった`に部分文字列埋め込み発火し`昨日楽しかった`が`昨日たのしを買った`にsevere corruption——43 fixture pinsが一斉破壊されるのをpin-auditがpre-commit検出。key除去+row 1件除去で修復。**教訓: 1-2文字の短noun keysはembedding-prone——特に語尾がverb stemに一致するnoun(のし/かに/ぶり等)はmatrix生成時にsubstring衝突check必須**。audit pipelineが設計通り機能した実例として正直記録
+
+## wave-206: hobby/outdoor未開拓domain + 年末年始detail — 521 keys/rows
+
+- eto 37 keys (干支/巳年/年男年女/厄年/厄払い——正月直撃・未開拓vein)
+- shrine2 26 keys (参道/鳥居/手水舎/狛犬/賽銭箱——初詣detail)
+- engimono 25 keys (熊手/縁起物/招き猫/だるま——正月縁起物vein)
+- lottery 24 keys (年末ジャンボ/当選/1等/前後賞——大晦日抽選直撃)
+- hiking 33 keys (登山/低山/山頂/アイゼン——outdoor未開拓domain)
+- running 34 keys (ロードバイク/マラソン/皇居ラン——outdoor exercise未開拓)
+- snow-removal 28 keys (除雪機/融雪剤/雪下ろし/つらら——豪雪シーズン直撃)
+- camera 21 keys (一眼レフ/ミラーレス/現像——hobby未開拓)
+- drive2 19 keys (道の駅/日帰り温泉)、hatsuyume 19 keys (初夢/一富士二鷹三茄子——1/1-2直撃)
+- pet2 18 keys、winter-wear2 17 (裏起毛/ヒートテック)、winter-accessory 17 (耳あて/ネックウォーマー)
+- museum 16 keys (展覧会/企画展/音声ガイド)、snowstorm 15 keys (大寒波/猛吹雪)、knitting 15 keys (編み物/毛糸——冬の手芸)
+- camp 14 keys (冬キャンプ/焚き火)、holiday 14 keys (寝正月/連休)、guitar 13 keys、xmas2 13 keys、osechi2 12 keys (数の子/田作り)、food-gift 12 keys (ふるさと納税返礼品)
+- illumination 11 keys、hobby 12 keys (ガンプラ/レゴ)、stationery/medicine/tv2等
+- venue de-insertion適用: 売り場/参道を買った→で買った(matrix生成時fix pipeline化)
+- **negative results — 完全飽和確認**: mochi (餅/雑煮 50/50)、setsubun2、chinese-food、nabe——冬の食event veinは深く飽和

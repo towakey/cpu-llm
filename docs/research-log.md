@@ -21279,3 +21279,24 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - train 6 keys/transit飽和確認、bank2 6 keys/銀行飽和確認、laundry3 12 keys、shrine 20 keys (御朱印/絵馬 — 初詣直撃)
 - **salary vein完全飽和 (negative result)**: 給料/ボーナス/振込/手当 50/50既開通——household finance axis枯渇確認
 - venue de-insertion repair継続: mall/golf/bowling等のvenue noun で-form化をmatrix生成時に適用。override 8件はin-place rewrite手順で処理(chain-ordering doctrine実運用)
+
+## wave-205: 年末年始seasonal detail + venue拡張 — 349 keys/rows
+
+- seijin2 27 keys (成人式detail——振袖/袴/記念撮影/同窓会 1/12直撃)
+- earlyspring 25 keys (梅まつり/河津桜/蝋梅/福寿草——1-2月早咲き花vein)
+- strawberry 21 keys (いちご狩り/あまおう——1-3月シーズン直撃)
+- ny-decoration 21 keys (鏡餅/しめ飾り/破魔矢——大晦日-正月直撃)
+- furusato 17 keys (ふるさと納税/返礼品/ワンストップ——12月末締切直撃)
+- ferment 16 keys (味噌/梅干し/ぬか漬け仕込み——冬の仕込みシーズン)
+- pet2 18 keys (ドッグラン/柴犬/猫カフェ/撫でた)
+- wintersports-event 14 keys (高校サッカー/選手権——12-1月開催直撃)
+- relatives 13 keys (親戚/義実家/里帰り——年末年始)
+- nydrink 13 keys (お屠蘇/熱燗/鏡開き——正月直撃)
+- condensation 12 keys (結露/除湿剤——冬の家事)
+- hinamatsuri2 12 keys (雛壇/内裏雛/雛あられ——3月先取り)、pollen2 12 keys (点眼薬/スギ花粉——2-4月先取り)
+- crab 12 keys (カニ/ふぐ/ぶり——冬の味覚・ふるさと納税返礼品)
+- kids-play 11 keys (ラジオ体操/コマ/竹馬——正月遊び)
+- exam-pray 10 keys (合格祈願/学業成就——受験シーズン直撃)、exam3 9 keys、snowplay 9 keys、graduation2 8 keys、heating 8 keys、outerwear 8 keys、schoolprep 7 keys、newyeareve 6 keys、nanakusa 5 keys、appliance 3 keys、whiteday2 2 keys
+- **negative results — 完全飽和確認**: nenga2 (年賀状/寒中見舞い 50/50)、whiteday2、valentine2——seasonal event veinの深掘り限界が見え始めた
+- pin-audit 22,443+ pins対象 violations 0。override 0件のclean append wave
+- **pin-audit実戦検出 (43 violations pre-commit阻止)**: `のしかった→のしを買った` key(のし=熨斗、newyear-gift matrix由来)が`たのしかった`に部分文字列埋め込み発火し`昨日楽しかった`が`昨日たのしを買った`にsevere corruption——43 fixture pinsが一斉破壊されるのをpin-auditがpre-commit検出。key除去+row 1件除去で修復。**教訓: 1-2文字の短noun keysはembedding-prone——特に語尾がverb stemに一致するnoun(のし/かに/ぶり等)はmatrix生成時にsubstring衝突check必須**。audit pipelineが設計通り機能した実例として正直記録

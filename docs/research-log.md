@@ -21348,3 +21348,15 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - bicycle 8 keys (空気を入れた/チェーン/ライト)、office-doc 4 keys、subscription 2 keys、music/game detail
 - **semantic compatibility pruning確立 (方法論進展)**: noun×verb matrixのcross-productが生成する意味的nonsense keys(クリームを舐めた/空気清浄機を塗った/自転車を入れた等)をlanding前に34件手動prune。matrix語義noiseは従来accepted riskだったが、**generated keysの事後 semantic auditをstandard pipeline化**——特にcross-product matrixではverb-compatible noun classを限定し、意味的に成立しないpairはkey化しない。wave-208はpruned clean setのみlanding
 - negative results: explicit を/negative plain formは50/50既開通で完全飽和確認。petcare matrixはanimal-subject uniform boundaryで収穫0
+
+## wave-209: explicit-subject passive/positive-potential particle repair — 147 keys/rows
+
+- **institutional money passive class**: 給料/ボーナス/還付金/年金/補助金等が振り込まれた・支給された・交付された 26 keys——明示subject passiveはparser uniform gapだが、`Xの振込/支給/交付があった` nominal eventはparseするため、意味保存のnominalization conversionで開通。確定申告・年末調整シーズン直撃
+- **administrative result class**: 申請が受理/承認/許可された、パスポート/免許/ビザ/住民票が発行/交付された、予約/注文/契約が確定/成立した 11 keys——同じく`Xの受理/発行/確定があった` nominal eventへtruthful weakening conversion
+- **positive-potential が→を particle normalization class (主要発見)**: 本が読めた/映画が見れた/チケットが取れた/席が予約できた/日本語が話せた/ピアノが弾けた等 90+ keys。potential transitiveのが/を交替は意味保存で、`を+potential`はparser native parse——pin1021 negative-potential boundaryには触れずpositive achievementのみ開通
+- exam-fail class: 試験/入試/面接/審査に落ちた→`Xに不合格だった` 5 keys。verb 落ちたのdirection ambiguityはnoun+にで解消されるため安全
+- residual repair 10 keys: 還付金振込probeから発見した在庫復活/返金/回線復旧/暗証番号変更/利息発生/引越業者依頼/保育園申込/答案返却/既読/励まし
+- **正直記録 — passive-ambiguous 食べられた 7 keys除去**: positive-potential matrixに`薬が食べられた`等を一度生成したが、full られる formはpassive読み(猫に食べられた等)とambiguousでline 1541 documented doctrine違反——landing前に全除去。short potential forms(読めた/見れた/買えた/話せた等)のみ採用
+- realistic diary probe結果: seasonal/admin 99/100、admin/digital/home 72/80、hobby/social 83/90+75/80。residualは二度寝(数量二 conflict)、長引いた(parser reorder corruption)、animal-subject、並んだ、implicit-object insertion禁止(駐車場に停めた/図書館に返した)、返品した deliberate pin等——conversion不能はhonest-None維持
+
+- **pin-audit実戦検出 (3 violations pre-commit阻止)**: generic `入試に落ちた→入試に不合格だった` keyが既存の一般入試/推薦入試/AO入試 pinsのcorrect outputを書き換えることを検出。意味は近いがpin churnのため該当key+rowを除去し再validationでviolations 0。semantic correctnessだけでなく既存pin stabilityも採用条件であることを再確認

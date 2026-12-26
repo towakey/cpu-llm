@@ -7190,7 +7190,7 @@ def canonicalize_hh_event_input(content):
     content = content.replace("べんきょう", "勉強")
     content = re.sub(r"([てで])わらった", r"\g<1>笑った", content)  # chain-end lookbehind keyed
     import re as _re1766
-    content = _re1766.sub(r"([てで])わらった", r"\g<1>笑った", content)  # chain-end lookbehind keyed
+    content = re.sub(r"([てで])わらった", r"\g<1>笑った", content)  # chain-end lookbehind keyed
     # #1767: すぎた excess series — 食べすぎた/飲みすぎた very high frequency casual
     # (kanji parses natively). unambiguous collocations. ねぼう/ちこく noun unification
     content = content.replace("たべすぎた", "食べすぎた")
@@ -61743,6 +61743,146 @@ class Handler(BaseHTTPRequestHandler):
 
     def log_message(self, fmt, *args):
         print(fmt % args, flush=True)
+
+
+
+# Optional Aho-Corasick accelerator for canonicalize_hh_event_input.
+# The large canonicalize chain is an append-only sequence with no content-dependent
+# branches. At import time we trace that fixed replacement/regex sequence once,
+# then execute only replacements whose keys are present in the current input.
+def _build_fast_hh_canonicalizer():
+    try:
+        import ahocorasick
+    except Exception:
+        return None
+
+    # The canonicalize chain is branch-free, so tracing it once preserves the exact op order.
+    reference = canonicalize_hh_event_input
+    raw_ops = []
+
+    class _LoggingCanonStr(str):
+        def replace(self, old, new, *args):
+            raw_ops.append(("replace", old, new, args))
+            return _LoggingCanonStr(super().replace(old, new, *args))
+
+    module_globals = globals()
+    real_re = module_globals["re"]
+    real_sub = real_re.sub
+    original_normalizer = module_globals["normalize_amount_object_genitive"]
+    re_proxy = None
+
+    class _CanonReProxy:
+        def sub(self, pattern, repl, string, *args, **kwargs):
+            raw_ops.append(("regex", pattern, repl, args, kwargs))
+            return _LoggingCanonStr(real_sub(pattern, repl, string, *args, **kwargs))
+        def __getattr__(self, name):
+            return getattr(real_re, name)
+
+    def normalizer_probe(content):
+        raw_ops.append(("normalizer",))
+        module_globals["re"] = real_re
+        try:
+            out = original_normalizer(content)
+        finally:
+            module_globals["re"] = re_proxy
+        return _LoggingCanonStr(out)
+
+    re_proxy = _CanonReProxy()
+    module_globals["re"] = re_proxy
+    module_globals["normalize_amount_object_genitive"] = normalizer_probe
+    try:
+        reference(_LoggingCanonStr(""))
+    except Exception:
+        module_globals["re"] = real_re
+        module_globals["normalize_amount_object_genitive"] = original_normalizer
+        return None
+    finally:
+        module_globals["re"] = real_re
+        module_globals["normalize_amount_object_genitive"] = original_normalizer
+
+    items = []
+    current_replacements = []
+    for op in raw_ops:
+        if op[0] == "replace":
+            current_replacements.append((op[1], op[2], op[3]))
+            continue
+        if current_replacements:
+            items.append(("segment", tuple(current_replacements)))
+            current_replacements = []
+        items.append(op)
+    if current_replacements:
+        items.append(("segment", tuple(current_replacements)))
+
+    segment_data = {}
+    for item_pos, item in enumerate(items):
+        if item[0] != "segment":
+            continue
+        replacements = item[1]
+        keys = sorted({key for key, _value, _args in replacements})
+        automaton = ahocorasick.Automaton()
+        for key in keys:
+            automaton.add_word(key, key)
+        automaton.make_automaton()
+        positions = {}
+        for idx, (key, _value, _args) in enumerate(replacements):
+            positions.setdefault(key, []).append(idx)
+        segment_data[item_pos] = (automaton, positions)
+
+    def active_indices(content, automaton, positions, start):
+        active = []
+        for _end, key in automaton.iter(content):
+            for idx in positions[key]:
+                if idx >= start:
+                    active.append(idx)
+        active.sort()
+        return active
+
+    def run_segment(content, replacements, automaton, positions):
+        active = active_indices(content, automaton, positions, 0)
+        while active:
+            idx = active[0]
+            key, value, count_args = replacements[idx]
+            out = content.replace(key, value, *count_args)
+            if out == content:
+                active = active[1:]
+            else:
+                content = out
+                # Newly exposed keys may matter only after this position, matching the original chain.
+                active = active_indices(content, automaton, positions, idx + 1)
+        return content
+
+    def fast_canonicalize(content):
+        for item_pos, item in enumerate(items):
+            kind = item[0]
+            if kind == "segment":
+                automaton, positions = segment_data[item_pos]
+                content = run_segment(content, item[1], automaton, positions)
+            elif kind == "regex":
+                content = re.sub(item[1], item[2], content, *item[3], **item[4])
+            elif kind == "normalizer":
+                content = normalize_amount_object_genitive(content)
+        return content
+
+    smoke_inputs = (
+        "しゃしんとった",
+        "なべたべなかった？",
+        "きのうなべ2かいたべた",
+        "なべなんかいたべた？",
+        "きのう映画を見た",
+    )
+    try:
+        for probe in smoke_inputs:
+            if fast_canonicalize(probe) != reference(probe):
+                return None
+    except Exception:
+        return None
+    return fast_canonicalize
+
+
+_HH_CANONICALIZE_REFERENCE = canonicalize_hh_event_input
+_FAST_HH_CANONICALIZER = _build_fast_hh_canonicalizer()
+if _FAST_HH_CANONICALIZER is not None:
+    canonicalize_hh_event_input = _FAST_HH_CANONICALIZER
 
 
 if __name__ == "__main__":

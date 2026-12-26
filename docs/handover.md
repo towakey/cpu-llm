@@ -2171,3 +2171,10 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - venue purchase shorthandの残件も`Xで買った`へ寄せる: `サービスエリア/パーキングエリア/ドライブスルーかった`。`Xを買った`はvenue自体購入readingでsevere nonsense。
 - plant bloom matrixはsubject repairできる場合だけ修復する: `鉢植え/植物/庭木/草さいた→Xの花が咲いた`。`紅葉さいた`はmaple flower readingがあり得るため触らない。object insertionではなく、bloomが真なら花が咲いたことがentailされるsubject refinement。
 - abstract use noiseは`Xを使った`へ寄せずhonest-None: `渋滞/年末調整/風呂掃除`はstate/procedure/activityでusable objectではなく、`花粉/鼻水`も通常の日記文脈ではuse-objectとして扱わない。道具・金銭・function・serviceなら literal use が成立するので残す。
+
+### wave-243追記(2026-12-26)
+
+- canonicalize高速化はexact executor replacement: chain本体はbranch-free fixed sequenceなので、import時に1回traceしてreplace/regex/normalizer順序を抽出し、regex/normalizerをbarrierにしたreplace segmentだけAho-Corasick presence scanする。replacement後は後方keyだけrescanし、前方keyへは戻らない。これがchain semanticsの核心なので変えないこと。
+- 将来canonicalizeへcontent-dependent `if`を入れてはいけない。入れる場合はacceleratorを削除/再設計すること。`import re as alias`をchain内で使うとtraceを逃れるので、`re.sub`へ統一するかaccelerator側を直すこと。
+- pyahocorasick missing時はcorrectness優先でslow fallbackする。requirements入りだが、fast activeは`game1942zzzzr`でfixture化済み。fixture1000件計測でcanonicalize 2.48ms→0.12ms/input、parse raw inputは約7.0ms→1.2ms/input。RSSは約+19MB。
+

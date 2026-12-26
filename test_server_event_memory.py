@@ -61704,6 +61704,32 @@ def game1941zzzzq():
 
 game1941zzzzq()
 
+def game1942zzzzr():
+    probes = [
+        'しゃしんとった',
+        'なべたべなかった？',
+        'きのうなべ2かいたべた',
+        'なべなんかいたべた？',
+        'きのう手がかじかんだ',
+        '一人で起きれた',
+        'エアコンがついてた',
+        'きのうサービスエリアかった',
+        'きのう七夕飾った',
+        'きのう鉢植えさいた',
+    ]
+    assert srv._FAST_HH_CANONICALIZER is not None
+    bad = []
+    for probe in probes:
+        fast = srv.canonicalize_hh_event_input(probe)
+        reference = srv._HH_CANONICALIZE_REFERENCE(probe)
+        if fast != reference:
+            bad.append((probe, fast, reference))
+    print("game1942zzzzr canonicalize-equivalence:", len(probes) - len(bad), "of", len(probes), "bad:", bad[:3], flush=True)
+    assert not bad
+
+
+game1942zzzzr()
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

@@ -21885,4 +21885,39 @@ negative results / residual risks:
 - `/tmp/apply_w242.py` + extension: `wave242 rewrites 32 rows updated 7 noop rows removed 19`
 - pin-audit: 27,557 tuple pins + 1,418 direct + 93 canon pins、`VIOLATIONS: 0`
 - full validation: bools 2704 / false 19（documented Saturday set完全一致）、g1213 True、game1941zzzzq honest-none 25/25、Traceback/AssertionErrorなし
+- battery786 FULL GREEN: correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability True
+
+
+## wave-243: exact segmented Aho-Corasick canonicalize accelerator (2026-12-26)
+
+### 変更
+
+`canonicalize_hh_event_input`にoptional pyahocorasick acceleratorを追加。従来の42k+ replacement chainは入力長に関係なく全keyを順に走査していたため、canonicalize単体で約2.3ms/inputまで線形増大していた。
+
+実装はchainを書き換えず、import時にreference実装を1回traceしてfixed operation sequence（replace/regex/normalizerの順序）を抽出する。canonicalize本体にはcontent-dependent branchがないため、このsequenceは入力に依存しない。regex/normalizerをbarrierとしてreplace列をsegment化し、各segmentではAho-Corasick scanで現在文字列に存在するkeyだけを元の順序で実行する。replacementで文字列が変わった場合だけrescanし、後方keyのchain発火は保ち、既に通過した前方keyへは戻らない。pyahocorasickがない環境では従来実装へfallbackする。
+
+### correctness証拠
+
+- fixture由来27,599 inputsでcanonicalize出力一致: `checked 27599 bad 0`
+- pin-audit: 27,557 tuple pins + 1,418 direct + 93 canon pins、`VIOLATIONS: 0`
+- `game1942zzzzr`で10 probeのfast/reference equivalenceとfast-activeをfixture化
+- replacement keysとregex triggerを連結したrandom fuzz 1,000 inputsでも一致: `fuzz bad 0`
+- smoke inputs mismatch時はacceleratorをinstallしないfail-closed設計
+
+### performance
+
+prototype計測（8種混合入力、VM）:
+- canonicalize単体: fixture1000件で約2.48ms/input → 約0.12ms/input（約21x）
+- `parse_event_write(raw input)`: 約7.03ms/input → 約1.21ms/input（約5.8x）
+- import RSS: 約299MB → 約319MB（+約20MB、automaton/ops保持）。torch込みserver processでは小さいが、memory tradeoffとして正直に記録する
+- import timeはautomaton buildとtraceで増えるがserver起動時1回のみ
+
+### negative result / 境界
+
+- これはsemantic変更ではなくexact executor replacement。validation/batteryで全pin無退行を確認するまでは採用しない
+- content-dependent branchが将来canonicalize chainへ入るとtrace前提が崩れる。現行chainはAST上If/Whileなし。branchを入れる場合はaccelerator設計を先に見直すこと
+- pyahocorasick dependencyをrequirementsへ追加。missing時は正しさ優先でslow fallbackするが、その環境では高速化効果なし
+- chain内で`import re as alias`を使うとtraceを逃れる。現行の`_re1766`はdirect `re.sub`へ統一した
+
+- full validation: bools 2704 / false 19（documented Saturday set完全一致）、g1213 True、game1942zzzzr canonicalize-equivalence 10/10、Traceback/AssertionErrorなし。validation wall timeはこのrunで約6.5分（従来約12-13分）まで短縮
 

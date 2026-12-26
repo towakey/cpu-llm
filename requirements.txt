@@ -2,3 +2,4 @@ torch
 numpy
 onnx
 onnxruntime
+pyahocorasick

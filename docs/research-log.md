@@ -21854,3 +21854,35 @@ negative results / residual risks:
 - `/tmp/apply_w241.py`: `wave241 rewrites 63 rows updated 15 noop rows removed 48`
 - pin-audit: 27,576 tuple pins + 1,418 direct + 93 canon pins、`VIOLATIONS: 0`
 - full validation: bools 2704 / false 19（documented Saturday set完全一致）、g1213 True、game1940zzzzp honest-none 48/48、Traceback/AssertionErrorなし
+- battery785 FULL GREEN: correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability True
+
+## wave-242: venue purchase repair + event-decoration noise pruning (2026-12-26)
+
+### 変更
+
+32 keysをin-place rewrite。7件をtruthful targetへ修復し、25件をinput→input no-opへneutralizeした。corrupt tuple rows19件は削除し、`game1941zzzzq`でhonest-None guard化（25 inputs）。
+
+**venue purchase repair(3):**
+- `サービスエリア/パーキングエリア/ドライブスルーかった→Xで買った`。wave-204 venue/platform doctrineの高速道路・drive-through残件。`Xを買った`はvenue自体購入readingでsevere nonsense
+
+**bloom subject repair(4):**
+- `鉢植え/植物/庭木/草さいた→Xの花が咲いた`。植物本体ではなく花が咲くので、咲いたという入力が真である以上`Xの花が咲いた`はentailment。implicit object挿入ではなくsubject repair
+
+**honest-None化(25):**
+- event-decoration noise: `七夕/クリスマス/もちつき/餅つき/桃の節句/端午の節句/初節句飾った`等。eventや行事自体は飾る物体ではない。`ひなまつりの歌`も音楽であり物体ではない
+- illumination/event noise: `プロジェクションマッピング/光のページェント/ライトアップ/菖蒲湯飾った`
+- abstract purchase noise残件: `免許更新/読書/ライブかった`
+- use-noise: `渋滞/年末調整/花粉/鼻水/風呂掃除つかった`。状態・手続・活動をusable object扱いするnoise。花粉/鼻水は普通の日記文脈でusable objectではない
+
+### negative result / 境界
+
+- `クリスマス飾った`等は「クリスマス用の飾り付け」がdominantだが、飾る対象（ツリー/玄関/部屋/ケーキ等）が非一意なのでimplicit-object insertionせずhonest-None。将来対象語入り入力だけ個別開通すべき
+- `運転免許かった`はshorter suffix key `免許かった`が発火するため、このwaveのexact no-op方式では除去できない。wave-241と同じsuffix-chain boundary
+- `記念撮影/社員証/合格証書かった`等はphoto/service/document purchaseのmetonymyがあり得るため保守的に残置
+
+### validation証拠
+
+- `/tmp/apply_w242.py` + extension: `wave242 rewrites 32 rows updated 7 noop rows removed 19`
+- pin-audit: 27,557 tuple pins + 1,418 direct + 93 canon pins、`VIOLATIONS: 0`
+- full validation: bools 2704 / false 19（documented Saturday set完全一致）、g1213 True、game1941zzzzq honest-none 25/25、Traceback/AssertionErrorなし
+

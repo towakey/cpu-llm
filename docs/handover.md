@@ -2165,3 +2165,9 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - fall/drop inversion repair: `バイトおちた`系はselection failureなら`Xに落ちた`、amountなら`Xが落ちた`、雪作業なら`X中に落ちた`へ。`Xを落とした`はagent inversionなのでmatrix生成時にintransitive readingを必ず分類すること。
 - abstract purchase noiseは大きい: `税/申告/手術/訓練/病気/発表/散歩/カット/BBQ/参拝`等を`を買った`へ機械変換するのはcorruption。迷う場合はimplicit objectを補わずinput→input honest-None。`新幹線かった`の切符、`入学準備かった`の準備品、`掃除かった`の用品のようにgeneric categoryがtruthful weakeningになる場合だけ補完可。
 - parser-level overgenerationはconversion no-opでは消えない: `かぜ食べた/飲んだ`はno-op後もparserが`かぜを食べた/飲んだ`を返す。運転免許もshorter suffix key `免許かった`がchain発火する。こういうcaseをhonest-None guardへ無理に入れない。
+
+### wave-242追記(2026-12-26)
+
+- venue purchase shorthandの残件も`Xで買った`へ寄せる: `サービスエリア/パーキングエリア/ドライブスルーかった`。`Xを買った`はvenue自体購入readingでsevere nonsense。
+- plant bloom matrixはsubject repairできる場合だけ修復する: `鉢植え/植物/庭木/草さいた→Xの花が咲いた`。`紅葉さいた`はmaple flower readingがあり得るため触らない。object insertionではなく、bloomが真なら花が咲いたことがentailされるsubject refinement。
+- abstract use noiseは`Xを使った`へ寄せずhonest-None: `渋滞/年末調整/風呂掃除`はstate/procedure/activityでusable objectではなく、`花粉/鼻水`も通常の日記文脈ではuse-objectとして扱わない。道具・金銭・function・serviceなら literal use が成立するので残す。

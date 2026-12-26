@@ -21096,3 +21096,37 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - pin-audit: 17,461 tuple pairs + 1,418 direct pins + 93 canon pins 全比較で**violations 0**（pre-commit検出）
 - zzzu fixture 234/234 rows、validation ALL GREEN（false 19 = documented Saturday date-dependent set完全一致）
 
+
+## wave-194 (2026-12-26): 年末帰省drive・おせちdetail・家計・洗濯matrix群 — 457 keys / 457 rows
+
+### 収穫matrix（50/50または近似）
+- **drive 50/50（37 keys最大収穫）**: 渋滞/サービスエリア/パーキングエリア/高速道路/インター/ETC/料金所/トンネル/峠/下道 × はまった/寄った/使った/通った/走った — 年末帰省渋滞に直撃
+- **winterflowers 50/50（31 keys）**: 梅/椿/水仙/蝋梅/寒桜/ふきのとう/つくし/雪割草/クリスマスローズ/シクラメン × 咲いた/見た/買った/植えた/枯れた
+- **laundry 50/50（26 keys）**: 洗濯物/洗剤/柔軟剤/漂白剤/物干し/乾燥機/アイロン/シーツ/布団カバー × 干した/買った/洗った/取り込んだ/乾いた
+- **bills 50/50（20 keys）**: 電気代/ガス代/水道代/家賃/年金/保険料/通信費/光熱費/固定費/学費 × 払った/上がった/高かった/入った/安かった — 冬の光熱費高騰直撃
+- **ny-play 50/50（20 keys）**: 凧揚げ/羽根つき/独楽/福笑い/双六/お手玉/あやとり/めんこ — 正月遊び完備
+- **craft 46/50（20 keys）**: 編み物/刺繍/裁縫/羊毛フェルト/マフラーを編んだ — 冬の手芸直撃
+- **cleantools 50/50（18 keys）**: 雑巾/重曹/クエン酸/モップ/ゴム手袋 — 大掃除直撃
+- **osechi-detail 50/50（17 keys）**: 栗きんとん/黒豆/田作り/数の子/伊達巻/なます/昆布巻き/筑前煮/雑煮 — 正月直撃
+- **cold-meds 50/50（16 keys）**: 風邪薬/解熱剤/マスク/トローチ/のど飴/予防接種/ワクチン — インフル季節直撃
+- **beauty 40/50（16 keys）**: ネイル/まつ毛/眉/前髪/白髪/パーマ/カラー — 成人式・新年直撃
+- **ny-greetings 49/50（16 keys）**: お歳暮/年賀状/寒中見舞い/喪中はがき/ポチ袋/鏡餅/しめ縄/門松
+- **hatsumode-detail 50/50（15 keys）**: おみくじ/お守り/絵馬/破魔矢/御朱印/お賽銭 — 初詣直撃
+- **bedding 50/50（23 keys）**: 布団/枕/毛布/湯たんぽ/パジャマ/あったか靴下 — 冬直撃
+- **pet2 50/50（23 keys）**: 犬の散歩/猫砂/キャットフード/ドッグフード/首輪/リード/ペットシーツ
+- **workstart 50/50（24 keys）**: 初出/仕事始め/年始挨拶/始業式/初出社 — 1/5-6直撃
+- **healthcheck 44/50（18 keys）**: 健康診断/人間ドック/血液検査/胃カメラ/がん検診
+- **shopping2 50/50（24 keys）**: 特売/タイムセール/半額/ポイント/福引/スタンプカード
+- **digital 50/50（16 keys）**: スマホ/充電/Wi-Fi/アプリ/パソコン/イヤホン/スマートウォッチ
+- **exercise 48/50（21 keys）**: ジム/ヨガ/筋トレ/ランニング/腹筋/腕立て — 正月resolution直撃
+- **stationery 48/50（14 keys）**、**childcare 36/50（14 keys）**、**exam-cram 50/50**、**nabe 47/50（10 keys）**、**sns/amusement/relations 50/50**、**disaster 50/50（16 keys）**、**furusato 49/50（12 keys）**、**declutter/drinking 50/50**
+- **正直記録**: homefood 0 keys（40/50既カバー+10 uniform）、kin 39/50（subject-animate uniform）、winterfood 2 keysのみ（48/50既カバー飽和）
+
+### improvement-migration #45: ほんかった dormant pin violation修復
+- **発見**: wave-97でpin guard（g4: canon(ほんかった)==verbatim）が設定された**同じcommitで**generic key `ほんかった→本を買った`も導入されており、pin violating keyがwave-97から冬眠していた。print-only assert（`assert isinstance(..., bool)`）は常にpassするため検出されず、wave-191のrows生成がcorrupt出力`昨日本を買った`をzzzs fixture rowとして固定化していた
+- **修復**: key除去+zzzs row 1件除去（785→784 rows）。7件の依存row（絵本/本屋/ブックオフ/イヤホン/赤本等）は各有効なspecific keyを持ち無傷。修復後はcanon verbatim維持・parseはhonest-None（documented forbidden homophone通り）
+- **教訓**: pin-auditはbehavioral diff検出だが**HEAD内在の冬眠violationは検出不能**——print-only guardとasserting fixtureの矛盾（g3zzt guardが`本買`非含有を要求しつつzzzs rowが変換出力を要求）がsign。guardsとrowsの**相互矛盾監査**が今後のarc候補
+
+### 品質
+- pin-audit: 17,695 tuple pairs + 1,418 direct pins + 93 canon pinsでviolations 0
+- zzzv fixture 457/457 rows

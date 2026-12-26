@@ -21004,3 +21004,27 @@ iso chainでは`あんぜん講習に行った`(mixed echo)だったが、main s
 - script-mix axis: hh-keyed/kanji-parsesのどちらでもmix入力が落ちる構造。hh+mix両variant key化で開通率高い
 - uniform確認: 大きかった/新しかった/硬かったevaluative、すいてた、はかどった/捗った、伸びた、time-of-day noun-subject(朝さむかった系)、曇ってた/晴れた系
 
+
+## wave-190 (2026-12-26): 619 rows — nonsense-wo corruption大量修復 + venue/food matrix + script-mix本格化
+
+### 成果
+- 619 keys/rows(過去最大)。主内容:
+  - **nonsense-wo corruption根治**: location noun+食べた/飲んだで「Xを食べた/を飲んだ」のnonsense memory(学校を食べた等)が52+ inputsでsystematicに発生——X食べた→Xで食べた intermediate keyで修復(病院/学校/会社/駅/公園/海/山/川/図書館/プール/ジム/温泉/銭湯/スーパー/コンビニ/デパート/映画館/動物園/水族館/遊園地/博物館/美術館/ショッピングモール等)
+  - venue matrix(23 venues×混んでた/疲れた/広かった/遠かった/近かった/食べた/飲んだ)hh+kanji両script
+  - food matrix(83)、body-part matrix(83)、seasonal(68)、daily-items(42)、instruments/sports(99)、furniture(116)
+  - **Xちかかった segmentation corruption修復**: Xちかかった→「Xちがかかった」junk化がまち/むら/そら/みち等でsystematic——Xが近かったへのconversionで修復(24 keys)。はなちかかった→「なちがかかった」はleading-は stripとの複合
+  - body-cold/hot(17)
+- validation: json false 19 = documented Saturday set完全一致、unexpected 0、zzzr 619/619、pin violations 0
+- improvement-migration #43: きのうかいしゃちかかった pin「昨日会社ちがかかった」はcorruption echo自体を固定していた——正しい「きのう会社が近かった」にfixture更新
+
+### pin violation学習(2件self-caught、pre-commit除去)
+- **こんびに飲んだ→コンビニで飲んだ**: wave-102 pinned verbatim echo surface(昨日こんびに飲んだ)を破壊。hh verbatim pinはtruthful(非正規化だが誤りではない)ためrepair対象外——nonsense-wo修復はcorrupt出力(kanji入力のXを食べた型)に限定すべきで、verbatim echoの正規化はpin doctrine違反
+- **ジャケットを着た→ジャケットを履いた**: clothing matrix harnessがpin key出力(正しいsurface)をpin chainの後段で書き換えるchain-collision。matrix scanのtarget比較がpin surfaceを「repair対象」と誤認した典型
+- **教訓**: quality-repair harnessはkanji-normalized parseとpin surfaceの差分をcorruptionと誤認する。audit method確立: HEAD vs wave keysのin-process全fixture比較(2681 pairs、2-3分)でpre-commit検出可能に——今後のstandard pipelineに組込み
+
+### corruption発見(parser-level、conversion不能、deep arc filed)
+- なし(本waveは修復中心)
+
+### honest negative
+- evaluative adjective frame(映画が嬉しかった等13 nouns×6 emotions)はkanji入力自体不通のuniform boundary確認(65/78 no-target)——大きかった/新しかったと同族
+- improvement-migration #44: きのうでんきもうふをつかった pin「電気もうふ」hh echoは前waveの毛布正規化keyで既に陳腐化——kanji出力「昨日電気毛布を使った」にfixture更新(33480行の温かったpinと同方向)

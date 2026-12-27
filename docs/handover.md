@@ -2534,3 +2534,15 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 
 - `Xかった→Xで買った`を採用したvenueは、対応する`Xかってきた`も必ずprobeする。`Xを買ってきた`へ寄せると「店そのものを買った」false-role memoryになる。kanji `Xで買ってきた`はparserが`Xで買った`へtruthful weakeningできるため、parser拡張なしでin-place repairできる。
 - shorthand venueとobject purchaseを分けるregressionには両方のpositive controlを入れること。`くすり/きっぷ`はobject purchase側のcontrolとして残す。
+
+
+### wave-306追記(2026-12-27)
+
+- venue shorthandのverb parityは`かった/かってきた`だけでなく`そろえた`もprobeすること。`Xを揃えた`はstore自体を整列させたfalse-roleになりやすい。exact `Xで揃えた`がunsupportedなら、`Xで買った`への inferenceを足さずunsafe conversion pruningでhonest-Noneへ落とす。
+- service-use (`コンビニを使った`) はvalid frameなのでvenueだからといって一律にobject guardしない。
+
+### wave-307追記(2026-12-27)
+
+- impossible surfaceを見つけたら「conversionで意味を直せるか」「canonicalize-unchanged pinがあるか」を先に分ける。pinがある入力はconversionで上書きせず、parse層のframe-specific guardでhonest-Noneへ落とす。
+- bare shorthand conversionはexplicit particle直後でfireさせない。`のりまちがえた`のbare-default train補完は、`バスにのりまちがえた`へ`電車を`を挿入するとsevere role corruptionになる。
+- negative/polite variantsを同時probeすること。`はいらなかった`だけ直して`はいりませんでした`を見ないと同型の`にをいりませんでした`が残る。

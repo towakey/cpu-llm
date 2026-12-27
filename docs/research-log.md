@@ -23725,3 +23725,68 @@ Time normalization treats post-time `は` as a topic separator. That is correct 
 - `セブン/無印` have theoretically non-store readings, but this wave only makes `かってきた` consistent with the already-adopted `Xかった→Xで買った` venue doctrine; it does not broaden that sense selection
 - `買ってきた` remains normalized by the parser to the occurrence `買った`; the return-home nuance is a documented positive-occurrence weakening
 - kanji object + hh verb mixed input (`切符かってきた`) remains a separate normalization gap and was not broadened in this wave
+
+
+## wave-306 — unsafe venue `そろえた` conversion pruning (2026-12-27)
+
+### hypothesis / scope
+
+Store names followed by `そろえた` were converted as if the store itself were the object (`100均を揃えた`). The natural reading is usually procurement at the store (`100均で揃えた`), but exact venue+`揃えた` is not parseable in the current frame inventory. Rewriting it to `Xで買った` would add a purchase inference beyond the input, so the safe repair is conservative conversion pruning: delete the unsafe conversion and accept honest-None. Object `揃えた` conversions for real objects (`収納グッズ`) stay unchanged.
+
+### changes
+
+- delete 8 unsafe venue `そろえた → Xを揃えた` conversions
+- venues: キャンドゥ、100均、ダイソー、セリア、百均、ドラッグストア、サンドラッグ、マツキヨ
+- remove 8 positive fixture rows that pinned the false object memory (the positive fixture cannot express honest-None)
+- `game2005zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz` 12 rows追加。8 venue honest-None guards、object `揃えた` controls、exact venue+揃えた parser boundary、future rejectionをpin
+
+### validation
+
+- game2005 direct/manual: 12/12 exact
+- production probes: `きのう100均そろえた→None`、`きのうマツキヨそろえた→None`
+- controls: `きのう収納グッズそろえた→昨日収納グッズを揃えた`、`昨日100均で揃えた` honest-None、`明日100均そろえた` honest-None
+
+### notes / boundaries / negative results
+
+- `Xで買った` rewrite was considered and rejected: store procurement strongly suggests buying, but the input does not explicitly say purchase and truthful memory should not add that inference
+- exact `Xで揃えた` remains unsupported rather than adding a rare parser frame
+- `コンビニを使った` was not changed: service-use of a store is a valid reading, unlike arranging the store itself
+
+
+## wave-307 — malformed particle frame guards and bath-negative repair (2026-12-27)
+
+### hypothesis / scope
+
+Three production paths produced impossible particle sequences rather than honest-None or correct event memory:
+
+1. `おふろにはいらなかった` became `お風呂にをいらなかった` because the raw hh conversion key was dead after `おふろ→お風呂` normalization
+2. `しごとがはかどらなかった` became `仕事がをかどらなかった`; correct `捗らなかった` is still unsupported, so conversion alone cannot solve it
+3. explicit `電車に乗り間違えた` became `電車にを乗り間違えた`. Canonicalize is explicitly pinned not to rewrite this input, so the malformed memory must be rejected at the parse layer instead of normalized away
+
+The wave uses frame-specific repair where an exact target exists, and frame-specific honest-None guards where it does not. It does not generalize the surface validator.
+
+### changes
+
+- repair dead bath-negative conversion by keying post-conversion surfaces: `お風呂にはいらなかった→お風呂に入らなかった`, plus `風呂` and polite `入りませんでした` variants
+- rewrite bare wrong-train shorthand targets in place to the parseable object role: `でんしゃのりまちがえた→電車を乗り間違えた`
+- prevent the bare `のりまちがえた→電車を乗り間違えた` shorthand from firing when the verb is already preceded by explicit `に`
+- add parse-layer guards only for malformed `をかど…` progress-negative surfaces and malformed `にを乗り間違え…` wrong-train surfaces
+- migrate one corrupt bath fixture pin, remove two impossible progress-negative positive pins, add `game2006zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz` 20 rows
+
+### validation
+
+- game2006 direct/manual: 20/20 exact
+- production probes: `きのうおふろにはいらなかった→昨日お風呂に入らなかった`、`きのうおふろにはいりませんでした→昨日お風呂に入りませんでした`
+- wrong-train probes: bare `きのうのりまちがえた→昨日電車を乗り間違えた` remains open; explicit `きのう電車に乗り間違えた` remains canonicalize-unchanged and now honest-None
+- progress probes: `きのうしごとがはかどらなかった` / `はかどりませんでした` honest-None
+- combined wave-306+307 pin-audit: violations 0（30,568 tuple pairs / 1,418 direct pins / 93 canon pins）
+- combined fixture scan: 55,833 inputs / 3 diffs in both double-canonicalize and production-direct scans — bath repair, bare wrong-train role repair, explicit wrong-train honest-None
+- canonicalize fast/reference一致: 55,833 inputsでbad 0
+- canonicalize cost sample: about 0.24 ms/input vs 0.21 ms/input before the wave, still sub-millisecond CPU cost
+- full validation (wave-306+307 combined): exit 0、false 18はSunday baseline key setと完全一致、game2005/2006 pass
+
+### notes / boundaries / negative results
+
+- correct `電車に乗り間違えた` is not converted because `game1851h_norimachi_guard` explicitly pins canonicalize-unchanged behavior. Since the prior memory surface was impossible (`電車にを…`), honest-None is the conservative repair; exact `Xを乗り間違えた` remains supported
+- exact `仕事が捗らなかった` remains unsupported. This wave rejects only the malformed split output and does not add a new `はかどる` frame
+- the guards are narrow frame-specific patterns, not a generalized malformed-particle validator

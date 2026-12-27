@@ -5896,6 +5896,15 @@ def parse_event_write_impl(content):
     # + nonsense canonical `歯医者のを予約した` — `のを` never occurs in valid canonical Japanese
     if parsed and "のを" in parsed[1]:
         return None
+    # progress-negative split corruption: `仕事がはかどらなかった` otherwise becomes the
+    # impossible surface `仕事がをかどらなかった`. exact はかどる support is backlog;
+    # honest-None is safer than the malformed object frame
+    if parsed and re.search(r"をかど(?:らなかった|りませんでした)(?:の)?。?$", parsed[1]):
+        return None
+    # explicit `Xに乗り間違えた` is intentionally not rewritten by canonicalize; if the
+    # object frame still inserts を after に, reject the malformed memory instead
+    if parsed and re.search(r"にを乗り間違え(?:た|ました)(?:の)?。?$", parsed[1]):
+        return None
     # symptom-subsidence transitive hijack guard: `痛み引いた`/`熱引いた`/`腫れ引いた` are
     # intransitive subsidence ("the pain/fever/swelling subsided") but the drop-wo frame frames
     # them as transitive `Xを引いた` — impossible Japanese for symptom nouns (`風邪を引いた`
@@ -16733,8 +16742,8 @@ def canonicalize_hh_event_input(content):
     content = content.replace("かばん置いてきた", "かばんを置いてきた")
     content = content.replace("さいふおとしてきた", "財布を落としてきた")
     content = content.replace("財布おとしてきた", "財布を落としてきた")
-    content = content.replace("でんしゃのりまちがえた", "電車に乗り間違えた")
-    content = content.replace("電車のりまちがえた", "電車に乗り間違えた")
+    content = content.replace("でんしゃのりまちがえた", "電車を乗り間違えた")
+    content = content.replace("電車のりまちがえた", "電車を乗り間違えた")
     content = content.replace("道まよった", "道に迷った")
     content = content.replace("ハンバーガーかった", "ハンバーガーを買った")
     content = content.replace("はんばーがーかった", "ハンバーガーを買った")
@@ -23666,7 +23675,12 @@ def canonicalize_hh_event_input(content):
     content = content.replace("おふろさぼった", "お風呂をさぼった")
     content = content.replace("おふろをさぼった", "お風呂をさぼった")
     content = content.replace("おふろはいらなかった", "お風呂に入らなかった")
-    content = content.replace("おふろにはいらなかった", "お風呂に入らなかった")
+    content = content.replace("お風呂にはいらなかった", "お風呂に入らなかった")
+    content = content.replace("風呂にはいらなかった", "風呂に入らなかった")
+    content = content.replace("お風呂にはいりませんでした", "お風呂に入りませんでした")
+    content = content.replace("風呂にはいりませんでした", "風呂に入りませんでした")
+    content = content.replace("お風呂はいりませんでした", "お風呂に入りませんでした")
+    content = content.replace("風呂はいりませんでした", "風呂に入りませんでした")
     content = content.replace("おふろつけなかった", "お風呂をつけなかった")
     content = content.replace("おふろをつけなかった", "お風呂をつけなかった")
     content = content.replace("おふろだいがたかかった", "お風呂の代が高かった")
@@ -33159,7 +33173,7 @@ def canonicalize_hh_event_input(content):
     content = content.replace("あたまをぶつけた", "頭をぶつけた")
     content = content.replace("かおぶつけた", "顔をぶつけた")
     content = content.replace("かおをぶつけた", "顔をぶつけた")
-    content = content.replace("のりまちがえた", "電車を乗り間違えた")
+    content = re.sub(r"(?<!に)のりまちがえた", "電車を乗り間違えた", content)
     content = content.replace("まんいんつかれた", "満員電車に疲れた")
     content = content.replace("満員つかれた", "満員電車に疲れた")
     content = content.replace("さかなかった", "魚を買った")
@@ -41888,7 +41902,6 @@ def canonicalize_hh_event_input(content):
     content = content.replace("タイムセールやすかった", "タイムセールが安かった")
     content = content.replace("収納ボックスかってきた", "収納ボックスを買ってきた")
     content = content.replace("キッチン用品かってきた", "キッチン用品を買ってきた")
-    content = content.replace("ドラッグストアそろえた", "ドラッグストアを揃えた")
     content = content.replace("サンドラッグかってきた", "サンドラッグで買ってきた")
     content = content.replace("ボディソープかってきた", "ボディソープを買ってきた")
     content = content.replace("セレクトショップかった", "セレクトショップで買った")
@@ -41920,7 +41933,6 @@ def canonicalize_hh_event_input(content):
     content = content.replace("収納ボックスそろえた", "収納ボックスを揃えた")
     content = content.replace("キッチン用品そろえた", "キッチン用品を揃えた")
     content = content.replace("ドラッグストアよった", "ドラッグストアに寄った")
-    content = content.replace("サンドラッグそろえた", "サンドラッグを揃えた")
     content = content.replace("シャンプーかってきた", "シャンプーを買ってきた")
     content = content.replace("ボディソープそろえた", "ボディソープを揃えた")
     content = content.replace("コミックたてよみした", "コミックを立ち読みした")
@@ -41962,7 +41974,6 @@ def canonicalize_hh_event_input(content):
     content = content.replace("見切り品やすかった", "見切り品が安かった")
     content = content.replace("100均かってきた", "100均で買ってきた")
     content = content.replace("ダイソーかってきた", "ダイソーで買ってきた")
-    content = content.replace("キャンドゥそろえた", "キャンドゥを揃えた")
     content = content.replace("収納グッズそろえた", "収納グッズを揃えた")
     content = content.replace("収納ケースそろえた", "収納ケースを揃えた")
     content = content.replace("収納ボックスいった", "収納ボックスに行った")
@@ -42051,8 +42062,6 @@ def canonicalize_hh_event_input(content):
     content = content.replace("肉まんかってきた", "肉まんを買ってきた")
     content = content.replace("見切り品ねらった", "見切り品を狙った")
     content = content.replace("お惣菜やすかった", "お惣菜が安かった")
-    content = content.replace("100均そろえた", "100均を揃えた")
-    content = content.replace("ダイソーそろえた", "ダイソーを揃えた")
     content = content.replace("セリアかってきた", "セリアで買ってきた")
     content = content.replace("キャンドゥかった", "キャンドゥで買った")
     content = content.replace("キャンドゥよった", "キャンドゥに寄った")
@@ -42061,7 +42070,6 @@ def canonicalize_hh_event_input(content):
     content = content.replace("収納ケースいった", "収納ケースに行った")
     content = content.replace("収納ケースよった", "収納ケースに寄った")
     content = content.replace("文房具かってきた", "文房具を買ってきた")
-    content = content.replace("マツキヨそろえた", "マツキヨを揃えた")
     content = content.replace("化粧品かってきた", "化粧品を買ってきた")
     content = content.replace("日用品かってきた", "日用品を買ってきた")
     content = content.replace("シャンプーよった", "シャンプーに寄った")
@@ -42179,7 +42187,6 @@ def canonicalize_hh_event_input(content):
     content = content.replace("100均よった", "100均に寄った")
     content = content.replace("ダイソーかった", "ダイソーで買った")
     content = content.replace("ダイソーよった", "ダイソーに寄った")
-    content = content.replace("セリアそろえた", "セリアを揃えた")
     content = content.replace("百均かってきた", "百均で買ってきた")
     content = content.replace("文房具そろえた", "文房具を揃えた")
     content = content.replace("マツキヨかった", "マツキヨで買った")
@@ -42288,7 +42295,6 @@ def canonicalize_hh_event_input(content):
     content = content.replace("割引ねらった", "割引を狙った")
     content = content.replace("セリアかった", "セリアで買った")
     content = content.replace("セリアよった", "セリアに寄った")
-    content = content.replace("百均そろえた", "百均を揃えた")
     content = content.replace("文房具いった", "文房具に行った")
     content = content.replace("文房具よった", "文房具に寄った")
     content = content.replace("化粧品かった", "化粧品を買った")

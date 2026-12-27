@@ -53279,7 +53279,6 @@ def game1899zzzza():
         ("きのう凍結路はしった", "昨日凍結路を走った"),
         ("きのうスリップ滑った", "昨日スリップで滑った"),
         ("きのう冬タイヤ滑った", "昨日冬タイヤで滑った"),
-        ("きのう除雪車はしった", "昨日除雪車を走った"),
         ("きのう高速道路でた", "昨日高速道路が出た"),
         ("きのう雪道はしった", "昨日雪道を走った"),
         ("きのう凍結路滑った", "昨日凍結路で滑った"),
@@ -55924,9 +55923,9 @@ def game1905zzzzg():
     ("きのうハーフマラソンはじめた","昨日ハーフマラソンを始めた"),
     ("きのうサイクリングはしった","昨日サイクリングを走った"),
     ("きのうサイクリングはじめた","昨日サイクリングを始めた"),
-    ("きのうロードバイクはしった","昨日ロードバイクを走った"),
+    ("きのうロードバイクはしった","昨日ロードバイクで走った"),
     ("きのうロードバイクはじめた","昨日ロードバイクを始めた"),
-    ("きのうクロスバイクはしった","昨日クロスバイクを走った"),
+    ("きのうクロスバイクはしった","昨日クロスバイクで走った"),
     ("きのうクロスバイクはじめた","昨日クロスバイクを始めた"),
     ("きのうハーフマラソンいった","昨日ハーフマラソンに行った"),
     ("きのうウォーキングはしった","昨日ウォーキングを走った"),
@@ -64280,6 +64279,58 @@ def game2019zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 
 game2019zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+
+def game2020zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    cases = [
+        ('きのう自転車はしった', '昨日自転車で走った'),
+        ('きのうロードバイクはしった', '昨日ロードバイクで走った'),
+        ('きのうクロスバイクはしった', '昨日クロスバイクで走った'),
+        ('きのうママチャリはしった', '昨日ママチャリで走った'),
+        ('きのう原付はしった', '昨日原付で走った'),
+        ('きのうスクーターはしった', '昨日スクーターで走った'),
+        ('きのうバイクはしった', '昨日バイクで走った'),
+        ('昨日自転車で走った', '昨日自転車で走った'),
+        ('昨日ロードバイクで走った', '昨日ロードバイクで走った'),
+        ('昨日バイクで走った', '昨日バイクで走った'),
+        ('きのう除雪車はしった', None),
+    ]
+    bad = []
+    for inp, want in cases:
+        canon = srv.canonicalize_hh_event_input(inp)
+        got = srv.parse_event_write(inp)
+        actual = None if got is None else got[1]
+        if actual != want:
+            bad.append((inp, canon, actual, want))
+    print(f"game2020zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz bike instrument running repair: {len(cases) - len(bad)} of {len(cases)} bad: {bad}")
+    assert not bad
+
+
+game2020zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+
+def game2020bzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    cases = [
+        ('きのう自転車はしった', '走り', '昨日自転車で走った'),
+        ('きのうロードバイクはしった', '走り', '昨日ロードバイクで走った'),
+        ('きのうクロスバイクはしった', '走り', '昨日クロスバイクで走った'),
+        ('きのうママチャリはしった', '走り', '昨日ママチャリで走った'),
+        ('きのう原付はしった', '走り', '昨日原付で走った'),
+        ('きのうスクーターはしった', '走り', '昨日スクーターで走った'),
+        ('きのうバイクはしった', '走り', '昨日バイクで走った'),
+        ('昨日自転車で走った', '走り', '昨日自転車で走った'),
+        ('昨日バイクで走った', '走り', '昨日バイクで走った')
+    ]
+    bad = []
+    for inp, want_topic, want_surface in cases:
+        got = srv.parse_event_write(inp)
+        if got != (want_topic, want_surface):
+            bad.append((inp, got, (want_topic, want_surface)))
+    print(f"game2020bzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz bike instrument topic pins: {len(cases) - len(bad)} of {len(cases)} bad: {bad}")
+    assert not bad
+
+
+game2020bzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None

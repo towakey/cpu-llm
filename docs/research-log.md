@@ -24195,3 +24195,32 @@ An initial broader draft also pruned action/event-purpose forms such as `納税�
 - explicit impossible destinations may still parse through the general movement frame. This wave removes unsafe shorthand inferences; it is not a general object/destination ontology
 - `ホワイトアウトふった` is additionally homophone-unsafe because `ふった` can be `振った`; deletion avoids choosing the impossible weather reading
 - `アイゼンついた` is not repaired to `届いた` or `付いた` because both readings are plausible; it remains honest-None
+
+## wave-320 — bike instrument running repair (2026-12-27)
+
+### hypothesis / scope
+
+Bicycle-like vehicles in `Xはしった` are plausible instruments of running/riding (`Xで走った`), not objects of running (`Xを走った`). The existing exact conversions output `自転車を走った`, `ロードバイクを走った`, etc., which assigns the vehicle the wrong role. Runnable events/courses (`マラソン`, `皇居ラン`) are different: `マラソンを走った` and `皇居ランを走った` are natural object readings and must remain. `除雪車` is not safe for either side because the input can mean operating the vehicle, riding it, or a malformed activity statement.
+
+### changes
+
+- rewrite 7 bike/vehicle exact conversions from `Xを走った` to `Xで走った`:
+  `自転車`, `ロードバイク`, `クロスバイク`, `ママチャリ`, `原付`, `スクーター`, `バイク`
+- delete `除雪車はしった → 除雪車を走った`; the shorthand is now honest-None
+- add `game2020zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz` 11 rows
+- add `game2020bzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz` 9 topic+surface rows; all positive bike-instrument controls remain keyed under `走り` with the exact instrument surface
+
+### validation
+
+- direct manual probes: all 7 positive shorthand inputs produce `昨日Xで走った`; `きのう除雪車はしった` is honest-None; `昨日自転車で走った`/`昨日ロードバイクで走った`/`昨日バイクで走った` parse explicitly
+- positive controls retained: `きのうマラソンはしった→昨日マラソンを走った`、`きのう皇居ランはしった→昨日皇居ランを走った`
+- pin-audit: violations 0
+- fixture scan: 55,411 inputs / exactly 2 diffs、both intended (`クロスバイク`, `ロードバイク`)
+- canonicalize fast/reference一致: 55,411 inputsでbad 0
+- full validation: exit 0、false 18はSunday baseline key setと完全一致、game2020 11/11、game2020b 9/9 pass
+- battery839(wave-319)はFULL GREEN
+
+### notes / boundaries
+
+- vehicle instrument repair is not extended to activity nouns. `マラソン`/`皇居ラン` can be the thing run; `サイクリング`/`ランニング`/`ジョギング` are activities rather than paths/courses and are handled separately
+- conversion-parity was checked for all rewrite targets before adoption: the explicit kanji target `昨日Xで走った` parses without relying on the shorthand conversion

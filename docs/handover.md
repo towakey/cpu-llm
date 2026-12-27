@@ -2617,3 +2617,10 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - action/event nominal + `に行った`はpurpose/attendance readingがあり得るので、object-overlapだけでpruneしない。`スキーに行った`/`納税に行った`型は残り得る。pruneするのはplant/equipment/abstract/time/weatherなど目的語化できない nounに限定する。
 - `Xとった→Xを撮った`はcamera/film/printでも`取った` readingがあるためprune。TV番組の`とった→録った`はrecording readingが一意なら残る。
 - particle repairとpruneを混ぜるwaveでは、scan diffがintended rewriteだけかを件数と具体keyで確認する。wave-319では2件のみだった。
+
+
+### wave-320追記(2026-12-27)
+
+- bike-like vehicle + `はしった`は`Xを走った`ではなくinstrument `Xで走った`が一意寄せできる。ただしactivity/event noun (`マラソン`, `皇居ラン`) はrunnable objectなので混ぜない。
+- ambiguous maintenance/utility vehicle (`除雪車`) はinstrument/objectどちらにも一意化できないならconversionを消してhonest-Noneにする。
+- conversion repairはexplicit kanji target (`昨日Xで走った`) がparseできることを先にprobeする。targetがparseしないrepairはconversion-parity違反。

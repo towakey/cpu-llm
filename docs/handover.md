@@ -2339,3 +2339,9 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - `Xゲームした`の`ゲームをした` normalizationはcompoundにも波及し得る。`レトロゲーム/クレーンゲーム/フレンドとゲーム`への波及はtruth improvementだったが、pin migration時にscan外副作用として個別確認すること。
 - `動物 + 餌 + あげた`は`食べすぎた`と違い、recipient frameが強い。`あげる`はrecipientを要求するためbare compoundの`に` repairは比較的安全だが、病院への移送(`連れて行った`)のような省略動詞insertは別扱いで禁止。
 - target parseがinputと同じsurfaceへcanonicalizeする場合（`奥さん/風邪`）は、見た目のorthography差があってもmemory改善はない。scan collisionだけを根拠にconversionを足さない。
+
+### wave-273追記(2026-12-27)
+
+- SNS platform + `投稿した`はbareでもplatform readingが強く、`Xを投稿した`はinverse false object。object insertionではなく`に投稿した`へのframe repairを優先する。
+- 人 noun + `ガッカリした`はsubject readingとtarget readingが両立する。`上司ガッカリした`のような人 nounでは`に`をinsertしない。非人間/イベント nounだけframe repairできる。
+- `りょこうに`のような長音+助詞境界は`うに` conversionを埋め込み発火させる。short food noun conversionのnegative lookahead/lookbehindだけでなく、pin-auditでの実入力確認が必要。

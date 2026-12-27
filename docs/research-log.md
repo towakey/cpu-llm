@@ -22728,3 +22728,35 @@ daily life-event conversion後、exam/treatment objectやscold/injury/laughter a
 - `おくさんと病院`と`風邪で病院`は既存behaviorがtarget parseと同等で、追加conversionのmemory surface改善がないため饱和
 - bare `父/じいじ/ばあば + 病院に行った`はzero-particle casual Japaneseではcompanion可能性もあるが、companionなら通常`と`が必要でsubject readingが強い。committed exact conversion側をreactivateした
 - `ゲームを兄とした`/`ゲームを徹夜でした`はadjunct reorderingによりやや硬いが、kanji target直接入力と同じparser canonical surfaceでありtruthful
+
+## wave-273 — daily action/post/arrival orthography and frame repair (2026-12-27)
+
+### hypothesis / scope
+
+daily action conversion後、SNS platform・arrival subject・travel compound・descend/receive/play objectがhhまたはparticle-dropで残り、自然queryから辿れない。特に`TikTok投稿した`は`TikTokを投稿した`というinverse object frameへ落ち、`りょこうにがっかりした`は`りょこウニガッカリした`へsevere corruptionしていた。committed exact conversionまたはexplicit particleがあるものだけを修復する。
+
+### changes
+
+- SNS posting repair: TikTok/Instagram/Twitter/Xへ投稿した、YouTubeに動画を投稿した。platformをobject扱いするinverse frameを修復
+- travel orthography: 新婚/国内/日帰り/家族/卒業旅行
+- arrival/coming orthography: 返事/事故で警察/救急車/引き落とし/激寒/寒波/サンタクロース/Twitter DM/新人
+- descend/receive/play/decorating: 階段/ベッド、クリーニング、コンビニでAmazon受取、プレステ/ポケモンGO/スイッチ/徹夜、フィギュア/家/カレンダー
+- bitter taste: 薬/チョコが苦かった
+- escape: 犬/猫が逃げた
+- `りょこウニガッカリした`のembedded `うに` corruptionを`旅行にガッカリした`へ修復
+- curated target限定で`きのう→昨日`を補修
+- `game1972zzzzz` 15 rows追加
+
+### validation
+
+- iso probe: 採用52/52 exact、excluded/saturated 10 rows
+- new rows 15/15 exact
+- pin-audit最終: violations 0
+- full validation: bools 2704 / false 18はSunday baseline key setと完全一致、game1213 True、game1972 pass
+
+### notes / boundaries / negative results
+
+- `上司ガッカリした`は「上司ががっかりした」と「上司にがっかりした」のsubject/target ambiguityがあるため不採用
+- UberEats/大盛り/特盛/替え玉、カフェ/bareスタバ仕事、クリスマスケーキは既存behaviorがtarget parseと同等または追加改善がなく饱和
+- `晩飯が苦かった`は入力`ばんごはん`が既に`晩ご飯`でparseしており、registerを下げるだけなので触らない
+- `霜降りた`は`霜降り` nounとのcollisionがあり得るが、過去形`降りた`がある入力に限定し、scan exact targetどおりscript conversionのみでparticle insertionしない

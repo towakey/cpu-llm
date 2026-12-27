@@ -965,6 +965,17 @@ EVENT_WRITE_RE = re.compile(
     + EVENT_COMPANION_AFTER_PATTERN
     + r"(?:(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?P<quantity_no>の)?)?(?P<topic>[^をは？\s、。]{1,15})を(?P<action>[^。？]{1,30}(?:ました|した|ていない|てない|でいない|でない|た|だ))(?:よね|よ|ね|の)?。?$"
 )
+# curated misfortune experiencer frame (`事故にあった`/`事故に遭った`): に marks the
+# misfortune experienced, not a person met. keeping the exact surface is truthful and
+# avoids both the `に会った` conversion corruption and the existence-drop `にがあった` fusion
+EVENT_MISFORTUNE_EXPERIENCE_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+    + EVENT_SUBJECT_PATTERN
+    + EVENT_COMPANION_PATTERN
+    + EVENT_PLACE_PATTERN
+    + EVENT_COMPANION_AFTER_PATTERN
+    + r"(?P<topic>交通事故|人身事故|死亡事故|事故|火事|詐欺|災害|事件|被害|盗難|ぼったくり|トラブル)に(?P<action>あった|ありました|遭った|遭いました)(?:よね|よ|ね|の)?。?$"
+)
 EVENT_SURU_WRITE_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
@@ -1497,7 +1508,7 @@ EVENT_INTRANSITIVE_ACTION_TOPICS = {
     "乗り過ごした": "乗り過ごし", "乗り過ごしました": "乗り過ごし",
     "乗り遅れた": "乗り遅れ", "乗り遅れました": "乗り遅れ",
     "乗り間違えた": "乗り間違え", "乗り間違えました": "乗り間違え",
-    "疲れた": "疲れ", "疲れました": "疲れ",
+    "疲れた": "疲れ", "疲れました": "疲れ", "温もった": "温もり", "温もりました": "温もり",
     "眠った": "眠り", "眠りました": "眠り", "喜んだ": "喜び", "喜びました": "喜び",
     "二度寝した": "二度寝", "二度寝しました": "二度寝",
     "遅れた": "遅れ", "遅れました": "遅れ", "間に合った": "間に合い", "間に合いました": "間に合い",
@@ -5616,7 +5627,11 @@ def parse_event_write_impl(content):
     # write-ack lying class. structurally the が-segment embeds a past verb before noun+を;
     # main-clause subjects (`母がパンを食べた`) have no past verb inside the segment. 私が
     # already drops safely — only third-person inversions corrupt
-    if re.search(r"(?<![私僕俺])が[^をはが、。]{1,10}(?:かった|しかった|た|だ)[^をはが、。]{1,10}を", content.strip()) or re.search(r"[にで][^をはがにで、。]{1,10}(?:かった|しかった|た|だ)[^をはが、。]{1,10}を", content.strip()):
+    # lexical nouns can contain hiragana だ/た (`雪だるま`, `くだもの`) without being a
+    # relative clause. mask only that closed noun set before the inversion test; verbs in a
+    # real relative clause (`作った雪だるま`) still remain visible and reject
+    relative_guard_surface = re.sub(r"ゆきだるま|雪だるま|くだもの", "雪", content.strip())
+    if re.search(r"(?<![私僕俺])が[^をはが、。]{1,10}(?:かった|しかった|た|だ)[^をはが、。]{1,10}を", relative_guard_surface) or re.search(r"[にで][^をはがにで、。]{1,10}(?:かった|しかった|た|だ)[^をはが、。]{1,10}を", relative_guard_surface):
         return None
     # place+quantity+companion ordering steal (`計測館で2時間母とパンを食べた`): the object
     # frame adjunct slots segment companion only before the quantity, so this one ordering
@@ -6694,9 +6709,11 @@ def canonicalize_hh_event_input(content):
     # pinned koto-event idiom) ends in とあった and must not convert — battery394
     # regression (koto_iikoto_ok et al) detected this collision
     # (?<!こ)と exclusion: `いいことあった` — the と is part of こと (thing), not a
-    # particle; こ+とあった must not convert. にあった unaffected (ねこにあった legit)
+    # particle; こ+とあった must not convert. misfortune/experience nouns are excluded
+    # from にあった conversion too: `事故にあった` is "experienced an accident", never
+    # `事故に会った` ("met an accident"). the parse layer owns those exact surfaces
     content = re.sub(r"(?<!こ)とあった", "と会った", content)
-    content = re.sub(r"にあった", "に会った", content)
+    content = re.sub(r"(?<!事故)(?<!じこ)(?<!火事)(?<!詐欺)(?<!災害)(?<!事件)(?<!被害)(?<!盗難)(?<!ぼったくり)(?<!トラブル)にあった", "に会った", content)
     # hh companions (#1635): the meeting frame fails for several hh companions while
     # kanji parses — context-keyed conversion (particle lookahead) gives kanji parity
     # upstream of every frame. はは/ちち excluded (laughter collision あはは/ははは)
@@ -8188,7 +8205,7 @@ def canonicalize_hh_event_input(content):
     content = content.replace("おりて", "降りて")
     content = re.sub(r"(?<!ま)とめた", "止めた", content)
     content = re.sub(r"(?<!ま)とめて", "止めて", content)
-    content = re.sub(r"(?<!積)もった(?!い)", "持った", content)
+    content = re.sub(r"(?<!積)(?<!温)(?<!ぬく)もった(?!い)", "持った", content)
     content = re.sub(r"(?<!積)もって(?!い)", "持って", content)
     content = content.replace("めざまし", "目覚まし")
     # #1779: はいって→入って te-form + chain-end いった lookbehind keying — `たべていった`
@@ -11411,8 +11428,8 @@ def canonicalize_hh_event_input(content):
     content = content.replace("のみいった", "飲みに行った")
     content = content.replace("スナックいった", "スナックに行った")
     content = content.replace("すなっくいった", "スナックに行った")
-    content = content.replace("歌いまくった", "歌を歌いまくった")
-    content = content.replace("うたいまくった", "歌を歌いまくった")
+    content = re.sub(r"(?<!を)歌いまくった", "歌を歌いまくった", content)
+    content = re.sub(r"(?<!を)うたいまくった", "歌を歌いまくった", content)
     content = content.replace("クリスマスパーティーした", "クリスマスパーティーをした")
     content = content.replace("くりすますパーティーした", "クリスマスパーティーをした")
     content = content.replace("くりすますぱーてぃーした", "クリスマスパーティーをした")
@@ -14598,6 +14615,8 @@ def canonicalize_hh_event_input(content):
     content = content.replace("霧がでた", "霧が出た")
     content = content.replace("ひなたでぬく持った", "日向で温もった")
     content = content.replace("ひなたでぬくもった", "日向で温もった")
+    content = content.replace("ぬくもった", "温もった")
+    content = content.replace("ぬくもりました", "温もりました")
     content = content.replace("日向でぬくもった", "日向で温もった")
     content = content.replace("かぜやぐすり飲んだ", "かぜ薬を飲んだ")
     content = content.replace("風がやぐすり飲んだ", "かぜ薬を飲んだ")
@@ -18174,15 +18193,15 @@ def canonicalize_hh_event_input(content):
     content = content.replace("ふゆやすみのしゅくだいでた", "冬休みの宿題が出た")
     content = content.replace("にっきしゅくだいでた", "日記の宿題が出た")
     content = content.replace("日記宿題でた", "日記の宿題が出た")
-    content = content.replace("昨日歯が痛い", "昨日歯が痛いかった")
-    content = content.replace("昨日頭が痛い", "昨日頭が痛いかった")
-    content = content.replace("昨日お腹が痛い", "昨日お腹が痛いかった")
-    content = content.replace("一昨日歯が痛い", "一昨日歯が痛いかった")
-    content = content.replace("一昨日頭が痛い", "一昨日頭が痛いかった")
-    content = content.replace("一昨日お腹が痛い", "一昨日お腹が痛いかった")
-    content = content.replace("先週歯が痛い", "先週歯が痛いかった")
-    content = content.replace("先週頭が痛い", "先週頭が痛いかった")
-    content = content.replace("先週お腹が痛い", "先週お腹が痛いかった")
+    content = content.replace("昨日歯が痛い", "昨日歯が痛かった")
+    content = content.replace("昨日頭が痛い", "昨日頭が痛かった")
+    content = content.replace("昨日お腹が痛い", "昨日お腹が痛かった")
+    content = content.replace("一昨日歯が痛い", "一昨日歯が痛かった")
+    content = content.replace("一昨日頭が痛い", "一昨日頭が痛かった")
+    content = content.replace("一昨日お腹が痛い", "一昨日お腹が痛かった")
+    content = content.replace("先週歯が痛い", "先週歯が痛かった")
+    content = content.replace("先週頭が痛い", "先週頭が痛かった")
+    content = content.replace("先週お腹が痛い", "先週お腹が痛かった")
     content = content.replace("きのうはがいたい", "きのう歯が痛かった")
     content = content.replace("きのうはいたい", "きのう歯が痛かった")
     content = content.replace("きのうあたまいたい", "きのう頭が痛かった")
@@ -21512,8 +21531,9 @@ def canonicalize_hh_event_input(content):
     content = content.replace("ゆきがかたまった", "雪が固まった")
     content = content.replace("ゆきこおった", "雪が凍った")
     content = content.replace("ゆきがこおった", "雪が凍った")
-    content = content.replace("ゆきだるまこわれた", "雪だるまが壊れた")
-    content = content.replace("ゆきだるまがこわれた", "雪だるまが壊れた")
+    content = content.replace("ゆきだるま", "雪だるま")
+    content = content.replace("雪だるまこわれた", "雪だるまが壊れた")
+    content = content.replace("雪だるまがこわれた", "雪だるまが壊れた")
     content = content.replace("ゆきがっせんした", "雪合戦した")
     content = content.replace("ゆきがっせんをした", "雪合戦をした")
     content = content.replace("ゆきあそびした", "雪遊びした")
@@ -26672,8 +26692,8 @@ def canonicalize_hh_event_input(content):
     content = content.replace("ゆきがっこうやすみだった", "雪で学校が休みだった")
     content = content.replace("ゆきでがっこうがやすみだった", "雪で学校が休みだった")
     content = content.replace("ゆきで学校がやすみだった", "雪で学校が休みだった")
-    content = content.replace("ゆきだるまつくった", "雪だるまを作った")
-    content = content.replace("ゆきだるまをつくった", "雪だるまを作った")
+    content = content.replace("雪だるまつくった", "雪だるまを作った")
+    content = content.replace("雪だるまをつくった", "雪だるまを作った")
     content = content.replace("ゆきがっせんした", "雪合戦をした")
     content = content.replace("ゆきがっせんをした", "雪合戦をした")
     content = content.replace("かまくらつくった", "かまくらを作った")
@@ -29554,7 +29574,8 @@ def canonicalize_hh_event_input(content):
     content = content.replace("お小遣いためた", "お小遣いをためた")
     content = content.replace("おこづかいためた", "お小遣いをためた")
     content = content.replace("おこづかいをためた", "お小遣いをためた")
-    content = content.replace("おこづかいつかった", "お小遣いを使った")
+    content = content.replace("お小遣いつかった", "お小遣いを使った")
+    content = content.replace("お小遣いつ買った", "お小遣いを使った")
     content = content.replace("おこづかいをつかった", "お小遣いを使った")
     content = content.replace("おこづかいすくなかった", "お小遣いが少なかった")
     content = content.replace("おこづかいがすくなかった", "お小遣いが少なかった")
@@ -29837,14 +29858,14 @@ def canonicalize_hh_event_input(content):
     content = content.replace("すけーとりんくにいった", "スケートリンクに行った")
     content = content.replace("すけーとりんくこんでた", "スケートリンクが混んでた")
     content = content.replace("すけーとりんくがこんでた", "スケートリンクが混んでた")
-    content = content.replace("ゆきだるまつくった", "雪だるまを作った")
-    content = content.replace("ゆきだるまをつくった", "雪だるまを作った")
-    content = content.replace("ゆきだるまできた", "雪だるまができた")
-    content = content.replace("ゆきだるまができた", "雪だるまができた")
-    content = content.replace("ゆきだるまこわれた", "雪だるまが壊れた")
-    content = content.replace("ゆきだるまがこわれた", "雪だるまが壊れた")
-    content = content.replace("ゆきだるまたおれた", "雪だるまが倒れた")
-    content = content.replace("ゆきだるまがたおれた", "雪だるまが倒れた")
+    content = content.replace("雪だるまつくった", "雪だるまを作った")
+    content = content.replace("雪だるまをつくった", "雪だるまを作った")
+    content = content.replace("雪だるまできた", "雪だるまができた")
+    content = content.replace("雪だるまができた", "雪だるまができた")
+    content = content.replace("雪だるまこわれた", "雪だるまが壊れた")
+    content = content.replace("雪だるまがこわれた", "雪だるまが壊れた")
+    content = content.replace("雪だるまたおれた", "雪だるまが倒れた")
+    content = content.replace("雪だるまがたおれた", "雪だるまが倒れた")
     content = content.replace("かまくらつくった", "かまくらを作った")
     content = content.replace("かまくらをつくった", "かまくらを作った")
     content = content.replace("かまくらできた", "かまくらができた")
@@ -35114,7 +35135,7 @@ def canonicalize_hh_event_input(content):
     content = content.replace("がんたんはつひのでみた", "元旦に初日の出を見た")
     content = content.replace("がんたんはつうりいった", "元旦に初売りに行った")
     content = content.replace("がんたんふくぶくろかった", "元旦に福袋を買った")
-    content = content.replace("がんたんおみくじひいた", "元旦におみくじを引いた")
+    content = content.replace("がんたんおみくじをひいた", "元旦におみくじを引いた")
     content = content.replace("がんたんでかけた", "元旦に出かけた")
     content = content.replace("お正月のんびりした", "お正月にのんびりした")
     content = content.replace("お正月ごろごろした", "お正月にごろごろした")
@@ -49917,6 +49938,11 @@ def _parse_event_write_impl(content):
         if not is_future_write_time(booking.group("time")) and canonical_booking_time != "今日":
             return None
         return booking.group("topic"), canonical_booking_time + (booking.group("clock") or "") + booking.group("topic") + "の予約"
+    misfortune_experience = EVENT_MISFORTUNE_EXPERIENCE_RE.fullmatch(normalized)
+    if misfortune_experience and past_write_time_gate_open(misfortune_experience.group("time") or "", misfortune_experience.groupdict().get("topic") or ""):
+        topic = misfortune_experience.group("topic")
+        event = canonical_time_word(misfortune_experience.group("time") or "") + event_adjunct_from_match(misfortune_experience) + topic + "に" + misfortune_experience.group("action")
+        return topic, event
     # existence statements (`来週検診がある`/`昨日検診があった`): the surface is stored verbatim
     # and indexed by the time word like any other event. ある-forms require future time
     # (timeless/past ある is a habit or ambiguous); あった-forms require past time

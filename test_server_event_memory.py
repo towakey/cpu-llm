@@ -31687,7 +31687,7 @@ assert isinstance(game1854k_wave85_ok, bool)
 # game1854m: wave-86 — transport/finance/housing/romance/yearend detail keys
 game1854m_exact = True
 for _inp, _expect in [
-    ("きのうぼったくられた", "昨日ぼったくりに会った"),
+    ("きのうぼったくられた", "昨日ぼったくりにあった"),
     ("きのういこかつかった", "昨日ICOCAを使った"),
     ("きのうえいようどりんくのんだ", "昨日栄養ドリンクを飲んだ"),
     ("きのうくれかとまった", "昨日クレカが止まった"),
@@ -41844,7 +41844,7 @@ game1854zm_cases = [
     ("きのうお小遣いためた", "昨日お小遣いをためた"),
     ("きのうおこづかいためた", "昨日お小遣いをためた"),
     ("きのうおこづかいをためた", "昨日お小遣いをためた"),
-    ("きのうおこづかいつかった", "昨日お小遣いつを買った"),
+    ("きのうおこづかいつかった", "昨日お小遣いを使った"),
     ("きのうおこづかいをつかった", "昨日お小遣いを使った"),
     ("きのうおこづかいすくなかった", "きのうお小遣いが少なかった"),
     ("きのうおこづかいがすくなかった", "きのうお小遣いが少なかった"),
@@ -46575,8 +46575,8 @@ game1874zzzi_cases = [
     ("きのうしんせいかつはじめた","昨日新生活をはじめた"),
     ("きのう新生活はじめた","昨日新生活をはじめた"),
     ("きのうルームシェアはじめた","昨日ルームシェアをはじめた"),
-    ("きのうじこった","昨日事故に会った"),
-    ("きのう事故った","昨日事故に会った"),
+    ("きのうじこった","昨日事故にあった"),
+    ("きのう事故った","昨日事故にあった"),
     ("きのうひなだんかざった","昨日ひな壇を飾った"),
     ("きのうひな壇かざった","昨日ひな壇を飾った"),
 ]
@@ -63437,7 +63437,7 @@ def game1995zzzzzzzzzzzzzzzzzzzzz():
     bad = []
     for inp, want in cases:
         canon = srv.canonicalize_hh_event_input(inp)
-        got = srv.parse_event_write(canon)
+        got = srv.parse_event_write(inp)
         actual = None if got is None else got[1]
         if actual != want:
             bad.append((inp, canon, actual, want))
@@ -63495,7 +63495,7 @@ def game1996zzzzzzzzzzzzzzzzzzzzzz():
     bad = []
     for inp, want in cases:
         canon = srv.canonicalize_hh_event_input(inp)
-        got = srv.parse_event_write(canon)
+        got = srv.parse_event_write(inp)
         actual = None if got is None else got[1]
         if actual != want:
             bad.append((inp, canon, actual, want))
@@ -63504,6 +63504,149 @@ def game1996zzzzzzzzzzzzzzzzzzzzzz():
 
 
 game1996zzzzzzzzzzzzzzzzzzzzzz()
+
+
+def game1997zzzzzzzzzzzzzzzzzzzzzzz():
+    cases = [
+        ("昨日庭で雪だるまを作った", "昨日雪だるまを庭で作った"),
+        ("昨日公園で雪だるまを作った", "昨日雪だるまを公園で作った"),
+        ("昨日家で雪だるまを作った", "昨日雪だるまを家で作った"),
+        ("昨日庭に雪だるまを作った", "昨日雪だるまを庭に作った"),
+        ("昨日母が雪だるまを作った", "昨日雪だるまを母が作った"),
+        ("昨日母が雪だるまを壊した", "昨日雪だるまを母が壊した"),
+        ("昨日庭でゆきだるまを作った", "昨日雪だるまを庭で作った"),
+        ("昨日母がゆきだるまを作った", "昨日雪だるまを母が作った"),
+        ("昨日庭で大きな雪だるまを作った", "昨日大きな雪だるまを庭で作った"),
+        ("昨日ゆきだるまをつくった", "昨日雪だるまを作った"),
+        ("昨日庭でゆきだるまつくった", "昨日雪だるまを庭で作った"),
+        ("昨日ゆきだるまつくった", "昨日雪だるまを作った"),
+        ("昨日雪だるまを作った", "昨日雪だるまを作った"),
+        ("昨日庭で雪像を作った", "昨日雪像を庭で作った"),
+        ("昨日台所でくだものを切った", "昨日果物を台所で切った"),
+        ("ゆきだるまたおれた", "雪だるまが倒れた"),
+        ("ゆきだるまがたおれた", "雪だるまが倒れた"),
+        ("きのうゆきだるまがこわれた", "昨日雪だるまが壊れた"),
+        ("ゆきだるまができた", "雪だるまができた"),
+        ("昨日母が作ったパンを食べた", None),
+        ("昨日友達に借りた本を読んだ", None),
+        ("昨日父が焼いた魚を食べた", None),
+        ("昨日母が見た映画を見た", None),
+        ("昨日友達に買った本を読んだ", None),
+        ("昨日母が読んだ本を読んだ", None),
+        ("昨日母が切った肉を食べた", None),
+        ("昨日母が作った雪だるまを壊した", None),
+        ("昨日庭で作った雪だるまを壊した", None),
+    ]
+    bad = []
+    for inp, want in cases:
+        canon = srv.canonicalize_hh_event_input(inp)
+        got = srv.parse_event_write(inp)
+        actual = None if got is None else got[1]
+        if actual != want:
+            bad.append((inp, canon, actual, want))
+    print(f"game1997zzzzzzzzzzzzzzzzzzzzzzz relative guard false reject repair: {len(cases) - len(bad)} of {len(cases)} bad: {bad}")
+    assert not bad
+
+
+game1997zzzzzzzzzzzzzzzzzzzzzzz()
+
+
+def game1998zzzzzzzzzzzzzzzzzzzzzzzz():
+    cases = [
+        ("きのうがんたんおみくじひいた", "昨日おみくじを元旦に引いた"),
+        ("きのうがんたんおみくじをひいた", "昨日おみくじを元旦に引いた"),
+        ("がんたんおみくじひいた", "1月1日おみくじを引いた"),
+        ("がんたんおみくじをひいた", "1月1日おみくじを引いた"),
+        ("昨日元旦におみくじを引いた", "昨日おみくじを元旦に引いた"),
+        ("昨日おみくじを引いた", "昨日おみくじを引いた"),
+        ("昨日母が引いたおみくじを見た", None),
+    ]
+    bad = []
+    for inp, want in cases:
+        canon = srv.canonicalize_hh_event_input(inp)
+        got = srv.parse_event_write(inp)
+        actual = None if got is None else got[1]
+        if actual != want:
+            bad.append((inp, canon, actual, want))
+    print(f"game1998zzzzzzzzzzzzzzzzzzzzzzzz new-year omikuji chain repair: {len(cases) - len(bad)} of {len(cases)} bad: {bad}")
+    assert not bad
+
+
+game1998zzzzzzzzzzzzzzzzzzzzzzzz()
+
+
+def game1999zzzzzzzzzzzzzzzzzzzzzzzzz():
+    cases = [
+        ("きのうじこにあった", "昨日事故にあった"),
+        ("きのうじこった", "昨日事故にあった"),
+        ("きのう事故った", "昨日事故にあった"),
+        ("きのう事故にあった", "昨日事故にあった"),
+        ("きのう交通事故にあった", "昨日交通事故にあった"),
+        ("きのう事故に遭った", "昨日事故に遭った"),
+        ("きのう母が事故にあった", "昨日母が事故にあった"),
+        ("きのう東京で火事にあった", "昨日東京で火事にあった"),
+        ("きのうぼったくりにあった", "昨日ぼったくりにあった"),
+        ("きのうぼったくられた", "昨日ぼったくりにあった"),
+        ("きのう詐欺にあった", "昨日詐欺にあった"),
+        ("きのう友達にあった", "昨日友達に会った"),
+        ("きのうともだちにあった", "昨日友達に会った"),
+        ("きのうおこづかいつかった", "昨日お小遣いを使った"),
+        ("きのうお小遣いつかった", "昨日お小遣いを使った"),
+        ("お小遣いつかった", "お小遣いを使った"),
+        ("きのうぬくもった", "昨日温もった"),
+        ("きのう温もった", "昨日温もった"),
+        ("きのうひなたでぬくもった", "昨日日向で温もった"),
+        ("きのうぬくもりました", "昨日温もりました"),
+        ("きのう歌いまくった", "昨日歌を歌いまくった"),
+        ("きのううたいまくった", "昨日歌を歌いまくった"),
+        ("昨日歌を歌いまくった", "昨日歌を歌いまくった"),
+        ("きのうかばんもった", "昨日鞄を持った"),
+        ("きのうゆきがつもった", "昨日雪が積もった"),
+        ("明日事故にあう", None),
+        ("きのう事故にあいたかった", None),
+    ]
+    bad = []
+    for inp, want in cases:
+        canon = srv.canonicalize_hh_event_input(inp)
+        got = srv.parse_event_write(inp)
+        actual = None if got is None else got[1]
+        if actual != want:
+            bad.append((inp, canon, actual, want))
+    print(f"game1999zzzzzzzzzzzzzzzzzzzzzzzzz direct severe corruption repair: {len(cases) - len(bad)} of {len(cases)} bad: {bad}")
+    assert not bad
+
+
+game1999zzzzzzzzzzzzzzzzzzzzzzzzz()
+
+
+def game2000zzzzzzzzzzzzzzzzzzzzzzzzzz():
+    cases = [
+        ("昨日歯が痛い", "昨日歯が痛かった"),
+        ("昨日頭が痛い", "昨日頭が痛かった"),
+        ("昨日お腹が痛い", "昨日お腹が痛かった"),
+        ("一昨日歯が痛い", "2日前歯が痛かった"),
+        ("一昨日頭が痛い", "2日前頭が痛かった"),
+        ("一昨日お腹が痛い", "2日前お腹が痛かった"),
+        ("先週歯が痛い", "先週歯が痛かった"),
+        ("先週頭が痛い", "先週頭が痛かった"),
+        ("先週お腹が痛い", "先週お腹が痛かった"),
+        ("昨日歯が痛かった", "昨日歯が痛かった"),
+        ("きのうはがいたい", "昨日歯が痛かった"),
+        ("きのうあたまいたい", "昨日頭が痛かった"),
+        ("明日歯が痛い", None),
+    ]
+    bad = []
+    for inp, want in cases:
+        canon = srv.canonicalize_hh_event_input(inp)
+        got = srv.parse_event_write(inp)
+        actual = None if got is None else got[1]
+        if actual != want:
+            bad.append((inp, canon, actual, want))
+    print(f"game2000zzzzzzzzzzzzzzzzzzzzzzzzzz pain present-past typo repair: {len(cases) - len(bad)} of {len(cases)} bad: {bad}")
+    assert not bad
+
+
+game2000zzzzzzzzzzzzzzzzzzzzzzzzzz()
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None

@@ -23479,3 +23479,115 @@ Upper-body clothing and accessories do not take the verb `履いた` in ordinary
 - `カーテンはった`には`カーテンを張った`（掛けた/設置した）のreadingがあり得るが、`貼った`ではない。safe targetが一意でないためcoverageを足さずhonest-Noneへ寄せた
 - `湿布/絆創膏/メモ/フローリング/カイロ`はpaste-attach readingが支配的なので維持
 - これはvalidator一般化ではなく、unsafe conversionのconservative pruningである
+
+
+## wave-298 — lexical-noun relative-guard masking and snowman repair (2026-12-27)
+
+### hypothesis / scope
+
+The relative-clause inversion guard treated hiragana `だ/た` inside lexical nouns as verb endings. `雪だるま` and `くだもの` therefore falsely rejected ordinary object events (`昨日庭で雪だるまを作った`) even though no relative clause exists. The safe fix is not to weaken the guard globally: mask only that closed lexical-noun set before applying the original guard, so true relative clauses (`母が作った雪だるま`) still reject.
+
+### changes
+
+- apply the existing relative-clause inversion guard to a surface where only `ゆきだるま/雪だるま/くだもの` are masked; verbs in real relative clauses remain visible
+- add global orthography conversion `ゆきだるま→雪だるま`
+- rewrite downstream snowman conversion keys in place from raw hh intermediates to post-conversion `雪だるま...` intermediates (`ゆきだるまたおれた` etc. now reach `雪だるまが倒れた`)
+- `game1997zzzzzzzzzzzzzzzzzzzzzzz` 28 rows追加。place/subject/modifier/hh snowman forms、`くだもの` control、snowman downstream controls、true relative-clause None controlsをpin
+- game1995-1997の新規rowsはproduction path `parse_event_write(inp)` を直接probeする形へ修正し、double-canonicalizeによるmaskingを防ぐ
+
+### validation
+
+- game1997 direct/manual: 28/28 exact
+- pin-audit: violations 0（30,435 tuple pairs / 1,418 direct pins / 93 canon pins）
+- fixture scan: 55,803 inputs / 11 diffs。diffは全てsnowman/fruit coverage開通
+- canonicalize fast/reference一致: 55,803 inputsでbad 0
+
+### notes / boundaries / negative results
+
+- `母が作った雪だるまを壊した`/`庭で作った雪だるまを壊した`等のtrue relative clauseは引き続きhonest-None
+- lexical nounのmaskはclosed setのみ。relative-clause guard自体の一般 weakeningはしない
+- `雪像` controlは従来どおりparseし、snowman専用の過剰な特例にはしない
+
+
+## wave-299 — New-Year omikuji chain-order repair (2026-12-27)
+
+### hypothesis / scope
+
+`がんたんおみくじひいた` had a late exact conversion key, but generic object-insertion ran first and rewrote the input to `がんたんおみくじをひいた`. The late bare key was therefore dead in production, while double-canonicalizing test harnesses falsely made it look alive. Chain-order overrides must key the post-conversion intermediate string.
+
+### changes
+
+- rewrite the late exact conversion key in place from `がんたんおみくじひいた` to `がんたんおみくじをひいた`
+- keep the early explicit-input key unchanged; the late key now catches bare-input-derived post-insertion intermediates
+- `game1998zzzzzzzzzzzzzzzzzzzzzzzz` 7 rows追加。bare/date/explicit formsとrelative-clause negative controlをpin
+
+### validation
+
+- game1998 direct/manual: 7/7 exact
+- production direct probes: `きのうがんたんおみくじひいた→昨日おみくじを元旦に引いた`、bare inputは`1月1日おみくじを引いた`
+- pin-audit: violations 0（30,441 tuple pairs / 1,418 direct pins / 93 canon pins）
+- fixture scan: 55,808 inputs / 0 diffs。これは改善が無い意味ではなく、fixturescanがdouble-canonicalizeするためproduction failureをmaskしたnegative methodology result
+- canonicalize fast/reference一致: 55,808 inputsでbad 0
+
+### notes / boundaries / negative results
+
+- 本waveの主要な発見はimplementationそのものよりaudit blind spot: `parse_event_write(canonicalize(x))`はproduction pathと異なり、chain-order failureを隠す
+- `昨日母が引いたおみくじを見た`等のtrue relative clauseは引き続きhonest-None
+
+
+## wave-300 — direct severe corruption repair batch (2026-12-27)
+
+### hypothesis / scope
+
+A direct production-path scan exposed several severe corruptions hidden or amplified by chain ordering: misfortune `にあった` became meeting `に会った`, `お小遣いつかった` crossed the kanji boundary into `いつ買った`, `温もった` became `温持った`, and cognate-object `歌いまくった` duplicated `歌を`. These are not coverage additions; they are truthful frame repairs.
+
+### changes
+
+- exclude curated misfortune/experience nouns (`事故/火事/詐欺/災害/事件/被害/盗難/ぼったくり/トラブル`) from generic `にあった→に会った`
+- add a curated misfortune experiencer frame preserving `事故にあった/事故に遭った` surfaces rather than converting them to meeting or existence-drop forms
+- repair `お小遣いつかった` and the post-collision intermediate `お小遣いつ買った` to `お小遣いを使った`
+- exclude `温もった/ぬくもった` from generic `もった→持った`, normalize hh to `温もった`, and add adjectival nominalization support for `温もった/温もりました`
+- prevent cognate-object duplication with `(?<!を)歌いまくった/うたいまくった→歌を歌いまくった`
+- `game1999zzzzzzzzzzzzzzzzzzzzzzzzz` 27 rows追加。misfortune variants、place/subject forms、warm verb、allowance、song duplication controlsをpin
+- four stale corrupt fixture expectations were improvement-migrated (`ぼったくられた`、お小遣い、`じこった/事故った`)
+
+### validation
+
+- game1999 direct/manual: 27/27 exact
+- pin-audit: violations 0（30,466 tuple pairs / 1,418 direct pins / 93 canon pins）
+- fixture scan: 55,834 inputs / 31 diffs。diffは全てintended direct corruption repairまたはimprovement migration
+- canonicalize fast/reference一致: 55,834 inputsでbad 0
+- canonicalize performance spot check: w299/w300/w301いずれも約0.16ms/input（fast path）
+
+### notes / boundaries / negative results
+
+- `友達にあった→友達に会った`等のordinary meeting conversionは維持
+- `事故にあった`は「事故に遭遇した」のであって「事故という人物に会った」ではない。`遭った`も同じexperiencer frameとして扱う
+- `風邪がうつった`のようなdirection ambiguityは今回開けない
+
+
+## wave-301 — pain present-past typo/non-idempotence repair (2026-12-27)
+
+### hypothesis / scope
+
+Nine exact conversions for past-time body pain targeted malformed `痛いかった` rather than `痛かった`. Because source strings remain embedded in the malformed target, double canonicalization could even produce `痛いかったかった`. This is a typo-level corruption in committed conversion targets, not a semantic expansion.
+
+### changes
+
+- correct nine conversion targets from `痛いかった` to `痛かった` for `昨日/一昨日/先週 × 歯/頭/お腹`
+- `game2000zzzzzzzzzzzzzzzzzzzzzzzzzz` 13 rows追加。kanji/hh/date forms、correct explicit control、future rejectionをpin
+
+### validation
+
+- game2000 direct/manual: 13/13 exact
+- pin-audit: violations 0（30,478 tuple pairs / 1,418 direct pins / 93 canon pins）
+- fixture scan: 55,850 inputs / 9 diffs。diffは全て`痛いかった`系のintended repair
+- canonicalize fast/reference一致: 55,850 inputsでbad 0
+- combined production direct scan (wave-297 baseline → wave-301 candidate): 55,850 inputs / 51 diffs。diffは全てsnowman/fruit、omikuji、misfortune、warm verb、allowance、song duplication、pain typoのintended repair
+- combined full validation: bools false 18はSunday baseline key setと完全一致、game1997-2000 pass、game1995/1996もdirect production probe化後にpass、assertion failureなし、exit 0
+- battery824 (wave-297): false 18はSunday baseline key setと完全一致、correction/count/weekmonth/scaling badbool 0、82/82、27/27、49/49、reliability True
+
+### notes / boundaries / negative results
+
+- `明日歯が痛い`は引き続きhonest-None。past-time repairのみでfuture/desire/negativeは開けない
+- `一昨日`のcanonical timeは既存設計どおり`2日前`へ寄る

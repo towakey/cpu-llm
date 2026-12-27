@@ -2488,3 +2488,24 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 
 - exact conversionの削除は失敗ではなく、false homophone resolutionを残すより安全な修復である。positive fixtureがNoneを表現できない場合はstale positive rowを消し、honest-Noneをgame rowでpinする。
 - `はった`は`貼った/張った/走った/入った`等のcollisionがあり、単語辞書なしでsense-selectionしない。paste-attach lexicon以外はconservativeに落とす。
+
+
+### wave-298追記(2026-12-27)
+
+- relative-clause inversion guardを緩めるときはguard自体を弱めず、false triggerとなるclosed lexical nounだけmaskする。`雪だるま/くだもの`の`だ/た`は語彙内部であり、動詞ではない。`母が作った雪だるま`は動詞が残るのでmask後もrejectされなければならない。
+- script normalization (`ゆきだるま→雪だるま`) を入れるとraw hh keyはdeadになる。downstream keyはpost-conversion intermediateへin-place rewriteし、append overrideで逃げない。
+
+### wave-299追記(2026-12-27)
+
+- canonicalizeはappend-only/position-dependentなので、early exact keyとlate exact keyは役割が違う。generic insertion前のkeyはalready-explicit input用、insertion後のkeyはbare-derived intermediate用。late keyをraw inputのまま残すとdeadになる。
+- `parse_event_write(canonicalize(x))`のgame/fixturescanはproduction pathではない。新規rowsは`parse_event_write(inp)`を直接probeし、少なくとも代表例はcanonicalize intermediateも記録する。
+
+### wave-300追記(2026-12-27)
+
+- `にあった`のmeeting conversionはmisfortune nounsを除外する。`事故にあった`はexperiencer frameで、`事故に会った`はfalse personification。逆に`友達にあった`はmeeting conversionを維持する。
+- wh conversionが漢字境界を跨ぐことがある。`お小遣いつかった`は`いつかった`を含むため`お小遣いつ買った`へcorruptする。uncorrupted keyだけでなくpost-corruption intermediateもrepair対象にする。
+- generic suffix conversionはlexical verb endingを見ること。`温もった`は`持った`ではない。negative lookbehindでlexical exceptionを足し、exact positive controls (`鞄を持った`, snow `積もった`) をpinする。
+
+### wave-301追記(2026-12-27)
+
+- conversion targetそのもののmalformed Japanese (`痛いかった`) は定期的にscanする。sourceがtargetのsubstringだとdouble-canonicalizeで`痛いかったかった`まで進み、fixturescanのold canon側にだけ重症が見える。

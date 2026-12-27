@@ -24318,3 +24318,37 @@ These are secondary-index truthfulness bugs: the surface asserts a destination/i
 - delete propagation and negative polarity propagation were probed for companion/location adjuncts and already behaved correctly: deletes remove both primary and adjunct keys; negative corrections replace the positive memory with the truthful negative surface rather than leaving the positive key behind
 - this wave does not implement the full generated property matrix requested in issue #16. It adds a representative regression matrix and fixes the first concrete violations found
 - `game2023` runs its own local HTTP server because the main test harness shuts down the original server mid-file; games after that point cannot use the global `post` helper
+
+## wave-324 — adjunct quantity key normalization + lexical quantity boundary (2026-12-27)
+
+### hypothesis / scope
+
+wave-323 fixed fused source/instrument keys, but a second index corruption remained: adjunct captures can carry the event's leading quantity/manner when adjunct order is companion-first (`母と3回電車で駅に行った`). Before this wave the secondary index contained non-word fused keys such as `3回電車`, `2時間電車`, `ゆっくり計測館`, `3回父`, and `3回駅`. Those keys are unreachable vocabulary and violate truthful indexing even when the primary topic is correct.
+
+While testing the boundary, a second severe corruption was found in quantity tokenization: lexical compounds beginning with `一番` were split into quantity `一番` + noun fragment when used with `で`, producing nonsense surfaces such as `昨日一番搾りで乾杯した → 昨日搾りで一番乾杯した`.
+
+### changes
+
+- add `strip_event_adjunct_quantity_prefix` and apply it to recipient/location/destination/goal-source secondary-key extraction. `3回電車` indexes as `電車`, `ゆっくり計測館` as `計測館`, and `3回父` as `父`
+- guard numeric lexical compounds at common compound heads: `100円ショップ`, `3回戦`, `3回目`, `2時間スペシャル` remain whole nouns instead of losing their numeric prefix
+- broaden the existing `一番` quantity lookahead so `一番くじ/一番搾り/一番乗り/一番風呂/一番線` are lexical nouns regardless of the following particle, not only before `を` or selected `に` uses
+- add `game2024zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz` 16 rows covering count/duration/degree/manner prefixes, source+instrument composites, recipient/location/goal/destination keys, lexical compounds, and positive controls
+
+### validation
+
+- direct probes before fix: fused keys `3回電車`, `2時間電車`, `少し電車`, `ゆっくり電車`, `3回家`, `3回駅`, `3回父`, `3回計測館`, `ゆっくり計測館`; after fix the corresponding keys are `電車`, `家`, `駅`, `父`, `計測館` as appropriate
+- direct lexical probes after fix: `昨日一番搾りで乾杯した` stays verbatim and indexes `一番搾り`; `昨日一番線で電車を待った` canonicalizes to `昨日電車を一番線で待った` and indexes `一番線`; `一番風呂/一番乗り` likewise stay whole
+- `昨日一番くじで当たった` remains honest-None because the intransitive `で`-frame is unsupported; this is a coverage gap, not a license to invent a frame
+- quantity control `昨日一番くじを一番引いた` and `昨日一番搾りを一番飲んだ` still preserve the genuine quantity use of the second `一番`
+- `game2024` isolated harness: 16/16 pass
+- pin-audit: violations 0
+- fixture scan: 55,343 inputs / 0 diffs
+- canonicalize fast/reference一致: 55,343 inputsでbad 0
+- full validation: exit 0、false 18はSunday baseline key setと完全一致、game2023 9/9、game2024 16/16 pass
+- battery842(wave-323)はFULL GREEN
+
+### notes / boundaries / negative results
+
+- the helper strips at most two quantity/manner prefixes and only when a non-empty noun remains; pure quantity captures are not converted into empty keys
+- numeric-leading lexical nouns are an open-world ambiguity. The current guard covers common compound heads (`戦/目/ショップ/スペシャル`) but is not a general tokenizer; unknown numeric compounds can still be misclassified if the frame parses them
+- the genuine quantity use `一番映画を見た` is preserved as quantity `一番`; only the closed lexical compounds are masked

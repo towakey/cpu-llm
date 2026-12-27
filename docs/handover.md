@@ -2645,3 +2645,11 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - `XからYで…`では`Xから`をsource key、`Y`をinstrument/place keyに分ける。`XからY`をone nounとして扱わない。
 - movement correctionのrekey先はfinal `に/へ`直前のdestination nounだけ。source/goal segment (`Xから`/`Xまで`)を含むcomposite adjunct全体をkeyにしない。
 - test harnessは途中でglobal serverをshutdownする。後半にHTTP round-tripが必要なgameを足すときはlocal serverを立てる。
+
+
+### wave-324追記(2026-12-27)
+
+- quantity/mannerはeventの属性で、adjunct nounの一部ではない。secondary key抽出では`3回電車`→`電車`、`ゆっくり計測館`→`計測館`のようにprefixを落とす。ただし空keyは作らない。
+- numeric-leading nounはtokenizerなしでは一意化できない。`100円ショップ`/`3回戦`/`3回目`のようなlexical compoundはclosed head guardで保持し、未知の同型語は残リスクとして扱う。
+- `一番`は常にquantityではない。`一番くじ/一番搾り/一番乗り/一番風呂/一番線`は後続particleに関係なくlexical nounとしてmaskする。二つ目の`一番`(`一番くじを一番引いた`)はquantityとして残ることを確認する。
+- adjunct surfaceが正しく見えても、fused keyはquery fallbackで隠れる。index検査ではprimary topicだけでなくrecipient/location/instrument/goalの二次keyとforbidden fused keyをassertする。

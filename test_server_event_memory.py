@@ -64453,6 +64453,45 @@ def game2023zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 game2023zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
+
+def game2024zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    cases = [
+        ('count-instrument', '昨日母と3回電車で駅に行った', '駅', '昨日母と3回電車で駅に行った', ('母', '電車'), ('3回電車',)),
+        ('duration-instrument', '昨日母と2時間電車で駅に行った', '駅', '昨日母と2時間電車で駅に行った', ('母', '電車'), ('2時間電車',)),
+        ('degree-instrument', '昨日母と少し電車で駅に行った', '駅', '昨日母と少し電車で駅に行った', ('母', '電車'), ('少し電車',)),
+        ('manner-instrument', '昨日母とゆっくり電車で駅に行った', '駅', '昨日母とゆっくり電車で駅に行った', ('母', '電車'), ('ゆっくり電車',)),
+        ('count-source-instrument', '昨日母と3回家から電車で駅に行った', '駅', '昨日母と3回家から電車で駅に行った', ('母', '電車', '家'), ('3回家', '3回電車', '家から電車')),
+        ('count-goal', '昨日母と3回駅まで歩いた', '歩き', '昨日母と3回駅まで歩いた', ('母', '駅'), ('3回駅',)),
+        ('count-recipient', '昨日母と3回父に手紙を送った', '手紙', '昨日手紙を母と3回父に送った', ('母', '父'), ('3回父',)),
+        ('count-location', '昨日母と3回計測館で映画を見た', '映画', '昨日映画を母と3回計測館で見た', ('母', '計測館'), ('3回計測館',)),
+        ('manner-object-destination', '昨日映画を母とゆっくり計測館に行った', '映画', '昨日映画を母とゆっくり計測館に行った', ('母', '計測館'), ('ゆっくり計測館',)),
+        ('plain-control', '昨日母と電車で駅に行った', '駅', '昨日母と電車で駅に行った', ('母', '電車'), ()),
+        ('location-control', '昨日計測館で映画を見た', '映画', '昨日映画を計測館で見た', ('計測館',), ()),
+        ('ichiban-shibori', '昨日一番搾りで乾杯した', '乾杯', '昨日一番搾りで乾杯した', ('一番搾り',), ('搾り',)),
+        ('ichiban-line', '昨日一番線で電車を待った', '電車', '昨日電車を一番線で待った', ('一番線',), ('線',)),
+        ('ichiban-bath', '昨日一番風呂で疲れを洗い流した', '疲れ', '昨日疲れを一番風呂で洗い流した', ('一番風呂',), ('風呂',)),
+        ('ichiban-arrival', '昨日一番乗りで到着した', '到着', '昨日一番乗りで到着した', ('一番乗り',), ('乗り',)),
+        ('ichiban-quantity-control', '昨日一番映画を見た', '映画', '昨日映画を一番見た', (), ()),
+    ]
+    bad = []
+    for label, inp, want_topic, want_surface, expected_extra, forbidden in cases:
+        got = srv.parse_event_write(inp)
+        compounds = srv.event_compound_topics(want_surface)
+        missing = [key for key in expected_extra if key not in compounds]
+        fused = [key for key in forbidden if key in compounds]
+        if got != (want_topic, want_surface) or missing or fused:
+            bad.append((label, inp, got, (want_topic, want_surface), compounds, missing, fused))
+    if srv.parse_event_write('昨日一番くじで当たった') is not None:
+        bad.append(('ichiban-kuji-honest-none', srv.parse_event_write('昨日一番くじで当たった')))
+    lexical_bad = [x for x in ("一番くじ", "一番搾り", "一番乗り", "一番風呂", "一番線", "100円ショップ", "3回戦", "3回目", "2時間スペシャル") if srv.strip_event_adjunct_quantity_prefix(x) != x]
+    if lexical_bad:
+        bad.append(('lexical-compound-guard', lexical_bad))
+    print(f"game2024zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz adjunct quantity key normalization: {len(cases) - len(bad)} of {len(cases)} bad: {bad}")
+    assert not bad
+
+
+game2024zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

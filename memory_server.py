@@ -821,7 +821,7 @@ EVENT_TIME_PATTERN = "(?:(?:お)?正月の間に|(?:お)?正月の[1-3]日に|(?
 EVENT_COUNT_NUMBER_CORE = r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)"
 EVENT_NUMERIC_QUANTITY_CORE = r"(?:" + EVENT_COUNT_NUMBER_CORE + r"回|(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:人前|時間半|時間|分間|分半|杯|分|週間|日間|ヶ月間|か月間|キロメートル|センチメートル|ミリメートル|メートル|キログラム|グラム|ミリリットル|リットル|パック|セット|ラウンド|周回|ゲーム|個|匹|本|冊|枚|丁|袋|曲|羽|頭|台|軒|隻|足|歩|錠|粒|玉|切れ|話|ページ|章|巻|行|つ|種類|缶|瓶|箱|キロ|センチ|km|cm|mm|kg|g|ml|cc|L|m)|(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m))"
 EVENT_ATTRIBUTIVE_MEASURE_CORE = r"(?:[0-9]+(?:万|千)?|[一二三四五六七八九十百千万]+)(?:ページ|グラム|キログラム|リットル|ミリリットル|センチメートル|メートル|キロメートル|キロ|km|cm|mm|kg|g|ml|cc|カロリー|kcal|円)"
-EVENT_QUANTITY_CORE = r"(?!万歩計)(?:一番(?!(?:くじ|搾り|乗り|風呂)を|(?:線|風呂)に)|いちばん(?!(?:くじ|搾り|乗り|風呂)を|(?:線|風呂)に)|たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|はやく|速く|遅くまで|遅く|おそく|ゆっくり|ぐっすり|そっと|こっそり|急いで|きっちり|お腹いっぱい|腹いっぱい|のんびり|ばたばた|じっくり|ぐったり|ざっと|さくっと|ちらっと|軽く|激しく|強く|弱く|長く|短く|深く|浅く|高く|優しく|厳しく|楽しく|嬉しく|悲しく|寂しく|苦しく|悔しく|怖く|忙しく|寒く|暑く|暖かく|温かく|涼しく|一瞬|きっぱり|きちんと|" + EVENT_NUMERIC_QUANTITY_CORE + r")"
+EVENT_QUANTITY_CORE = r"(?!万歩計)(?:一番(?!くじ|搾り|乗り|風呂|線)|いちばん(?!くじ|搾り|乗り|風呂|線)|たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|はやく|速く|遅くまで|遅く|おそく|ゆっくり|ぐっすり|そっと|こっそり|急いで|きっちり|お腹いっぱい|腹いっぱい|のんびり|ばたばた|じっくり|ぐったり|ざっと|さくっと|ちらっと|軽く|激しく|強く|弱く|長く|短く|深く|浅く|高く|優しく|厳しく|楽しく|嬉しく|悲しく|寂しく|苦しく|悔しく|怖く|忙しく|寒く|暑く|暖かく|温かく|涼しく|一瞬|きっぱり|きちんと|" + EVENT_NUMERIC_QUANTITY_CORE + r")"
 
 
 EVENT_COMPANION_WORDS = (
@@ -57689,6 +57689,24 @@ def event_compound_topics(event):
     return topics
 
 
+def strip_event_adjunct_quantity_prefix(text):
+    # adjunct captures can carry the event's leading quantity/manner when a companion keeps
+    # the original order (`母と3回電車で…` → `3回電車`). the quantity belongs to the event,
+    # not to the adjunct noun; strip only when a non-empty noun remains
+    if text.startswith(("一番くじ", "一番搾り", "一番乗り", "一番風呂", "一番線", "いちばんくじ", "いちばん搾り", "いちばん乗り", "いちばん風呂", "いちばん線")):
+        return text
+    for _ in range(2):
+        quantity, adjunct, bare = split_event_action_quantity(text)
+        if not quantity or adjunct or not bare:
+            break
+        # numeric lexical compounds (`100円ショップ`, `3回戦`, `3回目`) are nouns, not
+        # event quantities + nouns. keep the capture whole for these common compound heads
+        if bare in ("戦", "目", "ショップ", "スペシャル"):
+            break
+        text = bare
+    return text
+
+
 def event_purpose_location_topics(event):
     event = re.sub(r"^(" + EVENT_TIME_PATTERN + r")?(?:毎日|毎朝|毎晩|毎週|毎月)", lambda m: m.group(1) or "", event)
     # purpose-form movement (`映画を見に計測館に行った`) is indexed under the object (`映画`),
@@ -57722,6 +57740,7 @@ def event_purpose_location_topics(event):
     # verb boundary from the noun
     for recipient in re.findall(r"([^をはがにへでと、。]{1,15})に(?=送|あげ|渡|伝え|届け|貸|売っ|教え|見せ)", event):
         recipient = re.sub(r"^(?:" + EVENT_TIME_PATTERN + r")", "", recipient)
+        recipient = strip_event_adjunct_quantity_prefix(recipient)
         if "て" in recipient or "で" in recipient:
             continue
         if recipient and recipient not in topics:
@@ -57747,6 +57766,7 @@ def event_purpose_location_topics(event):
         # the まで goal particle fused (`計測館まで` -> `計測館ま`) — place nouns ending in ま
         # (埼玉) are the rare casualty, the particle is systematic corruption
         loc = re.sub(r"^(?:" + EVENT_TIME_PATTERN + r")", "", loc)
+        loc = strip_event_adjunct_quantity_prefix(loc)
         # source/goal + instrument composites (`家から電車で駅に行った`) otherwise fuse the
         # source into the instrument key (`家から電車`) — a non-word bucket no query can use.
         # the source is indexed separately by the goal/source branch below; the で key is the
@@ -57777,6 +57797,7 @@ def event_purpose_location_topics(event):
         # the going, not the place name) and reject captures spanning a chain boundary
         # (`映画を見て計測館に行った` — 見て is the first clause's verb, not part of the noun)
         dest = re.sub(r"^(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:回|時間半|時間|分間|分半|分|メートル|キロメートル|キロ|センチ|cm|mm|m)", "", dest)
+        dest = strip_event_adjunct_quantity_prefix(dest)
         # purpose stems (`砕氷船を見に行かなかった` — the に is the purpose marker, not a
         # destination particle): the purpose branch owns those surfaces; a stem capture here
         # is the verb fragment `見`, never a place
@@ -57792,6 +57813,7 @@ def event_purpose_location_topics(event):
     # because chained surfaces return above
     for goal in re.findall(r"([^をはがにへでと、。]{1,15}?)(?:まで|から)", event):
         goal = re.sub(r"^(?:" + EVENT_TIME_PATTERN + r")", "", goal)
+        goal = strip_event_adjunct_quantity_prefix(goal)
         if goal.endswith(("後", "あと", "これ", "それ", "あれ")) or re.fullmatch(r"(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃)?", goal):
             continue
         if goal and goal not in topics:

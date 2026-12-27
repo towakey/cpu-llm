@@ -2631,3 +2631,9 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - object-overlap destination scanでは、compound削除後に必ずshort suffix keyをprobeする。`クリスマスツリーいった`を消しても`ツリーいった`が残ると復活する。一方で`スカイツリーいった`のようなlonger exact conversionが先にfireするpositive controlも確認する。
 - gift/errand nounでも`お年賀/年越し`のようなaction-purpose readingが成立するものは残す。`手土産/お歳暮/お土産`は単なる物なのでpurpose化しない。
 - `を見に行った`へのrepairはobject/purposeが一意でない限り足さない。pruneしてhonest-Noneにする方がfalse destinationより安全。
+
+
+### wave-322追記(2026-12-27)
+
+- activity nominal + `はしった`を`Xを走った`へ寄せない。`マラソン/皇居ラン`のようなrunnable event/courseと、`ランニング/ジョギング/サイクリング`のようなactivity自体を分ける。
+- より自然な`Xをした`/`Xに行った`へrepairできるかは別問題。shorthandから一意でないなら conversionを消してhonest-Noneにする。

@@ -55910,18 +55910,13 @@ def game1905zzzzg():
     ("きのう山頂いった","昨日山頂に行った"),
     ("きのう山頂かった","昨日山頂を買った"),
     ("きのうハーフマラソンはじめた","昨日ハーフマラソンを始めた"),
-    ("きのうサイクリングはしった","昨日サイクリングを走った"),
     ("きのうサイクリングはじめた","昨日サイクリングを始めた"),
     ("きのうロードバイクはしった","昨日ロードバイクで走った"),
     ("きのうロードバイクはじめた","昨日ロードバイクを始めた"),
     ("きのうクロスバイクはしった","昨日クロスバイクで走った"),
     ("きのうクロスバイクはじめた","昨日クロスバイクを始めた"),
     ("きのうハーフマラソンいった","昨日ハーフマラソンに行った"),
-    ("きのうウォーキングはしった","昨日ウォーキングを走った"),
-    ("きのうポタリングはしった","昨日ポタリングを走った"),
     ("きのうポタリングはじめた","昨日ポタリングを始めた"),
-    ("きのうランニングはしった","昨日ランニングを走った"),
-    ("きのうジョギングはしった","昨日ジョギングを走った"),
     ("きのうサイクリングでた","昨日サイクリングに出た"),
     ("きのうロードバイクでた","昨日ロードバイクに出た"),
     ("きのうクロスバイクでた","昨日クロスバイクに出た"),
@@ -64363,6 +64358,34 @@ def game2021zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 
 game2021zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+
+def game2022zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    cases = [
+        ('きのうサイクリングはしった', None, None),
+        ('きのうポタリングはしった', None, None),
+        ('きのうランニングはしった', None, None),
+        ('きのうジョギングはしった', None, None),
+        ('きのうウォーキングはしった', None, None),
+        ('きのうマラソンはしった', 'マラソン', '昨日マラソンを走った'),
+        ('きのう皇居ランはしった', '皇居ラン', '昨日皇居ランを走った'),
+        ('きのうサイクリングいった', 'サイクリング', '昨日サイクリングに行った'),
+        ('きのうランニングいった', 'ランニング', '昨日ランニングに行った'),
+    ]
+    bad = []
+    for inp, want_topic, want_surface in cases:
+        canon = srv.canonicalize_hh_event_input(inp)
+        got = srv.parse_event_write(inp)
+        if want_surface is None:
+            if got is not None:
+                bad.append((inp, canon, got, None))
+        elif got != (want_topic, want_surface):
+            bad.append((inp, canon, got, (want_topic, want_surface)))
+    print(f"game2022zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz activity running role noise: {len(cases) - len(bad)} of {len(cases)} bad: {bad}")
+    assert not bad
+
+
+game2022zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None

@@ -24259,3 +24259,28 @@ Object-overlap is a scan signal, not proof: `Xいった→Xに行った` beside 
 - object-overlap was not treated as sufficient evidence by itself. `お年賀` and `年越し` initially appeared in the broad scan but were restored because purpose/attendance readings are coherent
 - deletion is conversion pruning, not a parser-level prohibition. Explicit destination input may still parse when the general movement frame accepts it; the wave only stops the shorthand from inventing that role
 - animal/plant/scenery nouns often want `を見に行った`; that more precise purpose inference was not added because the object and purpose are not unique enough
+
+## wave-322 — activity running role noise pruning (2026-12-27)
+
+### hypothesis / scope
+
+`マラソンを走った` and `皇居ランを走った` are natural because these are runnable events/courses. Activity nominals are different: `サイクリングを走った`, `ランニングを走った`, `ジョギングを走った`, `ウォーキングを走った`, and `ポタリングを走った` assign the activity itself the object role of running. The shorthand input does not uniquely determine a better instrument/purpose construction, so the truthful action is conversion pruning rather than repair.
+
+### changes
+
+- delete 5 exact conversions: `サイクリング/ポタリング/ランニング/ジョギング/ウォーキング + はしった → Xを走った`
+- retain positive controls: `マラソンを走った`, `皇居ランを走った`, `サイクリングに行った`, `ランニングに行った`
+- add `game2022zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz` 9 topic+surface rows
+
+### validation
+
+- direct manual probes: all 5 activity-running shorthand inputs are honest-None; positive controls remain exact
+- pin-audit: violations 0
+- fixture scan: 55,321 inputs / 0 diffs after wave-320 landing baseline
+- canonicalize fast/reference一致: 55,321 inputsでbad 0
+- full validation: exit 0、false 18はSunday baseline key setと完全一致、game2022 9/9 pass
+
+### notes / boundaries
+
+- this is not a claim that every activity nominal is non-runnable. The decision is noun-specific: `マラソン` and `皇居ラン` are events/courses, while the pruned forms name the activity itself
+- explicit correct forms such as `サイクリングに行った` remain; no parser-level prohibition was added

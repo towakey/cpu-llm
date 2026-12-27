@@ -2434,3 +2434,8 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 
 - sentence-initial person+ものobject-additive/subject-additive判定は、後方にexplicit object `を` があるかで行う。`母も映画を見た`はsubject-additive、`パンも食べた`はobject-additive。explicit `を`がないbare activityはambiguityが残るので同じrewriteへ入れないこと。
 - additive particle dropはnegative/desireでもcore propositionが保たれるか個別確認すること。`母も映画を見なかった`は「母が見なかった」をentailするが、frame固有のnegative scope設計（dateless explicit-subject negative rejection）とは独立。
+
+### wave-288追記(2026-12-27)
+
+- companion lexiconへperson nounを足すときは、shorter overlapping entries (`母` vs `母親`) によるpartial strip corruptionを必ずprobeすること。`母親と食べた→母を親と食べた`型はsurfaceが自然に見えないため特に重症。
+- `ママ友`のようなlonger derived relationが既にある場合、direct particle frameではregex backtrackingで長い語が選ばれるが、fixtureで退化していないことをpinする。

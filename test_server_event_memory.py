@@ -63076,6 +63076,53 @@ def game1986zzzzzzzzzzzz():
 
 game1986zzzzzzzzzzzz()
 
+def game1987zzzzzzzzzzzzz():
+    cases = [
+        ("母親と映画を見た", "映画を母親と見た"),
+        ("父親と映画を見た", "映画を父親と見た"),
+        ("ママと映画を見た", "映画をママと見た"),
+        ("パパと映画を見た", "映画をパパと見た"),
+        ("母親が映画を見た", "映画を母親が見た"),
+        ("父親が映画を見た", "映画を父親が見た"),
+        ("ママが映画を見た", "映画をママが見た"),
+        ("パパが映画を見た", "映画をパパが見た"),
+        ("母親と食べた", "母親と食べた"),
+        ("父親と食べた", "父親と食べた"),
+        ("ママと食べた", "ママと食べた"),
+        ("パパと食べた", "パパと食べた"),
+        ("昨日母親と映画を見た", "昨日映画を母親と見た"),
+        ("母親とパンを食べた", "パンを母親と食べた"),
+        ("母親も映画を見た", "映画を母親が見た"),
+        ("昨日ママも映画を見た", "昨日映画をママが見た"),
+        ("母親が映画を見ました", "映画を母親が見ました"),
+        ("母親が映画を見てない", "映画を母親が見てない"),
+        ("明日母親が映画を見る", "明日映画を母親が見る予定"),
+        ("昨日母親が映画を見なかった", "昨日映画を母親が見なかった"),
+        ("母親が映画を見なかった", None),
+        ("母親が映画を見たい", None),
+        ("ママ友と映画を見た", "映画をママ友と見た"),
+        ("母親に会った", "母親に会った"),
+        ("母親を助けた", "母親を助けた"),
+        ("パンも食べた", "パンを食べた"),
+        ("母親と出かけた", "母親と出かけた"),
+        ("ママと歩いた", "ママと歩いた"),
+        ("母親と会った", "母親に会った"),
+        ("ママと話した", "ママと話した"),
+        ("父親と旅行した", "父親と旅行した"),
+        ("母親とけんかした", "母親と喧嘩した"),
+    ]
+    bad = []
+    for inp, want in cases:
+        canon = srv.canonicalize_hh_event_input(inp)
+        got = srv.parse_event_write(canon)
+        actual = None if got is None else got[1]
+        if actual != want:
+            bad.append((inp, canon, actual, want))
+    print(f"game1987zzzzzzzzzzzzz parent companion lexicon repair: {len(cases) - len(bad)} of {len(cases)} bad: {bad}")
+    assert not bad
+
+game1987zzzzzzzzzzzzz()
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

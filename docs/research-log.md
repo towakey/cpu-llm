@@ -23189,3 +23189,31 @@ bare daypart negativeはwave-285で閉じたが、lexical time (`今夜/今晩/�
 - `母も映画を見たい` は既存の`母も映画` fused exact memoryを閉じてhonest-Noneになる。fused keyはmovie queryに到達不能なのでtruth repair
 - dateless explicit-subject negative (`母も映画を見なかった`) は既存のexplicit-subject negative設計に従いhonest-None。date付き (`昨日母も映画を見なかった`) は正しくparseする
 - bare objectless/ambiguous forms (`母も呼んだ`) のpre-existing ambiguityは今回触らない
+
+## wave-288 — parent companion lexicon repair (2026-12-27)
+
+### hypothesis / scope
+
+`母親/父親/ママ/パパ` are ordinary person nouns but were absent from the companion/subject lexicon while shorter overlapping entries (`母/父`) existed. The parser therefore fused or inverted common inputs: `母親と食べた→母を親と食べた`, `母親と出かけた→母親とに出かけた`, and object forms landed under unreachable fused topics (`母親と映画`/`母親が映画`). These words are unambiguously persons in the companion/subject positions covered by the lexicon.
+
+### changes
+
+- EVENT_COMPANION_WORDSに`母親/父親/ママ/パパ`を追加。animal exclusion logicは不变なのでそのままsubject lexiconにも入る
+- companion object frame、explicit subject frame、objectless companion intransitive、meeting normalization、wave-287 additive subject repairがそのままcomposeする
+- `game1987zzzzzzzzzzzzz` 32 rows追加。object/companion/subject/objectless/intransitive/meeting/future/negative-date/control formsをpin
+
+### validation
+
+- game1987 direct/manual: 32/32 exact
+- pin-audit: violations 0（30,258 tuple pairs / 1,418 direct pins / 93 canon pins）
+- fixture scan: 55,491 inputs / 29 diffs。diffは全てparent companion repair、fusion解消、またはcanonical adjunct ordering improvement
+- canonicalize fast/reference一致: 55,491 inputsでbad 0
+- canonicalize speed: representative 0.1467→0.1507ms/input、subject-daypart 0.1690→0.1704ms/input、parent forms 0.151-0.153→0.153-0.159ms/input。CPU実用圏
+- full validation: bools false 18はSunday baseline key setと完全一致、game1213 True、wave97 log True、game1980-1987 pass、assertion failureなし、exit 0
+- battery814 (wave-287): FULL GREEN、false 18はSunday baseline key setと完全一致、correction/count/weekmonth/scaling badbool 0、82/82、27/27、49/49、reliability True
+
+### notes / boundaries / negative results
+
+- `ママ友/パパ友`はlonger lexical entryが既にあり、今回の追加でも正しく維持されることをpin
+- hiragana `まま/ぱぱ` と `ははが` subject conversionは別wave。特に`ちち`は身体部位readingがあり、explicit objectなしではglobal conversionできない
+- `母親が映画を見たい`とdateless explicit-subject negativeは既存frame設計どおりhonest-None。date付きnegativeはparseする

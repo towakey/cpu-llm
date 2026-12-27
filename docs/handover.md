@@ -2662,3 +2662,12 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - negative movementでmanner/degree(`ゆっくり`,`急いで`等)はbare non-occurrenceをentailしない。exact scoped negative machineryがない限りhonest-Noneにし、verb-stem `行き` fallbackへ逃がさない。numeric duration/length negativeはexact scoped memoryとして残る。
 - negative movement surrogateがrejectされた理由をintransitive fallbackで埋め合わせない。ただしclock-only movement(`5時に帰らなかった`)はpositive側と同じくintransitive-owned例外。
 - hh negative parityを足すときは、kanji counterpartが既にmovement negativeで、かつpositiveが実際にMOVEMENT_PAST_ACTIONSにあるものだけに絞る。`食べなかった/飲まなかった`はmovement mapに混入していてもmovement actionではないので広げない。
+
+
+### wave-326追記(2026-12-27)
+
+- source stripとquantity stripはcomposeさせる。`家から3回電車で`はsource除去後にもう一度`strip_event_adjunct_quantity_prefix`を掛けないとinstrument keyが`3回電車`にfuseする。
+- correctionのsame-slot照合ではquantity/mannerを落としたcore segmentを使うが、replaceは元adjunct内で行う。`3回電車で`は`電車で`として照合し、`3回バスで`へ書き換える。coreだけへreplaceするとquantityを落とす。
+- `急いで`/`2時間で`/`3人で`のようなpure manner/quantity/participant segmentはreplaceable particle nounではない。`3人で`は`3人に`と違いparticipant adjunctなので`で`のときだけ除外する。
+- correction inputがquantityを落としたsame nounそのもの(`2時間測光所に`→`測光所に`)なら、それはadjunct substitutionではなくquantity removal。adjunct armでpreserveせず、既存quantity add/removal machineryへ返す。このguardを外すとgame1054/1055が regressする。
+- quantityless action比較はsingle-`で` fragmentに限定する。companion `と` correctionでの同時quantity omissionは既存のconservative boundaryで、広げるとgame1054が regressする。

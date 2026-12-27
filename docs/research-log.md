@@ -24395,3 +24395,51 @@ A second write-ack lying class appeared in negative movement: scope-bearing mann
 - negative manner/degree movement stays honest-None because its scope is ambiguous. This is deliberate truthfulness, not missing coverage to repair by strengthening
 - count-negative movement (`3回行かなかった`) remains unsupported rather than being treated as bare non-occurrence
 - hh `きた/こなかった` remains open: bare `きた` has live homophone pressure (`来た/着た`) and needs a separately justified destination-frame conversion, not a side effect of this negative fix
+
+## wave-326 — source-first quantity keys + quantity-preserving adjunct correction (2026-12-27)
+
+### hypothesis / scope
+
+wave-324 stripped quantity/manner prefixes from adjunct secondary keys, but one order still leaked a fused key:
+
+- `母と家から3回電車で駅に行った` indexed the instrument as `3回電車`
+- the quantity only becomes visible after the leading source segment (`家から`) is removed
+
+A separate correction-propagation violation was found while probing issue #16:
+
+- `母と3回電車で駅に行った` + `いや、バスで行った` either left the original event alive and wrote junk `バスで行った`, or corrected the instrument but dropped un-retracted quantity/manner
+- object events had the same failure (`母と3回計測館で映画を見た` + `いや、図書館で見た`)
+- canonical-order object quantity (`計測館で3回見た`) also blocked pure location correction because the fragment action did not exactly equal the quantified stored action
+
+### changes
+
+- strip quantity/manner again after removing a leading source/goal segment in `event_purpose_location_topics`; `家から3回電車で` now keys `家` and `電車`, never `3回電車` or `家から電車`
+- correction segment matching now separates event quantity/manner from the particle adjunct noun only for same-slot matching, while replacing inside the original adjunct string. Thus `3回電車で` compares as instrument `電車で` but rewrites to `3回バスで`
+- pure quantity/participant segments (`急いで`, `2時間で`, `3人で`) are not counted as replaceable instrument/place segments; `3人で計測館で` + `いや、家で見た` preserves `3人で`
+- lexical numeric compounds remain whole through the wave-324 guards (`100円ショップ`, `3回戦`)
+- objectless and objectful correction paths both preserve unmentioned quantity for single-`で` adjunct corrections; application-level segment substitution uses the same quantity-aware matching
+- quantity-removal corrections remain owned by the quantity machinery. If the correction input restates the same stripped noun without the quantity (`2時間測光所に` → `測光所に`), the adjunct arm refuses to treat it as an adjunct substitution
+- the modulo-action match is deliberately limited to single-`で` correction fragments. Companion corrections with simultaneous quantity omission stay under the established conservative game1054/1055 boundary
+- add `game2026zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz` 11 rows: source-first quantity keys, movement/object count preservation, manner preservation, objectful correction, and participant-count preservation
+
+### validation
+
+- direct correction probes after fix:
+  - `母と3回電車で駅に行った` + `いや、バスで行った` → `母と3回バスで駅に行った`; stale `電車` key removed
+  - `母とゆっくり電車で駅に行った` + same correction → `母とゆっくりバスで駅に行った`
+  - `母と3回計測館で映画を見た` + `いや、図書館で見た` → `映画を母と3回図書館で見た`
+  - `3人で計測館で映画を見た` + `いや、家で見た` → `映画を3人で家で見た`
+- regression probes: game1054 object quantity addition/removal and game1055 movement quantity addition/removal both pass after the final guard narrowing
+- `game2026` isolated harness: 11/11 pass
+- pin-audit: violations 0
+- fixture scan: 55,360 extracted inputs / 0 surface diffs (existing extraction is quote-shape limited; direct games cover the new single-quoted rows)
+- canonicalize fast/reference一致: 55,360 inputsでbad 0
+- full validation: exit 0、false 18はSunday baseline key setと完全一致、game2023 9/9、game2024 16/16、game2025 16/16、game2026 11/11、game1054/1055 pass
+- battery844(wave-325)はFULL GREEN
+
+### notes / boundaries / negative results
+
+- simultaneous count+adjunct correction (`3回電車で…` → `いや、4回バスで…`) remains unsupported: count metadata is owned by the count machinery and this wave only preserves quantity the user did not retract
+- quantity-aware modulo matching is limited to single-`で` adjunct corrections. Destination/recipient/companion corrections with quantity embedded in unusual positions remain conservative residual work
+- unknown numeric-leading lexical nouns remain a closed-guard residual risk, as documented in wave-324
+- an initial version of this wave regressed game1054/1055 by treating same-noun quantity removal as adjunct preservation; this was caught before landing and fixed by the quantity-only-fragment guard

@@ -64555,6 +64555,66 @@ def game2025zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 game2025zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
+
+def game2026zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    cases = [
+        ('source-count-instrument', '昨日母と家から3回電車で駅に行った', '駅', '昨日母と家から3回電車で駅に行った', ('母', '電車', '家'), ('3回電車', '家から電車')),
+        ('late-companion-count-instrument', '昨日家から3回電車で母と駅に行った', '駅', '昨日母と家から3回電車で駅に行った', ('母', '電車', '家'), ('3回電車', '家から電車')),
+        ('source-manner-instrument', '昨日母と家からゆっくり電車で駅に行った', '駅', '昨日母と家からゆっくり電車で駅に行った', ('母', '電車', '家'), ('ゆっくり電車', '家から電車')),
+        ('quantity-source-control', '昨日母と3回家から電車で駅に行った', '駅', '昨日母と3回家から電車で駅に行った', ('母', '電車', '家'), ('3回家', '3回電車', '家から電車')),
+        ('plain-source-control', '昨日母と家から電車で駅に行った', '駅', '昨日母と家から電車で駅に行った', ('母', '電車', '家'), ('家から電車',)),
+    ]
+    correction_cases = [
+        ('movement-count-instrument', '昨日母と3回路面電車で南北駅に行った', 'いや、市バスで行った', '昨日母と3回市バスで南北駅に行った', ('南北駅', '母', '市バス'), '路面電車'),
+        ('object-count-location', '昨日母と3回展示ホールで版画を見た', 'いや、企画館で見た', '昨日版画を母と3回企画館で見た', ('版画', '母', '企画館'), '展示ホール'),
+        ('movement-manner-instrument', '昨日母とゆっくり寝台電車で西口駅に行った', 'いや、観光バスで行った', '昨日母とゆっくり観光バスで西口駅に行った', ('西口駅', '母', '観光バス'), '寝台電車'),
+        ('object-canonical-count-location', '昨日母と北展示ホールで3回石版画を見た', 'いや、東展示ホールで見た', '昨日石版画を母と東展示ホールで3回見た', ('石版画', '母', '東展示ホール'), '北展示ホール'),
+        ('objectfull-count-location', '昨日母と3回南展示ホールで銅版画を見た', 'いや、銅版画を東展示ホールで見た', '昨日銅版画を母と3回東展示ホールで見た', ('銅版画', '母', '東展示ホール'), '南展示ホール'),
+        ('participant-count-location', '昨日3人で西展示ホールで木版画を見た', 'いや、東展示ホールで見た', '昨日木版画を3人で東展示ホールで見た', ('木版画', '3人', '東展示ホール'), '西展示ホール'),
+    ]
+    bad = []
+    for label, inp, want_topic, want_surface, expected_extra, forbidden in cases:
+        got = srv.parse_event_write(inp)
+        compounds = srv.event_compound_topics(want_surface)
+        missing = [key for key in expected_extra if key not in compounds]
+        fused = [key for key in forbidden if key in compounds]
+        if got != (want_topic, want_surface) or missing or fused:
+            bad.append((label, inp, got, (want_topic, want_surface), compounds, missing, fused))
+
+    server2026 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2026.serve_forever, daemon=True).start()
+    port2026 = server2026.server_address[1]
+    def post2026(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2026}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    try:
+        for label, write, correction, corrected, keys, stale_key in correction_cases:
+            if post2026(write) != 'はい。' or post2026(correction) != 'はい。':
+                bad.append((label + '-ack', write, correction))
+                continue
+            for key in keys:
+                if corrected not in srv.experience_index.get(key, []):
+                    bad.append((label + '-key', key, srv.experience_index.get(key, [])))
+            stale_events = [event for events in srv.experience_index.values() if isinstance(events, list) for event in events if stale_key in event]
+            if stale_events:
+                bad.append((label + '-stale-event', stale_key, stale_events))
+    finally:
+        server2026.shutdown()
+        server2026.server_close()
+    total = len(cases) + len(correction_cases)
+    print(f"game2026zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz source quantity adjunct keys: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2026zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

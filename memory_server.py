@@ -55639,9 +55639,11 @@ def parse_event_correction(content):
                     # nothing is being corrected — the independent-write fallthrough stores a
                     # timeless duplicate of the same claim beside the dated original
                     return "noop", None, None, None, None
-                if adj_parts and vo_parts and adj_parts[1] and adj_parts[1] == vo_parts[1] and adj_parts[0] != vo_parts[0]:
+                vo_single_de = bool(re.fullmatch(r"[^をはがにへでと、。]{1,15}で", vo_parts[0] or ""))
+                vo_action_matches = adj_parts and vo_parts and adj_parts[1] and vo_parts[1] and (adj_parts[1] == vo_parts[1] or (vo_single_de and quantityless_event_action(adj_parts[1]) == vo_parts[1]))
+                if vo_action_matches and adj_parts[0] != vo_parts[0]:
                     quantity_re = r"[0-9０-９一二三四五六七八九十]+(?:時間|分|回|メートル|m|cm|センチ|個|本|枚|人)"
-                    if adj_parts[0] and vo_parts[0] and not re.search(quantity_re, adj_parts[0]) and not re.search(quantity_re, vo_parts[0]):
+                    if adj_parts[0] and vo_parts[0] and not re.search(quantity_re, vo_parts[0]):
                         dates = sorted(event_date_counts(adjacent))
                         target_date = dates[-1] if dates else None
                         # composite-adjunct segment-wise substitution (#1423, mirroring
@@ -55651,18 +55653,23 @@ def parse_event_correction(content):
                         vo_segs = re.findall(r"[^をはがにへでと、。]{1,15}(?:に|で|と|へ)", vo_adjunct)
                         old_segs = re.findall(r"[^をはがにへでと、。]{1,15}(?:に|で|と|へ)", adj_parts[0])
                         eff_adjunct = vo_adjunct
+                        vo_quantity_only_fragment = False
                         if (
                             len(vo_segs) == 1 and "".join(vo_segs) == vo_adjunct
                             and len(old_segs) > 1 and "".join(old_segs) == adj_parts[0]
                         ):
                             vo_particle = vo_segs[0][-1]
-                            same_type = [s for s in old_segs if s[-1] == vo_particle or (vo_particle in "にへ" and s[-1] in "にへ")]
-                            if len(same_type) == 1:
+                            particle_old_pairs = [(seg, quantity_stripped_adjunct_segment(seg)) for seg in old_segs]
+                            particle_old_segs = [core for _seg, core in particle_old_pairs if core]
+                            same_type = [seg for seg in particle_old_segs if seg[-1] == vo_particle or (vo_particle in "にへ" and seg[-1] in "にへ")]
+                            vo_quantity_only_fragment = any(core == vo_segs[0] and core != seg for seg, core in particle_old_pairs)
+                            if len(same_type) == 1 and same_type[0] != vo_segs[0]:
                                 eff_adjunct = adj_parts[0].replace(same_type[0], vo_segs[0], 1)
                         # a correction input carrying its own time prefix (`いや、おととい父に…`)
                         # restates the date too — the rewrite honors it and rebuilds the date
                         # metadata exactly like a redate correction
-                        return "adjunct_replace", topic_for_event(adjacent), adjacent, eff_adjunct, target_date, event_time_prefix(vo_event)
+                        if not vo_quantity_only_fragment:
+                            return "adjunct_replace", topic_for_event(adjacent), adjacent, eff_adjunct, target_date, event_time_prefix(vo_event)
                 # quantity+adjunct simultaneous correction (`いや、3時間家で映画を見た`): the
                 # canonical surface carries the quantity inside the action segment, so the
                 # plain action comparison never matches. compare base actions modulo a leading
@@ -55953,10 +55960,12 @@ def parse_event_correction(content):
                 if frag_adjunct_core:
                     adj_parts = object_event_action_parts(topic_for_event(adjacent) or "", adjacent)
                     quantity_re = r"[0-9０-９一二三四五六七八九十]+(?:時間|分|回|メートル|m|cm|センチ|個|本|枚|人)"
-                    if adj_parts and adj_parts[1] and adj_parts[1] == fragment.group("action") and adj_parts[0] != frag_adjunct_core:
+                    frag_single_de = bool(re.fullmatch(r"[^をはがにへでと、。]{1,15}で", frag_adjunct_core))
+                    frag_action_matches = adj_parts and adj_parts[1] and (adj_parts[1] == fragment.group("action") or (frag_single_de and quantityless_event_action(adj_parts[1]) == fragment.group("action")))
+                    if frag_action_matches and adj_parts[0] != frag_adjunct_core:
                         sololess_old = re.sub(r"一人っきりで|一人で|独りで|ひとりで|ぼっちで|単独で", "", adj_parts[0])
                         sololess_frag = re.sub(r"一人っきりで|一人で|独りで|ひとりで|ぼっちで|単独で", "", frag_adjunct_core)
-                        if not re.search(quantity_re, sololess_old) and not re.search(quantity_re, sololess_frag):
+                        if not re.search(quantity_re, sololess_frag):
                             dates = sorted(event_date_counts(adjacent))
                             target_date = dates[-1] if dates else None
                             # composite-adjunct segment-wise substitution (#1422, mirroring
@@ -55968,16 +55977,21 @@ def parse_event_correction(content):
                             frag_segs = re.findall(r"[^をはがにへでと、。]{1,15}(?:に|で|と|へ)", frag_adjunct)
                             old_segs = re.findall(r"[^をはがにへでと、。]{1,15}(?:に|で|と|へ)", adj_parts[0])
                             eff_adjunct = frag_adjunct
+                            frag_quantity_only_fragment = False
                             if (
                                 len(frag_segs) == 1 and "".join(frag_segs) == frag_adjunct
                                 and len(old_segs) > 1 and "".join(old_segs) == adj_parts[0]
                             ):
                                 frag_particle = frag_segs[0][-1]
                                 solo_input = re.fullmatch(r"(?:一人っきりで|一人で|独りで|ひとりで|ぼっちで|単独で)", frag_segs[0])
-                                same_type = [s for s in old_segs if (solo_input and s[-1] == "と") or (not solo_input and (s[-1] == frag_particle or (frag_particle in "にへ" and s[-1] in "にへ")))]
-                                if len(same_type) == 1:
+                                particle_old_pairs = [(seg, quantity_stripped_adjunct_segment(seg)) for seg in old_segs]
+                                particle_old_segs = [core for _seg, core in particle_old_pairs if core]
+                                same_type = [seg for seg in particle_old_segs if (solo_input and seg[-1] == "と") or (not solo_input and (seg[-1] == frag_particle or (frag_particle in "にへ" and seg[-1] in "にへ")))]
+                                frag_quantity_only_fragment = any(core == frag_segs[0] and core != seg for seg, core in particle_old_pairs)
+                                if len(same_type) == 1 and same_type[0] != frag_segs[0]:
                                     eff_adjunct = adj_parts[0].replace(same_type[0], frag_segs[0], 1)
-                            return "adjunct_replace", topic_for_event(adjacent), adjacent, eff_adjunct, target_date, frag_time or ""
+                            if not frag_quantity_only_fragment:
+                                return "adjunct_replace", topic_for_event(adjacent), adjacent, eff_adjunct, target_date, frag_time or ""
             intr_fragment = fragment
             intr_frag_time = ""
             if "を" not in adjacent:
@@ -56014,7 +56028,6 @@ def parse_event_correction(content):
                             intr_old_adjunct != frag_adjunct
                             and re.fullmatch(adjunct_shape, intr_old_adjunct)
                             and re.fullmatch(adjunct_shape, frag_adjunct)
-                            and not re.search(quantity_re, solo_strip(intr_old_adjunct))
                             and not re.search(quantity_re, solo_strip(frag_adjunct))
                         ):
                             dates = sorted(event_date_counts(adjacent))
@@ -56045,20 +56058,23 @@ def parse_event_correction(content):
                             frag_segs = re.findall(r"[^をはがにへでと、。]{1,15}(?:に|で|と|へ)", frag_adj_core)
                             old_segs = re.findall(r"[^をはがにへでと、。]{1,15}(?:に|で|と|へ)", old_adj_core)
                             eff_adjunct = eff_manner + frag_adj_core
+                            intr_quantity_only_fragment = False
                             if (
                                 len(frag_segs) == 1 and "".join(frag_segs) == frag_adj_core
                                 and len(old_segs) > 1 and "".join(old_segs) == old_adj_core
                             ):
                                 frag_particle = frag_segs[0][-1]
                                 solo_input = re.fullmatch(r"(?:一人っきりで|一人で|独りで|ひとりで|ぼっちで|単独で)", frag_segs[0])
-                                # `急いで` is a manner/quantity segment even though it ends in で.
-                                # do not count it as a replaceable instrument/place segment —
-                                # otherwise `母と電車で急いで駅に` + `いや、バスで行った` sees
-                                # two で segments and falls back to whole replacement, dropping
-                                # companion/destination/manner the user never retracted
-                                particle_old_segs = [s for s in old_segs if s != "急いで"]
+                                # quantity/manner prefixes belong to the event, not to the
+                                # particle adjunct slot. match substitution types on the
+                                # stripped noun segment while replacing inside the original
+                                # adjunct, so `母と3回電車で駅に` + `いや、バスで行った`
+                                # preserves companion/count/destination and changes only the instrument
+                                particle_old_pairs = [(seg, quantity_stripped_adjunct_segment(seg)) for seg in old_segs]
+                                particle_old_segs = [core for _seg, core in particle_old_pairs if core]
                                 same_type = [s for s in particle_old_segs if (solo_input and s[-1] == "と") or (not solo_input and (s[-1] == frag_particle or (frag_particle in "にへ" and s[-1] in "にへ")))]
-                                if len(same_type) == 1:
+                                intr_quantity_only_fragment = any(core == frag_segs[0] and core != seg for seg, core in particle_old_pairs)
+                                if len(same_type) == 1 and same_type[0] != frag_segs[0]:
                                     eff_adjunct = eff_manner + old_adj_core.replace(same_type[0], frag_segs[0], 1)
                             intr_new = (frag_time or intr_prefix) + eff_adjunct + intr_action
                             # movement destinations ride this arm too (`いや、図書館に行った`) —
@@ -56077,7 +56093,8 @@ def parse_event_correction(content):
                                 intr_dest_match = re.search(r"(?:[^をはがにへでと、。]{1,15}(?:から|まで))?([^をはがにへでと、。]{1,15})(?:に|へ)$", frag_adj_core)
                                 if intr_dest_match:
                                     intr_rekey = intr_dest_match.group(1)
-                            return "event_rewrite", topic_for_event(adjacent) or "", adjacent, intr_new, target_date, intr_rekey
+                            if not intr_quantity_only_fragment:
+                                return "event_rewrite", topic_for_event(adjacent) or "", adjacent, intr_new, target_date, intr_rekey
         # manner-only correction (`いや、ゆっくり泳いだ` after `昨日強く泳いだ` — scan 924):
         # manner adverbs carry no particle, so every adjunct-shaped arm skips them and the
         # input fell to an independent write beside the retracted original. a positive
@@ -57753,6 +57770,35 @@ def strip_event_adjunct_quantity_prefix(text):
     return text
 
 
+def quantity_stripped_adjunct_segment(segment):
+    # correction segmentation is particle-based, but event quantity/manner floats directly
+    # before an adjunct noun (`3回計測館で`). for same-slot substitution the particle noun
+    # is `計測館で`; the quantity belongs to the event and must not make the slot look like
+    # a different adjunct. `急いで` is pure manner despite ending in で. lexical numeric
+    # compounds stay whole through strip_event_adjunct_quantity_prefix's guards
+    if segment == "急いで":
+        return ""
+    if not segment or segment[-1] not in "にでとへ":
+        return segment
+    body = segment[:-1]
+    pure_quantity, pure_adjunct, pure_bare = split_event_action_quantity(body)
+    if pure_quantity and not pure_adjunct and not pure_bare:
+        return ""
+    if segment[-1] == "で" and re.fullmatch(r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)人", body):
+        return ""
+    stripped = strip_event_adjunct_quantity_prefix(body)
+    if stripped != body and stripped:
+        return stripped + segment[-1]
+    return segment
+
+
+def quantityless_event_action(action):
+    quantity, adjunct, bare = split_event_action_quantity(action)
+    if quantity and not adjunct and bare:
+        return bare
+    return action
+
+
 def event_purpose_location_topics(event):
     event = re.sub(r"^(" + EVENT_TIME_PATTERN + r")?(?:毎日|毎朝|毎晩|毎週|毎月)", lambda m: m.group(1) or "", event)
     # purpose-form movement (`映画を見に計測館に行った`) is indexed under the object (`映画`),
@@ -57818,6 +57864,9 @@ def event_purpose_location_topics(event):
         # the source is indexed separately by the goal/source branch below; the で key is the
         # instrument/place that remains after that segment
         loc = re.sub(r"^[^をはがにへでと、。]{1,15}(?:から|まで)", "", loc)
+        # source-first quantity order (`家から3回電車で…`) only exposes the quantity after
+        # the source segment is removed; strip again so the instrument key is still `電車`
+        loc = strip_event_adjunct_quantity_prefix(loc)
         if loc.endswith(("後", "あと")) or loc[-1:] in ("い", "ん", "ま"):
             continue
         if loc and loc not in topics:
@@ -61223,8 +61272,9 @@ def latest_user_memory_text(messages):
                         ):
                             app_particle = app_new_segs[0][-1]
                             app_solo = re.fullmatch(r"(?:一人っきりで|一人で|独りで|ひとりで|ぼっちで|単独で)", app_new_segs[0])
-                            app_same = [s for s in app_old_segs if (app_solo and s[-1] == "と") or (not app_solo and (s[-1] == app_particle or (app_particle in "にへ" and s[-1] in "にへ")))]
-                            if len(app_same) == 1:
+                            app_particle_old_segs = [core for core in (quantity_stripped_adjunct_segment(seg) for seg in app_old_segs) if core]
+                            app_same = [seg for seg in app_particle_old_segs if (app_solo and seg[-1] == "と") or (not app_solo and (seg[-1] == app_particle or (app_particle in "にへ" and seg[-1] in "にへ")))]
+                            if len(app_same) == 1 and app_same[0] != app_new_segs[0]:
                                 new_adjunct = app_old_parts[0].replace(app_same[0], app_new_segs[0], 1)
                     prefix = event_time_prefix(event)
                     rest_surface = event[len(prefix):] if prefix else event

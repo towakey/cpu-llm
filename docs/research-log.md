@@ -22177,3 +22177,63 @@ generic `けした→消した` conversionは、`片付けした`・`しつけ�
 - bare `けした`は引き続き`消した`へ変換するが、objectlessなのでparseはNoneのまま。deletion coverageは`しゃしん/どうが/ろくが`等のanchored key側で維持
 - `いぬしつけした`は`犬をしつけした`（既存first key）を採用。`犬のしつけをした`でもほぼ同じtruth conditionだが、casualを-drop readingを優先した
 - generic `けした`はboundaryを持たないため、未知の`Xけした` nominalには残リスクがある。今回は観測suffixへのconservative guardであり、完全なtokenization解決ではない
+
+## wave-253 — particle-drop intermediate repair for activity/place/cause compounds (2026-12-27)
+
+### hypothesis / scope
+
+suffix collisionを直すと、従来corrupt outputに隠れていたparticle-drop conversionがparse不能なintermediateで止まることがある。`保育園迎えに行った`、`彼女喧嘩した`、`交通費日が出た`、`服取り込み忘れた`のようなintermediateは、committed exact conversionの意図をほぼ保持しつつ、欠けた`に/で/と/が/を`だけを補う必要がある。新規意味推定は行わず、dead exact conversionが既にencodingしていたparticleだけをpost-normalization intermediateとして補修する。
+
+### changes
+
+- 28件のend-of-chain intermediate repairを追加
+  - place/direction: `保育園迎えに行った`→`保育園に迎えに行った`
+  - registration: `エージェント登録した`→`エージェントに登録した`、`YouTube登録した`、`ジム登録した`
+  - companion: `かのじょ喧嘩した`→`彼女と喧嘩した`、`かれし喧嘩した`→`彼氏と喧嘩した`
+  - cost/result: `こうつう日が出た`→`交通費が出た`
+  - cause/method: `仕事納目が疲れた`→`仕事納めで疲れた`、`風邪で仕事を休んだ`、`雪で電車が止まった`
+  - object omission: `服取り込み忘れた`→`服を取り込み忘れた`、`ポットでお湯沸かした`→`ポットでお湯を沸かした`
+  - subscription/work/venue: `ネットフリックス解約した`、`ボーナス貯金した`、`カフェ仕事した`、`初詣お守りを買った`
+- corrupt fixture migration 28 rows: wave-252露出後のparticle-drop outputを正しいsurfaceへ更新
+- `game1952zzzzz` 4 rows追加（保育園迎え、エージェント登録、電話打ち合わせ）
+
+### validation
+
+- iso probe: migrated target 28/28が期待surfaceと完全一致、new rows 4/4 exact
+- pin-audit: tuple pairs 27430 / direct pins 1418 / canon pins 93 / violations 0
+- full validation: bools 2704 / false 18はSunday baseline key setと完全一致、game1213 True、game1952 4/4
+
+### notes / boundaries
+
+- `ふく暖かかった→服が温かった`、`お風呂みじかかった→お風呂が短かった`はtruthful repairだが、evaluative frameではtime normalizationが残り`きのう服が温かった`となる。`昨日服が温かった`への統一は別のevaluative-time問題として未着手
+- `ぽっとでお湯わかした`はparser output上`お湯をポットで沸かした`へreorderされる。surface順は変わるがtruth conditionは同一
+- 今回補うparticleはdead exact conversionまたはcorrupt fixtureが既にencodingしていたものに限定。unknown nounへの汎用particle insertionは行わない
+
+## wave-254 — `つぶやいた/ささやいた` grill-collision repair (2026-12-27)
+
+### hypothesis / scope
+
+generic `やいた→焼いた` conversionはverb末尾として`つぶやいた`/`ささやいた`を跨ぎ、`つぶを焼いた`/`ささを焼いた`というfalse grilling memoryを作っていた。`やいた`自体は料理動詞として有効だが、`つぶやく/ささやく`のlexical末尾では発火を止める必要がある。SNS文脈の`Xでつぶやいた`は`Xに投稿した`へのtruthful weakeningとしてparse可能化できる。
+
+### changes
+
+- `やいた→焼いた` replacementをregex化し、`つぶやいた`/`ささやいた`では発火しないnegative lookbehindを追加
+- bare `つぶやいた`/`ささやいた`は投稿/小声会話の一意性がないためconversionせず、false grillingではなくhonest-Noneへ
+- SNS文脈のみparse可能化:
+  - `Xでつぶやいた`/`Xで呟いた` → `Xに投稿した`
+  - `ツイッターでつぶやいた`/`ツイッターで呟いた` → `ツイッターに投稿した`
+  - particle-drop intermediate `Xつぶやいた`/`ツイッターつぶやいた`も同じSNS投稿としてrepair
+- corrupt fixture migration 4 rows: `えっくすつぶを焼いた`/`ツイッターつぶを焼いた`等を`X/Twitterに投稿した`へ
+- `game1953zzzzz` 6 positive rows + 2 honest-None guard rows追加
+
+### validation
+
+- iso probe: positive rows 6/6 exact、bare `つぶやいた/ささやいた` 2/2 honest-None
+- pin-audit: tuple pairs 27436 / direct pins 1418 / canon pins 93 / violations 0
+- full validation: bools 2704 / false 18はSunday baseline key setと完全一致、game1213 True、game1953 positive 6/6・honest-None 2/2
+
+### notes / boundaries
+
+- bare `つぶやいた`は「独り言」と「SNS投稿」の両方があり得るため投稿へ推定しない。`X/ツイッター`が明示またはparticle-drop compoundとしてある場合のみ投稿へweakens
+- `ごはんやいた→ご飯を炊いた`のdead conversionはreactivateしない。`ご飯を焼いた`は焼きおにぎり等のliteral readingがあり、炊飯への推定は一意でない
+- `ささやいた→小声で話した`も検討したが、話し相手/内容のframeを失うため今回はconversionせずhonest-Noneに留める

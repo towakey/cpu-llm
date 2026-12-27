@@ -2229,3 +2229,15 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - `けした→消した`のようなshort verb conversionは、nominal `-け` + `した` (`片付けした`, `しつけした`, `飾り付けした`, `雑巾がけした`) を跨ぐとfalse deletionになる。axis-5 cover (`X消した→正しいactivity`) だけでなく、観測suffixはsource regexのnegative lookbehindで止める方がclean。
 - ただしboundaryなしregexはtime prefix (`きのうけした`) も連続文字列なので、単純に全ひらがなをexcludeするとbare deletionまで死ぬ。`もうけ`のような特定suffixは2文字lookbehindで除外し、bare `けした`を殺さないこと。
 - source guardで corruption を止めると、これまでcorrupt intermediate coverに隠れていたdead exact keyが露出する。noun normalizationで先に書き換わる場合は`雑巾がけした`/`お金もうけした`のpost-normalization intermediateも必要。
+
+### wave-253追記(2026-12-27)
+
+- collision repair後の`actual None` rowsは、短suffix修復だけでは足りず、particle-drop intermediateのままparse不能になることがある。`noun + activity`が既存exact conversionで一意にparticleを持つなら、post-normalization intermediate (`保育園迎えに行った`, `彼女喧嘩した`) を補修するのは新しいsemantic assumptionではない。
+- ただしgeneral implicit-particle insertionはdirection/case ambiguityがあるため禁止のまま。補修はcommitted exact conversionが既に持つparticle (`に/で/と/が/を`) に限定する。
+- evaluative frameではactivity conversionがparseできてもtime normalizationが残り、`きのう服が温かった`のように`昨日`化しないことがある。frame-specific evaluative time repairとして別waveで扱うこと。
+
+### wave-254追記(2026-12-27)
+
+- `やいた→焼いた`のようなshort cooking conversionは、whisper verbs (`つぶやいた`, `ささやいた`) の末尾を跨ぐとfalse deletionより重いfalse grilling memoryになる。negative lookbehindでlexical verb末尾を止め、bare入力は無理にparseせずhonest-Noneへ落とす方が安全。
+- SNS文脈つき`Xでつぶやいた`は`Xに投稿した`へのtruthful weakeningとして開通できるが、bare `つぶやいた`は独り言/SNS投稿が非一意なので投稿へ推定してはいけない。
+- dead exact conversionだからといって全てreactivateしない。`ごはんやいた→ご飯を炊いた`は便利だが、`ご飯を焼いた`のliteral readingがあるため一意性がなく、reactivate対象から外した。

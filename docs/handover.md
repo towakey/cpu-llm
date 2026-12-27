@@ -2610,3 +2610,10 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - tournament noun + `かった`で`Xが勝った`は不可能subject。ただし`母校/チーム`のようなmetonymic winnerは例外になり得る。`大会に勝った`と`大会で勝った`が非一意ならshorthandはpruneし、explicit formに任せる。
 - animal noun + `いった`をpruneするときは`犬いった`/`猫いった`の短いsuffix keyも必ずprobeする。compoundだけ消すとsuffix chainで復活する。
 - `Xかった→Xで買った`はstore/stall-like venue限定。ceremony/class/partyではcommerceがinherentでないためpruneするが、festivalや物販は残す。explicit `Xで買った`はprune対象ではない。
+
+
+### wave-319追記(2026-12-27)
+
+- action/event nominal + `に行った`はpurpose/attendance readingがあり得るので、object-overlapだけでpruneしない。`スキーに行った`/`納税に行った`型は残り得る。pruneするのはplant/equipment/abstract/time/weatherなど目的語化できない nounに限定する。
+- `Xとった→Xを撮った`はcamera/film/printでも`取った` readingがあるためprune。TV番組の`とった→録った`はrecording readingが一意なら残る。
+- particle repairとpruneを混ぜるwaveでは、scan diffがintended rewriteだけかを件数と具体keyで確認する。wave-319では2件のみだった。

@@ -24153,3 +24153,45 @@ Venue purchase shorthand (`ローソンかった→ローソンで買った`) is
 - `犬いった` shows again that compound-key deletion must probe shorter suffix chains before claiming honest-None
 - ceremony-commerce pruning only removes shorthand inference. It does not claim that buying something at such an event is impossible; explicit input is still accepted
 - festivals and stall-like events were not broadly pruned. `桜まつり/雪まつり` remain venue-like under the existing doctrine; a more precise event-commerce ontology remains future work
+
+## wave-319 — seasonal object role noise pruning + two particle repairs (2026-12-27)
+
+### hypothesis / scope
+
+The winter/activity matrix contains many exact conversions whose output assigns an impossible role to equipment, events, weather phenomena, or activities: `アイゼンに登った`, `キャンプ場を張った`, `換気を拭いた`, `ホワイトアウトが降った`, `ミラーレスを撮った`. These are not merely unusual inputs; the conversion chooses a role the noun cannot bear, or a homophone reading that is not unique. Two nearby cases have a unique better particle: `登山道` is the object/path of climbing (`登山道を登った`), and `一富士二鷹三茄子` is the appearing dream content (`一富士二鷹三茄子が出た`).
+
+An initial broader draft also pruned action/event-purpose forms such as `納税に行った`, `決勝に行った`, `駅伝に行った`, and `書初めに行った`. Review rejected that broader draft: these have coherent attendance/purpose readings and must not be pruned merely because they are compressed. The final wave is deliberately narrower.
+
+### changes
+
+- delete 35 unsafe exact conversions:
+  - impossible object/event roles: `鏡開きかった/いれた`, `皇居ランかった`, `クリスマスもらった/食べた`
+  - object/animal/abstract destination noise: `水仙/ロードバイク/クロスバイク/シュラフ/ランタン/音声ガイド/アイゼン/ペンギン/カピバラ/年末ジャンボ/必勝/優勝 + いった`, plus `アイゼンついた`
+  - impossible climbing targets: `トレッキング/ハイキング/アイゼン/ザック/登山靴 + のぼった`
+  - impossible pitch/scatter/wipe roles: `キャンプ場/シュラフ/ランタン + はった`, `スコップ/雪下ろし + まいた`, `換気ふいた`, `飾り付け飾った`
+  - weather/category noise: `ホワイトアウトふった→ホワイトアウトが降った`
+  - non-unique camera/object `とった`: `ミラーレス/一眼レフ/フィルム/プリント + とった → Xを撮った`
+- rewrite 2 conversions:
+  - `登山道のぼった → 登山道を登った`（path object, not destination）
+  - `一富士二鷹三茄子でた → 一富士二鷹三茄子が出た`（dream-content appearance, not event attendance）
+- add `game2018zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz` 47 rows
+- add `game2019zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz` 38 rows asserting both retrieval topic and surface for positive controls across waves-315〜319
+
+### validation
+
+- direct manual probes: 45/45 before fixture insertion; game2018 47/47、game2019 38/38 in full validation
+- rewrite probes: `きのう登山道のぼった→('登山道', '昨日登山道を登った')`、`きのう一富士二鷹三茄子でた→('一富士二鷹三茄子', '昨日一富士二鷹三茄子が出た')`
+- retained boundary controls: `きのうクリスマスつくった→昨日クリスマスを作った`、`きのうマラソンいった→昨日マラソンに行った`、`きのう高速道路いった→昨日高速道路に行った`、`きのうクイズ番組とった→昨日クイズ番組を録った`、`きのう音声ガイドかった→昨日音声ガイドを買った`、`きのう納税いった→昨日納税に行った`
+- pin-audit: violations 0
+- fixture scan: 55,413 inputs / 2 diffs、両方intended rewrite (`登山道`, `一富士二鷹三茄子`) only
+- canonicalize fast/reference一致: 55,413 inputsでbad 0
+- full validation: exit 0、false 18はSunday baseline key setと完全一致
+- battery838(wave-316〜318)はFULL GREEN
+
+### notes / boundaries / negative results
+
+- event/action nominal + `に行った` is not automatically noise. `納税に行った`, `決勝に行った`, `駅伝に行った` can express purpose or attendance; they were consciously retained after review
+- object-overlap (`Xいった` and `Xかった` both existing) is a useful scan signal but not proof of destination noise. Food/service/activity nouns often support metonymic purpose readings, so broad overlap pruning was rejected
+- explicit impossible destinations may still parse through the general movement frame. This wave removes unsafe shorthand inferences; it is not a general object/destination ontology
+- `ホワイトアウトふった` is additionally homophone-unsafe because `ふった` can be `振った`; deletion avoids choosing the impossible weather reading
+- `アイゼンついた` is not repaired to `届いた` or `付いた` because both readings are plausible; it remains honest-None

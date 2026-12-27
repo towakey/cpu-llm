@@ -65077,6 +65077,79 @@ def game2032zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 game2032zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
+
+def game2033zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    import copy as _copy2033
+    game2033_saved_index = _copy2033.deepcopy(dict(srv.experience_index))
+    game2033_saved_knowledge = _copy2033.deepcopy(dict(srv.knowledge_index))
+    bad = []
+
+    server2033 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2033.serve_forever, daemon=True).start()
+    port2033 = server2033.server_address[1]
+    def post2033(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2033}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+
+    missing_movie = '映画の経験はまだ覚えていません。'
+    unknown = 'すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。'
+    cases = [
+        ('timed-object-replacement-basic', '昨日映画を母と見た', 'いや、おととい本を見た', '本', '2日前本を母と見た', 1, 'おととい本を見た？', '2日前本を母と見た。', '昨日映画を見た？', missing_movie),
+        ('timed-object-replacement-count-adjunct', '昨日映画を母と3回計測館で見た', 'いや、おととい本を見た', '本', '2日前本を母と3回計測館で見た', 3, 'おととい本を何回見た？', '2日前本を母と計測館で3回見た。', '昨日映画を見た？', missing_movie),
+        ('timeless-object-replacement-control', '昨日映画を母と見た', 'いや、本を見た', '本', '昨日本を母と見た', 1, '昨日本を見た？', '昨日本を母と見た。', '昨日映画を見た？', missing_movie),
+        ('timed-object-replacement-polite-register', '昨日映画を母と見た', 'いや、おととい本を見ました', '本', '2日前本を母と見ました', 1, 'おととい本を見ました？', '2日前本を母と見ました。', '昨日映画を見た？', missing_movie),
+        ('timed-cross-object-verb-change', '昨日映画を母と見た', 'いや、おととい本を読んだ', '本', '2日前本を母と読んだ', 1, 'おととい本を読んだ？', '2日前本を母と読んだ。', '昨日映画を見た？', missing_movie),
+        ('timed-same-object-verb-change', '昨日映画を母と見た', 'いや、おととい映画を読んだ', '映画', '2日前映画を母と読んだ', 1, 'おととい映画を読んだ？', '2日前映画を母と読んだ。', '昨日映画を見た？', unknown),
+    ]
+    try:
+        for label, write, correction, topic, corrected, expected_count, query, expected_answer, stale_query, stale_answer in cases:
+            srv.experience_index.clear()
+            srv.knowledge_index.clear()
+            if post2033(write) != 'はい。' or post2033(correction) != 'はい。':
+                bad.append((label + '-ack', write, correction))
+                continue
+            if srv.experience_index.get('__order__', []) != [corrected]:
+                bad.append((label + '-order', srv.experience_index.get('__order__', []), corrected))
+            if srv.experience_index.get(topic, []) != [corrected]:
+                bad.append((label + '-topic', topic, srv.experience_index.get(topic, []), corrected))
+            got_count = srv.experience_index.get('__counts__', {}).get(corrected)
+            if got_count != expected_count:
+                bad.append((label + '-count', got_count, expected_count))
+            answer = post2033(query)
+            if answer != expected_answer:
+                bad.append((label + '-answer', answer, expected_answer))
+            stale = post2033(stale_query)
+            if stale != stale_answer:
+                bad.append((label + '-stale-answer', stale, stale_answer))
+
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        if post2033('昨日2時間無声映画を見なかった') != 'はい。' or post2033('いや、おととい無声映画を見た') != 'はい。':
+            bad.append(('negative-inverse-timed-coexistence-ack',))
+        else:
+            if srv.experience_index.get('無声映画') != ['昨日無声映画を2時間見なかった', '2日前無声映画を見た']:
+                bad.append(('negative-inverse-timed-coexistence-index', srv.experience_index.get('無声映画')))
+    finally:
+        server2033.shutdown()
+        server2033.server_close()
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.experience_index.update(game2033_saved_index)
+        srv.knowledge_index.update(game2033_saved_knowledge)
+    total = len(cases) + 1
+    print(f"game2033zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz timed object replacements: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2033zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

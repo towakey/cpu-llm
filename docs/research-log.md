@@ -24686,3 +24686,30 @@ wave-331のtime-shifted count訂正には、訂正後surfaceが既存memoryと�
 - fixture production scan/canonicalize parity: 61,667 extracted fixture strings / scan diffs 0 / canon fast-reference bad 0 / parse diffs 0
 - pin-audit: violations 0
 - full validation: exit 0、false 18はSunday baseline key setと完全一致、game2032 10/10 pass、game2028/2029/2030/2031 all pass
+
+### wave-333 — explicit-time object/verb correctionの時間適用（2026-12-27）
+
+wave-332後のprobeで、object/verb correctionにexplicit timeを含めるとframe別に二つの破綻が残ることを確認した。
+
+1. different-object same-action（`昨日映画を母と見た`→`いや、おととい本を見た`）はobject replacement自体はfireするが、input timeを捨てて`昨日本を母と見た`へ書き換えていた。`おととい`は訂正内容なのに無視されるwrite-ack lying。
+2. same/cross-object verb-change（`いや、おととい映画を読んだ`/`いや、おととい本を読んだ`）は、両armが`not event_time_prefix(vo_event)`でtimed inputを排除していたため、correctionとしてpairせず、原本を残したまま`2日前…`のindependent writeを作っていた。timed polite variant（`いや、おととい本を見ました`）もregister差がverb-change扱いになるため同じ破綻だった。
+
+修正:
+- object_replace tupleにoptionalなinput timeを載せ、explicit timeがあるときはtarget timeではなくinput timeでsurfaceを構築する。date metadataはwrite側が新しいcanonical timeから解決するのに任せ、旧dateで上書きしない。
+- same-object verb-changeとcross-object verb-changeのtimed-input除外を外し、新surfaceでは`event_time_prefix(vo_event) or event_time_prefix(adjacent)`を使う。timeless inputは従来どおりtarget timeを継承する。
+- quantity/negative/chain exclusionsは変更しない。negative targetへのtimed positive inverseは従来どおり置換せず、`昨日…なかった`と`2日前…た`をcoexistさせるpinを維持する。future plan object-changeは`game1571`のpinned semanticsに合わせ、input timeを適用しない（pure plan redateは従来armが処理する）。
+
+検証:
+- probe: basic/count+adjunct/polite register/cross-object verb-change/same-object verb-changeで、全て`2日前…`へ移動し、旧object・旧action・旧dateが残らない。timeless controlは従来surfaceのまま。
+- `game2033` isolated harness: 7/7 pass
+- regression probes: `game2028` 13/13、`game2029` 23/23、`game2030` 15/15、`game2031` 23/23、`game2032` 10/10 pass
+- fixture production scan/canonicalize parity: 61,679 extracted fixture strings / scan diffs 0 / canon bad 0 / parse diffs 0
+- pin-audit: violations 0
+- full validation: false 18はSunday baseline key setと完全一致、total 2704、game2033 7/7 pass、game2028/2029/2030/2031/2032 all pass。HTTP 500/Tracebackなし
+
+negative result / fix:
+- 初回validationで`game1571_explicit_yotei_correction_redating_ok`がfalseとなり、future plan object-changeへinput timeを適用したことがpinned semantics違反と判明した。future target/inputではobject_replaceへ時間を渡さないguardで修復し、past episodicだけにscopeを限定した。
+
+残boundary:
+- object replacement collision時のcountは現行exact-write semanticsでincrementされる。re-report/idempotencyで止めるべきかはissue #14の未解決設計。
+- multi-date object replacementの分割 semantics、quantity-carrying timed correction、negative/chain targetへの一般化は対象外。objectless/intransitive timed verb-change（`昨日泳いだ`→`いや、おととい走った`）も同型だが本waveでは未対応。eval intervened scan fallback（`…見た`→`面白かった`→`いや、おととい本を見た`）も未対応。

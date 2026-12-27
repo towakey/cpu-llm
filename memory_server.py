@@ -55434,9 +55434,10 @@ def parse_event_correction(content):
             # shape (intransitive/movement/cross-object/chain) now treats いや as
             # replacement intent, and same-object is the same correction with the object
             # held fixed. same scope as the xo arm: bare positive non-chain both sides,
-            # timeless input, undated-or-single target, quantities excluded (quantity
-            # machinery territory), register variants excluded via surface match. the input
-            # adjunct must be empty (carry-over contract) or identical — a DIFFERENT adjunct
+            # undated-or-single target, quantities excluded (quantity machinery territory),
+            # register variants excluded via surface match. explicit input time is part of
+            # the correction; timeless input inherits the target time. the input adjunct
+            # must be empty (carry-over contract) or identical — a DIFFERENT adjunct
             # (`いや、父に手紙を渡した` after `母に送った`) corrects adjunct and verb at once,
             # genuinely ambiguous with a new event — pinned coexistence (game1091 action guard)
             if "を" in adjacent and adjacent.count("を") == 1 and vo_topic and vo_topic == topic_for_event(adjacent):
@@ -55447,7 +55448,6 @@ def parse_event_correction(content):
                     so_adj_parts and so_in_parts and so_adj_parts[1] and so_in_parts[1]
                     and so_adj_parts[1] != so_in_parts[1]
                     and not past_action_surface_match(so_in_parts[1], so_adj_parts[1])
-                    and not event_time_prefix(vo_event)
                     and not event_is_negative(adjacent)
                     and not event_is_negative(vo_event)
                     and "て" not in adjacent and "て" not in vo_event
@@ -55457,7 +55457,7 @@ def parse_event_correction(content):
                     and (not so_in_parts[0] or so_in_parts[0] == so_adj_parts[0])
                 ):
                     so_adjunct = so_in_parts[0] if so_in_parts[0] else (so_adj_parts[0] or "")
-                    so_new = event_time_prefix(adjacent) + vo_topic + "を" + so_adjunct + so_in_parts[1]
+                    so_new = (event_time_prefix(vo_event) or event_time_prefix(adjacent)) + vo_topic + "を" + so_adjunct + so_in_parts[1]
                     so_dates = sorted(event_date_counts(adjacent))
                     return "event_rewrite", vo_topic, adjacent, so_new, so_dates[-1] if so_dates else None, None
             if "を" in adjacent and vo_topic != topic_for_event(adjacent):
@@ -55466,17 +55466,18 @@ def parse_event_correction(content):
                 if adj_parts and vo_parts and adj_parts[1] and adj_parts[1] == vo_parts[1]:
                     dates = sorted(event_date_counts(adjacent))
                     target_date = dates[-1] if dates else None
-                    return "object_replace", topic_for_event(adjacent), adjacent, vo_topic, target_date
+                    return "object_replace", topic_for_event(adjacent), adjacent, vo_topic, target_date, "" if event_is_future(adjacent) or event_is_future(vo_event) else event_time_prefix(vo_event)
                 # cross-object verb-change correction (`昨日映画を見た` → `いや、本を読んだ` —
                 # the last documented correction corruption class, deferred since #1230):
                 # object differs AND verb differs, so nothing paired anywhere — the original
                 # survived and the input wrote timeless beside it (write-ack lying + date
                 # loss + the retracted assertion still answering queries). the いや prefix is
                 # replacement intent by definition — same license as #1276/#1315. narrowest
-                # safe scope: both sides bare positive non-chain object events, input
-                # timeless, target single-dated, no quantities (theirs is the quantity
-                # machinery's territory). time+adjunct carry over per the #1279 contract;
-                # an input carrying its own adjunct keeps it instead
+                # safe scope: both sides bare positive non-chain object events, target
+                # single-dated, no quantities (theirs is the quantity machinery's territory).
+                # explicit input time is part of the correction; timeless input inherits the
+                # target time. adjunct carries over per the #1279 contract; an input carrying
+                # its own adjunct keeps it instead
                 if adj_parts and vo_parts and adj_parts[1] and vo_parts[1]:
                     xo_quantity = r"[0-9０-９一二三四五六七八九十]+(?:時間|分|回|メートル|m|cm|センチ|個|本|枚|人|匹|頭|羽|台|軒|隻|足|話|冊|杯|ページ)"
                     # quantity anywhere on either side (not just the adjunct slot — pre-object
@@ -55487,7 +55488,6 @@ def parse_event_correction(content):
                     # correction arms' territory — a wholesale replacement would drop the
                     # uncorrected clauses (the game1107 regression)
                     xo_ok = all((
-                        not event_time_prefix(vo_event),
                         not event_is_negative(adjacent),
                         not event_is_negative(vo_event),
                         "て" not in adjacent and "て" not in vo_event,
@@ -55498,7 +55498,7 @@ def parse_event_correction(content):
                     ))
                     if xo_ok:
                         xo_adjunct = vo_parts[0] if vo_parts[0] else (adj_parts[0] or "")
-                        xo_new = event_time_prefix(adjacent) + vo_topic + "を" + xo_adjunct + vo_parts[1]
+                        xo_new = (event_time_prefix(vo_event) or event_time_prefix(adjacent)) + vo_topic + "を" + xo_adjunct + vo_parts[1]
                         xo_dates = sorted(event_date_counts(adjacent))
                         return "event_rewrite", topic_for_event(adjacent) or "", adjacent, xo_new, xo_dates[-1] if xo_dates else None, vo_topic
                 # chain object correction (`昨日映画を見て本を読んだ` → `いや、雑誌を読んだ`):
@@ -61303,15 +61303,19 @@ def latest_user_memory_text(messages):
                         set_event_count(event, count, target_date)
                         save_experience_index(experience_index)
                 elif kind == "object_replace":
-                    _, topic, event, new_object, _target_date = event_correction
+                    replacement_time = event_correction[5] if len(event_correction) > 5 else ""
+                    _, topic, event, new_object, _target_date = event_correction[:5]
                     prefix = event_time_prefix(event)
                     rest_surface = event[len(prefix):] if prefix else event
                     _object_part, action_part = rest_surface.split("を", 1)
-                    new_event = prefix + new_object + "を" + action_part
+                    new_event = (replacement_time or prefix) + new_object + "を" + action_part
                     old_dates = dict(event_date_counts(event))
                     delete_experience_event(topic, event)
                     write_experience_event(new_object, new_event)
-                    if old_dates:
+                    # an explicitly timed replacement already carries its new canonical time in
+                    # the surface; write_experience_event resolves that date itself. copying the
+                    # old date over it would keep exact-date queries anchored to the retracted day
+                    if not replacement_time and old_dates:
                         experience_index.setdefault(EVENT_DATE_KEY, {})[new_event] = old_dates
                         save_experience_index(experience_index)
                 elif kind == "event_rewrite":

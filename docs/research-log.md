@@ -24046,3 +24046,36 @@ The wave-313 lexical-index scan found additional closed nouns corrupted by the s
 - `はかまを撮った` remains accepted when the user explicitly writes the unambiguous kanji verb `撮った`; only shorthand `はかまとった` is rejected because `撮った/取った` cannot be distinguished
 - `はたち` was not added to the initial-は lexical list: its matrix conversions are themselves age-role noise and belong to a separate semantic-pruning wave
 - orthography fragmentation remains (`はかま` vs `袴`, `はがき` vs `葉書/ハガキ`). The mask preserves truthful user script but does not unify cross-script retrieval
+
+## wave-315 — coming-of-age / adult-clothing role noise pruning (2026-12-27)
+
+### hypothesis / scope
+
+The adult-ceremony matrix mixed three different phenomena that should not share one conversion template: real adulthood transitions (`二十歳になった`), clothing purchase/wearing (`振り袖を買った/着た`), event photography (`成人式を撮った`), and impossible or ambiguous object-role inference (`二十歳に行った`, `スーツを撮った`). The truthful conservative repair is to preserve only the already-unique positive conversions and remove non-unique shorthand inference.
+
+### changes
+
+- delete 9 unsafe exact conversions:
+  - `二十歳いった/二十歳とった`、`はたちいった/はたちとった`（age-as-destination or age-as-photo object noise）
+  - `振り袖いった/スーツいった`（clothing-as-destination noise）
+  - `振り袖とった/スーツとった/振袖とった`（`撮った/取った` non-unique shorthand）
+- remove 9 stale positive fixture rows
+- add `game2014zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz` 18 rows: 9 honest-None guards plus controls for unique photography/purchase/wearing/adulthood transitions
+
+### validation
+
+- direct manual probes: `きのう成人式とった→昨日成人式を撮った`、`きのう振り袖かった→昨日振り袖を買った`、`きのう振袖かった→昨日振袖を買った`、`きのう振り袖きた→昨日振り袖を着た`、`きのうはたちきた→昨日二十歳になった`、`きのう二十歳きた→昨日二十歳になった`
+- explicit correct inputs retained: `昨日振り袖を撮った→昨日振り袖を撮った`、`昨日スーツを撮った→昨日スーツを撮った`、`昨日成人式を撮った→昨日成人式を撮った`
+- pruning probes: all 9 target shorthand inputs honest-None
+- pin-audit: 30,514 tuple pairs / 1,418 direct pins / 93 canon pinsでviolations 0
+- fixture scan: 55,580 inputs / 0 diffs
+- canonicalize fast/reference一致: 55,580 inputsでbad 0
+- full validation: exit 0、false 18はSunday baseline key setと完全一致、game2014 18/18 pass
+- battery836(wave-314)はFULL GREEN
+
+### notes / boundaries / negative results
+
+- `振り袖を取った`や`スーツを取った`には“受け取った/手に取った”readingがあり得るため、`とった` shorthandは`撮った`へ一意化しない。explicitな`撮った`だけを受け付ける
+- `成人式とった`はevent photographyが十分に一意で`取った` readingが弱いため、例外として`成人式を撮った`を維持する
+- `はたち`をinitial-は lexical maskへは追加しない。単にmaskすると`はたちいった/とった`のage-role noiseを正しく開通させてしまうため、先にnoise conversionを削除する必要があった
+- `成人式かった→成人式で買った`や`同窓会かった→同窓会で買った`のevent-commerce noiseはまだ残っている。festival/store venue doctrineと切り分けるため別waveで分類する

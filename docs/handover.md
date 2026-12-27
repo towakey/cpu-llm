@@ -2596,3 +2596,10 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - initial-は nounとleading-の nounはclosed lexical listを少しずつ拡張できるが、semantic noiseな noun (`はたち`) をmaskで「正しく」開通させてはいけない。mask前にrole自体がtruthfulかを見る。
 - ambiguous `Xとった→Xを撮った`はclothing/objectでは`取った` readingがあり得るためpruneする。explicit `Xを撮った`は残る。
 - place名compound (`のぼりべつ→登別`) とlexical noun (`のぼり`) が衝突しても、postprocess例外がexact topicならplace conversionには影響しない。control rowを残すこと。
+
+
+### wave-315追記(2026-12-27)
+
+- `Xとった→Xを撮った`はeventなら一意化できる場合があるが、clothing/objectでは`取った` readingが残る。nounのcategoryを見て分けること。
+- age transition (`二十歳になった`) とage nounのevent/object role (`二十歳に行った`, `二十歳を撮った`) は混ぜない。前者だけを残す。
+- shorthandをpruneしてもexplicit correct inputがparseできるかを必ずcontrolに入れる。今回`昨日振り袖を撮った`/`昨日スーツを撮った`は残る。

@@ -55815,22 +55815,13 @@ def game1904zzzzf():
     ("きのう記念撮影とった","昨日記念撮影を撮った"),
     ("きのう成人式かった","昨日成人式で買った"),
     ("きのう成人式とった","昨日成人式を撮った"),
-    ("きのう二十歳いった","昨日二十歳に行った"),
-    ("きのう二十歳とった","昨日二十歳を撮った"),
-    ("きのうはたちいった","昨日たちに行った"),
-    ("きのうはたちとった","昨日たちを撮った"),
-    ("きのう振り袖いった","昨日振り袖に行った"),
     ("きのう振り袖かった","昨日振り袖を買った"),
-    ("きのう振り袖とった","昨日振り袖を撮った"),
-    ("きのうスーツいった","昨日スーツに行った"),
-    ("きのうスーツとった","昨日スーツを撮った"),
     ("きのう成人祝いきた","昨日成人祝いに来た"),
     ("きのう同窓会かった","昨日同窓会で買った"),
     ("きのう同窓会とった","昨日同窓会を撮った"),
     ("きのう二十歳きた","昨日二十歳になった"),
     ("きのうはたちきた","昨日二十歳になった"),
     ("きのう振袖かった","昨日振袖を買った"),
-    ("きのう振袖とった","昨日振袖を撮った"),
     ("きのう振り袖きた","昨日振り袖を着た"),
     ("きのう袴かった","昨日袴を買った"),
     ("きのうひな人形しまった","昨日ひな人形をしまった"),
@@ -64101,6 +64092,41 @@ def game2013zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 
 game2013zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+
+def game2014zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    cases = [
+        ('きのう二十歳いった', None),
+        ('きのう二十歳とった', None),
+        ('きのうはたちいった', None),
+        ('きのうはたちとった', None),
+        ('きのう振り袖いった', None),
+        ('きのう振り袖とった', None),
+        ('きのうスーツいった', None),
+        ('きのうスーツとった', None),
+        ('きのう振袖とった', None),
+        ('きのう成人式とった', '昨日成人式を撮った'),
+        ('きのう振り袖かった', '昨日振り袖を買った'),
+        ('きのう振袖かった', '昨日振袖を買った'),
+        ('きのう振り袖きた', '昨日振り袖を着た'),
+        ('きのうはたちきた', '昨日二十歳になった'),
+        ('きのう二十歳きた', '昨日二十歳になった'),
+        ('昨日振り袖を撮った', '昨日振り袖を撮った'),
+        ('昨日スーツを撮った', '昨日スーツを撮った'),
+        ('昨日成人式を撮った', '昨日成人式を撮った')
+    ]
+    bad = []
+    for inp, want in cases:
+        canon = srv.canonicalize_hh_event_input(inp)
+        got = srv.parse_event_write(inp)
+        actual = None if got is None else got[1]
+        if actual != want:
+            bad.append((inp, canon, actual, want))
+    print(f"game2014zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz coming of age role noise: {len(cases) - len(bad)} of {len(cases)} bad: {bad}")
+    assert not bad
+
+
+game2014zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None

@@ -2460,3 +2460,8 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 
 - 同型inversionへ拡張するときも、過去のskip理由をtarget単位で読み直すこと。wave-131が禁じたのは`ゆあがった→湯上がった`のliteral targetで、`湯から出た`への修復は別設計。ただしnegative/desire/futureとexplicit `が` subjectは開けない。
 - `Xから上がった`はparserが`Xからが上がった`へinversionし得る。source-movement compoundも`Xから出た`へ直接寄せ、literal intermediateで止めないこと。
+
+### wave-293追記(2026-12-27)
+
+- object-insertion conversionはnoun semanticsだけでなくrole prefixまで見ること。`ゲロ吐いた→ゲロを吐いた`はbare/time/subject位置ではobject omissionだが、`猫ゲロ吐いた`では猫がsubjectであり、`猫ゲロを吐いた`は意味破壊になる。
+- curated animate prefixをconversion対象に含めるなら、単に変換を許可せずexplicit `が` subjectへrewriteし、targetが実際にparseすることを確認する。topic surface (`うちの猫は`) はtargetがparseしない場合`が`へ正規化する必要がある。

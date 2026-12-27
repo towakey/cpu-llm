@@ -23335,3 +23335,32 @@ Hiragana parent subjects `はは/ちち/まま/ぱぱ` remained unreachable or m
 - `煙上がった`は引き続き`煙が上がった`。inanimate rising controlを潰さない
 - `湯`にはhot-water readingがあるが、`湯上がった`はbath-exit collocationとしてのみ変換する。`湯が上がった` explicit subjectは触らない
 - wave-131のskipは`ゆあがった→湯上がった`へのliteral conversionだった。今回はtargetを`湯から出た`へ変えた別修復として再検討した
+
+## wave-293 — bodily-substance vomit object omission (2026-12-27)
+
+### hypothesis / scope
+
+`ゲロ吐いた`/`血吐いた` is object omission (`ゲロを吐いた`/`血を吐いた`), but the intransitive parser inverted the substance into a vomiting subject (`ゲロが吐いた`). A plain substring conversion is still unsafe because a leading animate noun changes the role: `猫ゲロ吐いた` means the cat vomited, not that the speaker vomited “cat vomit”. The repair must therefore be role-guarded rather than lexical-only.
+
+### changes
+
+- add anchored conversion for curated vomit substances (`ゲロ/げろ/血/ち/痰/たん/つば/牛乳/ぎゅうにゅう/ご飯/ごはん`) + positive past/polite `吐いた/はいた/吐きました/はきました`
+- allow sentence-initial, valid time-prefix, explicit subject/topic, and curated animate prefixes (`猫/ねこ/犬/いぬ/ペット`, optional `うちの/飼い`)
+- animate prefixes are rewritten as explicit `が` subjects (`猫ゲロ吐いた→猫がゲロを吐いた`); topic forms such as `うちの猫は` normalize to `が` because the `は` target does not parse
+- `game1992zzzzzzzzzzzzzzzzzz` 37 rows追加。bare/hh/polite/date/substance variants、first/third-person subjects、animate subjects、explicit-を controls、negative/desire/future controlsをpin
+
+### validation
+
+- game1992 direct/manual: 37/37 exact
+- pin-audit: violations 0（30,385 tuple pairs / 1,418 direct pins / 93 canon pins）
+- fixture scan: 55,684 inputs / 31 diffs。diffは全てvomit object omission repairまたはanimate-subject repair
+- canonicalize fast/reference一致: 55,684 inputsでbad 0
+- full validation: bools false 18はSunday baseline key setと完全一致、game1213 True、game1980-1992 pass、assertion failureなし、exit 0
+- battery819 (wave-292): FULL GREEN、false 18はSunday baseline key setと完全一致、correction/count/weekmonth/scaling badbool 0、82/82、27/27、49/49、reliability True
+
+### notes / boundaries / negative results
+
+- `田中ゲロ吐いた`や`それからゲロ吐いた`は未対応prefixなので変換しない。前者は既存parserが`田中ゲロが吐いた`へinversionするboundaryで、今回新規導入した退行ではない
+- negative/desire/future (`血吐かなかった/つば吐きたい/明日ゲロ吐く`) は対象外でhonest-Noneのまま
+- `猫がゲロを吐いた`へのanimate-subject rewriteはcurated animalのみ。一般animate nounへは拡張しない
+- wave-131で`ゲロ吐いた`がkey-prohibitedだったのはliteral targetがinversionしたため。今回はtargetを`ゲロを吐いた`へ変え、さらにrole guardを入れた別設計

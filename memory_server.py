@@ -49083,6 +49083,43 @@ def canonicalize_hh_event_input(content):
             return match.group(0)
         return prefix + match.group("subject") + "が"
 
+    # bodily-substance + 吐いた is object omission (`ゲロを吐いた`), not a vomiting
+    # substance subject. conversion must stay prefix-guarded: `猫ゲロ吐いた` means the
+    # cat vomited, not that the speaker vomited "cat vomit". allow bare/time-prefixed
+    # positions, explicit subjects, and curated animate subjects rewritten with が
+    bodily_vomit_re = re.compile(
+        r"^(?P<prefix>.{0,20}?)(?P<substance>ぎゅうにゅう|牛乳|ごはん|ご飯|ゲロ|げろ|痰|たん|つば|血|ち)(?P<verb>吐きました|はきました|吐いた|はいた)"
+    )
+    bodily_substance_kanji = {
+        "ゲロ": "ゲロ", "げろ": "ゲロ",
+        "血": "血", "ち": "血",
+        "痰": "痰", "たん": "痰",
+        "つば": "つば",
+        "牛乳": "牛乳", "ぎゅうにゅう": "牛乳",
+        "ご飯": "ご飯", "ごはん": "ご飯",
+    }
+
+    def replace_bodily_substance_vomit(match):
+        prefix = match.group("prefix")
+        stripped_prefix = prefix.rstrip("は、")
+        time_prefix = re.fullmatch(EVENT_TIME_PATTERN, stripped_prefix)
+        subject_prefix = re.fullmatch(
+            EVENT_SUBJECT_CORE + r"|私|僕|俺|自分|わたし|ぼく|おれ", stripped_prefix
+        )
+        animal_prefix = re.fullmatch(r"(?:うちの|飼い)?(?:猫|ねこ|犬|いぬ)|ペット", stripped_prefix)
+        if prefix and not (time_prefix or subject_prefix or animal_prefix):
+            return match.group(0)
+        substance = bodily_substance_kanji[match.group("substance")]
+        verb = "吐きました" if match.group("verb").endswith("きました") else "吐いた"
+        subject_surface = prefix
+        if animal_prefix:
+            subject_surface = stripped_prefix + "が"
+        elif subject_prefix and not prefix.endswith(("は", "、")):
+            subject_surface = prefix + "が"
+        return subject_surface + substance + "を" + verb
+
+    content = re.sub(bodily_vomit_re, replace_bodily_substance_vomit, content, count=1)
+
     content = re.sub(EVENT_MO_TRANSITIVE_SUBJECT_RE, replace_mo_transitive_subject, content, count=1)
 
     def replace_hh_parent_transitive_subject(match):

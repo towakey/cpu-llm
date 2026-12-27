@@ -63295,6 +63295,60 @@ def game1991zzzzzzzzzzzzzzzzz():
 
 game1991zzzzzzzzzzzzzzzzz()
 
+
+def game1992zzzzzzzzzzzzzzzzzz():
+    cases = [
+        ("ゲロ吐いた", "ゲロを吐いた"),
+        ("げろはいた", "ゲロを吐いた"),
+        ("ゲロ吐きました", "ゲロを吐きました"),
+        ("げろはきました", "ゲロを吐きました"),
+        ("昨日ゲロ吐いた", "昨日ゲロを吐いた"),
+        ("血吐いた", "血を吐いた"),
+        ("ちはいた", "血を吐いた"),
+        ("血吐きました", "血を吐きました"),
+        ("痰吐いた", "痰を吐いた"),
+        ("たんはいた", "痰を吐いた"),
+        ("つば吐いた", "つばを吐いた"),
+        ("つばはいた", "つばを吐いた"),
+        ("つば吐きました", "つばを吐きました"),
+        ("牛乳吐いた", "牛乳を吐いた"),
+        ("ぎゅうにゅうはいた", "牛乳を吐いた"),
+        ("ご飯吐いた", "ご飯を吐いた"),
+        ("ごはんはいた", "ご飯を吐いた"),
+        ("昨日ごはんはきました", "昨日ご飯を吐きました"),
+        ("私ゲロ吐いた", "ゲロを吐いた"),
+        ("私はゲロ吐いた", "ゲロを吐いた"),
+        ("母ゲロ吐いた", "ゲロを母が吐いた"),
+        ("母はゲロ吐いた", "ゲロを母が吐いた"),
+        ("子供ゲロ吐いた", "ゲロを子供が吐いた"),
+        ("赤ちゃんゲロ吐いた", "ゲロを赤ちゃんが吐いた"),
+        ("猫ゲロ吐いた", "猫がゲロを吐いた"),
+        ("ねこゲロ吐いた", "ねこがゲロを吐いた"),
+        ("うちの猫ゲロ吐いた", "うちの猫がゲロを吐いた"),
+        ("うちの猫はゲロ吐いた", "うちの猫がゲロを吐いた"),
+        ("猫はゲロ吐いた", "猫がゲロを吐いた"),
+        ("犬ゲロ吐いた", "犬がゲロを吐いた"),
+        ("ペット血吐いた", "ペットが血を吐いた"),
+        ("血を吐いた", "血を吐いた"),
+        ("ゲロを吐いた", "ゲロを吐いた"),
+        ("痰を吐いた", "痰を吐いた"),
+        ("血吐かなかった", None),
+        ("つば吐きたい", None),
+        ("明日ゲロ吐く", None),
+    ]
+    bad = []
+    for inp, want in cases:
+        canon = srv.canonicalize_hh_event_input(inp)
+        got = srv.parse_event_write(canon)
+        actual = None if got is None else got[1]
+        if actual != want:
+            bad.append((inp, canon, actual, want))
+    print(f"game1992zzzzzzzzzzzzzzzzzz vomit object inversion repair: {len(cases) - len(bad)} of {len(cases)} bad: {bad}")
+    assert not bad
+
+
+game1992zzzzzzzzzzzzzzzzzz()
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

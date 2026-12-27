@@ -49511,6 +49511,8 @@ def _parse_event_write_impl(content):
         return None
     night_dawn = re.match(r"^夜が明け(?:た|ました)(?:よね|よ|ね|の)?。?$", normalized)
     if bare_daypart and not re.match(EVENT_TIME_PATTERN, normalized) and not lexical_daypart_compound(normalized) and not night_dawn:
+        if DAYPART_NONOCCURRENCE_RE.search(normalized[bare_daypart.end():]):
+            return None
         if normalized[bare_daypart.end():].startswith("まで"):
             # duration-end complement (`朝まで起きてた`/`深夜まで飲んでた`): the daypart belongs
             # to まで, never frame-setting. converting it produced nonsense (`今日まで起きてた`),

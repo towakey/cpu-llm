@@ -62967,6 +62967,34 @@ def game1983zzzzzzzzz():
 
 game1983zzzzzzzzz()
 
+def game1984zzzzzzzzzz():
+    cases = [
+        ("夜勉強した", "今日勉強した"),
+        ("夜映画を見た", "今日映画を見た"),
+        ("夜眠かった", "今日眠かった"),
+        ("夜勉強しなかった", None),
+        ("朝勉強しなかった", None),
+        ("夜映画を見なかった", None),
+        ("夜映画を見たい", None),
+        ("私は夜勉強しなかった", None),
+        ("夜眠くなかった", None),
+        ("昼寝しなかった", "昼寝しなかった"),
+        ("昼寝してない", "昼寝してない"),
+        ("朝食食べなかった", "朝食を食べなかった"),
+        ("昼ごはん食べなかった", "昼ご飯を食べなかった"),
+    ]
+    bad = []
+    for inp, want in cases:
+        canon = srv.canonicalize_hh_event_input(inp)
+        got = srv.parse_event_write(canon)
+        actual = None if got is None else got[1]
+        if actual != want:
+            bad.append((inp, canon, actual, want))
+    print(f"game1984zzzzzzzzzz daypart negative guard: {len(cases) - len(bad)} of {len(cases)} bad: {bad}")
+    assert not bad
+
+game1984zzzzzzzzzz()
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

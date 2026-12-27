@@ -2417,3 +2417,9 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - first-person explicit subjectはthird-personと同じdropをすると既存の`今日`解釈を失う。no-prefixではhh daypartをkanjiへ寄せるだけにし、date prefix付きだけdropするadaptive repairが必要。
 - 複数のfixed negative lookbehindをregex本体へ並べるとcanonicalizeが約2倍遅くなる。subject種別判定はreplacement時に`match.string[:match.start()]`を見る方がfast/reference一致と速度を両立しやすい。
 - subject-adjacent regexでもcompound guardをsentence-initial側と二重管理している。guardを変えるときは両方を同時に直さないと片側だけcompoundを潰す。
+
+### wave-285追記(2026-12-27)
+
+- bare daypart parser stripにもwave-284と同じnonoccurrence guardが必要。conversion側だけでは`夜勉強しなかった→今日勉強しなかった`を止められない。
+- parser guardは`lexical_daypart_compound`除外より内側に置くこと。外側に置くと`昼寝しなかった`や`朝食食べなかった`のcompound negativeを既存pinに反して潰す。
+- negative time weakeningはbare daypartだけでなくlexical time (`今夜/昨晩/夕べ`) にも残っている。次に直すときはpositive/desireとnegativeを分け、desireのexact memoryを巻き込まないこと。

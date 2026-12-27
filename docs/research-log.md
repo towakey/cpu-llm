@@ -23098,3 +23098,31 @@ wave-281/282のdaypart regexは文頭time位置だけを扱うため、`友達�
 - negative/desire guardはconversion側だけ。bare daypart negative (`夜勉強しなかった`) やlexical time negative (`今夜勉強しなかった`) をday-level negativeへ広げる既存parser挙動は別arcで、wave-285候補
 - `友達が月曜日夜映画を見た`はdaypartはdropされるが、weekdayがsubject後に置かれる既存parser boundaryのため開通しない。`月曜日に`が必要
 - `母も映画を見た`のようなadditive `も` subjectはparserがsubject抽出せずcompound化する既存gapで、今回の対象外
+
+## wave-285 — bare daypart negative parser guard (2026-12-27)
+
+### hypothesis / scope
+
+wave-284はconversion側でnegative/desireのdaypart dropを止めたが、bare kanji daypart (`夜勉強しなかった`) はconversionを通らずparser側のstripで`今日勉強しなかった`になっていた。夜限定のnegativeをday-level negativeへ広げるのはstrengtheningなので、parser strip自体を止める必要がある。positive occurrence (`夜勉強した→今日勉強した`) はweakeningなので維持する。
+
+### changes
+
+- `_parse_event_write_impl`のbare-daypart stripにnonoccurrence guardを追加。daypart以降に`たい/たかった/なかった/ません/ない`がある場合はstripせずhonest-Noneへ落とす
+- guardは既存の`lexical_daypart_compound`除外の内側に置き、`昼寝しなかった`/`昼寝してない`/`朝食食べなかった`/`昼ごはん食べなかった`などのcompound negativeを壊さない
+- `game1984zzzzzzzzzz` 13 rows追加。positive opening、negative/desire closure、first-person negative closure、compound preservationをpin
+
+### validation
+
+- game1984 direct/manual: 13/13 exact
+- pin-audit iso: violations 0（30,197 tuple pairs / 1,418 direct pins / 93 canon pins）
+- fixture scan: 55,380 inputs / 5 diffs。diffは全てnegative/desireのtruth closure: `夜勉強しなかった`、`朝勉強しなかった`、`夜映画を見なかった`、`夜映画を見たい`、`私は夜勉強しなかった`
+- canonicalize fast/reference一致: 55,380 inputsでbad 0（canonicalize変更なし）
+- full validation: bools false 18はSunday baseline key setと完全一致、game1213 True、wave97 log True、game1980-1984 pass、assertion failureなし、exit 0
+- battery811 (wave-284): FULL GREEN、false 18はSunday baseline key setと完全一致、correction/count/weekmonth/scaling badbool 0、82/82、27/27、49/49、reliability True
+
+### notes / boundaries / negative results
+
+- `友達が夜勉強しなかった`はconversion側guardによりfused negative topicのまま残る。day-level negativeへは広げないがindexingは依然弱い
+- `今夜勉強しなかった`/`昨晩映画を見なかった`などlexical time negativeは別経路でday-level negativeへ広がる。wave-286候補
+- `夜映画を見たい`はcoverageとしては残念だが、夜限定desireをday-level desireへ広げるよりhonest-Noneが正しい
+- hh/kanji lexical itemが`ない`を含む場合の理論的false closureはあるが、現行fixture/pinでは検出されず、conservative側の損失として残す

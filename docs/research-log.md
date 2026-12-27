@@ -23246,3 +23246,34 @@ Hiragana parent subjects `はは/ちち/まま/ぱぱ` remained unreachable or m
 - `ははが痛い/ちちが痛い`、laughter collision `はははおもしろかった`、object-first `映画をははが見た`は引き続きhonest-None/unchanged。object-firstは別frame
 - `ははが映画を見たい`はkanji subjectへ変換されるが、既存のexplicit-subject desire設計によりhonest-Noneのまま。dateless negativeもhonest-None、date付きnegativeはparseする
 - hiragana parent companion forms全般 (`ままと…`) は未開通。wave-288はkanji/katakana companion lexiconのみ
+
+## wave-290 — bath-exit inversion repair (2026-12-27)
+
+### hypothesis / scope
+
+`ふろあがった`/`風呂上がった` is the lexicalized bath-exit activity, but the old conversion stopped at the literal surface `風呂上がった`; the intransitive parser then stored the nonsense memory `風呂が上がった` (“the bath rose”). Direct kanji, hiragana, polite, dated, and `風呂から上がった` variants all share the same inversion. The supported movement-source surface `風呂から出た` already parses exactly and is semantically the intended event.
+
+### changes
+
+- rewrite the old bath-exit conversion chain in place so `風呂あがった/風呂上がった` target `風呂から出た` rather than the inversion-prone literal intermediate
+- add polite forms (`…あがりました/…上がりました`) and `風呂から上がった/風呂からあがった` variants
+- optional honorific `お` is preserved naturally (`おふろあがった→お風呂から出た`); long compounds such as `長風呂あがった` also improve because the noun suffix is the same lexicalized bath-exit frame
+- `game1989zzzzzzzzzzzzz` 23 rows追加。hiragana/kanji/polite/date/long-bath/from-forms、negative/desire/future controls、smoke-rising controlをpin
+- 3 corrupted existing fixture expectations were improvement-migrated (`きのうおふろあがった` and two `ふろ/風呂からあがった` rows)
+
+### validation
+
+- game1989 direct/manual: 23/23 exact
+- pin-audit: violations 0（30,300 tuple pairs / 1,418 direct pins / 93 canon pins）
+- fixture scan: 55,549 inputs / 23 diffs。diffは全てbath-exit inversion repairまたはpolite opening
+- canonicalize fast/reference一致: 55,549 inputsでbad 0
+- canonicalize speed: representative 0.1435→0.1471ms/input、subject-daypart 0.1631→0.1684ms/input、bath forms 0.1411-0.1493→0.1452-0.1506ms/input。CPU実用圏
+- full validation: bools false 18はSunday baseline key setと完全一致、game1213 True、wave97 log True、game1980-1989 pass、assertion failureなし、exit 0
+- battery816 (wave-289): FULL GREEN、false 18はSunday baseline key setと完全一致、correction/count/weekmonth/scaling badbool 0、82/82、27/27、49/49、reliability True
+
+### notes / boundaries / negative results
+
+- negative/desire/future forms (`風呂上がらなかった/上がりたい/上がる`) は対象外でhonest-Noneのまま。positive past/politeのみ
+- explicit `風呂が上がった` は変換しない。delimiterless lexical compoundだけを直す
+- `湯/サウナ/銭湯/温泉+上がった`も同型inversionだが、今回は風呂に限定。特に`ゆあがった`にはwave-131のdocumented skipがあり、target違いの修復として再検討が必要
+- `あさ風呂`のhh/kanji asymmetryと、`風呂上がったあと`のmulti-clause parseは別boundary

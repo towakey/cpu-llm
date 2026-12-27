@@ -2445,3 +2445,8 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - hh parent subject conversionはglobalに行わない。`ちち`は身体部位、`ははは`は笑声collisionがあるため、後方にexplicit object `を` があるtransitive contextだけに限定する。object-first (`映画をははが見た`) はprefix条件で弾く。
 - additive `ははも…を` はwave-287のperson+も変換が先に`ははが`へ寄せ、その後hh parent conversionが効くchainになっている。順序依存なので片方だけ移動しないこと。
 - 既存pinがmalformed (`昨日がプレゼントを喜んだ`) またはhalf-converted (`プレゼントをちちが喜んだ`) なとき、candidate outputがfixture expectationと同じではなく明確に正しい場合はimprovement migrationする。今回2件。
+
+### wave-290追記(2026-12-27)
+
+- `X上がった` lexical activityをconversionするとき、literal intermediate `X上がった`で止めるとintransitive parserが`Xが上がった`にinversionする。targetがparseするなら`Xから出た`まで一気に寄せ、旧keyはappend overrideではなくin-place rewriteする。
+- hh入力はgeneric `ふろ→風呂` conversionで先にkanji化される。`ふろあがった`のraw keyはdeadになりやすいので、post-conversion intermediate (`風呂あがった`) にkeyを当てること。`からあがった→から上がった`が下游にある場合も、その下游surfaceへin-place keyする。

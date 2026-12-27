@@ -23217,3 +23217,32 @@ bare daypart negativeはwave-285で閉じたが、lexical time (`今夜/今晩/�
 - `ママ友/パパ友`はlonger lexical entryが既にあり、今回の追加でも正しく維持されることをpin
 - hiragana `まま/ぱぱ` と `ははが` subject conversionは別wave。特に`ちち`は身体部位readingがあり、explicit objectなしではglobal conversionできない
 - `母親が映画を見たい`とdateless explicit-subject negativeは既存frame設計どおりhonest-None。date付きnegativeはparseする
+
+## wave-289 — explicit-object hh parent subject repair (2026-12-27)
+
+### hypothesis / scope
+
+Hiragana parent subjects `はは/ちち/まま/ぱぱ` remained unreachable or malformed in common object sentences (`ははが映画を見た`). A global conversion is unsafe: `ちち` has a body-part reading (`ちちが腫れた`) and triple-は strings collide with laughter (`はははおもしろかった`). With an explicit object `を` later in the sentence, however, the animate parent-agent reading is dominant and the input can be normalized to the established explicit-subject が path without changing the event proposition.
+
+### changes
+
+- canonicalize/normalize sentence-initial `はは/ちち/まま/ぱぱ` + `が/も` to `母/父/ママ/パパ` + `が` only when an explicit object `を` occurs later and the optional prefix is empty or a valid time expression
+- additive `ははも/ままも` forms compose through the same subject-が path; first-person conversion is not involved
+- `game1988zzzzzzzzzzzzzz` 26 rows追加。plain/hh object variants、additive、date前後、polite/progressive-negative/future/negative-date、body-part/laughter/object-first controlsをpin
+- 2 corrupted existing fixture expectations were improvement-migrated: `きのうちちがぷれぜんとをよろこんだ` now reaches `昨日プレゼントを父が喜んだ`, and `きのうははがぷれぜんとをよろこんだ` now reaches `昨日プレゼントを母が喜んだ` instead of the malformed `昨日がプレゼントを喜んだ`
+
+### validation
+
+- game1988 direct/manual: 26/26 exact
+- pin-audit: violations 0（30,279 tuple pairs / 1,418 direct pins / 93 canon pins）
+- fixture scan: 55,518 inputs / 21 diffs。diffは全てhh parent subject conversion、malformed subject repair、または上記intentional migration
+- canonicalize fast/reference一致: 55,518 inputsでbad 0
+- full validation: bools false 18はSunday baseline key setと完全一致、game1213 True、wave97 log True、game1980-1988 pass、assertion failureなし、exit 0
+- battery815 (wave-288): FULL GREEN、false 18はSunday baseline key setと完全一致、correction/count/weekmonth/scaling badbool 0、82/82、27/27、49/49、reliability True
+
+### notes / boundaries / negative results
+
+- explicit objectがない`ちちが腫れた`は unchanged exact memory。身体部位readingを潰さない
+- `ははが痛い/ちちが痛い`、laughter collision `はははおもしろかった`、object-first `映画をははが見た`は引き続きhonest-None/unchanged。object-firstは別frame
+- `ははが映画を見たい`はkanji subjectへ変換されるが、既存のexplicit-subject desire設計によりhonest-Noneのまま。dateless negativeもhonest-None、date付きnegativeはparseする
+- hiragana parent companion forms全般 (`ままと…`) は未開通。wave-288はkanji/katakana companion lexiconのみ

@@ -2439,3 +2439,9 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 
 - companion lexiconへperson nounを足すときは、shorter overlapping entries (`母` vs `母親`) によるpartial strip corruptionを必ずprobeすること。`母親と食べた→母を親と食べた`型はsurfaceが自然に見えないため特に重症。
 - `ママ友`のようなlonger derived relationが既にある場合、direct particle frameではregex backtrackingで長い語が選ばれるが、fixtureで退化していないことをpinする。
+
+### wave-289追記(2026-12-27)
+
+- hh parent subject conversionはglobalに行わない。`ちち`は身体部位、`ははは`は笑声collisionがあるため、後方にexplicit object `を` があるtransitive contextだけに限定する。object-first (`映画をははが見た`) はprefix条件で弾く。
+- additive `ははも…を` はwave-287のperson+も変換が先に`ははが`へ寄せ、その後hh parent conversionが効くchainになっている。順序依存なので片方だけ移動しないこと。
+- 既存pinがmalformed (`昨日がプレゼントを喜んだ`) またはhalf-converted (`プレゼントをちちが喜んだ`) なとき、candidate outputがfixture expectationと同じではなく明確に正しい場合はimprovement migrationする。今回2件。

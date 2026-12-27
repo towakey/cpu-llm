@@ -2465,3 +2465,8 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 
 - object-insertion conversionはnoun semanticsだけでなくrole prefixまで見ること。`ゲロ吐いた→ゲロを吐いた`はbare/time/subject位置ではobject omissionだが、`猫ゲロ吐いた`では猫がsubjectであり、`猫ゲロを吐いた`は意味破壊になる。
 - curated animate prefixをconversion対象に含めるなら、単に変換を許可せずexplicit `が` subjectへrewriteし、targetが実際にparseすることを確認する。topic surface (`うちの猫は`) はtargetがparseしない場合`が`へ正規化する必要がある。
+
+### wave-294追記(2026-12-27)
+
+- clothing+tool compound inversionはliteral noun compound (`シャツアイロン`) で止めず、tool/object roleがparseするsurface (`アイロンをシャツにかけた`) まで寄せる。hh入力はcanonicalize後のintermediateへkeyを当てる。
+- duplicate stale fixture pinは両方直す。片方だけimprovement migrationするとpin-auditが残りのduplicateをregressionとして報告する。

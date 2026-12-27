@@ -23364,3 +23364,31 @@ Hiragana parent subjects `はは/ちち/まま/ぱぱ` remained unreachable or m
 - negative/desire/future (`血吐かなかった/つば吐きたい/明日ゲロ吐く`) は対象外でhonest-Noneのまま
 - `猫がゲロを吐いた`へのanimate-subject rewriteはcurated animalのみ。一般animate nounへは拡張しない
 - wave-131で`ゲロ吐いた`がkey-prohibitedだったのはliteral targetがinversionしたため。今回はtargetを`ゲロを吐いた`へ変え、さらにrole guardを入れた別設計
+
+## wave-294 — clothing-iron object inversion repair (2026-12-27)
+
+### hypothesis / scope
+
+`シャツアイロンかけた` is casual object/adjunct omission for `シャツにアイロンをかけた` (“ironed the shirt”), but the old chain stopped at a false compound object (`シャツアイロンをかけた` — “ironed a shirt-iron”). The same inversion affects `ワイシャツ/服/ズボン/スカート/ハンカチ`, polite forms, and hiragana intermediates. The supported target `アイロンをXにかけた` parses exactly and preserves the intended roles.
+
+### changes
+
+- add exact tuple conversions for clothing noun + `アイロンかけた/かけました` to `アイロンをXにかけた/かけました`
+- cover `ワイシャツ/シャツ/しゃつ/服/ふく/ズボン/スカート/ハンカチ/はんかち`; hiragana verb forms improve through the existing intermediate chain
+- `game1993zzzzzzzzzzzzzzzzzzz` 28 rows追加。kanji/hh/polite/date forms、bare ironing control、`スチームアイロン` control、negative/desire/future controlsをpin
+- two duplicate stale fixture expectations for `きのうしゃつあいろんかけた` were improvement-migrated from corrupt `昨日しゃつアイロンをかけた` to `昨日アイロンをシャツにかけた`
+
+### validation
+
+- game1993 direct/manual: 28/28 exact
+- pin-audit: violations 0（30,410 tuple pairs / 1,418 direct pins / 93 canon pins）
+- fixture scan: 55,725 inputs / 19 diffs。diffは全てclothing-iron inversion repairまたは上記intentional migration
+- canonicalize fast/reference一致: 55,725 inputsでbad 0
+- full validation: bools false 18はSunday baseline key setと完全一致、game1993 pass、assertion failureなし、exit 0
+- battery820 (wave-293): FULL GREEN、false 18はSunday baseline key setと完全一致、correction/count/weekmonth/scaling badbool 0、82/82、27/27、49/49、reliability True
+
+### notes / boundaries / negative results
+
+- negative/desire/future (`シャツアイロンかけなかった/かけたい/かける`) はmemory化しない。desire入力のcanonicalizeはexact meaningで`シャツにアイロンをかけたい`へ寄るが、parseは既存設計どおりhonest-None
+- bare `アイロンかけた`と`スチームアイロンかけた`は既存の正しいreadingを維持する
+- 対象はcurated clothing nounのみ。未知の`Xアイロンかけた`一般化はしない

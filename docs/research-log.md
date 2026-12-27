@@ -22045,6 +22045,7 @@ prototype計測（8種混合入力、VM）:
 - positive probes: `布団/YouTubeプレミアム` entry維持、`給料/ボーナス` money arrival維持、`お金/残業代` repair成功
 - pin-audit: 27,337 tuple pins + 1,418 direct + 93 canon pins、`VIOLATIONS: 0`
 - full validation: false 18は同日HEAD control false 18と完全一致（UTC日付roll後のSunday date-dependent set。Saturday documented 19とは`time_plan_query/game729/game729b/game1020/game1019`入替を含むcalendar差分）、`g1213` True、wave97 guard True、`game1946zzzzv` 31/31、Traceback/AssertionErrorなし
+- battery791: FULL GREEN（false 18、correction/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability True）
 
 ### notes / boundaries
 
@@ -22052,3 +22053,42 @@ prototype計測（8種混合入力、VM）:
 - `つる`はvine/crane等の一意readingがなくhonest-None。`窓すきまかぜ`はlocationを落とすweakeningに留め、`窓から`をinsertしない。
 - generic `X入った` parser overgenerationは残る。今回は観測済みのsevere nounsに限定したframe-specific lexiconであり、destination ontologyの一般化はしない。
 
+
+## wave-248 — suffix-collision false-memory repairs (2026-12-26)
+
+### hypothesis / scope
+
+canonicalize exact replacementはsuffix collisionすると、long keyが存在してもshort generic keyが先に埋め込み発火してdead化する。pin-auditはHEAD/candidate差分検出なので、HEAD内部で既にcorrupt fixture化しているものは検出できない。conversion key群をsuffix関係で走査し、実際のcanonicalize出力とparse結果を比較して、semantic inversionが既にfixture化しているsevere classを優先修復する。
+
+### changes
+
+- victory/purchase collision repair: `かるた/マリオカート/スマブラ/スプラトゥーン/パチンコ/スロット/フォートナイト/野球/サッカーでかった`が`Xで買った`ではなく`Xで勝った`になるようlong/intermediate keyを`でかった`より前へ移動
+- purchase/victory collision repair:
+  - `くちべにかった→口紅買った`（従来は`くちべに勝った`）
+  - `かにかった→カニを買った`（従来は`かに勝った`）
+  - `すぱいすかった→スパイス買った`（従来は`すぱ椅子買った`）
+- `きもちかった` adjective collision repair: exact activity rowsを`もちかった`より前へ移動し、fallback `きもちかった→気持ちよかった`を追加（jealousy compound `やきもち`はnegative lookbehindで除外）。`うんどう/さんぽ/お風呂/サウナ/水風呂/ジョギング/ランニング/ウォーキング/ストレッチ/ヨガ/ピラティス/露天風呂`が`Xき餅買った`へ落ちない
+- use/purchase collision repair: `リュック/チョーク/ストック/刺繍枠/マイク/ティーパックつかった`が`X靴を買った`ではなく`Xを使った`になるようlong keyを`くつかった`より前へ移動
+- use/found collision repair: `網/虫網/糸切りばさみ/洗濯バサミつかった`が`Xが見つかった`ではなく`Xを使った`になるようlong keyを`みつかった`より前へ移動。nested compoundはlongest-firstで挿入
+- destination collision repair: `たいしゃいった→大社に行った`（従来は`た医者`）、`くつやいった→靴屋に行った`（従来は`く通夜`）、`おんがくさいいった→音楽祭に行った`（従来は`おん学祭`）、`たちかわいった→立川に行った`（従来は`たち川`）
+- `おおそうじきれいになった→大掃除できれいになった` collision repair（従来は`おお掃除機れいになった`）
+- morphological regex guard:
+  - `けした→消した`を`(?<![や焼])けした`へ変更し、`胸やけ/胸焼けした`を保護
+  - `とめた→止めた`を`(?<!ま)とめた`へ変更し、`まとめた`を保護
+  - `とめて→止めて`を`(?<!ま)とめて`へ変更し、`まとめて`を保護
+- laundry sequential-chain repair: `洗濯物(を)まとめて/わけてあらった`が`手を洗った`ではなく`まとめて/分けて洗った`になるようintermediate keysを`てあらった`より前へ移動
+- `そうじきつかった` ambiguity repair: `そうじきつかった→掃除機を使った` conversionを削除。generic `そうじき→掃除機`も`つかった`直前では発火させず、parser drop-woでhiragana exact formをhonest-None化。kanji explicit `掃除機つかった`は従来どおりvacuum useとして開通
+- corrupt fixture migration 26 inputs（`ノートまを止めた`/`*餅を買った`9件/`おお掃除機を使った`/`せんたくばさが見つかった`/`おお掃除機れいになった`）+ positive rows 20件追加。`game1947zzzzw` 1-input honest-None guard追加
+
+### validation
+
+- iso fixture exactness: changed+positive 44/44 inputsが期待parse。一部activityはgeneric noun normalizationが先に効くため`が`なしsurfaceへのtruthful weakeningになる（例: `サウナ気持ちよかった`）、`そうじきつかった`はNone
+- pin-audit: 27,357 tuple pins + 1,418 direct + 93 canon pins、`VIOLATIONS: 0`
+- full validation: false 18はSunday baseline/HEAD controlと完全一致、`g1213` True、wave97 guard True、`game1946zzzzv` 31/31、`game1947zzzzw` 1/1、Traceback/AssertionErrorなし
+
+### notes / boundaries
+
+- 今回修復したのはsemantic inversionが明確なclassのみ。suffix scanでは1,520件のlong-key mismatchが出たが、多くはkanji normalizationやparticle insertionが途中で止まるだけのquality gapであり、一括reorderはしていない。
+- `くるまいすかった→車椅子買った`等はparticle欠落だが意味は保たれるため今回は未修復。
+- generic longest-first reorderはposition-dependent chain semanticsを広く変えるため不採用。severe keyのみexplicit order repairとした。
+- pet `Xをかった`はpurchase (`買った`) とkeeping (`飼った`) のconversion doctrineが衝突しているが、既存pet conversionの設計判断なので今回は未着手。

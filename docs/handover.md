@@ -2204,3 +2204,12 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - `X入った`のfalse movementはcanonicalize削除だけでは防げない。generic `はいった→入った`が先に効くとconversion keyがdead化し、parserのni-drop movementがraw nounを再度destination化する。観測severe nounsはparse層でguardすること。
 - money arrival (`給料/ボーナス/お金/残業代`) はmovement destinationではなくsubject arrival。`Xが入った` frameをni-dropより前に効かせる。index topicもcanonical形へ揃えること。
 - compound entry repairはimplicit object insertionではなく、入力compoundの分解またはweakeningに留める。`窓すきまかぜ`は`窓から`をinsertせず`すきま風が入った`へ弱める。
+
+### wave-248追記(2026-12-26)
+
+- suffix collision監査はconversion keyを他keyに埋め込み、short keyが先に来てlong keyがdead化する組を抽出し、実際のcanonicalize出力でsemantic inversionするものだけ修復する。pair scanだけではgeneric noun normalizationで保護されるcaseを誤検出するため、必ずcanonicalize実出力を評価する。
+- exact lineをshort blockerより前へ動かすのはtargetにblocker keyが残らない場合だけ有効。`胸焼けした`（`けした`を残す）や`まとめた`（`とめた`を残す）はregex negative lookbehindが必要。
+- `Xきもちかった`は`もちかった`のsuffix collisionを起こす。個別activity keyだけでなくfallback `きもちかった→気持ちよかった`をblocker前に置かないと未知activityが再発する。ただし`やきもち`（嫉妬）を巻き込まないようnegative lookbehindが必要。
+- `そうじきつかった`は「掃除機を使った」と「掃除がきつかった」の真のhomophone collision。conversionとparser drop-woの両方でreject/保護しないと、canonicalize側だけ消してもfalse vacuum useが残る。
+
+- long keyを動かしてもgeneric noun normalizationが先にhiragana keyを壊す場合は、変換後のintermediate form (`野球でかった`/`洗濯物まとめてあらった`) もblocker前に置く必要がある。hiragana keyだけのmoveではdeadのまま。

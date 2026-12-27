@@ -2365,3 +2365,10 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - quantity/adverb先頭分割はlexicalized compoundを盗り得る。`一番くじ`のようにcompound readingが圧倒的なものは、広いpostprocessではなくquantity core側のexact lookaheadでguardする。genuine adverb `一番本を読んだ`と逆順`くじを一番引いた`を両方pinすること。
 - conversion corruptionをguardした結果がhonest-Noneになっても、それは失敗ではない。`ととのった`のようにkanji target自体がparseしないuniform gapへparaphrase conversionで無理に開通させるとstrengtheningになる。
 - scan差分を採用する前にnatural inputをprobeする一方で、scanに出ないcompound collision (`一番くじ`) もfixture外の高頻度語から能動的にprobeする価値がある。
+
+### wave-278追記(2026-12-27)
+
+- quantity compound guardは`一番搾り`/`一番線`のようにcompound readingが圧倒的で、かつ`を/に` particle constructionが明確なものだけexact lookaheadへ足す。`一番茶`のようにadverbial readingが残る語や、住所/地名になり得る`一番町/一番地/一番館`は採用しない。
+- double-quantity edge (`一番搾りを一番飲んだ`) と逆順 (`しぼりをいちばん飲んだ`) をpinに入れると、lookaheadがcompound全体を盗っていないか確認しやすい。
+- `家賃が遅れた`/`公園で桜が咲いた`のような修復は、parserがcompound nounを誤分割している場合のframe-specific repairに限定する。汎用のsubject/location inferenceへ拡張しない。
+- `熊手`や`マッチングアプリ`のような長い季節/サービスcompoundは、単なる表記揺れではなくparser suffix segmentationを防ぐrepairになることがある。

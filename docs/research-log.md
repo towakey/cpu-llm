@@ -22873,3 +22873,31 @@ wave-276の残scanにはconversion corruptionとparser quantity splitが残っ�
 - `ととのった→すっきりした`のようなparaphrase conversionは意味を足すため不採用。`整った`自体がparser未対応のuniform gapなので、現状はhonest-Noneが正しい
 - `一番本を読んだ`のようなgenuine adverbial quantityはlookaheadが`くじを`限定なので維持される。`くじを一番引いた`も変化しない
 - scan/intermediate artifactと違い、このclassはnatural input (`一番くじを引いた`) でもsevere false memoryになっていた。quantity regexの先頭分割はcompound brand名を盗り得る
+
+## wave-278 — curated ichiban compounds and seasonal long-tail repairs (2026-12-27)
+
+### hypothesis / scope
+
+wave-277の`一番くじ` guardと同型で、`一番搾り`と`一番線`はquantity/adverb `一番`として誤分解される。一方で`一番茶`のような語はadverbial readingが残るため、exactにlexicalizedと判断できるcompoundだけをguard対象にできる。併せてfresh scan上位の小さなframe/script corruptionを修理する。
+
+### changes
+
+- `EVENT_QUANTITY_CORE`の`一番/いちばん` lookaheadを`くじ`に加えて`搾り`と`線`へ拡張し、`一番搾りを飲んだ`/`一番線に乗った`をcompound topicとしてparse
+- repair 6 pairs: `いちばんしぼり→一番搾り`、`いちばんせん→一番線`、`やちん遅れた→家賃が遅れた`、`こうえん桜が咲いた→公園で桜が咲いた`、`くまで買った→熊手を買った`、`まっちんぐアプリ→マッチングアプリ`
+- `game1977zzzzz` 11 rows追加
+- pin-auditで検出された`公園桜`/`家賃`/`熊手` fixtureとmatching-app orthography rowsは全てintentional improvementとしてmigration
+
+### validation
+
+- game1977 direct/manual: 11/11 exact
+- pin-audit最終: violations 0（27,736 tuple pairs / 1,418 direct pins / 93 canon pins）
+- canonicalize fast/reference一致: fixture由来23,572 inputsでbad 0
+- canonicalize: 0.1715 ms/input (representative 5 inputs, 1000 iterations)
+- full validation: bools false 18はSunday baseline key setと完全一致、game1213 True、wave97 True、game1977 11/11、assertion failureなし
+
+### notes / boundaries / negative results
+
+- `一番茶を飲んだ`は「最もよく茶を飲んだ」adverbial readingが残るため不採用。`一番町`/`一番地`/`一番館`/`一番山`も住所・地名や順序readingが強く、generalizeしない
+- `二番線に乗った`はquantity coreに`二番`がないため元から正しくparseする。lookaheadは`一番/いちばん`限定で十分
+- `一番搾りを一番飲んだ`のようなdouble-`一番`入力でもcompound側は保ち、quantity側は別に残ることを確認した
+- `家賃が遅れた`/`公園で桜が咲いた`はparserのcompound segmentation corruptionに対するframe-specific repairであり、汎用的なsubject inferenceへは広げない

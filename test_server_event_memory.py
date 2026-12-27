@@ -63037,6 +63037,45 @@ def game1985zzzzzzzzzzz():
 
 game1985zzzzzzzzzzz()
 
+def game1986zzzzzzzzzzzz():
+    cases = [
+        ("母も映画を見た", "映画を母が見た"),
+        ("私も映画を見た", "映画を見た"),
+        ("田中さんも映画を見た", "映画を田中さんが見た"),
+        ("友達も夜映画を見た", "映画を友達が見た"),
+        ("昨日母も映画を見た", "昨日映画を母が見た"),
+        ("母も昨日映画を見た", "昨日映画を母が見た"),
+        ("母も2時間映画を見た", "映画を母が2時間見た"),
+        ("母も友達と映画を見た", "映画を母が友達と見た"),
+        ("母も駅で映画を見た", "映画を母が駅で見た"),
+        ("明日母も映画を見る", "明日映画を母が見る予定"),
+        ("母も映画を見ました", "映画を母が見ました"),
+        ("私も映画を見ました", "映画を見ました"),
+        ("母もパンを食べた", "パンを母が食べた"),
+        ("父も勉強をした", "勉強を父がした"),
+        ("母も映画を見てない", "映画を母が見てない"),
+        ("私も映画を見てない", "映画を見てない"),
+        ("友達も映画を見てない", "映画を友達が見てない"),
+        ("母も映画を見たい", None),
+        ("母も映画を見なかった", None),
+        ("私も映画を見なかった", None),
+        ("昨日母も映画を見なかった", "昨日映画を母が見なかった"),
+        ("昨日私も映画を見なかった", "昨日映画を見なかった"),
+        ("犬も映画を見た", "犬も映画を見た"),
+        ("パンも食べた", "パンを食べた"),
+    ]
+    bad = []
+    for inp, want in cases:
+        canon = srv.canonicalize_hh_event_input(inp)
+        got = srv.parse_event_write(canon)
+        actual = None if got is None else got[1]
+        if actual != want:
+            bad.append((inp, canon, actual, want))
+    print(f"game1986zzzzzzzzzzzz additive mo subject repair: {len(cases) - len(bad)} of {len(cases)} bad: {bad}")
+    assert not bad
+
+game1986zzzzzzzzzzzz()
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

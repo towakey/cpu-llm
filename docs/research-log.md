@@ -23158,3 +23158,34 @@ bare daypart negativeはwave-285で閉じたが、lexical time (`今夜/今晩/�
 - `家で今夜勉強しなかった`や`友達と今夜勉強しなかった`のようにlexical timeがadjunct後ろに来る形は既にday-levelへ広がらず、今回の対象外
 - `私も勉強しなかった`などadditive `も`+bare activityは別gap。explicit objectを持つ`母も映画を見た`型はwave-287候補
 - bucket化はsemantics不变のperformance rewriteだが、今後action lexiconを動的生成する場合はcache invalidationではなくmodule import時確定の前提を壊さないこと
+
+## wave-287 — sentence-initial additive-person subject repair (2026-12-27)
+
+### hypothesis / scope
+
+`母も映画を見た` / `私も映画を見た` type inputs were fused into unreachable compound topics (`母も映画`) or malformed adjunct surfaces (`映画を母も駅で見た`). With an explicit object marker later in the sentence, sentence-initial person+も is subject-additive (`母も`) rather than object-additive (`パンも食べた`). Dropping additive も and rekeying to the established explicit-subject が path is a truthful weakening: if mother also watched the movie, mother watched the movie.
+
+### changes
+
+- canonicalize/normalize sentence-initial person+も to person+が only when an explicit object `を` occurs later and the optional prefix is empty or a valid time expression
+- first-person subjects continue through the established first-person drop path, so `私も映画を見た` reaches ordinary `映画を見た`
+- animal subjects remain excluded; object-additive `パンも食べた` remains the object frame
+- `game1986zzzzzzzzzzzz` 24 rows追加。basic/date/quantity/companion/place/future/polite/progressive-negative forms、additive closure、explicit-object control、negative-date compositionをpin
+
+### validation
+
+- game1986 direct/manual: 24/24 exact
+- pin-audit: violations 0（30,228 tuple pairs / 1,418 direct pins / 93 canon pins）
+- fixture scan: 55,436 inputs / 16 diffs。diffは全て additive subject fusion repairまたは fused desire exact-memory closure
+- canonicalize fast/reference一致: 55,436 inputsでbad 0
+- matrix probe 192 forms (mother/father/friend/name/first-person + animal/object controls × dates × object/action variants): 75 diffsは全て意図したfusion repair、negative-date composition、またはfirst-person normalization
+- full validation: bools false 18はSunday baseline key setと完全一致、game1213 True、wave97 log True、game1980-1986 pass、assertion failureなし、exit 0
+- battery813 (wave-286): FULL GREEN、false 18はSunday baseline key setと完全一致、correction/count/weekmonth/scaling badbool 0、82/82、27/27、49/49、reliability True
+
+### notes / boundaries / negative results
+
+- additive も自体の意味（他の誰かも同じだった）は落とす。これはweakeningでありstrengtheningではない
+- object-first inversion (`映画を母も見た`) やobject topic後の`映画は母も…`はprefixがtime onlyでないため対象外。現状のまま
+- `母も映画を見たい` は既存の`母も映画` fused exact memoryを閉じてhonest-Noneになる。fused keyはmovie queryに到達不能なのでtruth repair
+- dateless explicit-subject negative (`母も映画を見なかった`) は既存のexplicit-subject negative設計に従いhonest-None。date付き (`昨日母も映画を見なかった`) は正しくparseする
+- bare objectless/ambiguous forms (`母も呼んだ`) のpre-existing ambiguityは今回触らない

@@ -2429,3 +2429,8 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - `lexical_daypart_compound`型のguardをbenchmarkするときは、guardが実際に発火するpositive control (`友達が夜映画を見た`) を測ること。wave-284のrepresentative inputsはguard非発火で0.15msに見えたが、発火入力は43-45msだった。
 - Pythonのnested generatorで`topic+action`を総当たりする判定は、数百×数千規模になるとcanonicalize実用性を壊す。意味がpure prefix membershipなら、restを一度切り出してfirst-character bucket/cache化できる。
 - lexical time negativeは`今夜/昨夜`自体だけでなく、explicit subject後 (`私は今夜…`) にも同じstrengthening経路がある。time strip guardはsubject位置を含めてprobeすること。
+
+### wave-287追記(2026-12-27)
+
+- sentence-initial person+ものobject-additive/subject-additive判定は、後方にexplicit object `を` があるかで行う。`母も映画を見た`はsubject-additive、`パンも食べた`はobject-additive。explicit `を`がないbare activityはambiguityが残るので同じrewriteへ入れないこと。
+- additive particle dropはnegative/desireでもcore propositionが保たれるか個別確認すること。`母も映画を見なかった`は「母が見なかった」をentailするが、frame固有のnegative scope設計（dateless explicit-subject negative rejection）とは独立。

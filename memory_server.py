@@ -856,6 +856,9 @@ EVENT_ANIMAL_WORDS = ("犬", "猫", "愛犬", "愛猫", "ペット", "わんこ"
 EVENT_SUBJECT_WORDS = tuple(w for w in EVENT_COMPANION_WORDS if w not in EVENT_ANIMAL_WORDS)
 EVENT_SUBJECT_CORE = r"(?:(?:" + "|".join(EVENT_SUBJECT_WORDS) + r")(?:の人|の方)?|[^をは？\s、。でにへと]{1,10}?(?:さん|くん|君|ちゃん))"
 EVENT_SUBJECT_PATTERN = r"(?:(?P<subject>" + EVENT_SUBJECT_CORE + r")が)?"
+EVENT_MO_TRANSITIVE_SUBJECT_RE = re.compile(
+    r"^(?P<prefix>.{0,20}?)(?P<subject>" + EVENT_SUBJECT_CORE + r"|私|僕|俺|自分|わたし|ぼく|おれ)も(?=[^。]*を)"
+)
 EVENT_COMPANION_PATTERN = r"(?:(?P<companion>" + EVENT_COMPANION_CORE + r")と(?!か(?!な)))?"
 EVENT_COMPANION_AFTER_PATTERN = r"(?:(?P<companion_after>" + EVENT_COMPANION_CORE + r")と(?!か(?!な)))?"
 EVAL_ADJ_LEXICON = r"気持ちよかった|気持ち良かった|気持ち悪かった|大変だった|すごかった|めんどくさかった|めんどかった|面白かった|楽しかった|つまらなかった|おいしかった|美味しかった|うまかった|旨かった|まずかった|疲れた|難しかった|簡単だった|やさしかった|優しかった|よくなかった|良くなかった|よかった|良かった|無事だった|無事ではなかった|微妙だった|最高だった|最悪だった|ひどかった|やばかった|寒かった|冷たかった|暑かった|熱かった|ぬるかった|暖かった|温かった|涼しかった|重かった|軽かった|きつかった|緩かった|痛かった|かゆかった|苦かった|辛かった|甘かった|酸っぱかった|塩辛かった|うるさかった|静かだった|暗かった|明るかった|長かった|短かった|安かった|高かった|多かった|少なかった|近かった|遠かった|早かった|遅かった|広かった|狭かった|汚かった|綺麗だった|きれいだった"
@@ -2772,6 +2775,16 @@ def normalize_event_text(content):
     # object-adjacent emphasis/restriction particles do not change which object happened;
     # normalize them like the wo-drop `だけ` path instead of making them part of the topic
     text = re.sub(r"([^をは？\s、。]{1,15}?)(?:だけ|のみ|こそ|すら|さえ)(?=を)", r"\1", text)
+    # sentence-initial person+も before an explicit object is subject-additive, not object-
+    # additive: `母も映画を見た` means mother watched it too. dropping the additive も is a
+    # truthful weakening, so rekey to the established subject-が path instead of letting the
+    # object frame fuse `母も映画` into an unreachable compound topic
+    mo_subject = EVENT_MO_TRANSITIVE_SUBJECT_RE.match(text)
+    if mo_subject:
+        mo_prefix = mo_subject.group("prefix")
+        mo_time_prefix = mo_prefix.rstrip("は、")
+        if not mo_prefix or re.fullmatch(EVENT_TIME_PATTERN, mo_time_prefix):
+            text = mo_prefix + mo_subject.group("subject") + "が" + text[mo_subject.end():]
     text = EVENT_SUBJECT_RE.sub("", text, count=1)
     subject = ""
     subject_match = EVENT_THIRD_SUBJECT_RE.match(text)
@@ -48977,6 +48990,15 @@ def canonicalize_hh_event_input(content):
     content = content.replace("昼はたらいた", "昼働いた")
     content = content.replace("夜はなした", "夜話した")
     content = content.replace("夜はたらいた", "夜働いた")
+
+    def replace_mo_transitive_subject(match):
+        prefix = match.group("prefix")
+        time_prefix = prefix.rstrip("は、")
+        if prefix and not re.fullmatch(EVENT_TIME_PATTERN, time_prefix):
+            return match.group(0)
+        return prefix + match.group("subject") + "が"
+
+    content = re.sub(EVENT_MO_TRANSITIVE_SUBJECT_RE, replace_mo_transitive_subject, content, count=1)
     daypart_collocates = "(?:映画|えいが|勉強|べんきょう|仕事|しごと|バイト|ばいと|電話|でんわ|運転|うんてん|出かけた|でかけた|歩いた|あるいた|寝た|ねた|起きた|おきた|走った|はしった|ジョギング|じょぎんぐ|掃除|そうじ|洗濯|せんたく|買い物|かいもの|ゲーム|げーむ|読書|どくしょ|散歩|さんぽ|デート|でーと|病院|びょういん|学校|がっこう|練習|れんしゅう|飲み会|のみかい|カラオケ|からおけ|ジム|じむ|コンビニ|こんびに|スーパー|すーぱー|映画館|えいがかん|パーティー|ぱーてぃー|運動|うんどう|ランニング|らんにんぐ|筋トレ|きんとれ|残業|ざんぎょう|宿題|しゅくだい|料理|りょうり|ヨガ|よが|日記|にっき|会社|かいしゃ|大学|だいがく|塾|じゅく|習い事|ならいごと|図書館|としょかん|駅|えき|空港|くうこう|風呂|ふろ|お風呂|おふろ|シャワー|しゃわー|歯磨き|はみがき|ふくきがえた|服を着替えた|ごみすてた|ゴミ捨てた|あいろんかけた|アイロンかけた|友達と|ともだちと|友人と|ゆうじんと|家族と|かぞくと|彼と|かれと|彼女と|かのじょと|母と|ははと|父と|ちちと|子供と|こどもと|息子と|むすこと|娘と|むすめと|夫と|おっとと|妻と|つまと|同僚と|どうりょうと|上司と|じょうしと|先輩と|せんぱいと|後輩と|こうはいと|恋人と|こいびとと|親友と|しんゆうと|同級生と|どうきゅうせいと|クラスメートと|くらすめーとと|ルームメートと|るーむめーとと|遊んだ|あそんだ|飲んだ|のんだ|食べた|たべた|作った|つくった|読んだ|よんだ|聞いた|きいた|歌った|うたった|踊った|おどった|泣いた|ないた|笑った|わらった|泳いだ|およいだ|帰った|かえった|疲れた|つかれた|眠かった|ねむかった|払った|はらった|入った|はいった|話した|はなした|働いた|はたらいた|見た|みた(?!い)|書いた|かいた)"
     daypart_kanji = {"よる": "夜", "あさ": "朝", "ひる": "昼"}
 

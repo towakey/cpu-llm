@@ -2509,3 +2509,9 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 ### wave-301追記(2026-12-27)
 
 - conversion targetそのもののmalformed Japanese (`痛いかった`) は定期的にscanする。sourceがtargetのsubstringだとdouble-canonicalizeで`痛いかったかった`まで進み、fixturescanのold canon側にだけ重症が見える。
+
+
+### wave-302追記(2026-12-27)
+
+- conversion targetがparseableかを`parse_event_write_impl(target)`だけで判断してはいけない。time+に retryやtime canonicalizationを含むproduction coreでprobeする。逆にfixturescanがdouble-canonicalizeしているとdead chainを検出できないため、direct scanも併用する。
+- chain repairは「source keyを足す」ではなく、targetを最終parseable surfaceへin-place rewriteする方が安全なことがある。intermediate targetがparser unsupported (`ストレスが取れた`) なら、実質dead keyである。

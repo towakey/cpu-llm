@@ -63648,6 +63648,41 @@ def game2000zzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 game2000zzzzzzzzzzzzzzzzzzzzzzzzzz()
 
+
+def game2001zzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    cases = [
+        ("きのうすとれすとれた", "昨日ストレスが消えた"),
+        ("すとれすとれた", "ストレスが消えた"),
+        ("きのうつかれとれた", "昨日疲れが消えた"),
+        ("きのう疲れとれた", "昨日疲れが消えた"),
+        ("昨日テストがむずかしかった", "昨日テストが難しかった"),
+        ("昨日テストむずかしかった", "昨日テストが難しかった"),
+        ("テストがむずかしかった", "テストが難しかった"),
+        ("昨日りはびりつらかった", "昨日リハビリが辛かった"),
+        ("昨日りはびりがつらかった", "昨日リハビリが辛かった"),
+        ("昨日リハビリ辛かった", "昨日リハビリが辛かった"),
+        ("昨日リハビリが辛かった", "昨日リハビリが辛かった"),
+        ("きのうおしょうがつのんびりした", "昨日お正月にのんびりした"),
+        ("きのうおしょうがつごろごろした", "昨日お正月にごろごろした"),
+        ("昨日お正月にのんびりした", "昨日お正月にのんびりした"),
+        ("昨日ストレスが取れた", "昨日ストレスが消えた"),
+        ("昨日疲れが取れた", "昨日疲れが消えた"),
+        ("昨日風邪がうつった", None),
+        ("明日ストレスが取れた", None),
+    ]
+    bad = []
+    for inp, want in cases:
+        canon = srv.canonicalize_hh_event_input(inp)
+        got = srv.parse_event_write(inp)
+        actual = None if got is None else got[1]
+        if actual != want:
+            bad.append((inp, canon, actual, want))
+    print(f"game2001zzzzzzzzzzzzzzzzzzzzzzzzzzz dead intermediate conversion repair: {len(cases) - len(bad)} of {len(cases)} bad: {bad}")
+    assert not bad
+
+
+game2001zzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

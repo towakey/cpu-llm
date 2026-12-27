@@ -23591,3 +23591,36 @@ Nine exact conversions for past-time body pain targeted malformed `痛いかっ�
 
 - `明日歯が痛い`は引き続きhonest-None。past-time repairのみでfuture/desire/negativeは開けない
 - `一昨日`のcanonical timeは既存設計どおり`2日前`へ寄る
+
+
+## wave-302 — dead intermediate conversion direct repair (2026-12-27)
+
+### hypothesis / scope
+
+Several hh/mixed-script conversions intentionally targeted an intermediate surface (`ストレスが取れた`, `テストむずかしかった`, `リハビリがつらかった`, `お正月のんびりした`) that either did not parse directly or was produced only after the downstream conversion that would have completed it. Double-canonicalizing scans masked the production failure because a second canonicalize pass continued the chain. Production requires keys/targets that survive the single-pass chain.
+
+### changes
+
+- rewrite 12 exact conversion targets in place to final parseable surfaces:
+  - `つかれとれた/疲れとれた→疲れが消えた`
+  - `すとれすとれた→ストレスが消えた`
+  - `てすとがむずかしかった/テストがむずかしかった→テストが難しかった`
+  - `りはびり…つらかった/辛かった` variants → `リハビリが辛かった`
+  - `おしょうがつのんびりした/ごろごろした` → `お正月に…した`
+- `game2001zzzzzzzzzzzzzzzzzzzzzzzzzzz` 18 rows追加。hh/mixed/kanji/date forms、explicit-target controls、`風邪がうつった` direction ambiguity、future rejectionをpin
+
+### validation
+
+- game2001 direct/manual: 18/18 exact
+- pin-audit: violations 0（30,494 tuple pairs / 1,418 direct pins / 93 canon pins）
+- legacy double-canonicalize fixture scan: 55,864 inputs / 0 diffs（このscanではbaseline側もsecond passでcompleted chainへ進むため、production bugが見えないnegative methodology result）
+- production direct fixture scan: 55,864 inputs / 17 diffs。diffは全て本waveのintended intermediate repair
+- canonicalize fast/reference一致: 55,864 inputsでbad 0
+- full validation: bools false 18はSunday baseline key setと完全一致、game2001 pass、assertion failureなし、exit 0
+- battery825 (wave-298〜301): false 18はSunday baseline key setと完全一致、correction/count/weekmonth/scaling badbool 0、82/82、27/27、49/49、reliability True
+
+### notes / boundaries / negative results
+
+- `風邪がうつった`は「感染した/移した」のdirection ambiguityがあるため引き続きhonest-None
+- adjective/state frameはtime canonicalizationの揺れ（`きのう` residual）を別途抱えるが、本waveではconversion chainのdead targetのみを直し、time designには触れない
+- `ストレス/疲れが取れた→消えた`は既存kanji入力と同じparity repairであり、新しいsemantic strengtheningではない

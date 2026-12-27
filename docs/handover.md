@@ -2567,3 +2567,10 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - numeric quantity + unitが語頭に見えるときでも、closed lexical nounならquantity splitをmaskできる。`万歩計`は`万歩`+`計`ではなくone nounなので、quantity coreのnegative lookaheadで守る。汎用tokenization根治はしない。
 - measurement matrixは「そのものが測れるscalarか」を分ける。`体脂肪/血圧/体温/体重`は測れるが、`散歩/ラジオ体操/検査結果/万歩計`は測る対象が一意でない。
 - `結果いった`のようなshort suffix keyは複数compoundのcorruption sourceになる。compoundを消すだけでなくsuffix chainをprobeし、意味的に目的地にならないならsuffix自体を消す。
+
+
+### wave-311追記(2026-12-27)
+
+- object+`でた` doctrineにはmedia appearance例外がある。`卒業アルバムに出た`は「アルバムに登場した」で自然なので、`Xが出た`へ一律repairしてはいけない。`卒業証書`のようにappearance readingがないobjectだけissuance `が出た`へ寄せる。
+- 不自然さとnon-unique inferenceを混同しない。`Xで泣いた`はemotional/causal adjunctとして成立するなら残す。pruneするのはrole自体が不可能か、particle補完が一意でない場合に限る。
+- positive fixture rowを固定4スペース前提のregexで消すと、8スペース行では先頭4スペースが残り、次行のindentが膨らむ。fixture削除regexは`^\s*`で行全体を消すこと。

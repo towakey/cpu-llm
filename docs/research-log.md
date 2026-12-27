@@ -23903,3 +23903,44 @@ The tax/procedure and wedding matrices contain the same cross-product role noise
 - conversion pruning does not reject explicit correct input such as `万歩計を買った` or `万歩計を使った`; those now parse better than before
 - `体脂肪はかった → 体脂肪を測った` and the body-value rise/fall conversions were retained because body fat, blood pressure, temperature, and weight are directly measurable scalable values
 - `人間ドックの結果あがった/さがった` were retained as ambiguous but not impossible value-change shorthand; only measurement/destination roles were pruned
+
+## wave-311 — school/graduation matrix role-noise pruning (2026-12-27)
+
+### hypothesis / scope
+
+The entrance/graduation matrix contains the same mechanical noun×verb cross-product noise as the seasonal matrix: objects become time-like subjects (`ランドセルが始まった`), procedures/events become collectable objects (`健康診断を揃えた`), objects and people become destinations (`教材に行った`, `先生に行った`), and abstract nouns become attendance events (`思い出に出た`). The safe repair is conservative conversion pruning plus a small number of high-confidence role repairs. Media/appearance and event-adjunct readings must not be over-pruned.
+
+### changes
+
+- delete 40 unsafe exact conversions:
+  - object-as-start false state: `ランドセル/学習机/体操服/上履き + はじまった`
+  - procedure/event/object collection noise: `入学準備/新生活/入学式/説明会/入園式/健康診断 + そろえた`
+  - non-unique or impossible purchase noise: `入学準備かった → 入学準備品を買った`、`入学式/説明会 + かった → Xで買った`、`入園式かってた → 入園式を買ってた`
+  - object/person/abstract destination noise: `新生活/学習机/体操服/上履き/制服/教材/卒業アルバム/クラスメート/卒業証書/思い出/答辞/卒業/先生/合唱/卒業証書筒/卒業式の服/卒業記念/集合写真/写真 + いった`
+  - false attendance: `クラスメート/思い出/答辞/卒業/先生 + でた → Xに出た`
+  - non-unique/impossible `とった → 撮った`: `卒業旅行とった`、`卒業記念とった`
+- repair 3 high-confidence roles:
+  - `卒業証書でた → 卒業証書が出た`（issued）
+  - `クラスメート泣いた → クラスメートが泣いた`
+  - `先生泣いた → 先生が泣いた`
+- remove 40 stale positive fixture rows, migrate 3 corrupt fixture pins, restore 4 initially over-pruned rows after semantic review, add `game2010zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz` 61 rows
+
+### validation
+
+- game2010 direct/manual: 61/61 exact
+- repair probes: `きのう卒業証書でた→昨日卒業証書が出た`、`きのうクラスメート泣いた→昨日クラスメートが泣いた`、`きのう先生泣いた→昨日先生が泣いた`
+- pruned probes: `きのうランドセルはじまった`、`きのう入学準備かった`、`きのう教材いった`、`きのう集合写真いった`、`きのう写真いった`、`きのう卒業記念とった` all honest-None
+- controls retained: `きのう入学準備はじまった→昨日入学準備が始まった`、`きのう入学準備いった→昨日入学準備に行った`、`きのう卒業旅行でた→昨日卒業旅行に出た`、`きのう卒業式泣いた→昨日卒業式で泣いた`、`きのう合唱でた→昨日合唱に出た`
+- future rejection: `明日卒業アルバムでた` / `明日写真いった` honest-None
+- pin-audit: violations 0（30,511 tuple pairs / 1,418 direct pins / 93 canon pins）
+- fixture scan: 55,609 inputs / 3 diffs in both scan modes; all are intended `卒業証書が出た` / person-subject crying repairs
+- canonicalize fast/reference一致: 55,609 inputsでbad 0
+- full validation: exit 0、false 18はSunday baseline key setと完全一致、game2010 61/61 pass
+
+### notes / boundaries / negative results
+
+- `卒業アルバムでた → 卒業アルバムに出た` was initially misclassified as false attendance and then restored: albums/photos are media one can appear in, so the object+`でた` issuance doctrine does not apply. Only `卒業証書` was repaired to `が出た`
+- `卒業アルバム/卒業証書/思い出 + で泣いた` were also restored because emotional/causal adjunct readings are coherent. The wave prunes role noise, not merely unusual-but-possible Japanese
+- `入学準備いった → 入学準備に行った` was restored as natural metonymic shorthand comparable to `確定申告に行った`
+- `入学準備かった → 入学準備品を買った` remains pruned because the implicit `品` insertion is non-unique even though the intended shopping event is plausible
+- residual school-season noise remains (`新一年生に行った`, `入園式で買った`, `卒業証書筒を撮った`, spring activity matrix). This wave intentionally covers only the clearest entrance/graduation cluster

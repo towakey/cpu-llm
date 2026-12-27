@@ -2217,3 +2217,9 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 
 - exact long conversionが存在しても、short suffix keyだけでなく先行noun normalizationがkey内部を書き換えてdead化する。reactivateするときはmoveだけでなく、壊れたintermediate form (`はーふマラソンをはしった`/`はは風邪を引いた`) からcorrect targetへのresidual repairが必要な場合がある。
 - `actual None` scanは高価値: corrupt outputがparse不能なので、exact conversion reactivateのfixture migrationがtruth improvementになりやすい。ただしstore inferenceや`買い替え`のようなstrengthening conversionはreactivateしてはいけない。
+
+### wave-250追記(2026-12-27)
+
+- `Xした→Xをした`のobject-insertion conversionは、入力が既に`を/に/で`adjunctを持つときだけ発火を止める必要がある。止めないと`スマホを充電をした`型の二重objectか`課金をゲームにした`型のinverse reorderになる。context-sensitive regexはpositive側を先に置く（positiveでkanji化した後はbare negativeにマッチしない）。
+- parse_event_writeは入力を再度canonicalizeするため、1回目で正しくなってもkanji generic conversionが2回目に同じcorruptionを再発させる。kanji側にもnegative lookbehindを置かないとrepairがdead化する。
+- exact keyをsuffix blockerより前へ動かしても、bare noun normalization (`らいん→LINE`, `おかね→お金`, `すまほ→スマホ`) がさらに早いとdeadのまま。頻出nounについてはnoun normalizationより前へmoveする方がend-of-chain repairよりcleanで、valid kanji direct inputを巻き込まない。

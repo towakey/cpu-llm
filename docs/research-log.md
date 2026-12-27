@@ -22119,3 +22119,29 @@ wave-248はsemantic inversion classを個別修理したが、同じsuffix colli
 - `はだふきたおるつかった→タオルを使った`はbody-wiping detailを落とすtruthful weakening
 - `花に水やり忘れた`/`休みも仕事した`等のtargetはややcasual/硬いが、corrupt outputよりtruthfulなimprovementとして採用
 - pet `Xをかった`のpurchase/飼った doctrine conflictは既存designのため未着手
+## wave-250 — contextual suru-object normalization + checkout/update collision repair (2026-12-27)
+
+### hypothesis / scope
+
+suru noun conversion (`Xした→Xをした`) はbare入力ではparser向けnormalizationとして有効だが、入力が既に`を/に/で`のadjunctを持つ場合は二重object (`スマホを充電をした`) またはinverse reorder (`課金をゲームにした`) を生む。suru nounはcase particle付きならobject化せずkanji normalizationだけに留める必要がある。
+
+### changes
+
+- suru/object-insertion conversionをcontext-sensitive regex化: `ひょうはく/むだづかい/かきん/りょうり/うたたね/ひなたぼっこ/へんじ/じゅうでん/ちぇっくあうと`。adjunct直後では`Xした`、bareでは従来どおり`Xをした`
+- kanji second-pass collision guard: `返事した/充電した/チェックアウトした/アップデートした`をnegative lookbehind化し、`LINEに返事した`・`スマホを充電した`・`ホテルをチェックアウトした`を再canonicalizeで壊さない
+- dead exact conversion 18件をsuffix blockerより前へ移動し、noun normalizationでdead化するmoney/charge/game/library/lINE/mail classはpre-normalization moveまたはintermediate repairでreactivate
+- update class: `パソコン/スマホ/アプリ(を)アップデートした`をobject updateとして開通。object-marked入力の`アップデートをした`二重objectを解消
+- corrupt fixture migration 26 rows: `LINE返事をした`/`返事をLINEにした`/`ふきんを漂白をした`/`課金をゲームにした`/`ホテルをチェックアウトをした`/`メール返事をした`等を正しいsurfaceへ
+- `game1949zzzzy` contextual-suru guard 14 rows追加（給料/アプリ/タブレット/旅館などfixture未出nounを含む）
+
+### validation
+
+- iso probe: 24/24代表入力が期待surface（LINE返信、漂白、日向ぼっこ、無駄遣い、料理、うたた寝、課金、充電、チェックアウト、アップデート）
+- pin-audit: tuple pairs 27410 / direct pins 1418 / canon pins 93 / violations 0
+- full validation: false 18はSunday baselineと完全一致（control同一）、`game1213=True`、`wave97=True`、`game1949zzzzy` 14/14、Traceback/AssertionErrorなし
+
+### notes / boundaries
+
+- `LINEに返事した` direct kanji入力はvalidなので返信へ書き換えない。返信targetはhh入力の既存exact conversionに限定
+- bare `充電した`/`チェックアウトした`は従来どおりobjectless suru normalization (`充電をした`) を維持
+- generic double-wo collapseはwave-251候補として別検証。今回は観測suru keysにscope限定

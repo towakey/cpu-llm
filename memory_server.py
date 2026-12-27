@@ -58510,6 +58510,19 @@ def explicit_event_occurrence_count(topic, event):
     return None
 
 
+def occurrence_countless_event_key(topic, event):
+    # occurrence counts float among adjunct-prefix, pre-destination, pre-action, and
+    # post-destination positions. those positions are surface encoding, not event identity:
+    # a correction that rewrites the same occurrence must recognize all of them as one
+    # memory even when the count value itself is being superseded. lexical count nouns
+    # (`3回戦`, `3回目`, attributive `3回の`) are not occurrence-position variants
+    prefix = event_time_prefix(event)
+    canonical_prefix = canonical_time_word(prefix) if prefix else ""
+    rest = event[len(prefix):] if prefix else event
+    rest = re.sub(EVENT_COUNT_NUMBER_CORE + r"回(?!(?:の|戦|目|め|線|り))", "", rest)
+    return topic + "\0" + canonical_prefix + rest
+
+
 def write_experience_event(topic, event):
     global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE, DISCOURSE_LAST_TIME_WORD, DISCOURSE_LAST_EVENTS, DISCOURSE_LAST_FAVORITE_KEY
     DISCOURSE_LAST_FAVORITE_KEY = None
@@ -61305,10 +61318,53 @@ def latest_user_memory_text(messages):
                     rekey_target = event_correction[5] if len(event_correction) > 5 else None
                     rewrite_count = event_correction[6] if len(event_correction) > 6 else None
                     _, topic, event, new_event, _target_date = event_correction[:5]
-                    rewrite_replaced = replace_experience_event_surface(topic, event, new_event)
-                    if rewrite_replaced and rewrite_count:
-                        set_event_count(new_event, rewrite_count, _target_date)
-                        save_experience_index(experience_index)
+                    # direct writes canonicalize `おととい` to `2日前`, while fragment corrections
+                    # historically rebuild the raw input time. occurrence counts likewise float
+                    # across surface positions. when the corrected surface is already represented
+                    # under that count-positionless identity, the correction is a re-report/update
+                    # of one occurrence (issue #14), not a second memory
+                    rewrite_merged = False
+                    rewrite_merge_target = ""
+                    rewrite_merge_bucket = ""
+                    if topic and event in experience_index.get(topic, []) and len(event_date_counts(event)) <= 1:
+                        new_key = occurrence_countless_event_key(topic, new_event)
+                        rewritten_total = rewrite_count or explicit_event_occurrence_count(topic, new_event) or 1
+                        merge_candidates = {}
+                        merge_buckets = [topic]
+                        if rekey_target and rekey_target != topic:
+                            merge_buckets.append(rekey_target)
+                        for bucket in merge_buckets:
+                            for candidate in experience_index.get(bucket, []):
+                                if candidate == event:
+                                    continue
+                                if candidate != new_event and occurrence_countless_event_key(topic, candidate) != new_key:
+                                    continue
+                                if len(event_date_counts(candidate)) > 1:
+                                    continue
+                                existing_total = event_count(candidate)
+                                # without an explicit count correction, a count disagreement is real
+                                # episodic ambiguity (`3回` moved onto a distinct `4回` memory), not proof
+                                # that the two repetitions are the same occurrence; stay conservative.
+                                # use the stored total, not just the surface count: exact repeated writes
+                                # may already have aggregated occurrences under the pre-existing surface
+                                if rewrite_count is None and existing_total != rewritten_total:
+                                    continue
+                                merge_candidates[candidate] = bucket
+                        if len(merge_candidates) == 1:
+                            rewrite_merge_target, rewrite_merge_bucket = next(iter(merge_candidates.items()))
+                    if rewrite_merge_target:
+                        # keep the corrected surface authoritative: migrate the pre-existing
+                        # re-report surface to it, then retract the stale pre-correction record.
+                        # doing the surface swap first avoids losing both memories if reindexing fails
+                        if rewrite_merge_target == new_event:
+                            surface_swapped = True
+                        else:
+                            surface_swapped = replace_experience_event_surface(rewrite_merge_bucket, rewrite_merge_target, new_event)
+                        if surface_swapped:
+                            rewrite_merged = _delete_experience_event_record(topic, event, None)
+                            rewrite_replaced = rewrite_merged
+                    else:
+                        rewrite_replaced = replace_experience_event_surface(topic, event, new_event)
                     # a rewrite whose time prefix changed (time+adjunct simultaneous correction)
                     # moves the occurrence itself — the surface replace copies the OLD resolved
                     # date verbatim, so exact-date queries keep matching the wrong day. rebuild
@@ -61316,8 +61372,14 @@ def latest_user_memory_text(messages):
                     # which would otherwise overwrite the rebuild with the stale copied dates
                     old_time_prefix = event_time_prefix(event)
                     new_time_prefix = event_time_prefix(new_event)
+                    if rewrite_replaced and rewrite_count:
+                        count_date = _target_date
+                        if rewrite_merged and new_time_prefix and new_time_prefix != old_time_prefix:
+                            count_date = time_target_date(new_time_prefix) or _target_date
+                        set_event_count(new_event, rewrite_count, count_date)
+                        save_experience_index(experience_index)
                     if rewrite_replaced and new_time_prefix and new_time_prefix != old_time_prefix:
-                        total = sum(event_date_counts(new_event).values()) or 1
+                        total = rewrite_count if rewrite_merged and rewrite_count else (sum(event_date_counts(new_event).values()) or 1)
                         was_future = bool(stored_event_dates(new_event)) and all(d >= current_date().isoformat() for d in stored_event_dates(new_event))
                         rebuild_dates = weekend_range_dates(new_time_prefix)
                         if not rebuild_dates:
@@ -61503,7 +61565,23 @@ def latest_user_memory_text(messages):
                     # date metadata is keyed by surface but still holds the OLD resolved date
                     # after the surface swap; redate moves the occurrence itself, so rebuild it
                     total = sum(event_date_counts(event).values()) or 1
-                    if replace_experience_event_surface(topic, event, new_event):
+                    redate_replaced = replace_experience_event_surface(topic, event, new_event)
+                    if not redate_replaced and topic and event in experience_index.get(topic, []) and len(event_date_counts(event)) <= 1:
+                        new_key = occurrence_countless_event_key(topic, new_event)
+                        rewritten_total = explicit_event_occurrence_count(topic, new_event) or 1
+                        redate_matches = [
+                            candidate for candidate in experience_index.get(topic, [])
+                            if candidate != event
+                            and (candidate == new_event or occurrence_countless_event_key(topic, candidate) == new_key)
+                            and len(event_date_counts(candidate)) <= 1
+                            and event_count(candidate) == rewritten_total
+                        ]
+                        if len(redate_matches) == 1:
+                            redate_target = redate_matches[0]
+                            surface_swapped = redate_target == new_event or replace_experience_event_surface(topic, redate_target, new_event)
+                            if surface_swapped:
+                                redate_replaced = _delete_experience_event_record(topic, event, None)
+                    if redate_replaced:
                         # direction-aware re-resolution:  bare-absolute year inference
                         # needs future=True when moving a future plan, or it lands last year
                         old_dates = stored_event_dates(event)

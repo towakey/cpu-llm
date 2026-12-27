@@ -65005,6 +65005,78 @@ def game2031zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 game2031zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
+
+def game2032zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    import copy as _copy2032
+    game2032_saved_index = _copy2032.deepcopy(dict(srv.experience_index))
+    game2032_saved_knowledge = _copy2032.deepcopy(dict(srv.knowledge_index))
+    bad = []
+
+    if '3回戦' not in srv.occurrence_countless_event_key('試合', '昨日3回戦を見た'):
+        bad.append(('lexical-count-noun-stripped', srv.occurrence_countless_event_key('試合', '昨日3回戦を見た')))
+    if '3回' in srv.occurrence_countless_event_key('映画', '昨日映画を母と3回計測館で見た'):
+        bad.append(('embedded-count-not-stripped', srv.occurrence_countless_event_key('映画', '昨日映画を母と3回計測館で見た')))
+
+    server2032 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2032.serve_forever, daemon=True).start()
+    port2032 = server2032.server_address[1]
+    def post2032(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2032}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+
+    unknown = 'すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。'
+    cases = [
+        ('movement-embedded-rereport-merge', 'おととい母と3回電車で駅に行った', '昨日母と3回電車で駅に行った', 'いや、おととい電車で4回行った', '駅', 'おととい母と電車で4回駅に行った', 4, 'おととい駅に何回行った？', 'おととい母と電車で駅に4回行った。', '昨日駅に行った？', unknown),
+        ('movement-predestination-rereport-merge', 'おととい母と電車で4回駅に行った', '昨日母と3回電車で駅に行った', 'いや、おととい電車で4回行った', '駅', 'おととい母と電車で4回駅に行った', 4, 'おととい駅に何回行った？', 'おととい母と電車で駅に4回行った。', '昨日駅に行った？', unknown),
+        ('movement-count-removal-rereport-merge', 'おととい母と電車で駅に行った', '昨日母と電車で3回駅に行った', 'いや、おととい電車で行った', '駅', 'おととい母と電車で駅に行った', 1, 'おととい駅に何回行った？', 'おととい母と電車で駅に行った。', '昨日駅に行った？', unknown),
+        ('movement-no-collision-control', '', '昨日母と電車で3回駅に行った', 'いや、おととい電車で4回行った', '駅', 'おととい母と電車で4回駅に行った', 4, 'おととい駅に何回行った？', 'おととい母と電車で駅に4回行った。', '昨日駅に行った？', unknown),
+        ('object-embedded-rereport-merge', 'おととい映画を母と2回計測館で見た', '昨日映画を母と3回計測館で見た', 'いや、おととい計測館で4回見た', '映画', 'おととい映画を母と計測館で4回見た', 4, 'おととい映画を何回見た？', 'おととい映画を母と計測館で4回見た。', '昨日映画を見た？', unknown),
+        ('object-action-rereport-merge', 'おととい映画を母と計測館で2回見た', '昨日映画を母と3回計測館で見た', 'いや、おととい計測館で4回見た', '映画', 'おととい映画を母と計測館で4回見た', 4, 'おととい映画を何回見た？', 'おととい映画を母と計測館で4回見た。', '昨日映画を見た？', unknown),
+        ('movement-rekey-rereport-merge', 'おととい母と電車で3回図書館に行った', '昨日母と電車で3回駅に行った', 'いや、おととい4回図書館に行った', '図書館', 'おととい母と電車で4回図書館に行った', 4, 'おととい図書館に何回行った？', 'おととい母と電車で図書館に4回行った。', '昨日駅に行った？', '駅の経験はまだ覚えていません。'),
+        ('object-redate-rereport-merge', 'おととい映画を母と3回計測館で見た', '昨日映画を母と3回計測館で見た', 'いや、おととい見た', '映画', '2日前映画を母と3回計測館で見た', 3, 'おととい映画を何回見た？', '2日前映画を母と計測館で3回見た。', '昨日映画を見た？', unknown),
+    ]
+    try:
+        for label, prewrite, write, correction, topic, corrected, expected_count, query, expected_answer, stale_query, stale_answer in cases:
+            srv.experience_index.clear()
+            srv.knowledge_index.clear()
+            inputs = [text for text in (prewrite, write, correction) if text]
+            if any(post2032(text) != 'はい。' for text in inputs):
+                bad.append((label + '-ack', inputs))
+                continue
+            if srv.experience_index.get('__order__', []) != [corrected]:
+                bad.append((label + '-order', srv.experience_index.get('__order__', []), corrected))
+            if srv.experience_index.get(topic, []) != [corrected]:
+                bad.append((label + '-topic', topic, srv.experience_index.get(topic, []), corrected))
+            got_count = srv.experience_index.get('__counts__', {}).get(corrected)
+            if got_count != expected_count:
+                bad.append((label + '-count', got_count, expected_count))
+            answer = post2032(query)
+            if answer != expected_answer:
+                bad.append((label + '-answer', answer, expected_answer))
+            stale = post2032(stale_query)
+            if stale != stale_answer:
+                bad.append((label + '-stale-answer', stale, stale_answer))
+    finally:
+        server2032.shutdown()
+        server2032.server_close()
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.experience_index.update(game2032_saved_index)
+        srv.knowledge_index.update(game2032_saved_knowledge)
+    total = len(cases) + 2
+    print(f"game2032zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz correction re-report merges: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2032zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

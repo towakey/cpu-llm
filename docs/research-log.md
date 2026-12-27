@@ -24664,3 +24664,25 @@ wave-330 covered same-time count corrections that name one adjunct slot, but exp
 - objectful corrections (`いや、映画を…見た`) remain outside subset matching and keep complete-replacement semantics
 - correction-created surfaces can retain input-style `おととい` rather than canonical `2日前`; retrieval/date metadata are correct, so this wave does not force surface normalization
 - an initial broad optional time mask in adjunct extraction consumed seasonal lexical heads (`バレンタインコーナー` → `コーナー`); this overreach was rejected and narrowed to the `と`-containing time words that actually cause suffix pollution
+
+### wave-332 — correction re-report collision merge（count-positionless identity）（2026-12-27）
+
+wave-331のtime-shifted count訂正には、訂正後surfaceが既存memoryと同じoccurrenceを指すのに、time aliasとcount位置差で別surfaceとして併存する残件があった。例: 先に`おととい母と3回電車で駅に行った`（direct writeでは`2日前…`へcanonicalize）を覚えている状態で、`昨日母と3回電車で駅に行った`→`いや、おととい電車で4回行った`と訂正すると、`2日前…3回…`と`おととい…4回…`が併存し、count queryが2行に分裂した。
+
+根本原因は、occurrence countのsurface位置（adjunct埋め込み`3回電車で`、pre-destination`電車で3回駅に`、pre-action`3回見た`など）がevent identity扱いになっていたことと、time alias（`おととい` vs `2日前`）がexact surface keyを別物にしていたこと。issue #14の方向性（canonical+date+slot集合によるre-report/idempotency判定）に沿い、訂正rewrite適用時限定でcollision mergeを実装した。
+
+仕様:
+- `occurrence_countless_event_key(topic,event)`は、time prefixを`canonical_time_word`へ正規化し、surface中のoccurrence countを除去したidentity keyを返す。`3回戦`/`3回目`/`3回の`/`一回り`などのlexical/attributive countは保護する。
+- event_rewrite/redate適用時、same topicまたはrekey先topic内に同一keyの既存eventがexactly 1件あり、target/既存eventともsingle-dateなら、訂正は同一occurrenceのre-report/updateとみなす。
+- count値が違う場合はexplicit count correction（`rewrite_count`あり）のときだけmergeする。count correctionでないrewrite/redateではstored total countが一致するときだけmergeし、`3回`を別の`4回` memoryへ吸収しない。count不一致のpure redate collisionはackだけして効かない既知boundaryとして残る。
+- mergeではまず既存surfaceをauthoritativeな訂正後surfaceへmigrateし、その後でpre-correction targetをexact record deletionで retractする。semantic group deletionは使わない（既存側まで消えるため）。
+- direct writeのre-report判定・count inflation全般は変更しない。multi-date eventや複数matchはconservativeにmergeしない。object rekey collisionとcount不一致のpure redate collisionは本waveの対象外。
+- 初期prototypeは訂正surfaceの`おととい`自体を`2日前`へ書き換えたが、raw time surfaceはtruthfulであり、mergeにはkey canonicalizationだけで足りるため却下した（surface migration最小化）。
+
+検証:
+- probe: embedded/pre-destination/action各count位置のpre-existing memoryに対し、訂正後は1 surfaceのみ残り、count metadataが訂正値へ更新される。count removalではcount1へ戻る。collisionがない場合は従来どおり新しい訂正surfaceへreplaceされる。
+- `game2032` isolated harness: 10/10 pass
+- regression probes: `game2028` 13/13、`game2029` 23/23、`game2030` 15/15、`game2031` 23/23 pass
+- fixture production scan/canonicalize parity: 61,667 extracted fixture strings / scan diffs 0 / canon fast-reference bad 0 / parse diffs 0
+- pin-audit: violations 0
+- full validation: exit 0、false 18はSunday baseline key setと完全一致、game2032 10/10 pass、game2028/2029/2030/2031 all pass

@@ -23944,3 +23944,37 @@ The entrance/graduation matrix contains the same mechanical noun×verb cross-pro
 - `入学準備いった → 入学準備に行った` was restored as natural metonymic shorthand comparable to `確定申告に行った`
 - `入学準備かった → 入学準備品を買った` remains pruned because the implicit `品` insertion is non-unique even though the intended shopping event is plausible
 - residual school-season noise remains (`新一年生に行った`, `入園式で買った`, `卒業証書筒を撮った`, spring activity matrix). This wave intentionally covers only the clearest entrance/graduation cluster
+
+## wave-312 — 紅まどんな lexical orthography collision repair (2026-12-27)
+
+### hypothesis / scope
+
+Broad hh orthography conversion `まど→窓` is mostly correct for window inputs, but it also fires inside the closed lexical fruit name `紅まどんな`, corrupting correct explicit input into the impossible surface `紅窓んな`. The inverse repair conversions added on top of that corruption treated the corrupted intermediate as the key and therefore preserved the wrong chain shape. The safe repair is a narrow lexical boundary mask, not a general tokenizer: keep ordinary `まど` conversion, but do not convert `まど` when followed by `んな`.
+
+### changes
+
+- remove `まど→窓` from the broad chore-orthography tuple and replace it with `re.sub(r"まど(?!んな)", "窓", content)`
+- delete inverse-patch conversions keyed by corrupted `紅窓んな…`
+- add direct correct conversions:
+  - `紅まどんなあまかった → 紅まどんなが甘かった`
+  - `紅まどんなむいた → 紅まどんなを剥いた`
+- remove 3 stale positive fixture rows and add `game2011zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz` 14 rows
+
+### validation
+
+- game2011 direct/manual: 14/14 exact
+- correct explicit probes: `昨日紅まどんなを買った/剥いた/が甘かった` all retain topic `紅まどんな`
+- shorthand probes: `きのう紅まどんなあまかった→きのう紅まどんなが甘かった`、`きのう紅まどんなむいた→昨日紅まどんなを剥いた`
+- window controls retained: `きのうまどわれた→昨日窓が割れた`、`きのうまどわった→昨日窓を割った`、`きのうまどふいた→昨日窓を拭いた`、`きのうまどこおった→昨日窓が凍った`
+- nonsense/ambiguous probes: `きのう紅窓んなあまかった`、`きのう紅窓んなかった`、`きのう紅窓んなむいた` all honest-None
+- pin-audit: violations 0（30,517 tuple pairs / 1,418 direct pins / 93 canon pins）
+- fixture scan: 55,603 inputs / 0 diffs
+- canonicalize fast/reference一致: 55,603 inputsでbad 0
+- full validation: exit 0、false 18はSunday baseline key setと完全一致、game2011 14/14 pass
+
+### notes / boundaries / negative results
+
+- `紅まどんなかった` remains honest-None: the `…なかった` ending is ambiguous between negative and a purchase-shorthand collision, so no affirmative `買った` conversion was added
+- `紅窓んな…` is not repaired back to the fruit name. Once the user writes the impossible kanji-collapsed surface explicitly, the parser treats it as nonsense rather than silently guessing the fruit
+- the mask is intentionally lexical and narrow: ordinary bare `まど` still converts to `窓`; only the exact fruit-compound boundary `まどんな` is excluded
+- other initial-は / lexical-suffix noun corruptions discovered during the same scan (`はっさく`, `せとか`, `のし紙`, `写ルンです`) are intentionally deferred to wave-313

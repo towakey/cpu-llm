@@ -53522,7 +53522,6 @@ def game1900zzzzb():
         ("きのう進学きまった", "昨日進学が決まった"),
         ("きのうデコポンあまかった", "きのうデコポンが甘かった"),
         ("きのうはっさくあまかった", "きのうっさくが甘かった"),
-        ("きのう紅窓んなあまかった", "きのう紅窓んなが甘かった"),
         ("きのうはっさくもらった", "昨日っさくをもらった"),
         ("きのうリンゴあまかった", "きのうリンゴが甘かった"),
         ("きのうせとかあまかった", "きのうせとかが甘かった"),
@@ -53533,8 +53532,6 @@ def game1900zzzzb():
         ("きのう八朔あまかった", "きのう八朔が甘かった"),
         ("きのうせとかもらった", "昨日せとかをもらった"),
         ("きのう甘平あまかった", "きのう甘平が甘かった"),
-        ("きのう紅窓んなかった", "昨日紅窓んなを買った"),
-        ("きのう紅窓んなむいた", "昨日紅窓んなを剥いた"),
         ("きのういちごむいた", "昨日いちごを剥いた"),
         ("きのう苺あまかった", "きのう苺が甘かった"),
         ("きのうリンゴむいた", "昨日リンゴを剥いた"),
@@ -63995,6 +63992,37 @@ def game2010zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 
 game2010zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+
+def game2011zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    cases = [
+        ('昨日紅まどんなが甘かった', '昨日紅まどんなが甘かった'),
+        ('昨日紅まどんなを買った', '昨日紅まどんなを買った'),
+        ('昨日紅まどんなを剥いた', '昨日紅まどんなを剥いた'),
+        ('きのう紅まどんなあまかった', 'きのう紅まどんなが甘かった'),
+        ('きのう紅まどんなむいた', '昨日紅まどんなを剥いた'),
+        ('きのう紅まどんなかった', None),
+        ('きのう紅窓んなあまかった', None),
+        ('きのう紅窓んなかった', None),
+        ('きのう紅窓んなむいた', None),
+        ('きのうまどわれた', '昨日窓が割れた'),
+        ('きのうまどわった', '昨日窓を割った'),
+        ('きのうまどふいた', '昨日窓を拭いた'),
+        ('きのうまどこおった', '昨日窓が凍った'),
+        ('明日紅まどんなむいた', None)
+    ]
+    bad = []
+    for inp, want in cases:
+        canon = srv.canonicalize_hh_event_input(inp)
+        got = srv.parse_event_write(inp)
+        actual = None if got is None else got[1]
+        if actual != want:
+            bad.append((inp, canon, actual, want))
+    print(f"game2011zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz madonna mado lexical mask: {len(cases) - len(bad)} of {len(cases)} bad: {bad}")
+    assert not bad
+
+
+game2011zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None

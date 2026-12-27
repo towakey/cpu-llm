@@ -7073,8 +7073,11 @@ def canonicalize_hh_event_input(content):
     content = content.replace("たたみました", "畳みました")
     content = content.replace("ほした", "干した")
     content = content.replace("ほしました", "干しました")
-    for hh_chore, kanji_chore in (("ごみ", "ゴミ"), ("まど", "窓"), ("せんたくもの", "洗濯物"), ("ざぶとん", "座布団"), ("でんき", "電気")):
+    for hh_chore, kanji_chore in (("ごみ", "ゴミ"), ("せんたくもの", "洗濯物"), ("ざぶとん", "座布団"), ("でんき", "電気")):
         content = content.replace(hh_chore, kanji_chore)
+    # 紅まどんな is a lexical fruit name, not window まど + んな; keep the broad window
+    # orthography out of the compound while leaving ordinary まど usage untouched
+    content = re.sub(r"まど(?!んな)", "窓", content)
     # hh health fixed phrases (#1653)
     content = content.replace("ねつがでた", "熱が出た")
     content = content.replace("はいたかった", "歯痛かった")
@@ -40786,7 +40789,6 @@ def canonicalize_hh_event_input(content):
     content = content.replace("クラス替えきまった", "クラス替えが決まった")
     content = content.replace("デコポンあまかった", "デコポンが甘かった")
     content = content.replace("はっさくあまかった", "はっさくが甘かった")
-    content = content.replace("紅窓んなあまかった", "紅まどんなが甘かった")
     content = content.replace("入園グッズかってた", "入園グッズを買ってた")
     content = content.replace("入園グッズそろえた", "入園グッズを揃えた")
     content = content.replace("通園バッグかってた", "通園バッグを買ってた")
@@ -40940,8 +40942,7 @@ def canonicalize_hh_event_input(content):
     content = content.replace("八朔あまかった", "八朔が甘かった")
     content = content.replace("せとかもらった", "せとかをもらった")
     content = content.replace("甘平あまかった", "甘平が甘かった")
-    content = content.replace("紅窓んなかった", "紅まどんなを買った")
-    content = content.replace("紅窓んなむいた", "紅まどんなを剥いた")
+    content = content.replace("紅まどんなあまかった", "紅まどんなが甘かった")
     content = content.replace("卒業証書筒きた", "卒業証書筒が届いた")
     content = content.replace("上履きかってた", "上履きを買ってた")
     content = content.replace("体操服かってた", "体操服を買ってた")
@@ -41200,6 +41201,7 @@ def canonicalize_hh_event_input(content):
     content = content.replace("八朔むいた", "八朔を剥いた")
     content = content.replace("甘平かった", "甘平を買った")
     content = content.replace("甘平むいた", "甘平を剥いた")
+    content = content.replace("紅まどんなむいた", "紅まどんなを剥いた")
     content = content.replace("式典いった", "式典に行った")
     content = content.replace("式典とった", "式典を撮った")
     content = content.replace("春菊かった", "春菊を買った")

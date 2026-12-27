@@ -2574,3 +2574,10 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - object+`でた` doctrineにはmedia appearance例外がある。`卒業アルバムに出た`は「アルバムに登場した」で自然なので、`Xが出た`へ一律repairしてはいけない。`卒業証書`のようにappearance readingがないobjectだけissuance `が出た`へ寄せる。
 - 不自然さとnon-unique inferenceを混同しない。`Xで泣いた`はemotional/causal adjunctとして成立するなら残す。pruneするのはrole自体が不可能か、particle補完が一意でない場合に限る。
 - positive fixture rowを固定4スペース前提のregexで消すと、8スペース行では先頭4スペースが残り、次行のindentが膨らむ。fixture削除regexは`^\s*`で行全体を消すこと。
+
+
+### wave-312追記(2026-12-27)
+
+- broad orthography replacementはlexical compound内部でもfireする。`まど→窓`のような高頻度変換を直すときは、inverse patch (`紅窓んな…`) を足すより、狭いlexical boundary mask (`まど(?!んな)`) でsource chain自体を正しく保つこと。
+- `Xなかった→Xを買った`はnegative-ending ambiguityがあるため採用しない。`紅まどんなかった`は`紅まどんなを買った`へ推測せずhonest-Noneを維持する。
+- fixture scanはpurchase-like exact conversionからcorrect explicit inputを逆生成すると、topicだけが壊れてsurfaceが変わらないwrite-ack lyingを見落とす。`parse_event_write`のtopic tupleも見ること。

@@ -2395,3 +2395,10 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - `EVENT_TIME_PATTERN`のような巨大optional patternをregex先頭で毎回試すとCPUコストが倍化する。`^(.{0,30}?)`でdaypart候補まで進ませ、replacement内でfullmatch検証する方がfast/reference一致を保ったまま速い。
 - `あさ風呂→朝風呂`のような短いsubstring repairは`風呂敷`系へ埋め込み得る。朝風呂を改善したくてもcontextつきregexかexact form限定にすること。
 - `よるみたい`はnight-like / want-to-watchの真のambiguity。daypart collocateへ`みた`を入れる場合は`みた(?!い)`で除外しないとfalse openingになる。
+
+### wave-282追記(2026-12-27)
+
+- delimiterless daypartを開く前に、 longstanding deliberate None pins (`daypart_compound_ambiguous_rejected`, `daypart_write_rejected`) を必ず検索すること。`昨日朝食べた`系はmeal compound ambiguityで意図的にNoneであり、truthfulに見えるopeningでもmigrationしてはいけない。
+- compound guardに`startswith(DAYPART_COMPOUND_OBJECTS)`をそのまま使わない。`夜風呂`は`夜風` prefixで過剰guardされ、`朝食べた`は`朝食` prefixで時間readingまで潰れる。`lexical_daypart_compound` + non-canonical formだけのsmall targeted guardにする。
+- `はしった`は`は/しった`へ再分割すると`知った`になり、`しったこと` embeddingもある。daypart直後でも無検証で`走った`へ寄せない。`はなした`/`はたらいた`は競合が弱いが、同型collisionとして個別判断する。
+- hhとkanjiでambiguityが変わる。`きのうよるたべた`はhhなので開通してよいが、kanji `昨日夜食べた`は`夜食` compound pinがあるため開かない、という非対称があり得る。

@@ -532,7 +532,7 @@ daypart_nodelim_write = post("50日前夜に浪曲を聞いた")
 srv.memory_state = None
 daypart_nodelim_query = post("浪曲の経験は？")
 srv.DISCOURSE_LAST_EVENT, srv.DISCOURSE_LAST_EVENT_DATE, srv.DISCOURSE_LAST_TIME_WORD = saved_discourse
-daypart_nodelim_rejected = srv.parse_event_write("昨日夜映画を見た") is None and srv.parse_event_write("昨日夜温泉に行った") is None
+daypart_nodelim_rejected = srv.parse_event_write("昨日夜温泉に行った") is None
 daypart_compound_parse_ok = all(
     srv.parse_event_write(text) == expected
     for text, expected in (
@@ -62724,7 +62724,7 @@ def game1979zzzzz():
         ("台風がゆっくり近づいた", "台風がゆっくり近づいた"),
         ("夜映画を見た", "今日映画を見た"),
         ("昨日夜遅く起きた", "昨日遅く起きた"),
-        ("昨日夜映画を見た", None),
+        ("昨日夜映画を見た", "昨日映画を見た"),
         ("昨日吹いた", None),
         ("猫が吹いた", None),
     ]
@@ -62807,7 +62807,7 @@ def game1980zzzzzz():
         ("あさかぞくとさんぽした", "今日家族とさんぽした"),
         ("きのうひるどうりょうとえいがをみた", "昨日映画を同僚と見た"),
         ("きのうひるねたくさんした", "昨日昼寝をたくさんした"),
-        ("昨日夜映画を見た", None),
+        ("昨日夜映画を見た", "昨日映画を見た"),
     ]
     bad = []
     for inp, want in cases:
@@ -62825,6 +62825,69 @@ def game1980zzzzzz():
     assert not bad
 
 game1980zzzzzz()
+
+
+def game1981zzzzzzz():
+    cases = [
+        ("昨日夜映画を見た", "昨日映画を見た"),
+        ("昨日夜友達と映画を見た", "昨日映画を友達と見た"),
+        ("昨日夜風呂に入った", "昨日風呂に入った"),
+        ("昨日朝映画を見た", "昨日映画を見た"),
+        ("昨日朝ジョギングした", "昨日ジョギングした"),
+        ("昨日昼映画を見た", "昨日映画を見た"),
+        ("昨日昼買い物した", "昨日買い物した"),
+        ("明日夜映画を見る", "明日映画を見る予定"),
+        ("昨日夜走った", "昨日走った"),
+        ("昨日夜はしった", None),
+        ("きのうよるはしった", None),
+        ("きのうよるはなした", "昨日話した"),
+        ("きのうよるはたらいた", "昨日働いた"),
+        ("昨日夜話した", "昨日話した"),
+        ("昨日夜働いた", "昨日働いた"),
+        ("昨日朝食べた", None),
+        ("昨日昼食べた", None),
+        ("昨日夜食べた", None),
+        ("昨日朝風呂に入った", "昨日朝風呂に入った"),
+        ("昨日朝風呂した", "昨日朝風呂をした"),
+        ("昨日昼寝した", "昨日昼寝した"),
+        ("昨日昼寝たくさんした", "昨日昼寝をたくさんした"),
+        ("昨日昼寝た", None),
+        ("昨日夜空を見た", "昨日夜空を見た"),
+        ("昨日夜曲を聞いた", "昨日夜曲を聞いた"),
+        ("昨日夜食を食べた", "昨日夜食を食べた"),
+        ("昨日朝食を食べた", "昨日朝食を食べた"),
+        ("昨日夜更かしした", "昨日夜更かしした"),
+        ("昨日朝顔が咲いた", "昨日朝顔が咲いた"),
+        ("昨日夜桜を見た", "昨日夜桜を見た"),
+        ("昨日夜道を歩いた", "昨日夜道を歩いた"),
+        ("昨日夜入った", None),
+        ("昨日の夜映画を見た", None),
+    ]
+    bad = []
+    for inp, want in cases:
+        canon = srv.canonicalize_hh_event_input(inp)
+        got = srv.parse_event_write(canon)
+        actual = None if got is None else got[1]
+        if actual != want:
+            bad.append((inp, canon, actual, want))
+    print(f"game1981zzzzzzz kanji daypart repair: {len(cases) - len(bad)} of {len(cases)} bad: {bad}")
+    assert not bad
+
+    canon_bad = []
+    for inp, want in [
+        ("昨日夜風呂に入った", "昨日風呂に入った"),
+        ("昨日朝風呂に入った", "昨日朝風呂に入った"),
+        ("昨日昼寝たくさんした", "昨日昼寝をたくさんした"),
+        ("昨日夜空を見た", "昨日夜空を見た"),
+        ("昨日の夜映画を見た", "昨日の夜映画を見た"),
+    ]:
+        canon = srv.canonicalize_hh_event_input(inp)
+        if canon != want:
+            canon_bad.append((inp, canon, want))
+    print(f"game1981zzzzzzz canonicalize guards: {len(canon_bad)} bad: {canon_bad}")
+    assert not canon_bad
+
+game1981zzzzzzz()
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None

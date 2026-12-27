@@ -22998,3 +22998,39 @@ hh `よる/あさ/ひる`が活動nounやverbへ直結すると、`よるえい�
 - `ともだちがよるえいがをみた`のようなexplicit subject/agent formは未解決。daypartが文頭time位置にないため今回のregexは触らない
 - `きのうよるはしった`/`はなした`/`はたらいた`は既存`よるは→夜は`等の先発conversionが邪魔して開通しない。`きのうひるねた`も`昼寝` conversionが先に効くため開通しない。無理に上書きせずboundaryとして残す
 - `きのうよるたべなかった`のnegative objectless formは`昼寝なかった`系との衝突を避けるため未開通。positive collocateのみに限定した
+
+## wave-282 — delimiterless kanji date+daypart normalization (2026-12-27)
+
+### hypothesis / scope
+
+wave-281でhh daypartはcollocate限定で開通したが、explicit kanjiの`昨日夜映画を見た`はdelimiterless daypart guardでhonest-Noneのままだった。`昨日夜に/は映画を見た`や`昨夜映画を見た`は既にparseするため、valid date prefixがあるdelimiterless formだけを同じtruthful weakeningへ寄せられる。ただし`朝食`/`昼寝`/`朝風呂`/`夜空`のようなcompoundを潰してはいけない。
+
+### changes
+
+- wave-281のsingle regexをkanji `朝/昼/夜`へ拡張。valid time prefix (`昨日`, `明日`, weekday等) があるときだけdaypartをdropし、`昨日夜映画を見た`→`昨日映画を見た`、`明日夜映画を見る`→`明日映画を見る`へ寄せる
+- bare kanji daypart (`夜映画を見た`) は既存parserが既に`今日`側へstripするため、regexはno-opのままにする
+- compound protectionは`lexical_daypart_compound`に加え、non-canonical formを取り得る`朝風呂`/`昼寝`を直接guard。`昨日朝風呂に入った`と`昨日昼寝たくさんした`の既存specific parseを維持する
+- longstanding deliberate pinに従い、`昨日朝食べた`/`昨日昼食べた`/`昨日夜食べた`はmeal compound ambiguityのままhonest-Noneへ戻すguardを追加
+- `夜はしった`系は`夜は知った`/`しったこと`へのresegmentation riskがあるためguardし、wave-282では開かない
+- `game1981zzzzzzz` 33 rows追加。compound preservation、future form、hh/kanji mixed script、unresolved boundaryをpin
+- `昨日夜映画を見た`の旧None pins 2件と`daypart_nodelim_rejected`をintentional improvement migration（温泉は引き続きNone）
+
+### validation
+
+- game1981 direct/manual: 33/33 exact、canonicalize guards 0 bad
+- pin-audit最終: violations 0（30,157 tuple pairs / 1,418 direct pins / 93 canon pins）
+- targeted kanji-daypart fixture scan: 11 diffsは全てintentional opening
+- compound regression matrix: 346 inputsでcompound diffなし。差分はcurated activityのintentional openingのみ
+- canonicalize fast/reference一致: fixture由来55,318 inputsでbad 0
+- canonicalize: 0.1484 ms/input (representative 5 inputs, 1000 iterations)
+- full validation: bools false 18はSunday baseline key setと完全一致、game1213 True、wave97 log True、game1980/game1981 pass、assertion failureなし、exit 0
+
+### notes / boundaries / negative results
+
+- 初回full validationで`daypart_compound_ambiguous_rejected`がfalseになり、`昨日朝食べた`系の長年のdeliberate rejectionを壊していたことが分かった。これはmigrationせず、guardしてfalse 18 baselineへ戻した
+- `昨日の夜映画を見た`は`夜空/夜ご飯` collisionを避けるdocumented design rejectionなので、今回も開かない
+- `昨日昼寝た`は`昼寝` compound ambiguityのままhonest-None。`昨日昼寝した`と`昨日昼寝たくさんした`はspecific parseを維持する
+- `昨日夜入った`はdaypart normalization後もobjectless entry parser boundaryでhonest-None
+- `昨日夜はしった`/`きのうよるはしった`は`知った` readingと`しったこと` embeddingがあり得るため開かない。`走った`がkanjiでexplicitな`昨日夜走った`だけ開通する
+- `きのうよるはなした`/`きのうよるはたらいた`は`なした`/`たらいた`側の実用的な競合が弱いため、date prefix付きではwave-282 regex経由で開通する。no-prefix hhは次wave候補
+- explicit subject/agent (`友達が昨日夜映画を見た`) やnegative scopeの根本設計は今回の対象外。delimiterless negativeはdelimiterful formの既存挙動に寄るだけで、negative scope設計を新規に変えない

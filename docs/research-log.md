@@ -22931,3 +22931,35 @@ wave-278までのquantity guardと同型で、`一番乗り`と`一番風呂`は
 - transition guardはdurationを持つholiday/休暇nounに限定し、`誕生日`/`クリスマス`/`ひなまつり`には広げない
 - lowercase `gwはじまった`はscript conversionの対象外。uppercase `GW`と`ゴールデンウィーク`のみ採用
 - `一番茶`は引き続きadverbial ambiguityのため不採用。`一番乗り`/`一番風呂`はcompound readingが圧倒的なので採用
+
+## wave-280 — subject-curated nature status frame (2026-12-27)
+
+### hypothesis / scope
+
+`夜が明けた`、`梅雨が明けた`、`台風が接近した`、`雪が溶けた`のような自然/季節statusは、explicit subjectとactionが一意でもintransitive lexiconに入っていずhonest-Noneだった。一方でgeneric intransitive tableへ`吹いた`/`散った`を足すとbare actionや無関係subjectまで開く。subject×actionをcuratedしたframe-specific parseなら、surfaceを verbatim に保ったまま開通できる。
+
+### changes
+
+- `EVENT_NATURE_STATUS_ACTIONS` / `EVENT_NATURE_STATUS_WRITE_RE`を追加。subject×action限定で`夜が明けた`、`梅雨が明けた`、`台風が去った/近づいた/接近した/上陸した/逸れた/過ぎた`、`風/暴風が吹いた`、`雪/氷が溶けた`、`氷が張った`、`桜/花が散った`、`花粉が飛んだ`、`霧が晴れた`、`日が沈んだ`をverbatim parse
+- conversion/repair 51 pairs: `よ(が)あけた→夜が明けた`、`つゆがあけた→梅雨が明けた`、台風status、風/暴風、雪/氷、桜/花、花粉、霧、日のhh/mixed script normalization
+- `雪が解けた`へ倒れていた既存conversionを`雪が溶けた`へin-place rewrite。`ゆきどけた→雪解けた`も`雪が溶けた`へ寄せた
+- `台風の接近があった`/`台風の上陸があった`へのnominalization conversionは、exact inputがparseできるようになったためneutralize/remove
+- `夜が明けた`がbare daypart stripで潰れないようにexact guard。`昨日夜が明けた`についてだけdelimiterless daypart rejectionをexempt
+- `game1979zzzzz` 30 rows追加。`昨日吹いた`/`猫が吹いた`がhonest-Noneのままであることもpin
+
+### validation
+
+- game1979 direct/manual: 30/30 exact
+- pin-audit最終: violations 0（27,740 tuple pairs / 1,418 direct pins / 93 canon pins）
+- pin-auditで検出された雪/台風fixture 6 inputs（9 violations）は全てintentional improvementとしてmigration
+- canonicalize fast/reference一致: fixture由来23,617 inputsでbad 0
+- canonicalize: 0.1786 ms/input (representative 5 inputs, 1000 iterations)
+- full validation: bools false 18はSunday baseline key setと完全一致、game1213 True、wave97 True、game1978/game1979 pass、assertion failureなし
+
+### notes / boundaries / negative results
+
+- generic intransitive tableへ`吹いた`/`散った`は足さない。`昨日吹いた`や`猫が吹いた`を開かないことをpinした
+- nature frameはexplicit `Xが` subjectに限定し、quantityは既存`EVENT_QUANTITY_CORE`だけ許す。companion/place/裸actionには広げない
+- delimiterless daypartのexemptは`昨日夜が明けた`系だけ。`昨日夜映画を見た`や`昨日夜が遅かった`は従来通りhonest-Noneで、一般的な`が`例外にはしなかった
+- `雪解け`はnounとしては残るが、`ゆきどけた`/`雪解けた`のpastevent readingは`雪が溶けた`へ寄せる方が自然なorthography normalizationと判断した
+- hh `よる` time modifierの広い corruption (`よるえいがをみた`→`よる映画`) は未解決。`による` collisionがあるためwave-281でcollocate限定を検証する

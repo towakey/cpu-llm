@@ -2379,3 +2379,11 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - holiday transitionのexplicit `が` formはbare formよりconversion coverageが逆に欠けていることがある。bare `GWはじまった`が既に開通していても`GWがはじまった`をprobeすること。
 - `一番乗り`/`一番風呂`は`一番くじ`型のquantity lookaheadへ追加してよいが、`一番茶`のようなadverbial readingが残る語は追加しない。
 - uppercase `GW`と`ゴールデンウィーク`は別key。lowercase `gw`を無検証でbrand conversionへ寄せない。
+
+### wave-280追記(2026-12-27)
+
+- nature/season statusはgeneric intransitive tableへ足さず、subject×action curated frameにする。`吹いた`/`散った`のような動詞はbare actionや無関係subjectへ波及しやすい。
+- `夜が明けた`はdaypart stripとdelimiterless daypart rejectionの両方に引っかかる。exemptはexactな夜明けframeだけに絞り、一般的な`Xが`例外へ広げないこと。
+- `雪がとけた`系は`解けた`ではなく`溶けた`。`雪解け`nounと動詞`溶ける`を混同しない。既存keyの意味修正はin-place rewriteし、pin migrationを行う。
+- conversion targetがparseしなかったnominalization (`台風の上陸があった`) より、exact inputをparseできるframeを作る方がtruthful echoとして良い。旧conversionはremove/neutralizeしてよい。
+- canonicalizeへloop内regexを足すとき、fast-canonicalizerがreplacement callableをreplayするためlambda loop captureに注意。`lambda m, kd=kanji_daypart: ...`のようにdefault bindしないと全opが最終loop値でreplayされる。

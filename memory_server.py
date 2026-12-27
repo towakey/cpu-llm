@@ -1787,6 +1787,28 @@ EVENT_INTRANSITIVE_WRITE_RE = re.compile(
     + EVENT_COMPANION_AFTER_PATTERN
     + r"(?P<quantity>" + EVENT_QUANTITY_CORE + r"(?:" + EVENT_QUANTITY_CORE + r")?)?(?P<action>" + "|".join(sorted(EVENT_INTRANSITIVE_ACTION_TOPICS, key=len, reverse=True)) + r")(?:よね|よ|ね|の)?。?$"
 )
+EVENT_NATURE_STATUS_ACTIONS = {
+    "夜": ("明けた", "明けました"),
+    "梅雨": ("明けた", "明けました"),
+    "台風": ("去った", "去りました", "近づいた", "近づきました", "接近した", "接近しました", "上陸した", "上陸しました", "逸れた", "逸れました", "過ぎた", "過ぎました"),
+    "風": ("吹いた", "吹きました"),
+    "暴風": ("吹いた", "吹きました"),
+    "雪": ("溶けた", "溶けました"),
+    "氷": ("溶けた", "溶けました", "張った", "張りました"),
+    "桜": ("散った", "散りました"),
+    "花": ("散った", "散りました"),
+    "花粉": ("飛んだ", "飛びました"),
+    "霧": ("晴れた", "晴れました"),
+    "日": ("沈んだ", "沈みました"),
+}
+EVENT_NATURE_STATUS_WRITE_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?(?P<subject>"
+    + "|".join(sorted(EVENT_NATURE_STATUS_ACTIONS, key=len, reverse=True))
+    + r")が(?P<quantity>" + EVENT_QUANTITY_CORE + r")?(?P<action>"
+    + "|".join(sorted({action for actions in EVENT_NATURE_STATUS_ACTIONS.values() for action in actions}, key=len, reverse=True))
+    + r")(?:よね|よ|ね|の)?。?$"
+)
+
 EVENT_INTRANSITIVE_FUTURE_ACTION_TOPICS = {
     "疲れる": "疲れ", "疲れます": "疲れ",
     "寝る": "寝", "寝ます": "寝",
@@ -2070,6 +2092,8 @@ def ambiguous_delimiterless_daypart(normalized):
     # `明日午後2時に` is a clock, not a bare daypart: the digits disambiguate it from
     # compound objects like `夜空`
     if re.match(r"(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?!間)", normalized[match.end() - len(match.group("daypart")):] if match.group("daypart") in ("午前", "午後") else ""):
+        return False
+    if match.group("daypart") == "夜" and re.match(r"が明け(?:た|ました)(?:よね|よ|ね|の)?。?$", normalized[match.end():]):
         return False
     surface = match.group("daypart") + normalized[match.end():]
     return not lexical_daypart_compound(surface)
@@ -19403,8 +19427,8 @@ def canonicalize_hh_event_input(content):
     content = content.replace("でーたとんだ", "データが消えた")
     content = content.replace("データとんだ", "データが消えた")
     content = content.replace("でーたがとんだ", "データが消えた")
-    content = content.replace("ゆきとけた", "雪が解けた")
-    content = content.replace("雪とけた", "雪が解けた")
+    content = content.replace("ゆきとけた", "雪が溶けた")
+    content = content.replace("雪とけた", "雪が溶けた")
     content = content.replace("こおりはった", "氷ができた")
     content = content.replace("ゆきこおった", "雪が凍った")
     content = content.replace("どうろこおった", "道路が凍った")
@@ -20189,7 +20213,7 @@ def canonicalize_hh_event_input(content):
     content = content.replace("へいおんにもどった", "平熱に戻った")
     content = content.replace("へいおんもどった", "平熱に戻った")
     content = content.replace("くすりかえた", "薬変えた")
-    content = content.replace("ゆきどけた", "雪解けた")
+    content = content.replace("ゆきどけた", "雪が溶けた")
     content = content.replace("ゆき転んだ", "ゆきで転んだ")
     content = content.replace("ゆきころんだ", "ゆきで転んだ")
     content = content.replace("こおりつった", "氷がつった")
@@ -23876,8 +23900,8 @@ def canonicalize_hh_event_input(content):
     content = content.replace("布団けとばした", "布団を蹴飛ばした")
     content = content.replace("ねるまえにスマホ見てた", "寝る前にスマホを見てた")
     content = content.replace("ひつじかぞえても眠れなかった", "羊を数えても眠れなかった")
-    content = content.replace("ゆきがとけた", "雪が解けた")
-    content = content.replace("ゆきとけた", "雪が解けた")
+    content = content.replace("ゆきがとけた", "雪が溶けた")
+    content = content.replace("ゆきとけた", "雪が溶けた")
     content = content.replace("ゆきでこまった", "雪で困った")
     content = content.replace("ゆきでばすがとまった", "雪でバスが止まった")
     content = content.replace("ゆきでばすとまった", "雪でバスが止まった")
@@ -26486,8 +26510,8 @@ def canonicalize_hh_event_input(content):
     content = content.replace("ゆきがすごかった", "雪がすごかった")
     content = content.replace("ゆきやんだ", "雪が止んだ")
     content = content.replace("ゆきがやんだ", "雪が止んだ")
-    content = content.replace("ゆきとけた", "雪が解けた")
-    content = content.replace("ゆきがとけた", "雪が解けた")
+    content = content.replace("ゆきとけた", "雪が溶けた")
+    content = content.replace("ゆきがとけた", "雪が溶けた")
     content = content.replace("ゆきつめたかった", "雪が冷たかった")
     content = content.replace("ゆきがつめたかった", "雪が冷たかった")
     content = content.replace("ゆききれいだった", "雪がきれいだった")
@@ -44343,8 +44367,6 @@ def canonicalize_hh_event_input(content):
     content = content.replace("床上が浸水した", "床上浸水があった")
     content = content.replace("路面が凍結した", "路面の凍結があった")
     content = content.replace("道路が凍結した", "道路の凍結があった")
-    content = content.replace("台風が接近した", "台風の接近があった")
-    content = content.replace("台風が上陸した", "台風の上陸があった")
     content = content.replace("納期が早まった", "納期の前倒しがあった")
     content = content.replace("締切が早まった", "締切の前倒しがあった")
     content = content.replace("病状が悪化した", "病状の悪化があった")
@@ -48608,6 +48630,57 @@ def canonicalize_hh_event_input(content):
         ("GWがおわった", "GWが終わった"),
         ("ゴールデンウィークがおわった", "ゴールデンウィークが終わった"),
         ("年末年始がおわった", "年末年始が終わった"),
+        ("よあけた", "夜が明けた"),
+        ("よ開けた", "夜が明けた"),
+        ("よがあけた", "夜が明けた"),
+        ("よが開けた", "夜が明けた"),
+        ("夜があけた", "夜が明けた"),
+        ("夜が開けた", "夜が明けた"),
+        ("梅雨があけた", "梅雨が明けた"),
+        ("梅雨が開けた", "梅雨が明けた"),
+        ("雪がとけた", "雪が溶けた"),
+        ("ゆきどけた", "雪が溶けた"),
+        ("雪解けた", "雪が溶けた"),
+        ("よあけました", "夜が明けました"),
+        ("よ開けました", "夜が明けました"),
+        ("よがあけました", "夜が明けました"),
+        ("よが開けました", "夜が明けました"),
+        ("夜があけました", "夜が明けました"),
+        ("夜が開けました", "夜が明けました"),
+        ("つゆがあけました", "梅雨が明けました"),
+        ("つゆが開けました", "梅雨が明けました"),
+        ("梅雨があけました", "梅雨が明けました"),
+        ("梅雨が開けました", "梅雨が明けました"),
+        ("たいふうがさった", "台風が去った"),
+        ("台風がさった", "台風が去った"),
+        ("たいふうがちかづいた", "台風が近づいた"),
+        ("台風がちかづいた", "台風が近づいた"),
+        ("たいふうがせっきんした", "台風が接近した"),
+        ("台風がせっきんした", "台風が接近した"),
+        ("たいふうがじょうりくした", "台風が上陸した"),
+        ("台風がじょうりくした", "台風が上陸した"),
+        ("たいふうがそれた", "台風が逸れた"),
+        ("台風がそれた", "台風が逸れた"),
+        ("たいふうがすぎた", "台風が過ぎた"),
+        ("台風がすぎた", "台風が過ぎた"),
+        ("かぜがふいた", "風が吹いた"),
+        ("風がふいた", "風が吹いた"),
+        ("ぼうふうがふいた", "暴風が吹いた"),
+        ("暴風がふいた", "暴風が吹いた"),
+        ("こおりがとけた", "氷が溶けた"),
+        ("氷がとけた", "氷が溶けた"),
+        ("こおりがはった", "氷が張った"),
+        ("氷がはった", "氷が張った"),
+        ("さくらがちった", "桜が散った"),
+        ("桜がちった", "桜が散った"),
+        ("はながちった", "花が散った"),
+        ("花がちった", "花が散った"),
+        ("かふんがとんだ", "花粉が飛んだ"),
+        ("花粉がとんだ", "花粉が飛んだ"),
+        ("きりがはれた", "霧が晴れた"),
+        ("霧がはれた", "霧が晴れた"),
+        ("ひがしずんだ", "日が沈んだ"),
+        ("日がしずんだ", "日が沈んだ"),
         ("くまで買った", "熊手を買った"),
         ("まっちんぐアプリ", "マッチングアプリ"),
         ("やちん遅れた", "家賃が遅れた"),
@@ -49374,7 +49447,8 @@ def _parse_event_write_impl(content):
         # duration-start source (`朝から掃除してた`) is deliberately rejected as fuzzy-span —
         # the bare daypart strip would consume 朝 and fuse から into the topic (`から掃除`)
         return None
-    if bare_daypart and not re.match(EVENT_TIME_PATTERN, normalized) and not lexical_daypart_compound(normalized):
+    night_dawn = re.match(r"^夜が明け(?:た|ました)(?:よね|よ|ね|の)?。?$", normalized)
+    if bare_daypart and not re.match(EVENT_TIME_PATTERN, normalized) and not lexical_daypart_compound(normalized) and not night_dawn:
         if normalized[bare_daypart.end():].startswith("まで"):
             # duration-end complement (`朝まで起きてた`/`深夜まで飲んでた`): the daypart belongs
             # to まで, never frame-setting. converting it produced nonsense (`今日まで起きてた`),
@@ -51073,6 +51147,11 @@ def _parse_event_write_impl(content):
         if manner_home and past_write_time_gate_open(manner_home.group("time") or "", manner_home.groupdict().get("topic") or ""):
             event = canonical_time_word(manner_home.group("time") or "") + manner_home.group("manner") + manner_home.group("action")
             return "帰り", event
+        nature_status = EVENT_NATURE_STATUS_WRITE_RE.fullmatch(normalized)
+        if nature_status and nature_status.group("action") in EVENT_NATURE_STATUS_ACTIONS[nature_status.group("subject")] and past_write_time_gate_open(nature_status.group("time") or "", nature_status.groupdict().get("topic") or ""):
+            subject = nature_status.group("subject")
+            event = canonical_time_word(nature_status.group("time") or "") + subject + "が" + (nature_status.groupdict().get("quantity") or "") + nature_status.group("action")
+            return subject, event
         intransitive = EVENT_INTRANSITIVE_WRITE_RE.fullmatch(normalized)
         if intransitive and past_write_time_gate_open(intransitive.group("time") or "", intransitive.groupdict().get("topic") or ""):
             # objectless intransitive events are indexed under the verb-stem key, but the stored

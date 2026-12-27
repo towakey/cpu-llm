@@ -56028,7 +56028,7 @@ def parse_event_correction(content):
                                 # #1461: match the destination in the manner-free core —
                                 # a leading manner word otherwise fuses into the key
                                 # (`こっそり家` non-word, unreachable by any query)
-                                intr_dest_match = re.search(r"([^をはがにへでと、。]{1,15})(?:に|へ)$", frag_adj_core)
+                                intr_dest_match = re.search(r"(?:[^をはがにへでと、。]{1,15}(?:から|まで))?([^をはがにへでと、。]{1,15})(?:に|へ)$", frag_adj_core)
                                 if intr_dest_match:
                                     intr_rekey = intr_dest_match.group(1)
                             return "event_rewrite", topic_for_event(adjacent) or "", adjacent, intr_new, target_date, intr_rekey
@@ -57747,6 +57747,11 @@ def event_purpose_location_topics(event):
         # the まで goal particle fused (`計測館まで` -> `計測館ま`) — place nouns ending in ま
         # (埼玉) are the rare casualty, the particle is systematic corruption
         loc = re.sub(r"^(?:" + EVENT_TIME_PATTERN + r")", "", loc)
+        # source/goal + instrument composites (`家から電車で駅に行った`) otherwise fuse the
+        # source into the instrument key (`家から電車`) — a non-word bucket no query can use.
+        # the source is indexed separately by the goal/source branch below; the で key is the
+        # instrument/place that remains after that segment
+        loc = re.sub(r"^[^をはがにへでと、。]{1,15}(?:から|まで)", "", loc)
         if loc.endswith(("後", "あと")) or loc[-1:] in ("い", "ん", "ま"):
             continue
         if loc and loc not in topics:

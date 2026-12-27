@@ -64387,6 +64387,72 @@ def game2022zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 game2022zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
+
+def game2023zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    import copy as _copy2023
+    cases = [
+        ('source', '昨日家から駅に行った', 'いや、会社から駅に行った', '昨日会社から駅に行った', '駅', ('会社',), ('家',), ('会社から駅',)),
+        ('source-destination', '昨日家から駅に行った', 'いや、家から学校に行った', '昨日家から学校に行った', '学校', ('家',), ('駅',), ('家から学校',)),
+        ('source-instrument', '昨日家から電車で駅に行った', 'いや、会社から電車で駅に行った', '昨日会社から電車で駅に行った', '駅', ('会社', '電車'), ('家',), ('家から電車', '会社から電車')),
+        ('destination', '昨日駅に行った', 'いや、学校に行った', '昨日学校に行った', '学校', (), ('駅',), ()),
+        ('location', '昨日計測館で映画を見た', 'いや、家で映画を見た', '昨日映画を家で見た', '映画', ('家',), ('計測館',), ()),
+        ('companion', '昨日母と映画を見た', 'いや、父と映画を見た', '昨日映画を父と見た', '映画', ('父',), ('母',), ()),
+        ('recipient', '昨日母に手紙を送った', 'いや、父に手紙を送った', '昨日手紙を父に送った', '手紙', ('父',), ('母',), ()),
+        ('instrument', '昨日自転車で走った', 'いや、バイクで走った', '昨日バイクで走った', '走り', ('バイク',), ('自転車',), ()),
+        ('purpose-destination', '昨日映画を見に計測館に行った', 'いや、映画を見に図書館に行った', '昨日映画を見に図書館に行った', '映画', ('図書館',), ('計測館',), ()),
+    ]
+    saved_index = _copy2023.deepcopy(dict(srv.experience_index))
+    saved_knowledge = _copy2023.deepcopy(dict(srv.knowledge_index))
+    server2023 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2023.serve_forever, daemon=True).start()
+    port2023 = server2023.server_address[1]
+    def post2023(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2023}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    bad = []
+    for label, write_input, correction_input, surface, primary, extra_keys, stale_keys, fused_keys in cases:
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        write_ack = post2023(write_input)
+        correction_ack = post2023(correction_input)
+        primary_events = srv.experience_index.get(primary, [])
+        extra_events = {key: srv.experience_index.get(key, []) for key in extra_keys}
+        stale_events = {key: srv.experience_index.get(key, []) for key in stale_keys}
+        primary_query = post2023(primary + "の経験は？")
+        extra_queries = {key: post2023(key + "の経験は？") for key in extra_keys}
+        stale_queries = {key: post2023(key + "の経験は？") for key in stale_keys}
+        ok = (
+            write_ack == "はい。"
+            and correction_ack == "はい。"
+            and primary_events == [surface]
+            and all(events == [surface] for events in extra_events.values())
+            and all(surface not in events for events in stale_events.values())
+            and all(key not in srv.experience_index for key in fused_keys)
+            and primary_query == surface + "。"
+            and all(query == surface + "。" for query in extra_queries.values())
+            and all(query == key + "の経験はまだ覚えていません。" for key, query in stale_queries.items())
+        )
+        if not ok:
+            bad.append((label, write_ack, correction_ack, primary_events, extra_events, stale_events, primary_query, extra_queries, stale_queries, dict(srv.experience_index)))
+    srv.experience_index.clear()
+    srv.knowledge_index.clear()
+    srv.experience_index.update(saved_index)
+    srv.knowledge_index.update(saved_knowledge)
+    server2023.shutdown()
+    server2023.server_close()
+    print(f"game2023zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz adjunct correction index integrity: {len(cases) - len(bad)} of {len(cases)} bad: {bad}")
+    assert not bad
+
+
+game2023zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

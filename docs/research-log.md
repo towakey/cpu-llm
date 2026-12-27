@@ -24284,3 +24284,37 @@ Object-overlap is a scan signal, not proof: `Xいった→Xに行った` beside 
 
 - this is not a claim that every activity nominal is non-runnable. The decision is noun-specific: `マラソン` and `皇居ラン` are events/courses, while the pruned forms name the activity itself
 - explicit correct forms such as `サイクリングに行った` remain; no parser-level prohibition was added
+
+## wave-323 — adjunct correction index integrity + source/instrument fused keys (2026-12-27)
+
+### hypothesis / scope
+
+Issue #16 requires adjunct secondary keys to stay consistent under correction/delete propagation. A focused probe found two concrete violations:
+
+1. `家から電車で駅に行った` indexed the event under the non-word fused key `家から電車`. The source `家から` and instrument `電車で` were captured as one location/instrument noun.
+2. correcting `昨日家から駅に行った` with `いや、会社から駅に行った` rekeyed the corrected memory to `会社から駅` instead of the actual destination `駅`. Query fallback sometimes masked this, but the primary index itself was wrong.
+
+These are secondary-index truthfulness bugs: the surface asserts a destination/instrument, while the index key is unreachable vocabulary or the wrong primary topic.
+
+### changes
+
+- in `event_purpose_location_topics`, strip a leading source/goal segment (`Xから`/`Xまで`) before indexing a `Yで` instrument/location key: `家から電車で…` now indexes `電車` and `家`, not `家から電車`
+- in movement correction rekeying, extract the noun immediately before the final `に/へ` after any source/goal segment: `会社から駅に` now rekeys to `駅`, not `会社から駅`
+- add `game2023zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz` 9 end-to-end correction cases covering source, source+destination, source+instrument, destination, location, companion, recipient, instrument, and purpose-destination corrections. Each case asserts exact primary/secondary index keys, absence of fused keys, stale-key denial, and new-key recall
+
+### validation
+
+- direct probes before fix: `いや、会社から駅に行った` produced rekey `会社から駅`; after fix it produces rekey `駅`
+- direct probes: `昨日家から電車で駅に行った` now has compound keys `['電車', '家']`; `昨日母と家から電車で駅に行った` has `['母', '電車', '家']`
+- `game2023` isolated harness: 9/9 pass
+- pin-audit: violations 0
+- fixture scan: 55,330 inputs / 0 diffs
+- canonicalize fast/reference一致: 55,330 inputsでbad 0
+- full validation: exit 0、false 18はSunday baseline key setと完全一致、game2023 9/9 pass
+- battery841(wave-321+322)はFULL GREEN
+
+### notes / boundaries / negative results
+
+- delete propagation and negative polarity propagation were probed for companion/location adjuncts and already behaved correctly: deletes remove both primary and adjunct keys; negative corrections replace the positive memory with the truthful negative surface rather than leaving the positive key behind
+- this wave does not implement the full generated property matrix requested in issue #16. It adds a representative regression matrix and fixes the first concrete violations found
+- `game2023` runs its own local HTTP server because the main test harness shuts down the original server mid-file; games after that point cannot use the global `post` helper

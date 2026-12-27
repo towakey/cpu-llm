@@ -2637,3 +2637,11 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 
 - activity nominal + `はしった`を`Xを走った`へ寄せない。`マラソン/皇居ラン`のようなrunnable event/courseと、`ランニング/ジョギング/サイクリング`のようなactivity自体を分ける。
 - より自然な`Xをした`/`Xに行った`へrepairできるかは別問題。shorthandから一意でないなら conversionを消してhonest-Noneにする。
+
+
+### wave-323追記(2026-12-27)
+
+- adjunct key抽出ではsurface照合だけでなくindex key自体をassertする。`会社から駅`や`家から電車`のようなfused keyはquery fallbackで正しく見えることがあるが、primary/secondary indexは壊れている。
+- `XからYで…`では`Xから`をsource key、`Y`をinstrument/place keyに分ける。`XからY`をone nounとして扱わない。
+- movement correctionのrekey先はfinal `に/へ`直前のdestination nounだけ。source/goal segment (`Xから`/`Xまで`)を含むcomposite adjunct全体をkeyにしない。
+- test harnessは途中でglobal serverをshutdownする。後半にHTTP round-tripが必要なgameを足すときはlocal serverを立てる。

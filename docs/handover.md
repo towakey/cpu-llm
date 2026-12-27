@@ -2409,3 +2409,11 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - ただしintermediate repairはexact daypart contextに限定する。`はなした→話した`や`はたらいた→働いた`を広く足すと、将来のcompound/助詞境界で不可視の副作用になる。
 - `はしった`は`は/しった`で`知った`に再分割でき、`しったこと` embeddingもある。`はなした`/`はたらいた`より競合が強いので、同じ見た目でも同じ判断をしない。
 - no-prefix daypart repairをscanするとき、date prefix付きは前waveで開通済みでdiffが出ないことがある。targeted scanのdiff数だけでcoverageを評価せず、positive rowsを直接pinする。
+
+### wave-284追記(2026-12-27)
+
+- daypart weakeningはpositive occurrenceでのみ成立する。`夜勉強しなかった→今日勉強しなかった`はstrengtheningであり、negative/desire tail (`たい/なかった/ません/ない`) があるときはconversion側でdropを止めること。
+- collocateがnoun (`映画`/`勉強`) の場合、nonoccurrence markerはcollocate直後ではなくclause後方に出る (`夜映画を見たい`)。collocate endだけを見るguardは不足なので、daypart以降のtailを見る必要がある。
+- first-person explicit subjectはthird-personと同じdropをすると既存の`今日`解釈を失う。no-prefixではhh daypartをkanjiへ寄せるだけにし、date prefix付きだけdropするadaptive repairが必要。
+- 複数のfixed negative lookbehindをregex本体へ並べるとcanonicalizeが約2倍遅くなる。subject種別判定はreplacement時に`match.string[:match.start()]`を見る方がfast/reference一致と速度を両立しやすい。
+- subject-adjacent regexでもcompound guardをsentence-initial側と二重管理している。guardを変えるときは両方を同時に直さないと片側だけcompoundを潰す。

@@ -23064,3 +23064,37 @@ wave-282で`きのうよるはなした`/`きのうよるはたらいた`はdate
 - `よるはなべたべた`は`はなした`ではなく`はなべ` conversionが先に効くため、従来通り`今日鍋を食べた`になる。今回のrepairはsubstring衝突を起こさない
 - exact repairは`夜はなした`のような非標準intermediateを直すもので、一般の`はなした→話した` conversionへは広げない。`なした`を`為した`と読む理論的ambiguityは残るが、daypart直後では実用的競合が弱いと判断した
 - direct mixed input (`夜はなした`) も同じorthography normalizationを受ける。daypart直後に限定しているため、bare verb全体へのhomophone keyではない
+
+## wave-284 — subject-adjacent daypart frame + nonoccurrence guard (2026-12-27)
+
+### hypothesis / scope
+
+wave-281/282のdaypart regexは文頭time位置だけを扱うため、`友達が夜映画を見た`や`母は昨日夜映画を見た`では`夜映画`がobjectへfusionしたままだった。explicit subject/topic後のdaypartも、positive occurrenceならdropはtruthful weakeningである。一方で`昨日夜勉強しなかった`や`昨日夜映画を見たい`を`昨日勉強しなかった`/`昨日映画を見たい`へ広げるのは、夜限定のnegative/desireをday-levelへstrengtheningするので不正だった。
+
+### changes
+
+- `が/は`直後のdaypartを対象に、optional valid date prefixつきのsubject-adjacent regexを追加。`友達が夜映画を見た`→`友達が映画を見た`、`母は昨日夜映画を見た`→`母は昨日映画を見た`へ寄せ、compound guardはwave-282と同じ`lexical_daypart_compound`+targeted guardを使う
+- first-person explicit subject (`私/わたし/僕/ぼく/俺/おれ/自分`) はparserがbare kanji daypartを既に`今日`へ解釈できるため、no-prefixではdropせずhh `よる/あさ/ひる`だけkanjiへ寄せる。date prefixがある場合はpositive occurrenceのweakeningとしてdropする
+- negative/desire tail (`たい/たかった/なかった/ません/ない`) を含む場合はsentence-initial/subject-adjacent両方のdaypart dropを抑止。`昨日夜勉強しなかった`と`昨日夜映画を見たい`はovergeneral memoryではなくhonest-Noneへ戻す
+- first-person判定はregex lookbehind chainではなくreplacement時の短いsuffix検査にした。lookbehind chain版はcanonicalize 0.2947ms/inputまで悪化したが、replacement時検査版は0.1495ms/inputだった
+- `game1983zzzzzzzzz` 31 rows追加。third-person subject、object topicalization (`映画は夜見た`)、first-person adaptive repair、compound preservation、meal/`はしった` boundary、negative/desire guardをpin
+
+### validation
+
+- game1983 direct/manual: 31/31 exact
+- pin-audit最終: violations 0（30,190 tuple pairs / 1,418 direct pins / 93 canon pins）
+- fixture scan: 55,371 inputs / 20 diffs。diffは全てintentionalなsubject-adjacent fusion repairまたはnegative/desireのtruth closure
+- canonicalize fast/reference一致: fixture由来55,371 inputsでbad 0
+- canonicalize: 0.1495 ms/input (representative 5 inputs, 1000 iterations)
+- full validation: bools false 18はSunday baseline key setと完全一致、game1213 True、wave97 log True、game1980/game1981/game1982/game1983 pass、assertion failureなし、exit 0
+- battery810 (wave-283): FULL GREEN、false 18はSunday baseline key setと完全一致、correction/count/weekmonth/scaling badbool 0、82/82、27/27、49/49、reliability True
+
+### notes / boundaries / negative results
+
+- `友達が夜はしった`は`夜は知った`/`しったこと` resegmentation riskのため引き続きhonest-None
+- `友達が朝食べた`はmeal compound ambiguityのため開かない。hh `友達がよる食べた`はwave-281と同じ非対称でpositive openingになる
+- `朝風呂`/`昼寝`/`夜更かし`/`夜空`/`夜食`/`朝食`等のcompoundは維持する。`母が昼寝たくさんした`のspecific parseも維持
+- `映画は夜見た`はobject topicalizationだが、positive occurrenceでは同じweakeningが成立するため開通した
+- negative/desire guardはconversion側だけ。bare daypart negative (`夜勉強しなかった`) やlexical time negative (`今夜勉強しなかった`) をday-level negativeへ広げる既存parser挙動は別arcで、wave-285候補
+- `友達が月曜日夜映画を見た`はdaypartはdropされるが、weekdayがsubject後に置かれる既存parser boundaryのため開通しない。`月曜日に`が必要
+- `母も映画を見た`のようなadditive `も` subjectはparserがsubject抽出せずcompound化する既存gapで、今回の対象外

@@ -2053,6 +2053,9 @@ DAYPART_COMPOUND_OBJECTS = ("朝日", "朝顔", "朝食", "朝ご飯", "昼食",
 DAYPART_COMPOUND_ACTIVITIES = ("昼寝", "夜更かし", "朝寝坊")
 
 
+DAYPART_NONOCCURRENCE_RE = re.compile(r"(?:たい|たかった|なかった|ません|ない)")
+
+
 def lexical_daypart_compound(surface):
     # time-noun compounds starting with a daypart morpheme (`昼下がりに`/`夜明け前に`/`朝イチで`) —
     # the leading 朝/昼/夜/夕 is part of the time noun itself, never a strippable daypart prefix
@@ -48946,9 +48949,15 @@ def canonicalize_hh_event_input(content):
     daypart_collocates = "(?:映画|えいが|勉強|べんきょう|仕事|しごと|バイト|ばいと|電話|でんわ|運転|うんてん|出かけた|でかけた|歩いた|あるいた|寝た|ねた|起きた|おきた|走った|はしった|ジョギング|じょぎんぐ|掃除|そうじ|洗濯|せんたく|買い物|かいもの|ゲーム|げーむ|読書|どくしょ|散歩|さんぽ|デート|でーと|病院|びょういん|学校|がっこう|練習|れんしゅう|飲み会|のみかい|カラオケ|からおけ|ジム|じむ|コンビニ|こんびに|スーパー|すーぱー|映画館|えいがかん|パーティー|ぱーてぃー|運動|うんどう|ランニング|らんにんぐ|筋トレ|きんとれ|残業|ざんぎょう|宿題|しゅくだい|料理|りょうり|ヨガ|よが|日記|にっき|会社|かいしゃ|大学|だいがく|塾|じゅく|習い事|ならいごと|図書館|としょかん|駅|えき|空港|くうこう|風呂|ふろ|お風呂|おふろ|シャワー|しゃわー|歯磨き|はみがき|ふくきがえた|服を着替えた|ごみすてた|ゴミ捨てた|あいろんかけた|アイロンかけた|友達と|ともだちと|友人と|ゆうじんと|家族と|かぞくと|彼と|かれと|彼女と|かのじょと|母と|ははと|父と|ちちと|子供と|こどもと|息子と|むすこと|娘と|むすめと|夫と|おっとと|妻と|つまと|同僚と|どうりょうと|上司と|じょうしと|先輩と|せんぱいと|後輩と|こうはいと|恋人と|こいびとと|親友と|しんゆうと|同級生と|どうきゅうせいと|クラスメートと|くらすめーとと|ルームメートと|るーむめーとと|遊んだ|あそんだ|飲んだ|のんだ|食べた|たべた|作った|つくった|読んだ|よんだ|聞いた|きいた|歌った|うたった|踊った|おどった|泣いた|ないた|笑った|わらった|泳いだ|およいだ|帰った|かえった|疲れた|つかれた|眠かった|ねむかった|払った|はらった|入った|はいった|話した|はなした|働いた|はたらいた|見た|みた(?!い)|書いた|かいた)"
     daypart_kanji = {"よる": "夜", "あさ": "朝", "ひる": "昼"}
 
+    def daypart_nonoccurrence_continuation(match):
+        tail = match.string[match.end(2):]
+        return DAYPART_NONOCCURRENCE_RE.search(tail) is not None
+
     def replace_daypart_collocate(match):
         prefix = match.group(1)
         daypart = match.group(2)
+        if daypart_nonoccurrence_continuation(match):
+            return match.group(0)
         if prefix and not (
             re.fullmatch(EVENT_TIME_PATTERN, prefix)
             or re.fullmatch(r"[月火水木金土日]曜日?", prefix)
@@ -48962,8 +48971,31 @@ def canonicalize_hh_event_input(content):
             return prefix
         return daypart_kanji.get(daypart, daypart)
 
+    def replace_subject_daypart_collocate(match):
+        prefix = match.group(1)
+        daypart = match.group(2)
+        if daypart_nonoccurrence_continuation(match):
+            return match.group(0)
+        if prefix and not (
+            re.fullmatch(EVENT_TIME_PATTERN, prefix)
+            or re.fullmatch(r"[月火水木金土日]曜日?", prefix)
+        ):
+            return match.group(0)
+        surface = match.string[match.start(2):]
+        if lexical_daypart_compound(surface) or surface.startswith(("朝風呂", "昼寝", "朝食べた", "昼食べた", "夜食べた", "朝はしった", "昼はしった", "夜はしった")):
+            return match.group(0)
+        first_person_subject = re.search(r"(?:私|わたし|僕|ぼく|俺|おれ|自分)[がは]$", match.string[:match.start()])
+        if first_person_subject and not prefix:
+            return daypart_kanji.get(daypart, daypart)
+        return prefix
+
     content = re.sub(
-        r"^(.{0,30}?)(よる|あさ(?!(?:お?風呂|お?ふろ))|ひる|朝|昼|夜)(?=" + daypart_collocates + r")",
+        r"(?<=[がは])(.{0,20}?)(よる|あさ(?!(?:お?風呂|お?ふろ))|ひる|朝|昼|夜)(?=(" + daypart_collocates + r"))",
+        replace_subject_daypart_collocate,
+        content,
+    )
+    content = re.sub(
+        r"^(.{0,30}?)(よる|あさ(?!(?:お?風呂|お?ふろ))|ひる|朝|昼|夜)(?=(" + daypart_collocates + r"))",
         replace_daypart_collocate,
         content,
     )

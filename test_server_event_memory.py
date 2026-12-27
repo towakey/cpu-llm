@@ -62921,6 +62921,52 @@ def game1982zzzzzzzz():
 
 game1982zzzzzzzz()
 
+def game1983zzzzzzzzz():
+    cases = [
+        ("ともだちがよるえいがをみた", "映画を友達が見た"),
+        ("きのうともだちがよるえいがをみた", "昨日映画を友達が見た"),
+        ("友達が夜映画を見た", "映画を友達が見た"),
+        ("友達が昨日夜映画を見た", "昨日映画を友達が見た"),
+        ("昨日友達が夜映画を見た", "昨日映画を友達が見た"),
+        ("友達が明日夜映画を見る", "明日映画を友達が見る予定"),
+        ("母が朝ジョギングした", "母がジョギングした"),
+        ("友達が夜話した", "友達が話した"),
+        ("友達が夜風呂に入った", "友達が風呂に入った"),
+        ("母が朝風呂に入った", "母が朝風呂に入った"),
+        ("母が昼寝した", "母が昼寝した"),
+        ("友達が夜更かしした", "友達が夜更かしした"),
+        ("友達が夜空を見た", "夜空を友達が見た"),
+        ("友達が夜食を食べた", "夜食を友達が食べた"),
+        ("友達が朝食べた", None),
+        ("母は夜映画を見た", "映画を母が見た"),
+        ("私は夜映画を見た", "今日映画を見た"),
+        ("わたしはよるえいがをみた", "今日映画を見た"),
+        ("私は昨日夜映画を見た", "昨日映画を見た"),
+        ("母は昨日夜映画を見た", "昨日映画を母が見た"),
+        ("映画は夜見た", "映画を見た"),
+        ("友達が夜見たい", None),
+        ("友達が夜食べたい", None),
+        ("昨日夜見たい", None),
+        ("昨日夜映画を見たい", None),
+        ("昨日夜勉強したい", None),
+        ("昨日夜勉強しなかった", None),
+        ("昨日夜映画を見なかった", None),
+        ("昨日夜勉強しませんでした", None),
+        ("昨日夜見た", "昨日見た"),
+        ("友達が夜はしった", None),
+    ]
+    bad = []
+    for inp, want in cases:
+        canon = srv.canonicalize_hh_event_input(inp)
+        got = srv.parse_event_write(canon)
+        actual = None if got is None else got[1]
+        if actual != want:
+            bad.append((inp, canon, actual, want))
+    print(f"game1983zzzzzzzzz subject daypart repair: {len(cases) - len(bad)} of {len(cases)} bad: {bad}")
+    assert not bad
+
+game1983zzzzzzzzz()
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

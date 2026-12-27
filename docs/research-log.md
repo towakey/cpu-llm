@@ -23034,3 +23034,33 @@ wave-281でhh daypartはcollocate限定で開通したが、explicit kanjiの`�
 - `昨日夜はしった`/`きのうよるはしった`は`知った` readingと`しったこと` embeddingがあり得るため開かない。`走った`がkanjiでexplicitな`昨日夜走った`だけ開通する
 - `きのうよるはなした`/`きのうよるはたらいた`は`なした`/`たらいた`側の実用的な競合が弱いため、date prefix付きではwave-282 regex経由で開通する。no-prefix hhは次wave候補
 - explicit subject/agent (`友達が昨日夜映画を見た`) やnegative scopeの根本設計は今回の対象外。delimiterless negativeはdelimiterful formの既存挙動に寄るだけで、negative scope設計を新規に変えない
+
+## wave-283 — daypart ha-verb intermediate repair (2026-12-27)
+
+### hypothesis / scope
+
+wave-282で`きのうよるはなした`/`きのうよるはたらいた`はdate prefix付きでは開通したが、no-prefix hhの`よるはなした`/`よるはたらいた`はhonest-Noneのままだった。原因は既存の`よるは→夜は` conversionが先に効き、wave-281/282のdaypart regexが見る前に`夜はなした`というintermediateになることだった。`はしった`とは違い、`なした`/`たらいた`側の実用的な再分割競合は弱いので、daypart直後だけのexact intermediate repairならtruthfulに開通できる。
+
+### changes
+
+- canonicalize末尾のdaypart regex直前に、daypart-context限定のexact repair 6件を追加: `朝/昼/夜 + はなした→話した`、`朝/昼/夜 + はたらいた→働いた`
+- これはbare `はなした`/`はたらいた`の広いconversionではない。既存chainで`よるはなした`が`夜はなした`になった後だけを修理し、その後wave-281/282のdaypart regexが`夜話した`をbare-daypart stripへ渡す
+- `game1982zzzzzzzz` 16 rows追加。no-prefix hh positive、date prefix、mixed script、`はなべたべた` non-regression、`はしった`/`はいった` boundaryをpin
+
+### validation
+
+- game1982 direct/manual: 16/16 exact
+- pin-audit最終: violations 0（30,169 tuple pairs / 1,418 direct pins / 93 canon pins）
+- targeted ha-verb scan: 108 inputs / 12 diffs。diffは全てno-prefix `よる/あさ/ひる/朝/昼/夜 + はなした/はたらいた`のintentional opening。date prefix付きはwave-282で既に開通していたためdiffなし
+- canonicalize fast/reference一致: fixture由来55,331 inputsでbad 0
+- canonicalize: 0.1511 ms/input (representative 5 inputs, 1000 iterations)
+- full validation: bools false 18はSunday baseline key setと完全一致、game1213 True、wave97 log True、game1980/game1981/game1982 pass、assertion failureなし、exit 0
+- battery809 (wave-282): FULL GREEN、false 18はSunday baseline key setと完全一致、correction/count/weekmonth/scaling badbool 0、82/82、27/27、49/49、reliability True
+
+### notes / boundaries / negative results
+
+- `よるはしった`/`きのうよるはしった`は引き続きhonest-None。`夜は知った` readingと`しったこと` embeddingがあり得るため、`走った`へ寄せない
+- `よるはいった`/`きのうよるはいった`はobjectless entry parser boundaryでhonest-Noneのまま。`入った`へのorthography repairだけでは開通しない
+- `よるはなべたべた`は`はなした`ではなく`はなべ` conversionが先に効くため、従来通り`今日鍋を食べた`になる。今回のrepairはsubstring衝突を起こさない
+- exact repairは`夜はなした`のような非標準intermediateを直すもので、一般の`はなした→話した` conversionへは広げない。`なした`を`為した`と読む理論的ambiguityは残るが、daypart直後では実用的競合が弱いと判断した
+- direct mixed input (`夜はなした`) も同じorthography normalizationを受ける。daypart直後に限定しているため、bare verb全体へのhomophone keyではない

@@ -62889,6 +62889,38 @@ def game1981zzzzzzz():
 
 game1981zzzzzzz()
 
+
+def game1982zzzzzzzz():
+    cases = [
+        ("よるはなした", "今日話した"),
+        ("きのうよるはなした", "昨日話した"),
+        ("あさはなした", "今日話した"),
+        ("ひるはなした", "今日話した"),
+        ("よるはたらいた", "今日働いた"),
+        ("きのうよるはたらいた", "昨日働いた"),
+        ("あさはたらいた", "今日働いた"),
+        ("ひるはたらいた", "今日働いた"),
+        ("昨日朝はなした", "昨日話した"),
+        ("昨日昼はたらいた", "昨日働いた"),
+        ("よるはなべたべた", "今日鍋を食べた"),
+        ("きのうよるはなべたべた", "昨日鍋を食べた"),
+        ("よるはしった", None),
+        ("きのうよるはしった", None),
+        ("よるはいった", None),
+        ("きのうよるはいった", None),
+    ]
+    bad = []
+    for inp, want in cases:
+        canon = srv.canonicalize_hh_event_input(inp)
+        got = srv.parse_event_write(canon)
+        actual = None if got is None else got[1]
+        if actual != want:
+            bad.append((inp, canon, actual, want))
+    print(f"game1982zzzzzzzz daypart ha-verb repair: {len(cases) - len(bad)} of {len(cases)} bad: {bad}")
+    assert not bad
+
+game1982zzzzzzzz()
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

@@ -2402,3 +2402,10 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - compound guardに`startswith(DAYPART_COMPOUND_OBJECTS)`をそのまま使わない。`夜風呂`は`夜風` prefixで過剰guardされ、`朝食べた`は`朝食` prefixで時間readingまで潰れる。`lexical_daypart_compound` + non-canonical formだけのsmall targeted guardにする。
 - `はしった`は`は/しった`へ再分割すると`知った`になり、`しったこと` embeddingもある。daypart直後でも無検証で`走った`へ寄せない。`はなした`/`はたらいた`は競合が弱いが、同型collisionとして個別判断する。
 - hhとkanjiでambiguityが変わる。`きのうよるたべた`はhhなので開通してよいが、kanji `昨日夜食べた`は`夜食` compound pinがあるため開かない、という非対称があり得る。
+
+### wave-283追記(2026-12-27)
+
+- chain内intermediateは「最初のsurface」ではなく「conversion後のsurface」へkeyを当てること。`よるはなした`はまず`夜はなした`になるため、bare hh keyではなく`夜はなした→夜話した`のexact repairが必要だった。
+- ただしintermediate repairはexact daypart contextに限定する。`はなした→話した`や`はたらいた→働いた`を広く足すと、将来のcompound/助詞境界で不可視の副作用になる。
+- `はしった`は`は/しった`で`知った`に再分割でき、`しったこと` embeddingもある。`はなした`/`はたらいた`より競合が強いので、同じ見た目でも同じ判断をしない。
+- no-prefix daypart repairをscanするとき、date prefix付きは前waveで開通済みでdiffが出ないことがある。targeted scanのdiff数だけでcoverageを評価せず、positive rowsを直接pinする。

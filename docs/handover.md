@@ -2313,3 +2313,29 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - `しりょう`のようなtrue homophoneはadjective contextでも自然なreadingが強くても、完全な一意性がなければreactivateしない。
 - 汎用topic_eval time canonicalizationはprototype済みだが、既存pinの約10% (2895 rows) を書き換えるmass migrationになる。curated conversion側で必要なtime repairを行い、global parser変更は別arcとして慎重に扱うこと。
 - `かぜつらかった`は風邪/風の真のhomophone ambiguityがある。`辛かった`文脈でも風の辛さは成立するので風邪へ寄せてはいけない。`冷たかった`では風邪readingが非自然的なので風へ寄せられる。
+
+### wave-268追記(2026-12-27)
+
+- scan targetがあるだけではsubject inferenceを採用しない。`いぬえさたべすぎた`は犬subjectが自然でも、日本語surfaceはobject readingを持つ。subjectを足すconversionはstrengtheningなので除外する。
+- venue/event noun + `食べすぎた`はobject false memoryになりやすい。`バイキング`/`食べ放題`のようにevent自体を食べるreadingがnonsenseな場合は`で` frameへのrepairがtruth improvementになる。
+- 既にcanonicalでparseする入力を、committed exact conversionがあるだけで粗いtargetへ寄せてはいけない。`授業中に`を`授業で`にすると情報損失なのでbehavior維持が正しい。
+
+### wave-269追記(2026-12-27)
+
+- `X入った`では対象のontological roleを先に分類すること。bath/room/serviceはhuman subjectのentry、moneyはarrival、virus/crackはinvasion/formationで同じ`入った`でもframeが違う。vehicle/parkingのようにtransitive `入れた` readingが絡むものはstrengtheningなので触らない。
+- bare event + `遅れた`は「イベントが遅れた」と「自分がイベントに遅れた」のambiguous axisがある。explicit `に`またはdelivery/service subjectがない限り`に遅れた`へ寄せない。
+- compound source (`窓から`) はexplicitなら維持、bareならinsertしない。wave-247の`すきま風`方針をcollision scan targetより優先する。
+
+### wave-270追記(2026-12-27)
+
+- `X負けた`はgame ontologyでcaseが分かれる。platform/game titleは`で負けた`、match/opponent/eventは`に負けた`。particle-present入力だけでなくbare入力も、nounが一意にgame titleならframe repairできる。
+
+### wave-271追記(2026-12-27)
+
+- `登録`は`を/に` direction ambiguityがあるため generic repair禁止。explicit object、explicit service destination、またはcompound分解でplatformをdropしない場合だけ個別に扱う。
+
+### wave-272追記(2026-12-27)
+
+- `Xゲームした`の`ゲームをした` normalizationはcompoundにも波及し得る。`レトロゲーム/クレーンゲーム/フレンドとゲーム`への波及はtruth improvementだったが、pin migration時にscan外副作用として個別確認すること。
+- `動物 + 餌 + あげた`は`食べすぎた`と違い、recipient frameが強い。`あげる`はrecipientを要求するためbare compoundの`に` repairは比較的安全だが、病院への移送(`連れて行った`)のような省略動詞insertは別扱いで禁止。
+- target parseがinputと同じsurfaceへcanonicalizeする場合（`奥さん/風邪`）は、見た目のorthography差があってもmemory改善はない。scan collisionだけを根拠にconversionを足さない。

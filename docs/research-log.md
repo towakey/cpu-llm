@@ -22582,3 +22582,149 @@ evaluative adjective conversion後、subjectがhh/particle-dropのまま残る�
 - `かぜつらかった`は風邪/風のambiguityが残るため採用しない。`かぜつめたかった`は「風邪が冷たい」が非自然的なので風側に寄せられる
 - evaluative frameのgeneral time normalizationは未解決だが、本waveではcurated targetに限り`きのう→昨日`をcanonicalize側で補修し、既存のtime normalizationを退行させない。汎用topic_eval time fixはprototypeではpin-audit 2895 violations規模のmass migrationになるため別arcとして保留
 - `あつもり`はcommitted exact targetに従ってhiraganaのまま。`あつ森`へのproper-noun orthography改善は別wave候補
+
+## wave-268 — life-event `うけた/おこられた/けがした/たべすぎた/わらった` repair (2026-12-27)
+
+### hypothesis / scope
+
+daily life-event conversion後、exam/treatment objectやscold/injury/laughter adjunctがhhのまま残ると、`英検を受けた`・`部長に怒られた`・`映画で笑った`のような自然queryから辿れない。`バイキング食べすぎた`では`バイキングを食べすぎた`というfalse objectにもなる。committed exact conversionまたは文脈上obviousなframeがあるものだけを正規化する。
+
+### changes
+
+- received exam/treatment 5 classをrepair: 英検/漢検/マッサージ/整体/鍼灸
+- scolded adjunct 5 classをrepair: 居眠り/課金/掃除/部長/課長
+- injury 3 classをrepair: 事故/指/父
+- overeating repair: アイスを食べすぎた、バイキングで食べすぎた、食べ放題で食べすぎた。`バイキングを食べた`型false objectを`で` frameへ修復
+- laughter media/event 6 classをrepair: 映画/福笑い/番組/お笑い/漫才/コント
+- corrupt/undercanonicalized fixture migration 26 rows
+- `game1967zzzzz` 13 rows追加
+
+### validation
+
+- iso probe: 採用28/28 exact、excluded 5 rows
+- new rows 13/13 exact
+- pin-audit初回: violations 26は全てorthography/particle/frame repairのintentional improvementとしてmigration
+- pin-audit最終: violations 0
+- full validation: bools 2704 / false 18はSunday baseline key setと完全一致、game1213 True、game1967-1971全てpass
+
+### notes / boundaries / negative results
+
+- `いぬえさたべすぎた`は「犬が餌を食べすぎた」と「自分が犬餌を食べすぎた」のsubject/object ambiguityがあるため犬subjectへ推定しない。literal object側を残す
+- `もぎうけた→模擬を受けた`は`模擬`単体が非完結で、模擬試験/模擬面接等が非一意なので採用しない
+- `ますさーじ`はtypo variantであり、standard inputではないため今回は正規化しない
+- `授業中に怒られた`は既にcanonicalでparseする。`授業で怒られた`へ寄せると`中に`情報を落とすため採用しない
+
+## wave-269 — entry/arrival/delay `はいった/おくれた` orthography repair (2026-12-27)
+
+### hypothesis / scope
+
+`はいった→入った`と`おくれた→遅れた`の後、entry/arrival subjectやdelay subjectがhh/particle-dropのまま残ると、`露天風呂に入った`・`初任給が入った`・`出前が遅れた`のような自然queryから辿れない。`新入社員入った`では人をdestination扱いするsevere misparse、`スマホひび`ではscript fragmentが残る。意味を変えないorthography/particle normalizationと、既に入力が entail するframeだけをrepairする。
+
+### changes
+
+- bath/room/service entryをrepair: 露天風呂/貸切風呂/朝風呂/軽音部/湯船/銭湯/水風呂/アマプラ/会議室
+- money/person arrivalをrepair: 初任給/残業代/新入社員
+- compound entryをrepair: 隙間風/窓から隙間風/風で目にゴミ/パソコンにウイルス/スマホにヒビ
+- delay/arrivalをrepair: 家賃の支払い/雪で仕事/ホテルのチェックアウト/ウーバーイーツ/出前
+- corrupt/undercanonicalized fixture migration 25 rows
+- `game1968zzzzz` 14 rows追加
+
+### validation
+
+- iso probe: 採用28/28 exact、excluded 5 rows
+- new rows 14/14 exact
+- pin-audit初回: violations 25は全てorthography/particle/frame repairのintentional improvementとしてmigration
+- pin-audit最終: violations 0
+- full validation: bools 2704 / false 18はSunday baseline key setと完全一致、game1213 True、game1967-1971全てpass
+
+### notes / boundaries / negative results
+
+- `コインパーキングはいった→コインパーキングに入れた`は入庫した車/objectを推定するtransitive strengtheningなので不採用
+- bare `やちんおくれた→家賃の支払いが遅れた`は`支払い`のimplicit noun insertionなので不採用。explicit `やちんのしはらい`のみorthography repair
+- bare `デートおくれた/会議おくれた`はイベント自体の延期と参加者の遅刻がambiguousなので`に遅れた`へ寄せない
+- `年末休みはいった`はtarget parseが`年末`を落とすため情報損失になり不採用
+- bare `窓すきまかぜ`は`窓から`をinsertせず、wave-247方針どおり`隙間風が入った`へのweakeningに留める。explicit `窓から`だけsourceを維持
+
+## wave-270 — game/competition `まけた` frame repair (2026-12-27)
+
+### hypothesis / scope
+
+`まけた→負けた`の後、game/competition nounがhhまたは誤って`に` frameへ落ちると、`スマブラで負けた`・`ポケモンバトルに負けた`のような自然queryから辿れない。game/platformは`で負けた`、match/opponentは`に負けた`に分かれる。committed exact conversionのontologyに従って修復する。
+
+### changes
+
+- game/platform `で負けた`をrepair: 馬券/かるた/マリオカート/スマブラ/スプラトゥーン/パチンコ/スロット/エーペックス/野球
+- match/opponent `に負けた`をrepair: 寒さ/サッカーの試合/野球の試合/バスケの試合/ポケモンバトル/カードゲーム/雪合戦/ゲームでボス
+- corrupt/undercanonicalized fixture migration 27 rows
+- `game1969zzzzz` 12 rows追加
+
+### validation
+
+- iso probe: 採用25/25 exact
+- new rows 12/12 exact
+- pin-audit初回: violations 27は全てorthography/particle/frame repairのintentional improvementとしてmigration
+- pin-audit最終: violations 0
+- full validation: bools 2704 / false 18はSunday baseline key setと完全一致、game1213 True、game1967-1971全てpass
+
+### notes / boundaries / negative results
+
+- bare game nounはopponentではなくplatform/game readingが強いため`に`へ寄せない。`ポケモンバトル`や`雪合戦`のようにevent/opponent性が強いものだけ`に`を維持
+- `寒さに負けた`はsuccumb readingでありgame lossではないが、target parse済みでtruthful
+
+## wave-271 — registration `とうろくした` object/service repair (2026-12-27)
+
+### hypothesis / scope
+
+`とうろくした→登録した`の後、object/serviceがhhまたはcompoundのまま残ると、`印鑑を登録した`・`自動引き落としを登録した`・`Spotifyに登録した`のような自然queryから辿れない。`を/に登録`は一般にはdirection ambiguityがあるが、explicit object、service destination、またはobject roleが一意なものだけをrepairする。
+
+### changes
+
+- YouTube channel registrationを`YouTubeでチャンネル登録した`へrepair。compound内のYouTubeをdropせずplatform adjunctとして保持
+- explicit objectをrepair: 自動引き落とし/印鑑
+- explicit service destinationをrepair: Spotify/Apple Music
+- `game1971zzzzz` 8 rows追加
+
+### validation
+
+- iso probe: 採用8/8 exact、excluded/saturated 5 rows
+- new rows 8/8 exact
+- pin-audit最終: violations 0
+- full validation: bools 2704 / false 18はSunday baseline key setと完全一致、game1213 True、game1967-1971全てpass
+
+### notes / boundaries / negative results
+
+- `エージェントとうろくした`はagentへ登録したのかagentを登録したのかdirection ambiguityがあるため新規repairしない（既存exact conversionのbehaviorは維持）
+- bare YouTube/Apple Music/ジム登録は既存conversionが既にparse済みで饱和
+- `YouTubeちゃんねるを登録した`はown-channel registration readingも理論上あるが、committed exact conversionがchannel subscription側なのでそのframeに限定
+
+## wave-272 — household/game/care object and recipient repair (2026-12-27)
+
+### hypothesis / scope
+
+`ほした/かいやくした/くりあした/ゲームした/えさあげた/びょういんいった`系では、object・recipient・subjectがhh/particle-dropで残り、自然queryから辿れない。多くはcommitted exact conversionがdead化していただけで、意味frameは一意または入力が明示している。一方、pet hospitalや一部病院/companion行はrole inferenceまたはungrammatical targetなので触らない。
+
+### changes
+
+- drying object 9 rows: ラグ/洗濯物/ベランダ/庭/枕/マットレス/服
+- cancellation object 4 rows: ネトフリ/アマプラ/ジム
+- game clear object 6 rows: ポケモン/マリオ/ゼルダ
+- game play object 7 rows: 徹夜/オンライン/兄弟妹/カードゲーム/bareゲーム。dead exact conversionをintermediate repairでreactivate
+- family hospital subject 3 rows: 父/じいじ/ばあば
+- animal feeding 8 rows: 犬/猫/野良猫/うさぎ/金魚/亀。recipient frameまたはexplicit possessiveのみ
+- fixture migration 47 rows。追加effectとして`レトロゲーム/クレーンゲーム/フレンドとゲーム`もgeneric `ゲームをした` normalizationでtruthfulに開通
+- `game1970zzzzz` 15 rows追加
+
+### validation
+
+- iso probe: 採用39/39 exact、excluded 5 rows
+- new rows 15/15 exact
+- pin-audit初回: violations 47は全てorthography/particle/frame repairのintentional improvementとしてmigration
+- pin-audit最終: violations 0
+- full validation: bools 2704 / false 18はSunday baseline key setと完全一致、game1213 True、game1967-1971全てpass
+
+### notes / boundaries / negative results
+
+- `いぬびょういんいった/ねこびょういんいった→犬/猫を病院に行った`は`連れて行った`を省略したままではungrammaticalで、連れて行く行為をinsertするstrengtheningになるため不採用
+- `おくさんと病院`と`風邪で病院`は既存behaviorがtarget parseと同等で、追加conversionのmemory surface改善がないため饱和
+- bare `父/じいじ/ばあば + 病院に行った`はzero-particle casual Japaneseではcompanion可能性もあるが、companionなら通常`と`が必要でsubject readingが強い。committed exact conversion側をreactivateした
+- `ゲームを兄とした`/`ゲームを徹夜でした`はadjunct reorderingによりやや硬いが、kanji target直接入力と同じparser canonical surfaceでありtruthful

@@ -63249,6 +63249,52 @@ def game1990zzzzzzzzzzzzzzzz():
 
 game1990zzzzzzzzzzzzzzzz()
 
+
+def game1991zzzzzzzzzzzzzzzzz():
+    cases = [
+        ("湯上がった", "湯から出た"),
+        ("お湯上がった", "お湯から出た"),
+        ("湯あがった", "湯から出た"),
+        ("ゆあがった", "湯から出た"),
+        ("湯上がりました", "湯から出ました"),
+        ("ゆあがりました", "湯から出ました"),
+        ("湯から上がった", "湯から出た"),
+        ("湯からあがりました", "湯から出ました"),
+        ("サウナ上がった", "サウナから出た"),
+        ("さうなあがった", "サウナから出た"),
+        ("サウナあがりました", "サウナから出ました"),
+        ("さうなあがりました", "サウナから出ました"),
+        ("サウナから上がった", "サウナから出た"),
+        ("昨日さうなあがった", "昨日サウナから出た"),
+        ("銭湯上がった", "銭湯から出た"),
+        ("せんとうあがった", "銭湯から出た"),
+        ("スーパー銭湯上がった", "スーパー銭湯から出た"),
+        ("銭湯からあがった", "銭湯から出た"),
+        ("温泉上がった", "温泉から出た"),
+        ("おんせんあがった", "温泉から出た"),
+        ("温泉から上がった", "温泉から出た"),
+        ("昨日おんせんあがりました", "昨日温泉から出ました"),
+        ("煙上がった", "煙が上がった"),
+        ("温泉が上がった", "温泉が上がった"),
+        ("銭湯に入った", "銭湯に入った"),
+        ("サウナに入った", "サウナに入った"),
+        ("温泉上がらなかった", None),
+        ("サウナ上がりたい", None),
+        ("明日温泉上がる", None),
+    ]
+    bad = []
+    for inp, want in cases:
+        canon = srv.canonicalize_hh_event_input(inp)
+        got = srv.parse_event_write(canon)
+        actual = None if got is None else got[1]
+        if actual != want:
+            bad.append((inp, canon, actual, want))
+    print(f"game1991zzzzzzzzzzzzzzzzz bath facility exit repair: {len(cases) - len(bad)} of {len(cases)} bad: {bad}")
+    assert not bad
+
+
+game1991zzzzzzzzzzzzzzzzz()
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

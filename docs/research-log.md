@@ -23307,3 +23307,31 @@ Hiragana parent subjects `はは/ちち/まま/ぱぱ` remained unreachable or m
 - `ままとも/ぱぱとも`は`ママ友/パパ友` compound collisionがあるため、このwaveではcompanion conversionしない。`ままにも/ぱぱにも`も同じnarrow guardで残る
 - object-firstやsubject collisionのgeneral companion reorderingは対象外。今回直すのはparent nounのscript normalizationに限定
 - negative date formsはtruthful weakeningとしてparseするが、desire formsは既存設計どおりhonest-None
+
+## wave-292 — bath-facility exit inversion repair (2026-12-27)
+
+### hypothesis / scope
+
+`湯上がった`/`サウナ上がった`/`銭湯上がった`/`温泉上がった` are the same lexicalized facility-exit activity as wave-290's `風呂上がった`. Without conversion they invert into nonsense rising subjects (`湯が上がった`, `サウナが上がった`). wave-131 had skipped `ゆあがった→湯上がった` because that literal target inverted; this wave does not repeat the prohibited key. It uses the supported movement-source targets `湯から出た`/`サウナから出た` directly.
+
+### changes
+
+- add positive past/polite bath-facility exit conversions for `湯/お湯/サウナ/銭湯/スーパー銭湯/温泉`, including hiragana inputs and `から上がった/からあがった` variants
+- target `Xから出た` or `Xから出ました`; explicit subject surface `温泉が上がった` remains unchanged
+- `game1991zzzzzzzzzzzzzzzzz` 29 rows追加。kanji/hh/polite/date/from-forms、smoke-rising control、explicit-が control、negative/desire/future controlsをpin
+
+### validation
+
+- game1991 direct/manual: 29/29 exact
+- pin-audit: violations 0（30,351 tuple pairs / 1,418 direct pins / 93 canon pins）
+- fixture scan: 55,631 inputs / 22 diffs。diffは全てfacility-exit inversion repairまたはpolite opening
+- canonicalize fast/reference一致: 55,631 inputsでbad 0
+- full validation: bools false 18はSunday baseline key setと完全一致、game1991 pass、assertion failureなし、exit 0
+- battery818 (wave-291): FULL GREEN、false 18はSunday baseline key setと完全一致、correction/count/weekmonth/scaling badbool 0、82/82、27/27、49/49、reliability True
+
+### notes / boundaries / negative results
+
+- negative/desire/future forms (`温泉上がらなかった/上がりたい/上がる`) は対象外でhonest-Noneのまま
+- `煙上がった`は引き続き`煙が上がった`。inanimate rising controlを潰さない
+- `湯`にはhot-water readingがあるが、`湯上がった`はbath-exit collocationとしてのみ変換する。`湯が上がった` explicit subjectは触らない
+- wave-131のskipは`ゆあがった→湯上がった`へのliteral conversionだった。今回はtargetを`湯から出た`へ変えた別修復として再検討した

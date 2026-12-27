@@ -2455,3 +2455,8 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 
 - `まま`のcompanion/recipient conversionはglobal substringで行わない。`思うままに`のようなadverbial state readingがあるため、sentence-initial/time-prefix/explicit-subject prefixにanchorする。`とも`は`ママ友` collisionがあるのでparticle conversionから外す。
 - corruption probeはpositive repairだけでなく malformed output (`ままとに出かけた`) とfalse achievement (`まに間に合った`) をfixture scanで確認すること。surfaceが自然に見えるfalse achievementは特に重症。
+
+### wave-292追記(2026-12-27)
+
+- 同型inversionへ拡張するときも、過去のskip理由をtarget単位で読み直すこと。wave-131が禁じたのは`ゆあがった→湯上がった`のliteral targetで、`湯から出た`への修復は別設計。ただしnegative/desire/futureとexplicit `が` subjectは開けない。
+- `Xから上がった`はparserが`Xからが上がった`へinversionし得る。source-movement compoundも`Xから出た`へ直接寄せ、literal intermediateで止めないこと。

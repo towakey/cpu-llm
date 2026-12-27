@@ -23421,3 +23421,32 @@ Upper-body clothing and accessories do not take the verb `履いた` in ordinary
 - `靴/スカート/レッグウォーマー/タイヤ`のcorrect `履いた` formsは維持する
 - `腹巻/ネックウォーマー`等は部位によって`巻いた/つけた`がより自然な場合もあるが、generic `身につけた`はfalseでないweakeningとして採用した
 - negative/desire/future (`シャツはかなかった/はきたい/はく`) はmemory化しない
+
+
+## wave-296 — non-wearable `履いた` parse-layer guard (2026-12-27)
+
+### hypothesis / scope
+
+`車検はいた`/`ワイパーはいた`/`オイルはいた` are false lexical frames: car parts, fluids, inspection, and small covers cannot be worn on the body. These inputs usually hide a homophone or shorthand the parser cannot know, so inventing an object (`車検を履いた`) is worse than honest-None. Per the issue-#13 agreement, the defense belongs in a parse-layer frame-specific guard rather than broader validator generalization. Real vehicle-履く exceptions (`タイヤ/スタッドレス/チェーン`) must remain.
+
+### changes
+
+- add a curated parse-entry guard rejecting `ウォッシャー液/フロントガラス/バッテリー/ワイパー/オイル/車検/湯たんぽカバー + 履いた/はいた/履きました/はきました`
+- guard both bare drop-wo inputs after canonicalize insertion and explicit `を` forms
+- `game1995zzzzzzzzzzzzzzzzzzzzz` 23 rows追加。invalid forms、date/explicit/polite variants、vehicle exceptions、correct clothing controls、sweep-homophone controlsをpin
+- seven stale positive fixture rows were deleted because they expected nonsense car/cover `履いた` memories and the positive fixture format cannot represent honest-None
+
+### validation
+
+- game1995 direct/manual: 23/23 exact
+- pin-audit: violations 0（30,444 tuple pairs / 1,418 direct pins / 93 canon pins）
+- fixture scan: 55,791 inputs / 13 diffs。diffは全てcurated nonwearable `履いた`のhonest-None化
+- canonicalize fast/reference一致: 55,791 inputsでbad 0
+- full validation: bools false 18はSunday baseline key setと完全一致、game1995 pass、assertion failureなし、exit 0
+- battery822 (wave-295): FULL GREEN、false 18はSunday baseline key setと完全一致、correction/count/weekmonth/scaling badbool 0、82/82、27/27、49/49、reliability True
+
+### notes / boundaries / negative results
+
+- `タイヤ/スタッドレス/チェーン`は実際のvehicle-履く例外として維持
+- `玄関タイルはいた→玄関タイルを掃いた`、`庭はいた→庭を掃いた`のsweep homophone repairは維持
+- 対象外のunknown nonwearableまでは一般化しない

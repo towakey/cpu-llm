@@ -5518,6 +5518,12 @@ def parse_event_write_impl(content):
     # entry so the chain machinery applies; echo loses the comma (punctuation-only nuance,
     # same contract as the lead-adverb strips)
     content = re.sub(r"([てで])、", r"\1", content)
+    # non-wearable object + 履いた is a false lexical frame: car parts/fluids/inspection
+    # and small covers cannot be worn on the body. the inputs usually intend a homophone
+    # or shorthand the parser cannot know (`タイヤ` is the real vehicle-履く exception),
+    # so curated non-wearables reject honestly rather than storing nonsense actions
+    if re.search(r"(?:ウォッシャー液|フロントガラス|バッテリー|ワイパー|オイル|車検|湯たんぽカバー)(?:を(?:履|は)|は)(?:いた|きました)", content):
+        return None
     # intra-day lexical times weaken truthfully to their day for positive occurrence, but not
     # for negative occurrence: no study tonight does not entail no study all day. reject the
     # lossy negative before the time canonicalizer turns it into a day-level negative memory

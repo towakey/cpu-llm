@@ -2476,3 +2476,9 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 
 - semantic compatibility repairはfalse frameを保存するよりgeneric verbへ弱めることがある。`シャツはいた→シャツを履いた`はobject omissionとして開通するが、stored memoryの lexical frameがfalseなので`シャツを身につけた`へ寄せる。correct lower-body/vehicle `履いた`は残す。
 - exact correct inputを壊すconversion (`コートを着た→コートを履いた`) はcoverage維持より削除を優先する。improvement migrationはfixture expectationが明確にwrong frameのときだけ。
+
+
+### wave-296追記(2026-12-27)
+
+- impossible frameの防御はissue-#13どおりparse層のframe-specific guardへ寄せる。`履いた`は下半身/車両部品では成立するため、object semanticsを見ないblanket guardは禁止。`タイヤ/スタッドレス/チェーン`は必ずpositive controlに残す。
+- giant positive fixtureはNoneを表現できない。nonsense memoryを期待するpositive rowは、pinを残すために無理に残さず削除し、別game rowでhonest-Noneをpinする。

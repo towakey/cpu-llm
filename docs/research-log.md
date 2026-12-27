@@ -23830,3 +23830,39 @@ The winter/seasonal noun matrix still contains mechanical cross-product conversi
 - `温泉街あるいた` and `畳あるいた` were retained because location/object walking is at least coherent; `温泉街を歩いた` is the natural reading
 - `旅館の夕食かった/朝食かった` were retained because meal-service purchase is plausible, unlike walking through a meal
 - large parts of the seasonal matrix remain unaudited (`ゴーグル転んだ`, tax/procedure nouns, wedding objects, entrance placement). This wave intentionally covers only the clearest bath/ski/hot-spring/laundromat cluster
+
+
+## wave-309 — tax/wedding matrix role-noise pruning (2026-12-27)
+
+### hypothesis / scope
+
+The tax/procedure and wedding matrices contain the same cross-product role noise as the seasonal matrix, but with two distinct shapes. Procedure/status nouns cannot themselves be collected or visited (`還付申告を集めた`, `住宅ローン控除に行った`), and wedding objects cannot be destinations (`招待状に行った`). In contrast, object+`でた` has a high-confidence issuance/appearance reading (`招待状が出た`) because objects are not events one attends. The wave therefore prunes non-unique role insertions while repairing object `でた` to subject `が出た`.
+
+### changes
+
+- delete 23 unsafe exact conversions:
+  - procedure/status collection noise: `住宅ローン控除/医療費控除/扶養控除/還付申告/青色申告/白色申告/税務署 + あつめた`
+  - procedure/document destination noise: `住宅ローン控除/確定申告の書類/レシートの束/医療費控除/領収書の束/扶養控除/還付申告/青色申告/白色申告 + いった`
+  - wedding object destination noise: `婚約指輪/引出物/招待状/ブーケ/席札/指輪 + いった`
+  - suffix-chain source `控除いった → 控除に行った`, which kept the tax corruption live after the compound key was removed
+- repair 6 wedding object `でた` conversions from false attendance `Xに出た` to issuance/appearance `Xが出た`
+- remove 23 stale positive fixture rows, migrate 6 corrupt fixture pins, add `game2008zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz` 38 rows
+
+### validation
+
+- game2008 direct/manual: 38/38 exact
+- repair probes: `きのう招待状でた→昨日招待状が出た`、`きのう指輪でた→昨日指輪が出た`
+- pruned probes: `きのう還付申告あつめた`、`きのう住宅ローン控除いった`、`きのう招待状いった` all honest-None
+- controls retained: `きのうレシートの束あつめた→昨日レシートの束を集めた`、`きのう確定申告いった→昨日確定申告に行った`、`きのう挙式でた→昨日挙式に出た`
+- future rejection: `明日招待状でた` honest-None
+- pin-audit: violations 0（30,541 tuple pairs / 1,418 direct pins / 93 canon pins）
+- fixture scan: 55,729 inputs / 6 diffs in both scan modes; all are intended wedding object `に出た→が出た` repairs。pruned rowsはstale positive row削除でscan blindになるためgame2008でpin
+- canonicalize fast/reference一致: 55,729 inputsでbad 0
+- full validation: exit 0、false 18はSunday baseline key setと完全一致、game2008 38/38 pass
+
+### notes / boundaries / negative results
+
+- conversion pruning again does not reject explicit user input: a rare explicit `住宅ローン控除を集めた` may still parse, but the shorthand no longer inventively selects that role
+- `確定申告いった → 確定申告に行った` was retained because “went to file a tax return” is a natural metonymic destination reading, unlike a deduction itself being a destination
+- `レシートの束/領収書の束 + あつめた` were retained because they are real collectable object nouns
+- school/graduation object destinations (`ランドセルに行った` etc.) remain a separate matrix cluster and were not included in this wave

@@ -2553,3 +2553,10 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - seasonal matrixはnoun×verbのcross-productでsevere role noiseが残る。`かった`はpurchase可能objectか、`いった`はdestinationとして自然か、`かりた`はrental objectか、`あるいた`はwalkable location/objectかを個別に分類する。迷うimplicit-object insertionはconversion lineを消してhonest-Noneにする。
 - conversion pruningとparser guardを混同しない。explicit `ゲレンデを借りた`のような稀だが可能な文を禁止する必要はない。問題なのは shorthand `ゲレンデかりた` からそのreadingを一意に補うconversionである。
 - `Xかった`の省略object補完はnoun自体がticket/objectを一意に示す場合だけ。bare `リフト`はski以外のmeaningがあり`リフト券`へ推論しない。`リフト券かった`はobjectが明示なので`リフト券を買った`にできる。
+
+
+### wave-309追記(2026-12-27)
+
+- compound keyを消してもshorter suffix keyが残ることがある。`住宅ローン控除いった`は`控除いった→控除に行った`で corruptionが再発した。prune後はsuffix chain probeを必ず行う。
+- object+`でた`は`Xに出た`(attend)ではなく`Xが出た`(issued/appeared)がobject nounでは高確率。`招待状/席札/指輪`はattendance conversionを削らずsubject roleへin-place repairできる。
+- procedure/status nounは`集めた`のobjectにしない。実際にcollectableなのは`レシートの束/領収書の束`などのphysical document nounだけ。

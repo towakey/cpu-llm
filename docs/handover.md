@@ -2296,3 +2296,20 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - collision scanでは`pe` (target parse)だけでなく`pg` (input parse)も見ること。`しゅうでんにのった`はtarget自体は正しいが、input parse topicが`ん`になるsevere corruptionで、単なる表記揺れより優先度が高い。
 - exact conversionのtargetがやや硬くても、新規意味推論でない限り「committed targetへ到達させるrepair」と「意味改善」は分ける。逆に`サウナでととに乗った`のようにtarget自体が不自然なものはreactivateしない。
 - scan targetのundercanonicalizationをそのまま写さない。`ポイントをためた`はgeneric conversionが既に`貯めた`を作るなら、conversion parityを確認した上でcanonical側へ寄せる。
+
+### wave-265追記(2026-12-27)
+
+- increase `ふえた`系もparse成功とquery reachabilityは別問題。`X増えた`がparseしていても、hh topicのままではkanji queryに届かない。conversion targetがparseするならscript/particle normalizationを行う。
+- SNS follower compoundは`インスタふぉろわー`のようなbare compoundでもcommitted targetが`インスタのフォロワー`を持つ場合だけ`の`補修できる。汎用possessive inferenceへ広げない。
+
+### wave-266追記(2026-12-27)
+
+- found `みつかった`系はobjectが高頻度artifactならhomophone riskが低く、script/particle normalizationの収穫が大きい。ただし`いい曲`のようなmodifier付きでも評価語を解釈せず、入力surfaceを保持するだけに留める。
+
+### wave-267追記(2026-12-27)
+
+- evaluative adjectiveのrepairはadjectiveごとにsubject classをcurateする。`冷たかった`の身体/物、`辛かった`の労苦、`簡単だった`の課題/game、`大変だった`の作業は混ぜず、semantic noiseを作らない。
+- scan targetがzero-particleでも、explicit particle targetがparseできるならcanonical sideへ寄せてよい。ただしtime normalization (`きのう→昨日`) が効かないframeではfixtureを`昨日`にせず、現行frameの出力をpinする。
+- `しりょう`のようなtrue homophoneはadjective contextでも自然なreadingが強くても、完全な一意性がなければreactivateしない。
+- 汎用topic_eval time canonicalizationはprototype済みだが、既存pinの約10% (2895 rows) を書き換えるmass migrationになる。curated conversion側で必要なtime repairを行い、global parser変更は別arcとして慎重に扱うこと。
+- `かぜつらかった`は風邪/風の真のhomophone ambiguityがある。`辛かった`文脈でも風の辛さは成立するので風邪へ寄せてはいけない。`冷たかった`では風邪readingが非自然的なので風へ寄せられる。

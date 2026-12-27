@@ -22505,3 +22505,80 @@ adjectival false-splitをguardした後も、`残業ながかった`・`病院�
 - `サウナでととのった`はparserが`ととに乗った`へ誤segmentationするが、exact conversion自体が不自然かつ意味が一意でないため採用しない
 - `ベッドに乗った`等は自然さに欠けるが、committed exact conversionがencodingしたtruthful targetであり、新規frame推論はしない
 - venue/product purchaseはwave-263の延長で、drugstore residualのみ追加。未知商品へのgeneralizationはしない
+
+## wave-265 — increase `ふえた` orthography/particle normalization (2026-12-27)
+
+### hypothesis / scope
+
+`ふえた→増えた` conversion後、increase subjectがhh/particle-dropのまま残ると、`写真が増えた`・`支出が増えた`のような自然queryから辿れない。`増えた` frameはtarget parseが安定しており、意味選択ではなくscript/particle normalizationで開通できる。
+
+### changes
+
+- increase subject 16 classをrepair: 写真/残高/好きな曲/サブスク/支出/メダカ/フィギュア/トレカ/ポケカ/服/インスタ・ツイッター・TikTokのフォロワー
+- bare/particle-present variantsをpost-conversion intermediateで正規化
+- `game1964zzzzz` 11 rows追加
+
+### validation
+
+- iso probe: collision-derived rows 26/26 exact
+- new rows 11/11 exact
+- pin-audit最終: tuple pairs 27555 / direct pins 1418 / canon pins 93 / violations 0
+- full validation: bools 2704 / false 18はSunday baseline key setと完全一致、game1213 True、wave-specific rows全てpass
+
+### notes / boundaries
+
+- `メダカが増えた`は生物増殖なら`殖えた`のnuanceもあり得るが、committed exact conversionが`増えた`を使っているため本waveではscript選択を変えない
+- follower compoundの`の`補修はcommitted exact conversionがencodingしたpossessiveに限定し、general compound possession inferenceには広げない
+
+## wave-266 — found `みつかった` orthography/particle normalization (2026-12-27)
+
+### hypothesis / scope
+
+`みつかった→見つかった` conversion後、found objectがhh/particle-dropのまま残ると、`鍵が見つかった`・`財布が見つかった`のような自然queryから辿れない。found objectは高頻度で意味が一意なものが多く、target parseも安定している。
+
+### changes
+
+- found object 11 classをrepair: 鍵/財布/本/犬/猫/通帳/印鑑/実印/キャッシュカード/いい曲/リモコン
+- bare/particle-present variantsをpost-conversion intermediateで正規化
+- `game1965zzzzz` 11 rows追加
+
+### validation
+
+- iso probe: collision-derived rows 22/22 exact
+- new rows 11/11 exact
+- pin-audit最終: tuple pairs 27566 / direct pins 1418 / canon pins 93 / violations 0
+- full validation: bools 2704 / false 18はSunday baseline key setと完全一致、game1213 True、wave-specific rows全てpass
+
+### notes / boundaries
+
+- `犬/猫が見つかった`はlost petが見つかったreadingに限定し、発見/遭遇の細かいframe拡張はしない
+- `いい曲が見つかった`はsubjective evaluativeを含むが、入力surfaceをそのまま保持するorthography repairであって評価内容の推論ではない
+
+## wave-267 — evaluative adjective `つめたかった/つらかった/かんたんだった/たいへんだった` repair (2026-12-27)
+
+### hypothesis / scope
+
+evaluative adjective conversion後、subjectがhh/particle-dropのまま残ると、`シャワーが冷たかった`・`残業が辛かった`・`宿題が簡単だった`のような自然queryから辿れない。target adjectiveは既にparseできるためconversion parityが成立する。meaningfulなsubject×adjectiveだけをcurated repairする。
+
+### changes
+
+- cold adjective 8 class: シャワー/水風呂/風/プール/雪/床/足/アイス
+- tough adjective 15 class: 試験/大掃除/歯医者/風邪/仕事/残業/寒さ/乾燥/徹夜/満員/テスト/筋肉痛/深酒/頭痛/冬
+- easy adjective 14 class: あつもり/ゼルダ/マリオ/ポケモン/仕事/テスト/問題/宿題/ゲーム/授業/算数/数学/英語/本
+- laborious na-adjective 6 class: 大掃除/草むしり/仕事/やりくり/忘年会の幹事/雪かき
+- `満員が辛かった`・`草むしりが大変だった`はscan targetのzero-particle surfaceよりcanonicalなparticle surfaceへ寄せる
+- `game1966zzzzz` 13 rows追加
+
+### validation
+
+- iso probe: collision-derived rows 62/62 exact（`しりょう`2 rowsと`かぜつらかった`2 rowsはtrue-homophone/ambiguityとして除外）
+- new rows 13/13 exact
+- pin-audit最終: tuple pairs 27580 / direct pins 1418 / canon pins 93 / violations 0
+- full validation: bools 2704 / false 18はSunday baseline key setと完全一致、game1213 True、wave-specific rows全てpass
+
+### notes / boundaries / negative results
+
+- `しりょうかんたんだった`は資料/試料/飼料のtrue homophoneになり得るため採用しない。`資料が簡単だった`は自然だがsense selectionを避ける
+- `かぜつらかった`は風邪/風のambiguityが残るため採用しない。`かぜつめたかった`は「風邪が冷たい」が非自然的なので風側に寄せられる
+- evaluative frameのgeneral time normalizationは未解決だが、本waveではcurated targetに限り`きのう→昨日`をcanonicalize側で補修し、既存のtime normalizationを退行させない。汎用topic_eval time fixはprototypeではpin-audit 2895 violations規模のmass migrationになるため別arcとして保留
+- `あつもり`はcommitted exact targetに従ってhiraganaのまま。`あつ森`へのproper-noun orthography改善は別wave候補

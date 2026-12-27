@@ -22092,3 +22092,30 @@ canonicalize exact replacementはsuffix collisionすると、long keyが存在�
 - `くるまいすかった→車椅子買った`等はparticle欠落だが意味は保たれるため今回は未修復。
 - generic longest-first reorderはposition-dependent chain semanticsを広く変えるため不採用。severe keyのみexplicit order repairとした。
 - pet `Xをかった`はpurchase (`買った`) とkeeping (`飼った`) のconversion doctrineが衝突しているが、既存pet conversionの設計判断なので今回は未着手。
+## wave-249 — dead exact-key reactivation + particle-preserving repair (2026-12-27)
+
+### hypothesis / scope
+
+wave-248はsemantic inversion classを個別修理したが、同じsuffix collision scanの`actual None` classが残っていた。多くはexact long conversion自体は既にcommit済みなのに、short generic keyまたは先行noun normalizationが先に入力を壊し、exact keyがdead化している。このclassは新しい意味仮定を足さず、既存exact conversionをorder-awareにreactivateする。
+
+### changes
+
+- exact long conversion 90件を最も早いsuffix blockerより前へ移動してreactivate（initial audit91件中、strengthening risk1件は削除側へ）
+- 先行noun normalizationでhiragana key自体が壊れる19件は、壊れたintermediate formをcorrect targetへ戻すend-of-chain repairを追加
+- fixture migration 51件: `きのういしゃ辛かった`/`昨日な水をやった`/`昨日つ出勤で疲れた`等のcorrupt outputを正しいcompound/particle保持出力へ
+- positive rows 39件追加: 動物病院/オートキャンプ場/羽田空港/人物+頼まれた/ハーフマラソン/初デート/母subject等
+- iso probe: reactivate対象90 keysがintended targetと完全一致しparse可能。除外3 keysはhonest-None
+
+### validation
+
+- pin-audit: 27,396 tuple pins + 1,418 direct + 93 canon pins、baseline wave-248比較で`VIOLATIONS: 0`（migration前51 violationsは全てintentional improvementとしてfixture migration済み）
+- full validation: false 18はSunday baselineと完全一致（`current_week_exact`/`range_date_exact`/casual-time/time-plan/weekday/bare-day/money-suru/scramble/time-ni/weekend/date-hiragana/teki scope/negative futureのknown set）。`g1213` True、wave97 guard True、`game1947zzzzw` 1/1、`game1948zzzzx` 3/3、Traceback/AssertionErrorなし
+
+### notes / boundaries
+
+- `犬たのまれた`はagentとして不自然/一意でないためconversion削除
+- `つるはいった`は`ツルハに行った`store inferenceになりstrengthening riskが高いためconversion削除
+- `そうじきのあたらしいのをかった→掃除機を買い替えた`は「新しいものを買った」から「買い替えた」へのstrengthening riskがあるためconversion削除。3件とも`game1948zzzzx` honest-None guard化
+- `はだふきたおるつかった→タオルを使った`はbody-wiping detailを落とすtruthful weakening
+- `花に水やり忘れた`/`休みも仕事した`等のtargetはややcasual/硬いが、corrupt outputよりtruthfulなimprovementとして採用
+- pet `Xをかった`のpurchase/飼った doctrine conflictは既存designのため未着手

@@ -2213,3 +2213,7 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - `そうじきつかった`は「掃除機を使った」と「掃除がきつかった」の真のhomophone collision。conversionとparser drop-woの両方でreject/保護しないと、canonicalize側だけ消してもfalse vacuum useが残る。
 
 - long keyを動かしてもgeneric noun normalizationが先にhiragana keyを壊す場合は、変換後のintermediate form (`野球でかった`/`洗濯物まとめてあらった`) もblocker前に置く必要がある。hiragana keyだけのmoveではdeadのまま。
+### wave-249追記(2026-12-27)
+
+- exact long conversionが存在しても、short suffix keyだけでなく先行noun normalizationがkey内部を書き換えてdead化する。reactivateするときはmoveだけでなく、壊れたintermediate form (`はーふマラソンをはしった`/`はは風邪を引いた`) からcorrect targetへのresidual repairが必要な場合がある。
+- `actual None` scanは高価値: corrupt outputがparse不能なので、exact conversion reactivateのfixture migrationがtruth improvementになりやすい。ただしstore inferenceや`買い替え`のようなstrengthening conversionはreactivateしてはいけない。

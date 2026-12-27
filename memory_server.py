@@ -1999,6 +1999,17 @@ def strip_event_lead_adverb(text):
 
 
 def normalize_event_lead_adverb(text):
+    # companion + hurried manner + instrument (`母と急いで電車で駅に行った`) cannot fit the
+    # movement frame directly: the place slot precedes the quantity slot, while japanese
+    # commonly puts 急いで before the instrument. commute manner and instrument — both are
+    # event adjuncts and the assertion is unchanged — so the instrument stays in the place
+    # slot instead of being fused into the destination topic (`電車で駅`)
+    hurried_instrument = re.match(
+        r"^(?P<companion>" + EVENT_COMPANION_CORE + r"と)急いで(?P<place>(?:[^をはがにへでと？\s、。]{1,15}(?:から|まで))?[^をはがにへでと？\s、。]{1,15}で)(?P<tail>[^をはがにへでと？\s、。]{1,15}(?:に|へ)(?:" + MOVEMENT_VERB_PAST + r"|" + MOVEMENT_VERB_FUTURE + r")(?:予定です|予定だ|予定)?(?:よね|よ|ね|の)?。?$)",
+        text,
+    )
+    if hurried_instrument:
+        return hurried_instrument.group("companion") + hurried_instrument.group("place") + "急いで" + hurried_instrument.group("tail")
     quantity_match = EVENT_QUANTITY_LEAD_RE.match(text)
     if not quantity_match:
         return strip_event_lead_adverb(text)
@@ -4274,6 +4285,14 @@ def parse_negative_movement_write(normalized):
         quantity_ok = wellformed_full_quantity(quantity, TIME_DURATION_QUANTITY_FULL_RE) or wellformed_full_quantity(quantity, LENGTH_QUANTITY_FULL_RE)
         if time_word is None or (quantity and not quantity_ok):
             return None
+        # manner/degree adverbs hidden in an instrument capture (`ゆっくり電車で行かなかった`)
+        # are scope-bearing: the sentence does not assert the bare non-go event, and the
+        # matcher otherwise uses it as a contradiction to `駅に行った？`. numeric duration/
+        # length negatives are exact scoped memories and stay supported
+        for instrument in re.findall(r"([^をはがにへでと、。]{1,15})で", movement.groupdict().get("place") or ""):
+            instrument_quantity, instrument_adjunct, instrument_bare = split_event_action_quantity(instrument)
+            if instrument_quantity and instrument_bare and not instrument_adjunct and not re.fullmatch(EVENT_NUMERIC_QUANTITY_CORE, instrument_quantity):
+                return None
         # trailing focus particles on the destination (`コンビニとか行った`): keeping them
         # yields the ungrammatical canonical `コンビニとかに行った` and breaks query substring
         # scans — write-ack lying. the movement canonical is a normalization target
@@ -4287,13 +4306,14 @@ def parse_negative_movement_write(normalized):
         purpose_split = split_purpose_movement_topic(topic) if movement.group("particle") == "に" else None
         if purpose_split and quantity:
             return None
+        canonical_negative = NEGATIVE_HIRAGANA_TO_KANJI.get(negative_action, negative_action)
         if purpose_split:
             object_topic, purpose_stem = purpose_split
             object_topic = canonical_event_topic(object_topic)
             if object_topic is not None:
-                event = time_word + event_adjunct_from_match(movement) + object_topic + "を" + purpose_stem + "に" + negative_action
+                event = time_word + event_adjunct_from_match(movement) + object_topic + "を" + purpose_stem + "に" + canonical_negative
                 return object_topic, event
-        event = time_word + event_adjunct_from_match(movement) + quantity + topic + movement.group("particle") + negative_action
+        event = time_word + event_adjunct_from_match(movement) + quantity + topic + movement.group("particle") + canonical_negative
         return topic, event
     return None
 
@@ -4412,6 +4432,15 @@ _KANJI_NEG_TO_POS = dict(INTRANSITIVE_NEGATIVE_TO_POSITIVE)
 for _hira_neg, _kanji_neg in NEGATIVE_HIRAGANA_TO_KANJI.items():
     if _kanji_neg in _KANJI_NEG_TO_POS and _kanji_neg not in ("見なかった", "見ませんでした"):
         INTRANSITIVE_NEGATIVE_TO_POSITIVE[_hira_neg] = _KANJI_NEG_TO_POS[_kanji_neg]
+
+# movement negatives have the same hh parity gap: kanji `会社に行きませんでした` parses
+# under the destination, while hh used to fall into the verb-stem intransitive fallback.
+# register only forms whose kanji counterpart is already a movement negative; the
+# canonical-negative lookup above keeps memory surfaces kanji-uniform
+_KANJI_MOVEMENT_NEG_TO_POS = dict(MOVEMENT_NEGATIVE_TO_POSITIVE)
+for _hira_neg, _kanji_neg in NEGATIVE_HIRAGANA_TO_KANJI.items():
+    if _kanji_neg in _KANJI_MOVEMENT_NEG_TO_POS and _KANJI_MOVEMENT_NEG_TO_POS[_kanji_neg] in MOVEMENT_PAST_ACTIONS:
+        MOVEMENT_NEGATIVE_TO_POSITIVE[_hira_neg] = _KANJI_MOVEMENT_NEG_TO_POS[_kanji_neg]
 
 
 CHAIN_INTRANSITIVE_ACTION_TOPICS = dict(EVENT_INTRANSITIVE_ACTION_TOPICS)
@@ -4773,6 +4802,17 @@ def parse_negative_intransitive_write(normalized):
     for negative_action, positive_action in sorted(INTRANSITIVE_NEGATIVE_TO_POSITIVE.items(), key=lambda item: len(item[0]), reverse=True):
         surrogate = negative_surrogate(normalized, negative_action, positive_action)
         if not surrogate:
+            continue
+        movement_surrogate = EVENT_MOVEMENT_RE.fullmatch(surrogate) or EVENT_MOVEMENT_LATE_COMPANION_RE.fullmatch(surrogate) or EVENT_MOVEMENT_SOURCE_RE.fullmatch(surrogate)
+        if movement_surrogate and not (
+            re.fullmatch(r"(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?", re.sub(r"(?:とか|だけ)$", "", movement_surrogate.group("topic")))
+            and movement_surrogate.group("action") in EVENT_INTRANSITIVE_ACTION_TOPICS
+        ):
+            # a rejected negative movement surrogate must not fall through into the
+            # verb-stem intransitive frame: manner/quantity scope (`急いで駅に行かなかった`)
+            # is ambiguous, but `行き` indexing falsely asserts the bare non-go event.
+            # clock-only movement (`5時に帰らなかった`) stays intransitive-owned, mirroring
+            # the positive frame's clock guard
             continue
         intransitive = EVENT_INTRANSITIVE_WRITE_RE.fullmatch(surrogate)
         if not intransitive:
@@ -56011,7 +56051,13 @@ def parse_event_correction(content):
                             ):
                                 frag_particle = frag_segs[0][-1]
                                 solo_input = re.fullmatch(r"(?:一人っきりで|一人で|独りで|ひとりで|ぼっちで|単独で)", frag_segs[0])
-                                same_type = [s for s in old_segs if (solo_input and s[-1] == "と") or (not solo_input and (s[-1] == frag_particle or (frag_particle in "にへ" and s[-1] in "にへ")))]
+                                # `急いで` is a manner/quantity segment even though it ends in で.
+                                # do not count it as a replaceable instrument/place segment —
+                                # otherwise `母と電車で急いで駅に` + `いや、バスで行った` sees
+                                # two で segments and falls back to whole replacement, dropping
+                                # companion/destination/manner the user never retracted
+                                particle_old_segs = [s for s in old_segs if s != "急いで"]
+                                same_type = [s for s in particle_old_segs if (solo_input and s[-1] == "と") or (not solo_input and (s[-1] == frag_particle or (frag_particle in "にへ" and s[-1] in "にへ")))]
                                 if len(same_type) == 1:
                                     eff_adjunct = eff_manner + old_adj_core.replace(same_type[0], frag_segs[0], 1)
                             intr_new = (frag_time or intr_prefix) + eff_adjunct + intr_action

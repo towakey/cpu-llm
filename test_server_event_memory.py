@@ -64492,6 +64492,69 @@ def game2024zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 game2024zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
+
+def game2025zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    cases = [
+        ('hurried-instrument', '昨日母と急いで電車で駅に行った', ('駅', '昨日母と電車で急いで駅に行った')),
+        ('hurried-instrument-future', '明日母と急いで電車で駅に行く', ('駅', '明日母と電車で急いで駅に行く予定')),
+        ('hurried-instrument-explicit-plan', '明日母と急いで電車で駅に行く予定', ('駅', '明日母と電車で急いで駅に行く予定')),
+        ('hurried-source-instrument', '昨日母と急いで家から電車で駅に行った', ('駅', '昨日母と家から電車で急いで駅に行った')),
+        ('hurried-no-instrument-control', '昨日母と急いで駅に行った', ('駅', '昨日母と急いで駅に行った')),
+        ('plain-instrument-control', '昨日母と電車で駅に行った', ('駅', '昨日母と電車で駅に行った')),
+        ('negative-manner-instrument', '昨日母とゆっくり電車で駅に行かなかった', None),
+        ('negative-manner-no-instrument', '昨日母とゆっくり駅に行かなかった', None),
+        ('negative-hurried-no-instrument', '昨日母と急いで駅に行かなかった', None),
+        ('negative-duration-control', '昨日母と2時間駅に行かなかった', ('駅', '昨日母と2時間駅に行かなかった')),
+        ('negative-plain-control', '昨日母と電車で駅に行かなかった', ('駅', '昨日母と電車で駅に行かなかった')),
+        ('negative-clock-control', '昨日5時に帰らなかった', ('帰り', '昨日5時に帰らなかった')),
+        ('negative-bare-control', '昨日行かなかった', ('行き', '昨日行かなかった')),
+        ('negative-hh-polite-movement', '昨日会社にいきませんでした', ('会社', '昨日会社に行きませんでした')),
+        ('negative-hh-casual-movement', '昨日会社にいかなかった', ('会社', '昨日会社に行かなかった')),
+        ('negative-hh-return-movement', '昨日会社にかえらなかった', ('会社', '昨日会社に帰らなかった')),
+    ]
+    bad = []
+    for label, inp, want in cases:
+        got = srv.parse_event_write(inp)
+        if got != want:
+            bad.append((label, inp, got, want))
+    hurried = srv.parse_event_write('昨日母と急いで電車で駅に行った')
+    compounds = srv.event_compound_topics(hurried[1]) if hurried else []
+    if '母' not in compounds or '電車' not in compounds or '電車で駅' in compounds:
+        bad.append(('hurried-instrument-compounds', compounds))
+
+    server2025 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2025.serve_forever, daemon=True).start()
+    port2025 = server2025.server_address[1]
+    def post2025(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2025}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    try:
+        write2025 = '昨日母と急いでモノレールで裏口駅に行った'
+        corrected2025 = '昨日母と市電で急いで裏口駅に行った'
+        if post2025(write2025) != 'はい。' or post2025('いや、市電で行った') != 'はい。':
+            bad.append(('hurried-instrument-correction-ack', post2025(write2025), post2025('いや、市電で行った')))
+        else:
+            for key in ('裏口駅', '母', '市電'):
+                if corrected2025 not in srv.experience_index.get(key, []):
+                    bad.append(('hurried-instrument-correction-key', key, srv.experience_index.get(key, [])))
+            if corrected2025 in srv.experience_index.get('モノレール', []) or any('モノレールで急いで裏口駅に行った' in event for events in srv.experience_index.values() if isinstance(events, list) for event in events):
+                bad.append(('hurried-instrument-correction-stale', srv.experience_index.get('モノレール', [])))
+    finally:
+        server2025.shutdown()
+        server2025.server_close()
+    print(f"game2025zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz hurried movement adjunct ordering: {len(cases) - len(bad)} of {len(cases)} bad: {bad}")
+    assert not bad
+
+
+game2025zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

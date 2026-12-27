@@ -24352,3 +24352,46 @@ While testing the boundary, a second severe corruption was found in quantity tok
 - the helper strips at most two quantity/manner prefixes and only when a non-empty noun remains; pure quantity captures are not converted into empty keys
 - numeric-leading lexical nouns are an open-world ambiguity. The current guard covers common compound heads (`戦/目/ショップ/スペシャル`) but is not a general tokenizer; unknown numeric compounds can still be misclassified if the frame parses them
 - the genuine quantity use `一番映画を見た` is preserved as quantity `一番`; only the closed lexical compounds are masked
+
+## wave-325 — hurried movement adjunct ordering + negative movement scope guards (2026-12-27)
+
+### hypothesis / scope
+
+A companion-first movement input with `急いで` before the instrument corrupted the primary index:
+
+- `昨日母と急いで電車で駅に行った` parsed as primary topic `電車で駅`
+- explicit-plan future `明日母と急いで電車で駅に行く予定` had the same corruption
+- source+instrument composites (`家から電車で`) had the same primary-topic fusion
+
+The movement regex puts the place/instrument slot before the quantity/manner slot, but Japanese freely orders `急いで` before the instrument. The no-companion lead-adverb path already commuted these adjuncts; the companion path did not.
+
+A second write-ack lying class appeared in negative movement: scope-bearing manner/degree input such as `母とゆっくり電車で駅に行かなかった` was stored as a bare negative movement memory and then used as a contradiction to `駅に行った？`. That entailment is false: not going slowly does not mean not going. Separately, rejected negative movement surrogates could fall through to the verb-stem intransitive frame and produce `行き` indexing.
+
+### changes
+
+- commute companion-internal `急いで` with the following instrument/place chain before movement parsing: `母と急いで電車で駅に行った` canonicalizes as `母と電車で急いで駅に行った`; source chains and explicit `予定` futures are covered
+- guard negative movement when a non-numeric quantity/manner prefix is hidden inside an instrument capture. Numeric duration/length negatives remain exact scoped memories
+- prevent rejected negative movement surrogates from falling through to the verb-stem intransitive frame; clock-only movement (`5時に帰らなかった`) remains intransitive-owned, mirroring the positive clock guard
+- close hh movement-negative parity for forms whose kanji counterpart is already a movement negative: `会社にいきませんでした` and `会社にかえらなかった` now index under `会社` and canonicalize the negative verb to kanji
+- correction segmentation no longer counts pure manner `急いで` as a second instrument/place segment. `母と電車で急いで駅に行った` + `いや、バスで行った` now preserves companion/destination/manner and changes only the instrument
+- add `game2025zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz` 16 rows plus an end-to-end instrument-correction regression
+
+### validation
+
+- direct before/after: `昨日母と急いで電車で駅に行った` changed from topic `電車で駅` to topic `駅` with compounds `母/電車`; `明日…行く予定` also indexes `駅`
+- correction probe after fix: `いや、バスで行った` produces `昨日母とバスで急いで駅に行った`, removes the old `電車` key, and keeps `母/駅` propagation
+- negative probes: `母とゆっくり電車で駅に行かなかった` and `母と急いで駅に行かなかった` are honest-None; `母と2時間駅に行かなかった`, plain negative movement, clock negative, and bare `昨日行かなかった` controls remain supported
+- hh parity probes: `昨日会社にいきませんでした → ('会社', '昨日会社に行きませんでした')`; `昨日会社にかえらなかった → ('会社', '昨日会社に帰らなかった')`
+- `game2025` isolated harness: 16/16 pass, including exact index correction assertions
+- pin-audit: violations 0
+- fixture scan: 55,355 inputs / 0 surface diffs (the scan compares surfaces only; the hh repair is an index/topic improvement)
+- canonicalize fast/reference一致: 55,355 inputsでbad 0
+- full validation: exit 0、false 18はSunday baseline key setと完全一致、game2023 9/9、game2024 16/16、game2025 16/16 pass
+- battery843(wave-324)はFULL GREEN
+
+### notes / boundaries / negative results
+
+- only `急いで` is reordered. Other manner/degree words already reach the correct primary topic through the place-capture path and wave-324 key normalization; mass reordering would churn surfaces without fixing a demonstrated corruption
+- negative manner/degree movement stays honest-None because its scope is ambiguous. This is deliberate truthfulness, not missing coverage to repair by strengthening
+- count-negative movement (`3回行かなかった`) remains unsupported rather than being treated as bare non-occurrence
+- hh `きた/こなかった` remains open: bare `きた` has live homophone pressure (`来た/着た`) and needs a separately justified destination-frame conversion, not a side effect of this negative fix

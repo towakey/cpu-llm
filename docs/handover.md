@@ -2653,3 +2653,12 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - numeric-leading nounはtokenizerなしでは一意化できない。`100円ショップ`/`3回戦`/`3回目`のようなlexical compoundはclosed head guardで保持し、未知の同型語は残リスクとして扱う。
 - `一番`は常にquantityではない。`一番くじ/一番搾り/一番乗り/一番風呂/一番線`は後続particleに関係なくlexical nounとしてmaskする。二つ目の`一番`(`一番くじを一番引いた`)はquantityとして残ることを確認する。
 - adjunct surfaceが正しく見えても、fused keyはquery fallbackで隠れる。index検査ではprimary topicだけでなくrecipient/location/instrument/goalの二次keyとforbidden fused keyをassertする。
+
+
+### wave-325追記(2026-12-27)
+
+- movement regexのplace slotはquantity slotより前。`急いで`がinstrument前に来る自然順(`母と急いで電車で`)は、meaning-preservingにinstrument後ろへcommuteしないとdestination topicが`電車で駅`にfuseする。
+- correction segmentationでは`急いで`をinstrument/place segmentとして数えない。`で`終わりでもpure mannerであり、数えるとsingle-instrument correctionがwhole replacementへ倒れてcompanion/destinationを落とす。
+- negative movementでmanner/degree(`ゆっくり`,`急いで`等)はbare non-occurrenceをentailしない。exact scoped negative machineryがない限りhonest-Noneにし、verb-stem `行き` fallbackへ逃がさない。numeric duration/length negativeはexact scoped memoryとして残る。
+- negative movement surrogateがrejectされた理由をintransitive fallbackで埋め合わせない。ただしclock-only movement(`5時に帰らなかった`)はpositive側と同じくintransitive-owned例外。
+- hh negative parityを足すときは、kanji counterpartが既にmovement negativeで、かつpositiveが実際にMOVEMENT_PAST_ACTIONSにあるものだけに絞る。`食べなかった/飲まなかった`はmovement mapに混入していてもmovement actionではないので広げない。

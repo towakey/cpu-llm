@@ -2470,3 +2470,9 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 
 - clothing+tool compound inversionはliteral noun compound (`シャツアイロン`) で止めず、tool/object roleがparseするsurface (`アイロンをシャツにかけた`) まで寄せる。hh入力はcanonicalize後のintermediateへkeyを当てる。
 - duplicate stale fixture pinは両方直す。片方だけimprovement migrationするとpin-auditが残りのduplicateをregressionとして報告する。
+
+
+### wave-295追記(2026-12-27)
+
+- semantic compatibility repairはfalse frameを保存するよりgeneric verbへ弱めることがある。`シャツはいた→シャツを履いた`はobject omissionとして開通するが、stored memoryの lexical frameがfalseなので`シャツを身につけた`へ寄せる。correct lower-body/vehicle `履いた`は残す。
+- exact correct inputを壊すconversion (`コートを着た→コートを履いた`) はcoverage維持より削除を優先する。improvement migrationはfixture expectationが明確にwrong frameのときだけ。

@@ -23392,3 +23392,32 @@ Hiragana parent subjects `はは/ちち/まま/ぱぱ` remained unreachable or m
 - negative/desire/future (`シャツアイロンかけなかった/かけたい/かける`) はmemory化しない。desire入力のcanonicalizeはexact meaningで`シャツにアイロンをかけたい`へ寄るが、parseは既存設計どおりhonest-None
 - bare `アイロンかけた`と`スチームアイロンかけた`は既存の正しいreadingを維持する
 - 対象はcurated clothing nounのみ。未知の`Xアイロンかけた`一般化はしない
+
+
+## wave-295 — wearable `はいた` semantic compatibility repair (2026-12-27)
+
+### hypothesis / scope
+
+Upper-body clothing and accessories do not take the verb `履いた` in ordinary Japanese. The old exact conversions mapped forms such as `シャツはいた` to `シャツを履いた`, preserving a false lexical frame inside the stored memory. Because wearing is still the overwhelmingly intended event, the safe repair is weakening to the generic clothing verb `身につけた`, not deleting coverage. Correct lower-body and vehicle uses of `履いた` must remain unchanged.
+
+### changes
+
+- rewrite 30 exact conversion lines from `Xを履いた` to `Xを身につけた` for upper-body/accessory objects (`シャツ/カーディガン/トレーナー/ワンピース/セーター/パーカー/ブラウス/帽子/手袋/マフラー`等)
+- delete the harmful exact conversion `コートを着た→コートを履いた`; exact correct input now remains `コートを着た`
+- `game1994zzzzzzzzzzzzzzzzzzzz` 37 rows追加。kanji/hh/date forms、explicit correct control、lower-body/vehicle controls、negative/desire/future controlsをpin
+- 30 stale fixture pins were improvement-migrated from `昨日Xを履いた` to `昨日Xを身につけた`; one coat pin was improvement-migrated to `昨日コートを着た`
+
+### validation
+
+- game1994 direct/manual: 37/37 exact
+- pin-audit: violations 0（30,444 tuple pairs / 1,418 direct pins / 93 canon pins）
+- fixture scan: 55,781 inputs / 60 diffs。diffは全てwearable semantic repairまたはintentional migration
+- canonicalize fast/reference一致: 55,781 inputsでbad 0
+- full validation: bools false 18はSunday baseline key setと完全一致、game1994 pass、assertion failureなし、exit 0
+- battery821 (wave-294): FULL GREEN、false 18はSunday baseline key setと完全一致、correction/count/weekmonth/scaling badbool 0、82/82、27/27、49/49、reliability True
+
+### notes / boundaries / negative results
+
+- `靴/スカート/レッグウォーマー/タイヤ`のcorrect `履いた` formsは維持する
+- `腹巻/ネックウォーマー`等は部位によって`巻いた/つけた`がより自然な場合もあるが、generic `身につけた`はfalseでないweakeningとして採用した
+- negative/desire/future (`シャツはかなかった/はきたい/はく`) はmemory化しない

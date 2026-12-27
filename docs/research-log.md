@@ -22372,3 +22372,136 @@ wave-257のguardでhonest-None化したinputsの多くは、`短かった/高か
 - bare `こんびにぽいんとかーどわすれた`を`コンビニで忘れた`へ変換するとlocation strengtheningになるため採用しない。 possession `コンビニのポイントカード`に留める
 - カバン/鞄 script fragmentationは既存conversion間にある。今回はdead exact conversionがencodingしていた`カバン`に合わせ、全局的な`鞄/カバン`統一は別問題として触れない
 - explicit `ふくをとりこみ/たたみわすれた`はwave-253のbare補修をexplicit object variantへ拡張
+
+## wave-260 — `ながかった` subject orthography/particle normalization (2026-12-27)
+
+### hypothesis / scope
+
+adjectival false-splitをguardした後も、`残業ながかった`・`病院まちながかった`・`オンライン会議ながかった`のような高頻度duration/length subjectはparseこそ通るものの、hh topicとparticle-dropのままechoされ、kanji queryから辿れない。`長かった`は既にevaluative lexiconでparseできるため、conversion parityが成立する。意味を変えず、scriptと欠けた`が`だけをcurated subjectについて正規化する。
+
+### changes
+
+- long-adjective subject 23 classをrepair: 残業/スーパーのレジ/歯医者/デート/犬の散歩/病院/病院の待ち/病院の診察/バス/授業/冬/買い物/レジ/レジの待ち/電話/ビデオ通話/オンライン会議/ズーム会議/会議/プレゼン/停電/本/小説
+- bare/particle-present/hh/kanji/mixed-script variantsをpost-conversion intermediateで正規化
+- corrupt/undercanonicalized fixture migration 46 rows
+- `game1959zzzzz` 12 rows追加
+
+### validation
+
+- iso probe: collision-derived rows 42/43が従来targetと完全一致、残り1件は`残業長かった`→`残業が長かった`のintentional particle improvement
+- new rows 12/12 exact
+- pin-audit最終: tuple pairs 27498 / direct pins 1418 / canon pins 93 / violations 0
+- full validation: bools 2704 / false 18はSunday baseline key setと完全一致、game1213 True、wave-specific rows全てpass
+
+### notes / boundaries
+
+- `バスが長かった`/`病院が長かった`はcasual duration shorthandだが、conversionは「乗車時間/受診時間」といったimplicit nounを挿入せず、入力どおりsubjectだけを正規化する
+- evaluative frameのtime normalizationは未解決で、outputは`昨日`ではなく`きのうXが長かった`系になる。既存wave-256と同じdocumented boundary
+- 未知subjectへのgeneral adjective conversionは行わない
+
+## wave-261 — payment-object `はらった` orthography/compound repair (2026-12-27)
+
+### hypothesis / scope
+
+`はらった→払った` conversion後、payment objectがhhのまま残ると、`家賃を払った`のような自然なkanji queryから辿れない。payment nounは高頻度で意味が一意なものが多く、object insertionも既存exact conversionがencodingしていたため、post-conversion intermediateで正規化できる。method/place compound (`コンビニ現金払った`) もcommitted targetが`コンビニで現金で払った`を明示している。
+
+### changes
+
+- payment object 18 classをrepair: 罰金/家賃/管理費/敷金/礼金/光熱費/電気代/水道代/通信費/スマホ代/ネット代/年金/税金/所得税/住民税/携帯代/サブスク/病院の再診料
+- method orthography: `キャッシュレスで払った`/`カードで払った`/`現金で払った`
+- convenience-store method compound: `コンビニで現金で払った`/`コンビニでカードで払った`/`コンビニでSuicaで払った`
+- undercanonicalized/corrupt fixture migration 49 rows
+- `game1960zzzzz` 12 rows追加
+
+### validation
+
+- iso probe: collision-derived rows 42/42 exact
+- new rows 12/12 exact
+- pin-audit最終: tuple pairs 27510 / direct pins 1418 / canon pins 93 / violations 0
+- full validation: bools 2704 / false 18はSunday baseline key setと完全一致、game1213 True、wave-specific rows全てpass
+
+### notes / boundaries
+
+- bare `コンビニ現金払った`のplace+method readingはcommitted exact conversionが既にencodingしていたためreactivateした。新規の汎用place inferenceではない
+- `サブスクを払った`はやや硬いが、scan/fixtureが既に採用していたsurfaceに合わせた。`サブスク代を払った`へのimplicit noun insertionはしない
+- payment動詞そのもののhomophone (`払う/掃う`) は今回の対象外。payment objectが明示される inputsに限定
+
+## wave-262 — breakage `がこわれた` orthography repair (2026-12-27)
+
+### hypothesis / scope
+
+`がこわれた→が壊れた` conversion後、破壊subjectがhhのまま残ると、`パソコンが壊れた`等のkanji queryから辿れない。`うでどけいがこわれた`ではparserが`どけいがうで壊れた`へ誤segmentationするsevere caseもある。壊れるartifact nounは意味が一意でtarget parseも安定しているため、script正規化で開通できる。
+
+### changes
+
+- breakage subject 33 classをrepair: ファスナー/ミシン/ベッド/鍋/雪だるま/加湿器/ルンバ/バケツ/洗濯乾燥機/レンジ/オーブン/トースター/炊飯器/ケトル/魔法瓶/ポット/コーヒーメーカー/ミキサー/傘/リモコン/テント/サンダル/腕時計/スイッチ/プラモ/パソコン/キーボード/マウス/靴/カバン/リュック/鍵/サングラス
+- cause compound repair: `事故で車が壊れた`
+- `game1961zzzzz` 11 rows追加
+
+### validation
+
+- iso probe: collision-derived rows 32/34が従来target surfaceと一致、残り2件はparser reorder (`車が事故で壊れた`) と`オーブンが壊れた`へのintentional particle normalizationで意味一致
+- new rows 11/11 exact
+- pin-audit最終: tuple pairs 27521 / direct pins 1418 / canon pins 93 / violations 0
+- full validation: bools 2704 / false 18はSunday baseline key setと完全一致、game1213 True、wave-specific rows全てpass
+
+### notes / boundaries
+
+- `カバン/鞄` script fragmentationは既存conversion間にある。今回はcommitted exact conversionが使う`カバン`に合わせ、全局統一は別問題として触れない
+- 壊れない抽象nounへのgeneralizationは行わない。artifact/object nounに限定
+
+## wave-263 — purchase-object `をかった` orthography/venue repair (2026-12-27)
+
+### hypothesis / scope
+
+`をかった→を買った` conversion後、purchase objectやvenue/product compoundがhhのまま残ると、`加湿器を買った`・`コンビニでスイーツを買った`のようなkanji queryから辿れない。`どらっぐすとあで...`ではleading `ど`誤segmentationによるsevere corruption、`いやーまふ`では`まふ`だけをtopicにする誤segmentationもある。既存exact conversionがtargetをencodingしているpurchase nounについて、post-conversion intermediateを正規化する。
+
+### changes
+
+- purchase object/venue compound 88 pairsをrepair。家電/寝具/キッチン/衣類/PC・周辺機器/文具/食品/ペット用品/店舗別商品を含む
+- venue/product compoundを修復: `コンビニでスイーツを買った`、`本屋で本を買った`、`セブンでななチキを買った`、`ドラッグストアでシャンプーを買った`、`百均で文房具を買った`等
+- severe segmentation repair: `ドラッグストア`のleading `ど` corruption、`イヤーマフ`の`まふ` topic化を遮断
+- `game1962zzzzz` 12 rows追加
+
+### validation
+
+- iso probe: 採用88/88がtarget parseと一致
+- new rows 12/12 exact
+- pin-audit: tuple pairs 27533 / direct pins 1418 / canon pins 93 / violations 0（direct-pin auditをfixture-expectation acceptance対応へ修正後）
+- full validation: bools 2704 / false 18はSunday baseline key setと完全一致、game1213 True、wave-specific rows全てpass
+
+### notes / boundaries / negative results
+
+- pet purchase (`ハムスター/うさぎ/インコ/金魚/亀をかった`) は既存の`飼った` conversion doctrineと絡むため今回は触らない
+- `のりをかった→糊を買った`は糊/海苔のtrue homophoneなのでreactivateしない。dead exact conversionは残るが behaviorは変えない
+- `まっくをかった→Macを買った`はMacコンピュータとマック(マクドナルド)購入が非一意なのでreactivateしない
+- `かばん`は`鞄/カバン` fragmentationがあるが、committed exact conversion側の`カバン`に寄せた。全局統一は別問題
+
+## wave-264 — ride/order/drugstore residual orthography repair (2026-12-27)
+
+### hypothesis / scope
+
+`のった/たのんだ`の短conversion後、ride objectやorder objectがhh/particle-dropのまま残ると、`終電に乗った`・`替え玉を頼んだ`のような自然queryから辿れない。`しゅうでんにのった`ではparser topicが`ん`になるsevere corruption、`どらっぐすとあで...`ではleading `ど` corruptionが残っていた。既存exact conversionがtargetをencodingしているものに限り、post-conversion intermediateを正規化する。
+
+### changes
+
+- ride objectをrepair: ブランコ/猫が膝/ベッド/終電/ウーバー/ジェットコースター/観覧車/リフト
+- order objectをrepair: ウーバーイーツ/大盛り/特盛/替え玉
+- drugstore residualをrepair: `ドラッグストアで薬を買った`、`ドラッグストアでおむつを買った`、`ドラッグストアで洗剤を買った`
+- point compoundをrepairし、generic conversionが既に作る`貯めた`表記へ寄せる: `ドラッグストアでポイントを貯めた`
+- corrupt/undercanonicalized fixture migration 20 rows
+- `game1963zzzzz` 11 rows追加
+
+### validation
+
+- iso probe: collision-derived rows 24/24がtarget parseまたはintentional improvement (`ためた→貯めた`) と一致
+- new rows 11/11 exact
+- pin-audit初回: violations 20は全てorthography/particle normalizationのintentional improvementとしてmigration
+- pin-audit最終: tuple pairs 27544 / direct pins 1418 / canon pins 93 / violations 0
+- full validation: bools 2704 / false 18はSunday baseline key setと完全一致、game1213 True、wave-specific rows全てpass
+
+### notes / boundaries
+
+- `サウナでととのった`はparserが`ととに乗った`へ誤segmentationするが、exact conversion自体が不自然かつ意味が一意でないため採用しない
+- `ベッドに乗った`等は自然さに欠けるが、committed exact conversionがencodingしたtruthful targetであり、新規frame推論はしない
+- venue/product purchaseはwave-263の延長で、drugstore residualのみ追加。未知商品へのgeneralizationはしない

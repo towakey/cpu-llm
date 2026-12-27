@@ -2269,3 +2269,30 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - `わすれた→忘れた`のshort conversionはobject topicをhhのまま残すだけでなく、`きょうかしょ`のようなleading-time nounを`今日かしょ`に誤segmentationさせる。exact keyがあってもshort conversionより後ならdeadなので、post-conversion intermediate (`きょうかしょ忘れた`) を見る必要がある。
 - forgotten-objectのorthography修復は意味選択ではなくquery reachability repairだが、`しりょう`のようなtrue homophoneには使えない。`忘れた`文脈でも資料/飼料/試料は一意でない。
 - 場所noun+objectのbare compound (`コンビニポイントカード`) を`場所で忘れた`にするのはlocation strengthening。explicit `で`がある場合だけlocationを維持し、bareはpossession/attribute readingに寄せる。
+
+### wave-260追記(2026-12-27)
+
+- `長かった`系はfalse durationをguardするだけではquery reachabilityが残る。`残業長かった`のようなparse成功だがhh/particle-drop echoはcorrupt memoryではないものの、kanji queryから辿れない。conversion parityがあるadjectiveでは、curated subjectのscript/particle normalizationを別waveとして行う。
+- `Xが長かった`にimplicit duration nounを足さないこと。`バスが長かった`を`バスの乗車時間が長かった`へ変換するとstrengtheningになる。入力subjectを保つ正規化に限定する。
+
+### wave-261追記(2026-12-27)
+
+- `はらった→払った`はparse成功でもobject topicがhhのまま残り、query reachabilityが落ちる。payment nounは一意性が高いので、conversion parityとcommitted exact targetがあるものはpost-conversion intermediateで正規化できる。
+- `コンビニ現金払った`のようなbare compoundを`コンビニで現金で払った`へ直すのは一般place inferenceとしては危険だが、committed exact conversionが既に同じtargetを持つ場合はreactivationであり新しい意味仮定ではない。
+
+### wave-262追記(2026-12-27)
+
+- `がこわれた→が壊れた`はparse成功してもhh subject echoになりやすい。artifact nounのscript normalizationは意味選択ではなくquery reachability repairとして安全だが、script variant (`カバン/鞄`) は既存committed exact conversion側に合わせること。勝手に全局統一すると別のpinを壊す。
+- 長いcompound noun (`腕時計`) はhhのままだとparserが後方`どけい`だけをtopicに誤segmentationすることがある。単なる表記揺れ修理に見えてもsevere parse corruptionを防ぐ価値がある。
+
+### wave-263追記(2026-12-27)
+
+- purchase `Xをかった`はparse成功でもobject scriptがhhのまま残る巨大なquery-reachability gapだった。targetがcanonicalize-stableかつparseするものに限り、post-conversion intermediate (`hhを買った`) をキーにできる。
+- dead exact conversionがあるだけではreactivate理由にならない。`のり`（糊/海苔）や`マック`（Mac/マクドナルド）のようにscript conversion自体がsense selectionになるtrue homophoneは、committed keyがあってもbehaviorを変えずに不採用とする。
+- venue/product compoundのlong noun (`ドラッグストア`, `イヤーマフ`) はparserのsuffix segmentationを防ぐため、単なる表記正規化以上に重要。
+
+### wave-264追記(2026-12-27)
+
+- collision scanでは`pe` (target parse)だけでなく`pg` (input parse)も見ること。`しゅうでんにのった`はtarget自体は正しいが、input parse topicが`ん`になるsevere corruptionで、単なる表記揺れより優先度が高い。
+- exact conversionのtargetがやや硬くても、新規意味推論でない限り「committed targetへ到達させるrepair」と「意味改善」は分ける。逆に`サウナでととに乗った`のようにtarget自体が不自然なものはreactivateしない。
+- scan targetのundercanonicalizationをそのまま写さない。`ポイントをためた`はgeneric conversionが既に`貯めた`を作るなら、conversion parityを確認した上でcanonical側へ寄せる。

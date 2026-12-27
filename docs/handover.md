@@ -2345,3 +2345,10 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - SNS platform + `投稿した`はbareでもplatform readingが強く、`Xを投稿した`はinverse false object。object insertionではなく`に投稿した`へのframe repairを優先する。
 - 人 noun + `ガッカリした`はsubject readingとtarget readingが両立する。`上司ガッカリした`のような人 nounでは`に`をinsertしない。非人間/イベント nounだけframe repairできる。
 - `りょこうに`のような長音+助詞境界は`うに` conversionを埋め込み発火させる。short food noun conversionのnegative lookahead/lookbehindだけでなく、pin-auditでの実入力確認が必要。
+
+### wave-274/275追記(2026-12-27)
+
+- fresh collision scanからlong-tail rowsを採る場合でも、count-2 groupを自動採用してはいけない。`かみ→髪`のようなtrue homophoneと`めん`のようなembedded short nounは個別に落とす。
+- `めん`のような短いobject noun conversionはcompound noun末尾と一体化する。pin-auditで`そうめん→そう麺`型を検出したら部分修復せず、unsafe key自体を外す方が安全。
+- scan targetと現行挙動が違っても、現行が情報を多く保つ場合は逆流させない。例: `YouTubeでチャンネル登録した`を`チャンネル登録した`へ戻さない。
+- first-person diary memoryでは盗難victim frame `Xを盗まれた`はbare `X盗まれた`の意図を保存するが、これをgeneral victim-frame insertion ruleに広げない。

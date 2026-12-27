@@ -22760,3 +22760,61 @@ daily action conversion後、SNS platform・arrival subject・travel compound・
 - UberEats/大盛り/特盛/替え玉、カフェ/bareスタバ仕事、クリスマスケーキは既存behaviorがtarget parseと同等または追加改善がなく饱和
 - `晩飯が苦かった`は入力`ばんごはん`が既に`晩ご飯`でparseしており、registerを下げるだけなので触らない
 - `霜降りた`は`霜降り` nounとのcollisionがあり得るが、過去形`降りた`がある入力に限定し、scan exact targetどおりscript conversionのみでparticle insertionしない
+
+## wave-274 — event-frame orthography and particle repair (2026-12-27)
+
+### hypothesis / scope
+
+fresh collision scanのevent-frame rowsで、script fragmentation・object/subject particle-drop・event venue `で` dropが残っている。committed exact conversionが意図を既に明示し、target parseがkanjiで成立するrowsだけを修復する。platform情報を保つ現行挙動がscan targetより良いrowsは逆流させない。
+
+### changes
+
+- cleaning/child-room/chores/event participation/presentation/theft/weather disruption/learning frame repair 49 pairs
+- `ドライクリーニングに出した`、`子供部屋を片付けた`、`映画に感動した`、`チャリを盗られた`、`忘年会で飲みすぎた`、`自炊が美味しかった`、`先輩に教えてもらった`、`掃除を母とした`等を開通
+- `game1973zzzzz` 15 rows追加
+- pin-auditで検出された53 fixture rowsは全てintentional improvementとしてmigration（no-space tuple variant含む）
+
+### validation
+
+- iso probe: scan-adopted rows 49/49 exact、excluded 2 rows
+- new rows 15/15 exact
+- pin-audit最終: violations 0
+- full validation: bools 2704 / false 18はSunday baseline key setと完全一致、game1213 True、game1973/game1974 pass（wave-275と同一run）
+
+### notes / boundaries / negative results
+
+- `YouTubeちゃんねる登録した`系2 rowsはscan targetより現行挙動`YouTubeでチャンネル登録した`がplatform情報を保つため、scan targetへ逆流させず不採用
+- 盗難rowsは`財布/チャリが盗まれた`から`財布/チャリを盗まれた`・`盗られた`へのvictim-frame寄せを含む。memoryはfirst-person diaryなのでcommitted exact conversionどおり採用したが、bare `が` formを一律潰すgeneral ruleではない
+- `母と掃除した`はsurface word orderが`掃除を母とした`になる。意味は保たれるが、語順の自然さは限定的
+
+## wave-275 — long-tail compound/object/frame repair (2026-12-27)
+
+### hypothesis / scope
+
+fresh collision scanのcount-2 long tailには、purchase object、pet care、travel/weather、clothing、instrument/venue insertionのquery reachability gapが集中している。一方でshort noun keyはcompound embedding、homophone nounは誤意味選択になりやすい。committed exact conversionに加えてhomophone/embedding auditを通ったrowsだけを採用する。
+
+### changes
+
+- long-tail repair 111 pairs: 髪以外の身の回りobject、pet care、ticket/venue purchase、weather disruption、travel souvenir/photo、clothing、instrument、presentation、battery/recording compound、positive potential `寝れた`
+- 代表例: `クライミングシューズを買った`、`風邪の薬を飲んだ`、`犬にワクチンを打った`、`猫の具合が悪かった`、`終電に乗り遅れた`、`ネクタイを締めた`、`雪で電車が遅れた`、`旅行で写真を撮った`、`父が起きてた`、`スマホで写真を撮った`
+- `game1974zzzzz` 17 rows追加
+- pin-auditで検出された113 fixture rows（重複fixture込み119 replacements）は全てintentional improvementとしてmigration
+
+### validation
+
+- iso probe: 採用113/113 exact、excluded 13 rows
+- new rows 17/17 exact
+- pin-audit最終: violations 0
+- canonicalize: 0.1604 ms/input (representative 5 inputs, 1000 iterations)
+- full validation: bools 2704 / false 18はSunday baseline key setと完全一致、game1213 True、game1973/game1974 pass
+
+### notes / boundaries / negative results
+
+- `かみをきった→髪を切った`は`紙を切った`とのtrue homophoneのため不採用
+- `めんゆでた→麺を茹でた`は`そうめん茹でた`を`そう麺を茹でた`へcorruptするembedded short-noun collisionがpin-auditで検出されたため、conversion自体を不採用。`そうめん`は現行でも正しくparseする
+- bare `犬餌食べすぎた`はsubject/object ambiguityで不採用。explicit `犬が餌を食べすぎた`のみscript conversionとして採用
+- `マックポテト`はMac/McDonald's homophone doctrineに従い不採用
+- `風邪が辛かった`はwind/cold ambiguityで不採用。`風邪の薬`と`風邪で病院`は薬/病院contextが強いため採用
+- `資料が簡単だった`は資料/試料/飼料ambiguity、`模擬を受けた`はincomplete noun、`マッサージ` typo variantは不採用
+- `種をまいた` rowsは現行`蒔いた`の方が適切なため、hiragana targetへ逆流させない
+- standalone `すぐ寝れた`はparserが`すぐ`を落とし`眠ることができた`になる。falseではないweakeningだがdetail lossとして記録する

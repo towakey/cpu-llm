@@ -2054,6 +2054,25 @@ DAYPART_COMPOUND_ACTIVITIES = ("昼寝", "夜更かし", "朝寝坊")
 
 
 DAYPART_NONOCCURRENCE_RE = re.compile(r"(?:たい|たかった|なかった|ません|ない)")
+_DAYPART_COMPOUND_ACTION_BUCKETS = None
+
+
+def daypart_compound_action_buckets():
+    global _DAYPART_COMPOUND_ACTION_BUCKETS
+    if _DAYPART_COMPOUND_ACTION_BUCKETS is None:
+        drop_negative_actions = tuple(drop_wo_negative_to_positive()) if "drop_wo_negative_to_positive" in globals() else ()
+        drop_actions = EVENT_DROP_WO_ACTIONS + drop_negative_actions
+        occurrence_actions = tuple(EVENT_INTRANSITIVE_ACTION_TOPICS) + ("咲いた", "咲きました", "受かった", "受かりました", "当たった", "当たりました")
+
+        def bucket(actions):
+            result = {}
+            for action in actions:
+                if action:
+                    result.setdefault(action[0], []).append(action)
+            return {initial: tuple(group) for initial, group in result.items()}
+
+        _DAYPART_COMPOUND_ACTION_BUCKETS = (bucket(drop_actions), bucket(occurrence_actions))
+    return _DAYPART_COMPOUND_ACTION_BUCKETS
 
 
 def lexical_daypart_compound(surface):
@@ -2061,22 +2080,28 @@ def lexical_daypart_compound(surface):
     # the leading 朝/昼/夜/夕 is part of the time noun itself, never a strippable daypart prefix
     if surface.startswith(("朝方", "朝イチ", "昼下がり", "夜明け", "夜更け", "昼前", "昼過ぎ", "昼すぎ", "明け方", "夕暮れ", "日暮れ")):
         return True
+    drop_action_buckets, occurrence_action_buckets = daypart_compound_action_buckets()
     for topic in DAYPART_COMPOUND_OBJECTS:
+        if not surface.startswith(topic):
+            continue
+        rest = surface[len(topic):]
         # any particle after the compound proves noun function (`夜行列車に乗った`) — the strip
         # must not eat the daypart morpheme of a noun that is clearly being used as one
-        if any(surface.startswith(topic + marker) for marker in ("を", "は", "も", "が", "に", "で")):
+        if rest.startswith(("を", "は", "も", "が", "に", "で")):
             return True
-        drop_negative_actions = tuple(drop_wo_negative_to_positive()) if "drop_wo_negative_to_positive" in globals() else ()
-        if any(surface.startswith(topic + action) for action in EVENT_DROP_WO_ACTIONS + drop_negative_actions):
+        if rest and rest.startswith(drop_action_buckets.get(rest[0], ())):
             return True
         # intransitive/occurrence verbs (`朝顔咲いた`/`朝顔が咲いた`/`夜風に当たった`): the compound
         # noun is the subject, not a daypart prefix — without these the strip would mangle the
         # flower into 顔咲いた. the particle between topic and verb is optional in casual speech,
         # so check both directly-concatenated and particle-marked shapes
-        for action in tuple(EVENT_INTRANSITIVE_ACTION_TOPICS) + ("咲いた", "咲きました", "受かった", "受かりました", "当たった", "当たりました"):
-            if surface.startswith(topic + action):
-                return True
-            if any(surface.startswith(topic + particle + action) for particle in ("が", "は", "も", "に")):
+        if rest and rest.startswith(occurrence_action_buckets.get(rest[0], ())):
+            return True
+        for particle in ("が", "は", "も", "に"):
+            if not rest.startswith(particle):
+                continue
+            after_particle = rest[len(particle):]
+            if after_particle and after_particle.startswith(occurrence_action_buckets.get(after_particle[0], ())):
                 return True
     # progressive/incomplete aspects included (`昼寝してた`/`夜更かししている`): without them
     # the daypart strip eats 昼/夜 and the remainder parses as a garbage progressive —
@@ -5464,6 +5489,12 @@ def parse_event_write_impl(content):
     # entry so the chain machinery applies; echo loses the comma (punctuation-only nuance,
     # same contract as the lead-adverb strips)
     content = re.sub(r"([てで])、", r"\1", content)
+    # intra-day lexical times weaken truthfully to their day for positive occurrence, but not
+    # for negative occurrence: no study tonight does not entail no study all day. reject the
+    # lossy negative before the time canonicalizer turns it into a day-level negative memory
+    lexical_time_negative = re.match(r"^(?:[^をはがにへ？\s、。]{1,15}[がは])?(?:今夜|今晩|こんや|昨夜|昨晩|夕べ|ゆうべ)(?:は|、)?", content.strip())
+    if lexical_time_negative and re.search(r"(?:なかった|ませんでした|ていない|てない|ない)(?:よね|よ|ね|の)?。?$", content.strip()):
+        return None
     # person-listing particle corruption guard (`母とか行った`/`母や父と泳いだ`): the とか/や
     # listing conjunctions after person companions are unsupported everywhere — every frame
     # that touches them produces junk-topic write-ack lying (`か`/`母や` nonsense keys).

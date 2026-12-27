@@ -62995,6 +62995,48 @@ def game1984zzzzzzzzzz():
 
 game1984zzzzzzzzzz()
 
+def game1985zzzzzzzzzzz():
+    cases = [
+        ("今夜勉強した", "今日勉強した"),
+        ("今夜映画を見た", "今日映画を見た"),
+        ("昨夜勉強した", "昨日勉強した"),
+        ("昨夜映画を見た", "昨日映画を見た"),
+        ("今夜勉強しなかった", None),
+        ("今晩勉強しませんでした", None),
+        ("こんや映画を見なかった", None),
+        ("昨夜勉強しなかった", None),
+        ("昨夜は勉強しなかった", None),
+        ("昨晩映画を見なかった", None),
+        ("夕べ勉強しなかった", None),
+        ("ゆうべ映画を見なかった", None),
+        ("今夜、勉強しなかった", None),
+        ("今夜勉強していない", None),
+        ("今夜勉強してない", None),
+        ("昨夜勉強していない", None),
+        ("私は今夜勉強しなかった", None),
+        ("友達は今夜勉強しなかった", None),
+        ("友達が昨夜勉強しなかった", None),
+        ("母は今夜映画を見なかった", None),
+        ("田中さんは今夜勉強しなかった", None),
+        ("私は今夜勉強した", "今日勉強した"),
+        ("友達は昨夜勉強した", "昨日友達が勉強した"),
+        ("今夜映画を見たい", "今夜映画を見たい"),
+        ("昨夜映画を見たい", "昨夜映画を見たい"),
+        ("私は今夜映画を見たい", "今夜映画を見たい"),
+        ("昨日勉強しなかった", "昨日勉強しなかった"),
+    ]
+    bad = []
+    for inp, want in cases:
+        canon = srv.canonicalize_hh_event_input(inp)
+        got = srv.parse_event_write(canon)
+        actual = None if got is None else got[1]
+        if actual != want:
+            bad.append((inp, canon, actual, want))
+    print(f"game1985zzzzzzzzzzz lexical time negative guard: {len(cases) - len(bad)} of {len(cases)} bad: {bad}")
+    assert not bad
+
+game1985zzzzzzzzzzz()
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

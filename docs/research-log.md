@@ -23126,3 +23126,35 @@ wave-284はconversion側でnegative/desireのdaypart dropを止めたが、bare 
 - `今夜勉強しなかった`/`昨晩映画を見なかった`などlexical time negativeは別経路でday-level negativeへ広がる。wave-286候補
 - `夜映画を見たい`はcoverageとしては残念だが、夜限定desireをday-level desireへ広げるよりhonest-Noneが正しい
 - hh/kanji lexical itemが`ない`を含む場合の理論的false closureはあるが、現行fixture/pinでは検出されず、conservative側の損失として残す
+
+## wave-286 — lexical-time negative guard + daypart compound guard performance (2026-12-27)
+
+### hypothesis / scope
+
+bare daypart negativeはwave-285で閉じたが、lexical time (`今夜/今晩/こんや/昨夜/昨晩/夕べ/ゆうべ`) は別経路で`今夜勉強しなかった→今日勉強しなかった`へstrengtheningしていた。explicit subject後 (`私は今夜…`/`友達は昨夜…`) も同じだった。positive occurrenceのday weakeningはvalidだが、negative occurrenceのday weakeningはinvalidなので、lossy negativeはparser entryでrejectする。
+
+併せて、wave-284で開通した`友達が夜映画を見た`型がcanonicalize 43-45ms/inputになっている性能退行を発見した。原因はregexではなく、compound判定`lexical_daypart_compound`が26 topics × 800-1700 actionsをPython generatorで総当たりしていたことだった。
+
+### changes
+
+- parser entryで、文頭またはexplicit subject/topic直後のlexical intra-day timeにnegative ending (`なかった/ませんでした/ていない/てない/ない`)が続く入力をhonest-None化。positive occurrenceとdesireは対象外
+- `game1985zzzzzzzzzzz` 27 rows追加。今夜/昨夜系のpositive weakening、negative closure、explicit subject negative closure、desire exact memory preservationをpin
+- `lexical_daypart_compound`のaction lookupを意味不变のままfirst-character bucket+cache化。`topic+action`のnested Python generatorをやめ、compound残り文字列の先頭文字で必要なaction群だけを見る
+- `game1985` direct/manual: 27/27 exact
+
+### validation
+
+- pin-audit最終: violations 0（30,207 tuple pairs / 1,418 direct pins / 93 canon pins）
+- fixture scan: 55,408 inputs / 17 diffs。diffは全てlexical-time negativeのtruth closure
+- canonicalize fast/reference一致: 55,408 inputsでbad 0
+- lexical compound equivalence probe: 1,650 surfacesでold/new差分0
+- canonicalize: `友達が夜映画を見た` 43.8-45.4ms/input → 0.17-0.19ms/input、representative baselineは0.15-0.16ms/input維持。`lexical_daypart_compound`自体は56.9ms → 0.007ms/call
+- full validation: bools false 18はSunday baseline key setと完全一致、game1213 True、wave97 log True、game1980-1985 pass、assertion failureなし、exit 0
+- battery812 (wave-285): FULL GREEN、false 18はSunday baseline key setと完全一致、correction/count/weekmonth/scaling badbool 0、82/82、27/27、49/49、reliability True
+
+### notes / boundaries / negative results
+
+- desire (`今夜映画を見たい`) はexact memoryが既にtruthfulなので残す。negativeだけを閉じる
+- `家で今夜勉強しなかった`や`友達と今夜勉強しなかった`のようにlexical timeがadjunct後ろに来る形は既にday-levelへ広がらず、今回の対象外
+- `私も勉強しなかった`などadditive `も`+bare activityは別gap。explicit objectを持つ`母も映画を見た`型はwave-287候補
+- bucket化はsemantics不变のperformance rewriteだが、今後action lexiconを動的生成する場合はcache invalidationではなくmodule import時確定の前提を壊さないこと

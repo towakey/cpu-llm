@@ -2423,3 +2423,9 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - bare daypart parser stripにもwave-284と同じnonoccurrence guardが必要。conversion側だけでは`夜勉強しなかった→今日勉強しなかった`を止められない。
 - parser guardは`lexical_daypart_compound`除外より内側に置くこと。外側に置くと`昼寝しなかった`や`朝食食べなかった`のcompound negativeを既存pinに反して潰す。
 - negative time weakeningはbare daypartだけでなくlexical time (`今夜/昨晩/夕べ`) にも残っている。次に直すときはpositive/desireとnegativeを分け、desireのexact memoryを巻き込まないこと。
+
+### wave-286追記(2026-12-27)
+
+- `lexical_daypart_compound`型のguardをbenchmarkするときは、guardが実際に発火するpositive control (`友達が夜映画を見た`) を測ること。wave-284のrepresentative inputsはguard非発火で0.15msに見えたが、発火入力は43-45msだった。
+- Pythonのnested generatorで`topic+action`を総当たりする判定は、数百×数千規模になるとcanonicalize実用性を壊す。意味がpure prefix membershipなら、restを一度切り出してfirst-character bucket/cache化できる。
+- lexical time negativeは`今夜/昨夜`自体だけでなく、explicit subject後 (`私は今夜…`) にも同じstrengthening経路がある。time strip guardはsubject位置を含めてprobeすること。

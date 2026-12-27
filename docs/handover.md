@@ -2603,3 +2603,10 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - `Xとった→Xを撮った`はeventなら一意化できる場合があるが、clothing/objectでは`取った` readingが残る。nounのcategoryを見て分けること。
 - age transition (`二十歳になった`) とage nounのevent/object role (`二十歳に行った`, `二十歳を撮った`) は混ぜない。前者だけを残す。
 - shorthandをpruneしてもexplicit correct inputがparseできるかを必ずcontrolに入れる。今回`昨日振り袖を撮った`/`昨日スーツを撮った`は残る。
+
+
+### wave-316〜318追記(2026-12-27)
+
+- tournament noun + `かった`で`Xが勝った`は不可能subject。ただし`母校/チーム`のようなmetonymic winnerは例外になり得る。`大会に勝った`と`大会で勝った`が非一意ならshorthandはpruneし、explicit formに任せる。
+- animal noun + `いった`をpruneするときは`犬いった`/`猫いった`の短いsuffix keyも必ずprobeする。compoundだけ消すとsuffix chainで復活する。
+- `Xかった→Xで買った`はstore/stall-like venue限定。ceremony/class/partyではcommerceがinherentでないためpruneするが、festivalや物販は残す。explicit `Xで買った`はprune対象ではない。

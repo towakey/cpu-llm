@@ -24079,3 +24079,77 @@ The adult-ceremony matrix mixed three different phenomena that should not share 
 - `成人式とった`はevent photographyが十分に一意で`取った` readingが弱いため、例外として`成人式を撮った`を維持する
 - `はたち`をinitial-は lexical maskへは追加しない。単にmaskすると`はたちいった/とった`のage-role noiseを正しく開通させてしまうため、先にnoise conversionを削除する必要があった
 - `成人式かった→成人式で買った`や`同窓会かった→同窓会で買った`のevent-commerce noiseはまだ残っている。festival/store venue doctrineと切り分けるため別waveで分類する
+
+## wave-316 — tournament victory role noise pruning (2026-12-27)
+
+### hypothesis / scope
+
+Tournament-stage nouns were converted into impossible victory subjects: `全国大会が勝った`, `決勝が勝った`, `優勝が勝った`. These events/results cannot themselves win. Although `大会に勝った` or `大会で勝った` may be plausible user intent, the shorthand does not uniquely distinguish championship victory (`に`) from winning a match at the event (`で`). The truthful repair is conservative pruning while retaining explicit correct inputs.
+
+### changes
+
+- delete 12 false victory-subject conversions: `春季大会/県大会/ブロック大会/部活の大会/定期演奏会/地区大会/全国大会/発表会/選手権/準決勝/決勝/優勝 + かった → Xが勝った`
+- retain `母校かった→母校が勝った` because a school can win by ordinary metonymy and the purchase reading is implausible
+- add `game2015zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz` 18 rows: 12 honest-None guards plus explicit victory controls
+
+### validation
+
+- direct manual probes: all 12 target shorthand inputs honest-None; `昨日決勝に勝った`, `昨日準決勝に勝った`, `昨日全国大会に勝った`, `昨日全国大会で勝った`, `昨日母校が勝った` retained
+- pin-audit: violations 0
+- fixture scan: 55,556 inputs / 0 diffs
+- canonicalize fast/reference一致: 55,556 inputsでbad 0
+- full validation: exit 0、false 18はSunday baseline key setと完全一致、game2015 18/18 pass
+
+## wave-317 — seasonal destination / animal role noise pruning (2026-12-27)
+
+### hypothesis / scope
+
+The seasonal matrix treated objects, plants, abstract nouns, times, and animals as movement destinations: `雪だるまに行った`, `新春に行った`, `苺に行った`, `愛犬に行った`. These are either impossible destination roles or non-unique omitted-purpose readings. The same scan also found `散歩を撫でた`/`犬の散歩を撫でた`, where an activity was treated as a petting object.
+
+### changes
+
+- delete 25 unsafe exact conversions:
+  - plants/seasonal objects: `蝋梅/雪だるま/だるま/達磨/銘菓/水引/のし/ソリ/七草/梅/椿/苺 + いった`
+  - abstract/time/event nouns: `エール/紅白/送辞/卒ア/新春/初春 + いった`
+  - animals: `愛犬/柴犬/犬/愛猫/猫 + いった`
+  - impossible petting objects: `犬の散歩なでた→犬の散歩を撫でた`、`散歩なでた→散歩を撫でた`
+- remove the shorter suffix key `犬いった` as well as compound keys. This is another suffix-chain boundary case: deleting only `愛犬いった` leaves `犬いった` firing inside it
+- add `game2016zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz` 33 rows with positive controls for real venues/plants/actions (`梅林に行った`, `苺を摘んだ`, `雪だるまを作った`, `愛犬と遊んだ`)
+
+### validation
+
+- direct manual probes: 33/33 exact; `きのう愛犬いった/きのう柴犬いった` remained converted until the shorter `犬いった` suffix key was removed, then became honest-None
+- positive controls retained: `きのう梅林いった→昨日梅林に行った`、`きのう親戚いった→昨日親戚に行った`、`きのう苺つんだ→昨日苺を摘んだ`、`きのう愛犬遊んだ→昨日愛犬と遊んだ`、`きのうかいものしいった→昨日買い物しに行った`
+- pin-audit: violations 0
+- fixture scan: 55,507 inputs / 0 diffs
+- canonicalize fast/reference一致: 55,507 inputsでbad 0
+- full validation: exit 0、false 18はSunday baseline key setと完全一致、game2016 33/33 pass
+
+## wave-318 — ceremony commerce noise pruning (2026-12-27)
+
+### hypothesis / scope
+
+Venue purchase shorthand (`ローソンかった→ローソンで買った`) is valid for stores and stall-like venues, but the same template had been applied to ceremonies/classes/parties where commerce is not inherent: `成人式で買った`, `結婚式で買った`, `防犯教室で買った`. These are not impossible in every real-world situation, but the noun does not uniquely imply a purchase location, so the conversion violates the venue/object shorthand doctrine.
+
+### changes
+
+- delete 12 ceremony/event-commerce conversions: `告別式/抽選会/誕生会/試写会/お花見宴会/入園式/防犯教室/誕生日会/結婚式/二次会/成人式/同窓会 + かった → Xで買った`
+- retain commerce-forward venues/events: `ローソン`, `物販`, `桜まつり`, `雪まつり`
+- add `game2017zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz` 18 rows
+
+### validation
+
+- direct manual probes: all 12 shorthand inputs honest-None; explicit `昨日成人式で買った` and `昨日結婚式で買った` still parse because conversion pruning is not a parser-level prohibition
+- positive controls retained: `きのう桜まつりかった→昨日桜まつりで買った`、`きのう雪まつりかった→昨日雪まつりで買った`、`きのうローソンかった→昨日ローソンで買った`、`きのう物販かった→昨日物販で買った`
+- pin-audit: violations 0
+- fixture scan: 55,483 inputs / 0 diffs
+- canonicalize fast/reference一致: 55,483 inputsでbad 0
+- full validation: exit 0、false 18はSunday baseline key setと完全一致、game2017 18/18 pass
+- battery837(wave-315)はFULL GREEN
+
+### cross-wave notes / negative results
+
+- `大会かった` was not repaired to `大会に勝った`: `に` (championship) and `で` (match at the event) are not unique. Explicit correct forms remain reachable
+- `犬いった` shows again that compound-key deletion must probe shorter suffix chains before claiming honest-None
+- ceremony-commerce pruning only removes shorthand inference. It does not claim that buying something at such an event is impossible; explicit input is still accepted
+- festivals and stall-like events were not broadly pruned. `桜まつり/雪まつり` remain venue-like under the existing doctrine; a more precise event-commerce ontology remains future work

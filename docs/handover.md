@@ -2241,3 +2241,31 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - `やいた→焼いた`のようなshort cooking conversionは、whisper verbs (`つぶやいた`, `ささやいた`) の末尾を跨ぐとfalse deletionより重いfalse grilling memoryになる。negative lookbehindでlexical verb末尾を止め、bare入力は無理にparseせずhonest-Noneへ落とす方が安全。
 - SNS文脈つき`Xでつぶやいた`は`Xに投稿した`へのtruthful weakeningとして開通できるが、bare `つぶやいた`は独り言/SNS投稿が非一意なので投稿へ推定してはいけない。
 - dead exact conversionだからといって全てreactivateしない。`ごはんやいた→ご飯を炊いた`は便利だが、`ご飯を焼いた`のliteral readingがあるため一意性がなく、reactivate対象から外した。
+
+### wave-255追記(2026-12-27)
+
+- `にく→肉`の`(?!いく)` guardは`にくかった`を止められない。`食べにくかった`/`言いにくかった`では`にく`の次が`か`なのでmeat化し、さらにimplicit purchase conversionまで進んで`食べ肉を買った`になる。verb/adjective stem側のnegative lookbehindが必要。
+- proper nounはgeneric noun conversionより前に正規化する。`ゆにくろ→ユニクロ`を先に置けば、meat conversionのsubstring collisionを個別repair chainなしで防げる。
+- 既存pin済みのbare `にくかった→肉を買った`はhomophoneだが、guard拡大でpurchase coverageを落とさないよう維持した。compound adjectiveのみguardするのがminimum repair。
+
+### wave-256追記(2026-12-27)
+
+- `あたたかかった→暖かかった`は`かかった` collision回避として入っているが、`暖かかった`自体も`かかった`を含むため、subject conversionが無いと`毛布暖がかかった`に落ちる。adjective conversionは単独語形だけでなく、最終的にEVAL_ADJ_LEXICONがparseできる形 (`温かった`) まで確認すること。
+- `ながかった`は先にgeneric conversionで`長かった`になるため、end-of-chain repairはhh sourceだけでなくpost-conversion intermediate (`テスト長かった`) も見る必要がある。
+- `柔らかかった/硬かった`のようにlexicon未収録のadjectiveをconversion先にしてはいけない。kanji directがNoneならconversion forbiddenのまま。開ける場合はparser lexicon拡張として別waveにする。
+
+### wave-257追記(2026-12-27)
+
+- adjectival false split guardをexact equality (`topic+verb == 暖かかった`) にするとbare adjectiveしか守れない。`毛布暖かかった`のようなsubject+adjectiveはsuffix matchが必要。`毛布暖`は自然なtook-time subjectになり得ないため、suffix guardの方がtruthful。
+- ただしguardだけではcoverageがNoneに落ちる。pin-auditで出たfalse-duration rowsは高頻度adjective入力なので、parse可能な`短かった/高かった/近かった` targetがあるものは次waveでconversion開通し、lexicon未対応の`柔らかかった/赤かった`だけhonest-Noneに残すのがよい。
+
+### wave-258追記(2026-12-27)
+
+- false-memory guard後のpin migrationでは、単にrowを消す前にconversion parityを確認する。`短かった/高かった/近かった`は既にparseできるので、guardでNone化した高頻度inputsをtruthful conversionで開通できる。
+- implicit noun insertionは避ける。`タクシーたかかった`を`タクシー代が高かった`にすると自然だが`代`を足すため、今回は硬さを残して`タクシーが高かった`に寄せた。
+
+### wave-259追記(2026-12-27)
+
+- `わすれた→忘れた`のshort conversionはobject topicをhhのまま残すだけでなく、`きょうかしょ`のようなleading-time nounを`今日かしょ`に誤segmentationさせる。exact keyがあってもshort conversionより後ならdeadなので、post-conversion intermediate (`きょうかしょ忘れた`) を見る必要がある。
+- forgotten-objectのorthography修復は意味選択ではなくquery reachability repairだが、`しりょう`のようなtrue homophoneには使えない。`忘れた`文脈でも資料/飼料/試料は一意でない。
+- 場所noun+objectのbare compound (`コンビニポイントカード`) を`場所で忘れた`にするのはlocation strengthening。explicit `で`がある場合だけlocationを維持し、bareはpossession/attribute readingに寄せる。

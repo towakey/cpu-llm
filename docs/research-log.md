@@ -22237,3 +22237,138 @@ generic `やいた→焼いた` conversionはverb末尾として`つぶやいた
 - bare `つぶやいた`は「独り言」と「SNS投稿」の両方があり得るため投稿へ推定しない。`X/ツイッター`が明示またはparticle-drop compoundとしてある場合のみ投稿へweakens
 - `ごはんやいた→ご飯を炊いた`のdead conversionはreactivateしない。`ご飯を焼いた`は焼きおにぎり等のliteral readingがあり、炊飯への推定は一意でない
 - `ささやいた→小声で話した`も検討したが、話し相手/内容のframeを失うため今回はconversionせずhonest-Noneに留める
+
+## wave-255 — `にく` meat conversion adjective/brand collision repair (2026-12-27)
+
+### hypothesis / scope
+
+generic `にく→肉` conversionはmeat coverageに必要だが、brand名`ユニクロ`やadjectival `-にくかった` (`食べにくかった`, `言いにくかった`) を跨ぐと、`ゆ肉ろで買った`や`食べ肉を買った`型のfalse purchase/memory corruptionになる。meat readingを残しつつ、meatではあり得ないbrand/adjective boundaryでは発火を止める必要がある。
+
+### changes
+
+- `ゆにくろ→ユニクロ`をmeat conversion前に正規化し、既存の`ユニクロかった→ユニクロで買った` conversionをreactivate
+- `にく→肉` regexへadjectival stem negative lookbehindを追加: `たべ/のみ/いい/つかい/わかり/あるき/よみ/かき/やり/はなし/つくり/すわり/もち/うごき/あそび`およびkanji stem (`食べ/飲み/言い/使い/分かり`等)
+- `にくらしい/にくたらしい/にくしみ`系はlookaheadでmeat conversionから除外
+- `game1954zzzzz` 6 positive rows + 10 honest-None guard rows追加
+
+### validation
+
+- iso probe: positive rows 6/6 exact、adjective guard 10/10 honest-None
+- pin-audit: tuple pairs 27442 / direct pins 1418 / canon pins 93 / violations 0
+- full validation: bools 2704 / false 18はSunday baseline key setと完全一致、game1213 True、wave-specific rows全てpass
+
+### notes / boundaries
+
+- bare `にくかった→肉を買った`は既存pin済みbehaviorなので維持。単独では「肉を買った」と「にくかった(難い/憎い)」のhomophone ambiguityがあるが、今回は既存仕様を変えず、verb/adjective stemが明示されるcompoundだけをguardした
+- `やきにくかった→焼肉を買った`は既存purchase readingを維持。`焼きにくかった`(hard to grill) readingもあり得るが、committed conversionを覆すgeneralizationはしない
+- adjective parse自体は依然uniform boundary。今回のguardはparse成功ではなくfalse purchase memoryをhonest-Noneへ落とすrepair
+
+## wave-256 — adjectival `-かかった` false duration repair (2026-12-27)
+
+### hypothesis / scope
+
+adjective past forms whose stem ends in `か` (`暖かかった`, `短かった`, `高かった`) contain the substring `かかった` (took-time/cost verb). subject+adjective入力がconversionされないと、`毛布暖がかかった`・`テストみじがかかった`のようなfalse duration memoryになる。evaluative lexiconが既にparseできる`温かった/短かった/高かった/長かった`へ、意味を保つcurated subjectについてのみ寄せる必要がある。
+
+### changes
+
+- winter warmth adjective 18 noun classをrepair: 毛布/パーカー/セーター/ダウン/ブーツ/マフラー/手袋/イヤーマフ/カイロ/コート/布団/湯たんぽ/電気毛布/ホットカーペット/お風呂/シャワー/部屋/かまくら。`X(が)暖かかった`→`Xが温かった`
+- short adjective: `シャワー/テスト/服(が)みじかかった`→`Xが短かった`
+- price adjective: `値段/ダウン/コート/パーカー/セーター/ブーツ/マフラー/手袋(が)たかかった`→`Xが高かった`
+- long adjective: `シャワー/お風呂/テスト/映画/仕事/旅行(が)ながかった`→`Xが長かった`。既存`ながかった→長かった` conversion後のintermediateもrepair
+- corrupt fixture migration 29 rows: `昨日ふ暖がかかった`/`昨日コート暖がかかった`/`昨日テストみじがかかった`等をtruthful adjective surfaceへ
+- `game1955zzzzz` 14 rows追加
+
+### validation
+
+- iso probe: positive rows 14/14 exact
+- pin-audit初回: 29 violationsは全てfalse duration/undercanonicalized surfaceのintentional improvementと確認し、fixture migration済み
+- pin-audit最終: tuple pairs 27456 / direct pins 1418 / canon pins 93 / violations 0
+- full validation: bools 2704 / false 18はSunday baseline key setと完全一致、game1213 True、wave-specific rows全てpass
+
+### notes / boundaries
+
+- `柔らかかった`/`硬かった`はEVAL_ADJ_LEXICONに無く、kanji target自体がparseしないためconversion parity doctrineにより今回は開通しない。false durationは残るdocumented boundary
+- `Xが温かった`は`暖かかった`より体感/保温の細部を落とすtruthful weakening。既存wave-253と同じ方針
+- evaluative frameのtime normalizationは未解決で、outputは`昨日`ではなく`きのうXが温かった`系になる。これは本waveの対象外
+- Cartesian matrixではなく、実日記で意味の通るsubject×adjectiveのみcurated。`服が近かった`等のsemantic noiseは追加しない
+
+## wave-257 — parse-layer guard for adjectival `-かかった` false duration (2026-12-27)
+
+### hypothesis / scope
+
+wave-256でcurated subjectをconversion修復しても、lexicon未対応または未curatedのadjective (`柔らかかった`, `赤かった`, 未開の`高かった/近かった`) はoccurrence frameが`かかった`をtook-time/cost verbとして切り出し、`毛布柔らがかかった`型のfalse duration memoryを残す。adjective surfaceは自然queryで`took`になり得ないため、conversion coverageとは独立にparse-layerのframe-specific guardでhonest-Noneへ落とす必要がある。
+
+### changes
+
+- occurrence false-split guardをequalityからsuffix guardへ拡張。`topic+verb`連結surfaceがadjectival `-かかった`で終わる場合は`かかった` occurrenceとしない
+- guard対象: `暖かかった/温かかった/柔らかかった/滑らかかった/平らかかった/穏やかかった/赤かった`およびhiragana variants (`あたたかかった/みじかかった/たかかった/ちかかった/やわらかかった/なめらかかった/たいらかかった/おだやかかった/あかかった`)
+- `game1956zzzzz` honest-None guard 8 rows追加
+- 初回pin-auditで検出した16 violationsは全て`電話みじがかかった`/`プレゼントたがかかった`型のfalse duration pinであり、wave-258でtruthful adjective conversionへmigration
+
+### validation
+
+- iso probe: soft/red/uncurated high-near 8/8 honest-None
+- pin-audit初回: violations 16（全て意図的false-memory除去としてwave-258で処理）
+- wave-258込み最終pin-audit: tuple pairs 27471 / direct pins 1418 / canon pins 93 / violations 0
+- full validation: bools 2704 / false 18はSunday baseline key setと完全一致、game1213 True、wave-specific rows全てpass
+
+### notes / boundaries
+
+- guardはadjectiveをparse可能にしない。`柔らかかった/赤かった`等はlexicon未対応なのでhonest-None維持
+- bare `あたたかかった`は既存conversionで`暖かかった`になり、bare evaluative frame側がparseするためcoverageを失わない
+- 実際のcost/duration `Xがかかった`はadjectival suffixに一致しない限り維持
+
+## wave-258 — additional adjective coverage for false-duration pins (2026-12-27)
+
+### hypothesis / scope
+
+wave-257のguardでhonest-None化したinputsの多くは、`短かった/高かった/近かった`が既にevaluative lexiconでparseできる高頻度adjectiveだった。conversion parityが成立するため、false durationを単に消すのでなくtruthful adjective surfaceへ寄せられる。
+
+### changes
+
+- short adjective: `電話/お風呂/病院の診察/睡眠時間/授業/スカート/学校が短かった`
+- price adjective: `プレゼント/スマホ代/タクシー/カラオケ/バイキング/電気代/プリンターのインクが高かった`
+- proximity adjective: `雷が近かった`
+- corrupt fixture migration 16 rows: `電話みじがかかった`/`プレゼントたがかかった`/`雷ちがかかった`等をtruthful adjective surfaceへ
+- `game1957zzzzz` 15 rows追加
+
+### validation
+
+- iso probe: positive rows 15/15 exact
+- pin-audit最終: tuple pairs 27471 / direct pins 1418 / canon pins 93 / violations 0
+- full validation: bools 2704 / false 18はSunday baseline key setと完全一致、game1213 True、wave-specific rows全てpass
+
+### notes / boundaries
+
+- `タクシーが高かった`は`タクシー代が高かった`に比べてやや硬いが、implicit noun insertionを避けるconservative target。`スマホ代/電気代`は入力自体に`だい`があるためtruthful
+- `学校が短かった`は「学校の時間/授業時間が短かった」のcasual shorthandとして既存evaluative frameに寄せた。時間補語のimplicit insertionは行わない
+- `柔らかかった/赤かった`等のlexicon未対応adjectiveは引き続きhonest-None
+
+## wave-259 — `忘れた` orthography/compound repair (2026-12-27)
+
+### hypothesis / scope
+
+`わすれた→忘れた`のshort conversionが先に走ると、`Xわすれた`のexact conversionがdead化し、object自体はparseできてもhh topicのままquery verificationに届かない。`きょうかしょ`ではleading `きょう`がtime wordに誤segmentationされ、`今日かしょを忘れた`というfalse time+fragment memoryになる。`忘れた`文脈で一意なobject nounと、既存exact conversionがencodingしていたcompoundだけをpost-conversion intermediateで修復する。
+
+### changes
+
+- simple forgotten-object orthography 16 noun classをrepair: 時間割/暗証番号/答え/練習帳/教科書/リップ/ポイントカード/エコバッグ/現金/風邪薬/目薬/洗剤/クリーニング/調味料/材料/カバン
+- severe time-collision repair: `きょうかしょ(を)忘れた`→`教科書を忘れた`（`今日かしょ`化を遮断）
+- action/compound忘れをrepair: `目覚ましをセットし忘れた`、`アラームをかけ忘れた`、`布団を干し忘れた`、`薬を飲み忘れた`、`鍵をしめ/かけ忘れた`
+- possessive/compound忘れをrepair: `テストの勉強`、`ドラマ/番組の録画`、`英語の単語`、`犬/猫の餌`、`本の返し`、`スマホの充電`、`ゲームのセーブ`
+- `こんびにぽいんとかーど`は場所`コンビニで`へ推定せず、`コンビニのポイントカードを忘れた`へconservativeに正規化。explicit`コンビニで`入力のみlocationを維持
+- `game1958zzzzz` 15 rows追加
+
+### validation
+
+- iso probe: positive rows 15/15 exact
+- pin-audit最終: tuple pairs 27486 / direct pins 1418 / canon pins 93 / violations 0
+- full validation: bools 2704 / false 18はSunday baseline key setと完全一致、game1213 True、wave-specific rows全てpass
+
+### notes / boundaries
+
+- `しりょう`は資料/飼料/試料のtrue homophoneなので今回のorthography対象から除外
+- `ずーむかいぎみゅーとわすれた`は「ミュートし忘れた」であり`ミュートを忘れた`とはframeが違う。parserが`ミュートしを忘れた`型に弱いため今回は不採用
+- bare `こんびにぽいんとかーどわすれた`を`コンビニで忘れた`へ変換するとlocation strengtheningになるため採用しない。 possession `コンビニのポイントカード`に留める
+- カバン/鞄 script fragmentationは既存conversion間にある。今回はdead exact conversionがencodingしていた`カバン`に合わせ、全局的な`鞄/カバン`統一は別問題として触れない
+- explicit `ふくをとりこみ/たたみわすれた`はwave-253のbare補修をexplicit object variantへ拡張

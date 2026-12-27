@@ -2678,3 +2678,11 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - movement positive coverageとnegative mapは対で監査する。positive `出かけた`があってnegative `出かけなかった`がないと、negative surrogateがdrop-wo/object側へ落ち、`出を…かけなかった`に分断される。
 - drop-wo negativeのcompound-steal guardは`EVENT_DROP_WO_ACTIONS`だけでなく`MOVEMENT_PAST_ACTIONS`も見る。object候補+positive actionのconcatが登録済みmovement verbならobject parseはaccidental segmentation。
 - hh negativeのhomophoneはpositiveと同じ語根でも形態で変わる。`きた`/`きませんでした`は来/着 ambiguousだが、`こなかった`は`着なかった(きなかった)`と衝突しないのでcasual negativeだけ安全に開けられる。
+
+
+### wave-328追記(2026-12-27)
+
+- occurrence countはsurfaceを並べ替えずderived structureで扱う。`3回電車で`/`3回計測館で`の`3回`はadjunct nounの lexical partではなくevent quantity。`extract_adjunct_embedded_count`でcount-free adjunct identityを作る。surface normalizationへ倒すとwave-326のquantity-preserving correction orderと衝突する。
+- pure movement/intransitive adjunct prefixのparseでは、末尾がparticleで終わるresidueはverbではなくadjunct continuation。`母と電車で`を`母と`+bare `電車で`と読むとmulti-adjunct movementのcount correctionが全部落ちる。
+- count metadataとsurface countはcorrection後に分離し得る。rendererはmetadata countを入れる前にembedded/trailing surface countを必ず外す。外さないと`母と3回電車で駅に3回行った`の二重countになる。
+- `3回戦`/`3回目`/`100円ショップ`系のlexical compoundはcount extraction禁止。`2時間`/`3人`はoccurrence countではないのでこの経路では触らない。

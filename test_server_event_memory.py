@@ -64644,6 +64644,92 @@ def game2027zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 game2027zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
+
+def game2028zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    parse_cases = [
+        ('object-embedded-surface', '昨日映画を母と3回計測館で見た', ('映画', '昨日映画を母と3回計測館で見た')),
+        ('movement-embedded-surface', '昨日母と3回電車で駅に行った', ('駅', '昨日母と3回電車で駅に行った')),
+        ('object-leading-count-control', '昨日映画を4回家で見た', ('映画', '昨日映画を4回家で見た')),
+        ('movement-purpose-count-control', '55日前音楽会を聴きに2回行った', ('音楽会', '55日前音楽会を2回聴きに行った')),
+    ]
+    for label, inp, want in parse_cases:
+        got = srv.parse_event_write(inp)
+        if got != want:
+            bad.append((label, inp, got, want))
+
+    import copy as _copy2028
+    saved_index2028 = _copy2028.deepcopy(dict(srv.experience_index))
+    saved_knowledge2028 = _copy2028.deepcopy(dict(srv.knowledge_index))
+    server2028 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2028.serve_forever, daemon=True).start()
+    port2028 = server2028.server_address[1]
+    def post2028(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2028}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+
+    query_cases = [
+        ('object-embedded-count', '昨日母と3回計測館で映画を見た', '昨日映画を何回見た？', '昨日映画を母と計測館で3回見た。', '昨日映画を母と3回計測館で見た', 3),
+        ('object-leading-count', '昨日映画を4回家で見た', '昨日映画を何回見た？', '昨日映画を家で4回見た。', '昨日映画を4回家で見た', 4),
+        ('movement-embedded-count', '昨日母と3回電車で駅に行った', '昨日駅に何回行った？', '昨日母と電車で駅に3回行った。', '昨日母と3回電車で駅に行った', 3),
+        ('movement-trailing-count-control', '昨日母と電車で3回駅に行った', '昨日駅に何回行った？', '昨日母と電車で駅に3回行った。', '昨日母と電車で3回駅に行った', 3),
+    ]
+    correction_cases = [
+        ('object-count-location-objectfirst', '昨日計測館で映画を3回見た', 'いや、4回家で映画を見た', '昨日映画を家で4回見た', ('映画', '家'), '計測館', 4),
+        ('object-count-location-objectlead', '昨日計測館で映画を3回見た', 'いや、映画を4回家で見た', '昨日映画を4回家で見た', ('映画', '家'), '計測館', 4),
+        ('movement-count-instrument-full', '昨日母と3回電車で駅に行った', 'いや、4回バスで駅に行った', '昨日バスで4回駅に行った', ('駅', 'バス'), '電車', 4),
+        ('movement-count-instrument-partial-control', '昨日母と3回路面電車で南北駅に行った', 'いや、市バスで行った', '昨日母と3回市バスで南北駅に行った', ('南北駅', '母', '市バス'), '路面電車', 3),
+        ('object-count-location-partial-control', '昨日母と3回計測館で映画を見た', 'いや、企画館で見た', '昨日映画を母と3回企画館で見た', ('映画', '母', '企画館'), '計測館', 3),
+    ]
+    try:
+        for label, write, query, expected_answer, event, expected_count in query_cases:
+            srv.experience_index.clear()
+            srv.knowledge_index.clear()
+            if post2028(write) != 'はい。':
+                bad.append((label + '-write-ack', write))
+                continue
+            answer = post2028(query)
+            if answer != expected_answer:
+                bad.append((label + '-answer', answer, expected_answer))
+            got_count = srv.experience_index.get('__counts__', {}).get(event)
+            if got_count != expected_count:
+                bad.append((label + '-count', got_count, expected_count))
+        for label, write, correction, corrected, keys, stale_key, expected_count in correction_cases:
+            srv.experience_index.clear()
+            srv.knowledge_index.clear()
+            if post2028(write) != 'はい。' or post2028(correction) != 'はい。':
+                bad.append((label + '-ack', write, correction))
+                continue
+            for key in keys:
+                if corrected not in srv.experience_index.get(key, []):
+                    bad.append((label + '-key', key, srv.experience_index.get(key, [])))
+            stale_events = [event for events in srv.experience_index.values() if isinstance(events, list) for event in events if stale_key in event]
+            if stale_events:
+                bad.append((label + '-stale-event', stale_key, stale_events))
+            got_count = srv.experience_index.get('__counts__', {}).get(corrected)
+            if got_count != expected_count:
+                bad.append((label + '-corrected-count', got_count, expected_count))
+    finally:
+        server2028.shutdown()
+        server2028.server_close()
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.experience_index.update(saved_index2028)
+        srv.knowledge_index.update(saved_knowledge2028)
+    total = len(parse_cases) + len(query_cases) + len(correction_cases)
+    print(f"game2028zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz embedded occurrence counts: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2028zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

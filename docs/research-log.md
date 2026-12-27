@@ -24484,3 +24484,49 @@ Separately, hh casual `こなかった` is unambiguously `来なかった`: `着
 - hh polite `きませんでした` is still honest-None because `来ませんでした` and `着ませんでした` share the same hh surface; positive `きた` likewise stays unresolved (`来た/着た`)
 - movement-negative coverage for other positive movement verbs (`戻る`, `通う`, `登る`, `出る`) and the orthographic variant `出掛ける` remains a coverage gap, not a lying path observed in this scan
 - manner/degree outgoing negatives stay honest-None under the wave-325 scope doctrine; this wave only prevents them from becoming false object memories
+
+## wave-328 — embedded occurrence counts (`3回電車で` / `3回計測館で`) (2026-12-27)
+
+### hypothesis / scope
+
+Japanese occurrence counts float before adjunct nouns as well as before the verb:
+
+- `昨日母と3回電車で駅に行った`
+- `昨日映画を母と3回計測館で見た`
+- `昨日映画を4回家で見た`
+
+The count belongs to the event, not to the instrument/location noun. The parser already accepted these surfaces, but count metadata and correction structure were inconsistent:
+
+- object embedded counts were recorded as count 1, so the count query dropped the count claim (`昨日映画を母と計測館で見た。`)
+- movement embedded counts had count metadata but the count renderer inserted another `3回` before the verb (`母と3回電車で駅に3回行った`)
+- simultaneous count+adjunct corrections could retract nothing or leave old/new independent memories:
+  - `…映画を3回見た` + `いや、映画を4回家で見た` produced a fossil `…4回家で3回見た` count-3 memory
+  - `…3回電車で駅に行った` + `いや、4回バスで駅に行った` left the original and wrote an independent `バスで4回駅に行った`
+
+### changes
+
+- add `extract_adjunct_embedded_count`: derived consumers can strip an occurrence count floating before a particle adjunct noun without rewriting the stored truthful surface
+- occurrence structure treats terminal particle-bearing residue as adjunct continuation, so multi-adjunct movement prefixes (`母と電車で`) are not mistaken for verb residue
+- `occurrence_count_event_parts` now recognizes embedded counts for object and movement events and returns the count-free adjunct identity
+- `explicit_event_occurrence_count` delegates to the same shared occurrence structure instead of maintaining a narrower write-side scan
+- `counted_event_text` strips embedded surface counts before inserting the authoritative metadata count, preventing duplicated renderings while preserving the stored input surface
+- numeric lexical compounds (`3回戦`, `3回目`, `100円ショップ`-class guarded compounds) stay whole; duration and participant quantities (`2時間`, `3人`) are untouched
+- add `game2028zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz` 13 rows
+
+### validation
+
+- direct before/after:
+  - `昨日母と3回計測館で映画を見た` count metadata 1 → 3; count query now `昨日映画を母と計測館で3回見た。`
+  - `昨日母と3回電車で駅に行った` query rendering `母と3回電車で駅に3回行った` → `母と電車で駅に3回行った`
+  - `…映画を3回見た` + `いや、映画を4回家で見た` → one retracted/replaced memory `昨日映画を4回家で見た`, count 4
+  - `…3回電車で駅に行った` + `いや、4回バスで駅に行った` → one memory `昨日バスで4回駅に行った`, count 4
+- no stored-surface migration: natural input order remains verbatim in memory; only derived count structure/rendering is canonicalized
+- `game2028` isolated harness: 13/13 pass
+- full validation: exit 0、false 18はSunday baseline key setと完全一致、game2023 9/9、game2024 16/16、game2025 16/16、game2026 11/11、game2027 14/14、game2028 13/13、game1054/1055 pass
+- battery846(wave-327)はFULL GREEN
+
+### notes / boundaries / negative results
+
+- count-bearing elliptical corrections (`いや、4回企画館で見た` / `いや、バスで4回行った`) still fell through to independent objectless writes beside the surviving target in the wave-328 scope; they are the immediate wave-329 target rather than being silently accepted here
+- complete-sentence simultaneous corrections are replacement-shaped: adjuncts omitted from the correction sentence (for example `母と`) are dropped. this is weakening, not a false claim, but companion-preserving partial corrections remain the better user-facing form
+- count correction metadata remains authoritative when a corrected surface has a fossil/omitted count; rendering must always remove embedded surface counts before inserting the metadata count

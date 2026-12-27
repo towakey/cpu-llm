@@ -52495,6 +52495,24 @@ def replace_experience_event_surface(topic, event, new_event):
     return True
 
 
+def extract_adjunct_embedded_count(adjunct):
+    # an occurrence count can float immediately before an adjunct noun (`3回電車で`,
+    # `3回計測館で`). it belongs to the event rather than lexicalizing into the adjunct.
+    # derived consumers strip it without rewriting the truthful surface. numeric lexical
+    # compounds (`3回戦`, `3回目`) stay whole; duration/participant quantities are untouched
+    if not adjunct:
+        return "", adjunct
+    embedded_re = re.compile(r"(?:^|(?<=[とでにへ])|(?<=から)|(?<=まで))(?P<count>(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)回)(?P<noun>[^をはがにへでと、。]{1,15})(?P<particle>に|で|と|へ)")
+    for match in embedded_re.finditer(adjunct):
+        count = match.group("count")
+        noun = match.group("noun")
+        value = count_quantity_value(count)
+        if noun in ("戦", "目", "ショップ", "スペシャル") or value is None or value <= 0:
+            continue
+        return count, adjunct[:match.start("count")] + adjunct[match.end("count"):]
+    return "", adjunct
+
+
 def occurrence_count_event_parts(topic, event):
     if not topic or not event or event_is_negative(event) or event_is_future(event):
         return None
@@ -52504,19 +52522,23 @@ def occurrence_count_event_parts(topic, event):
         # action stems in this helper can consist solely of an adjunct (`母と` after the
         # verb/topic is removed). split_event_adjunct requires a trailing verb, so recover
         # that terminal adjunct shape here instead of dropping the count-less target
-        if not quantity and not adjunct and re.search(r"(?:と一緒に|にて|から|と|で|に|へ|が)$", bare):
-            return quantity, bare, ""
+        if re.search(r"(?:と一緒に|にて|から|と|で|に|へ|が)$", bare):
+            return quantity, adjunct + bare, ""
         return quantity, adjunct, bare
 
     object_parts = object_event_action_parts(topic, event)
     if object_parts:
+        embedded_count, surface_adjunct = extract_adjunct_embedded_count(object_parts[0])
         quantity, action_adjunct, action = occurrence_split(object_parts[1])
+        if quantity and embedded_count:
+            return None
+        quantity = quantity or embedded_count
         if action_adjunct or not action or (quantity and count_quantity_value(quantity) is None):
             return None
         count_value = count_quantity_value(quantity) if quantity else None
         if quantity and (count_value is None or count_value <= 0):
             return None
-        return "object", count_value or 1, bool(quantity), object_parts[0], action, ""
+        return "object", count_value or 1, bool(quantity), surface_adjunct, action, ""
     intransitive_parts = intransitive_event_action_parts(topic, event)
     if intransitive_parts:
         quantity, adjunct, bare_prefix = occurrence_split(intransitive_parts[0])
@@ -52537,7 +52559,11 @@ def occurrence_count_event_parts(topic, event):
         return "suru", count_value or 1, bool(quantity), adjunct, suru_parts[1], ""
     movement_parts = movement_event_action_parts(topic, event)
     if movement_parts:
-        quantity, adjunct, bare_prefix = occurrence_split(movement_parts[0])
+        embedded_count, movement_prefix = extract_adjunct_embedded_count(movement_parts[0])
+        quantity, adjunct, bare_prefix = occurrence_split(movement_prefix)
+        if quantity and embedded_count:
+            return None
+        quantity = quantity or embedded_count
         particle_action = movement_parts[1]
         particle = "から" if particle_action.startswith("から") else particle_action[:1]
         action = particle_action[len(particle):]
@@ -57097,12 +57123,14 @@ def counted_event_text(event, count=None):
     match = re.fullmatch(r"(?P<topic>[^を]{1,15})を(?P<action>.+)", rest)
     if match:
         quantity, adjunct, bare_action = split_event_action_quantity(match.group("action"))
+        _embedded_count, adjunct = extract_adjunct_embedded_count(adjunct)
         quantity_prefix = quantity if quantity and not count_quantity_value(quantity) else ""
         return time_word + match.group("topic") + "を" + adjunct + count_prefix + quantity_prefix + bare_action
     if topic:
         movement = movement_event_action_parts(topic, event)
         if movement:
             prefix, particle_action = movement
+            _embedded_count, prefix = extract_adjunct_embedded_count(prefix)
             _surface_count, prefix = split_trailing_count_quantity(prefix)
             particle = "から" if particle_action.startswith("から") else particle_action[0]
             action = particle_action[len(particle):]
@@ -58339,21 +58367,10 @@ def split_trailing_count_quantity(text):
 
 
 def explicit_event_occurrence_count(topic, event):
-    rest = event[len(event_time_prefix(event)):]
-    object_prefix = topic + "を"
-    if rest.startswith(object_prefix):
-        quantity, _adjunct, _bare = split_event_action_quantity(rest[len(object_prefix):])
-        return count_quantity_value(quantity)
-    movement = movement_event_action_parts(topic, event)
-    if movement:
-        # movement events carry the count inside the pre-destination prefix (`母と5回計測館に…`)
-        # — the plain leading-quantity split only fires when the count leads the whole rest,
-        # so an adjunct-first surface silently recorded count 1 and the count query re-rendered
-        # the event with its count claim dropped (write-ack lying)
-        quantity, _adjunct, _bare = split_event_quantity_prefix(movement[0])
-        return count_quantity_value(quantity)
-    quantity, _adjunct, _bare = split_event_action_quantity(rest)
-    return count_quantity_value(quantity)
+    parts = occurrence_count_event_parts(topic, event)
+    if parts and parts[2]:
+        return parts[1]
+    return None
 
 
 def write_experience_event(topic, event):

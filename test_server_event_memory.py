@@ -64615,6 +64615,35 @@ def game2026zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 game2026zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
+
+def game2027zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    cases = [
+        ('outgoing-negative', '昨日会社に出かけなかった', ('会社', '昨日会社に出かけなかった')),
+        ('outgoing-negative-hh', '昨日会社にでかけなかった', ('会社', '昨日会社に出かけなかった')),
+        ('outgoing-negative-polite', '昨日会社に出かけませんでした', ('会社', '昨日会社に出かけませんでした')),
+        ('outgoing-negative-hh-polite', '昨日会社にでかけませんでした', ('会社', '昨日会社に出かけませんでした')),
+        ('outgoing-companion-control', '昨日母と会社に出かけなかった', ('会社', '昨日母と会社に出かけなかった')),
+        ('outgoing-instrument-control', '昨日母と電車で会社に出かけなかった', ('会社', '昨日母と電車で会社に出かけなかった')),
+        ('outgoing-duration-control', '昨日母と2時間会社に出かけなかった', ('会社', '昨日母と2時間会社に出かけなかった')),
+        ('bare-outgoing-control', '昨日出かけなかった', ('出かけ', '昨日出かけなかった')),
+        ('clock-outgoing-control', '昨日5時に出かけなかった', ('出かけ', '昨日5時に出かけなかった')),
+        ('manner-outgoing-scope', '昨日母とゆっくり会社に出かけなかった', None),
+        ('instrument-manner-outgoing-scope', '昨日母とゆっくり電車で会社に出かけなかった', None),
+        ('come-negative-hh', '昨日会社にこなかった', ('会社', '昨日会社に来なかった')),
+        ('come-polite-hh-ambiguity', '昨日会社にきませんでした', None),
+        ('come-positive-hh-ambiguity', '昨日会社にきた', None),
+    ]
+    bad = []
+    for label, inp, want in cases:
+        got = srv.parse_event_write(inp)
+        if got != want:
+            bad.append((label, inp, got, want))
+    print(f"game2027zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz movement negative compounds: {len(cases) - len(bad)} of {len(cases)} bad: {bad}")
+    assert not bad
+
+
+game2027zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

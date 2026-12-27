@@ -24443,3 +24443,44 @@ A separate correction-propagation violation was found while probing issue #16:
 - quantity-aware modulo matching is limited to single-`で` adjunct corrections. Destination/recipient/companion corrections with quantity embedded in unusual positions remain conservative residual work
 - unknown numeric-leading lexical nouns remain a closed-guard residual risk, as documented in wave-324
 - an initial version of this wave regressed game1054/1055 by treating same-noun quantity removal as adjunct preservation; this was caught before landing and fixed by the quantity-only-fragment guard
+
+## wave-327 — movement negative compounds (`出かけなかった` / hh `こなかった`) (2026-12-27)
+
+### hypothesis / scope
+
+`出かけた` was already a movement positive, but its negative was missing from the movement-negative map. As a result:
+
+- `昨日会社に出かけなかった` parsed as object `出` + verb suffix `かけなかった`, producing the false memory `昨日出を会社にかけなかった`
+- the hh form `昨日会社にでかけなかった` canonicalized to the same corruption
+- manner-scoped negatives (`母とゆっくり会社に出かけなかった`) fell through to the same object split even though the movement frame honestly declines them
+
+Separately, hh casual `こなかった` is unambiguously `来なかった`: `着なかった` would be `きなかった`. The polite form `きませんでした` remains a true homophone (`来/着`) and must not be keyed.
+
+### changes
+
+- add `出かけなかった` / `出かけませんでした` to `MOVEMENT_NEGATIVE_TO_POSITIVE`; existing hh parity registration then covers `でかけなかった` / `でかけませんでした`
+- add only casual hh `こなかった → 来なかった` to `NEGATIVE_HIRAGANA_TO_KANJI`
+- extend the negative drop-wo compound-steal guard: if object candidate + positive action concatenates exactly to a registered movement verb surface (`出` + `かけた` = `出かけた`), do not parse it as an object event
+- keep an explicit object-frame guard for contiguous `出かけなかった/ませんでした` so a scoped movement rejection cannot be salvaged as object `出`
+- add `game2027zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz` 14 rows
+
+### validation
+
+- direct before/after:
+  - `昨日会社に出かけなかった` corrupt object split → `('会社', '昨日会社に出かけなかった')`
+  - `昨日会社にでかけなかった` → same kanji surface
+  - `昨日会社にこなかった` None → `('会社', '昨日会社に来なかった')`
+  - `昨日母とゆっくり会社に出かけなかった` corrupt object split → honest-None
+- controls: bare/clock `出かけなかった`, companion/instrument/duration outgoing negatives, explicit object negative `眼鏡をかけなかった`, and hh ambiguity guards `きた/きませんでした` all pass
+- `game2027` isolated harness: 14/14 pass
+- pin-audit: violations 0
+- fixture scan: 55,360 extracted inputs / 0 surface diffs
+- canonicalize fast/reference一致: 55,360 inputsでbad 0
+- full validation: exit 0、false 18はSunday baseline key setと完全一致、game2023 9/9、game2024 16/16、game2025 16/16、game2026 11/11、game2027 14/14、game1054/1055 pass
+- battery845(wave-326)はFULL GREEN
+
+### notes / boundaries / negative results
+
+- hh polite `きませんでした` is still honest-None because `来ませんでした` and `着ませんでした` share the same hh surface; positive `きた` likewise stays unresolved (`来た/着た`)
+- movement-negative coverage for other positive movement verbs (`戻る`, `通う`, `登る`, `出る`) and the orthographic variant `出掛ける` remains a coverage gap, not a lying path observed in this scan
+- manner/degree outgoing negatives stay honest-None under the wave-325 scope doctrine; this wave only prevents them from becoming false object memories

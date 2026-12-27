@@ -2671,3 +2671,10 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - `急いで`/`2時間で`/`3人で`のようなpure manner/quantity/participant segmentはreplaceable particle nounではない。`3人で`は`3人に`と違いparticipant adjunctなので`で`のときだけ除外する。
 - correction inputがquantityを落としたsame nounそのもの(`2時間測光所に`→`測光所に`)なら、それはadjunct substitutionではなくquantity removal。adjunct armでpreserveせず、既存quantity add/removal machineryへ返す。このguardを外すとgame1054/1055が regressする。
 - quantityless action比較はsingle-`で` fragmentに限定する。companion `と` correctionでの同時quantity omissionは既存のconservative boundaryで、広げるとgame1054が regressする。
+
+
+### wave-327追記(2026-12-27)
+
+- movement positive coverageとnegative mapは対で監査する。positive `出かけた`があってnegative `出かけなかった`がないと、negative surrogateがdrop-wo/object側へ落ち、`出を…かけなかった`に分断される。
+- drop-wo negativeのcompound-steal guardは`EVENT_DROP_WO_ACTIONS`だけでなく`MOVEMENT_PAST_ACTIONS`も見る。object候補+positive actionのconcatが登録済みmovement verbならobject parseはaccidental segmentation。
+- hh negativeのhomophoneはpositiveと同じ語根でも形態で変わる。`きた`/`きませんでした`は来/着 ambiguousだが、`こなかった`は`着なかった(きなかった)`と衝突しないのでcasual negativeだけ安全に開けられる。

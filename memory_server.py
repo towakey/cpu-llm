@@ -4224,6 +4224,11 @@ def parse_negative_object_event_write(normalized):
     match = EVENT_NEGATIVE_RE.fullmatch(normalized)
     if not match:
         return None
+    # `出かけなかった` is one movement verb, not object `出` + `かけなかった`.
+    # when the movement frame honestly declines a scoped form (for example manner),
+    # the object frame must not salvage it into a false `出を…かけなかった` memory
+    if re.search(r"出かけ(?:なかった|ませんでした)(?:よね|よ|ね|の)?。?$", normalized):
+        return None
     time_word = negative_write_time(match)
     if time_word is None:
         return None
@@ -4260,6 +4265,7 @@ MOVEMENT_NEGATIVE_TO_POSITIVE = {
     "出てこなかった": "出た", "出てきませんでした": "出ました",
     "行かなかった": "行った", "行きませんでした": "行きました",
     "来なかった": "来た", "来ませんでした": "来ました",
+    "出かけなかった": "出かけた", "出かけませんでした": "出かけました",
     "帰らなかった": "帰った", "帰りませんでした": "帰りました",
     "食べなかった": "食べた", "食べませんでした": "食べました",
     "飲まなかった": "飲んだ", "飲みませんでした": "飲みました",
@@ -4420,6 +4426,7 @@ NEGATIVE_HIRAGANA_TO_KANJI = {
     "はなさなかった": "話さなかった", "はなしませんでした": "話しませんでした",
     "はたらかなかった": "働かなかった", "はたらきませんでした": "働きませんでした",
     "いかなかった": "行かなかった", "いきませんでした": "行きませんでした",
+    "こなかった": "来なかった",
     "でかけなかった": "出かけなかった", "でかけませんでした": "出かけませんでした",
     "つかれなかった": "疲れなかった", "つかれませんでした": "疲れませんでした",
 }
@@ -5137,7 +5144,7 @@ def parse_negative_drop_wo_write(normalized):
         # can steal the first stem char as an object (`読`+`みました`) even though the whole input
         # is objectless te-ki compound morphology. exact concatenation is the established guard —
         # a real object input never makes topic+positive exactly one registered verb surface
-        if raw_topic + drop_wo.group("action") in EVENT_DROP_WO_ACTIONS:
+        if raw_topic + drop_wo.group("action") in EVENT_DROP_WO_ACTIONS or raw_topic + drop_wo.group("action") in MOVEMENT_PAST_ACTIONS:
             return None
         tsuke_resplit = _resplit_tsuke_compound(raw_topic, positive_action)
         if tsuke_resplit is None:

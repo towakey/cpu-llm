@@ -23624,3 +23624,41 @@ Several hh/mixed-script conversions intentionally targeted an intermediate surfa
 - `風邪がうつった`は「感染した/移した」のdirection ambiguityがあるため引き続きhonest-None
 - adjective/state frameはtime canonicalizationの揺れ（`きのう` residual）を別途抱えるが、本waveではconversion chainのdead targetのみを直し、time designには触れない
 - `ストレス/疲れが取れた→消えた`は既存kanji入力と同じparity repairであり、新しいsemantic strengtheningではない
+
+
+## wave-303 — initial-`は` noun corruption repair (2026-12-27)
+
+### hypothesis / scope
+
+Time normalization treats post-time `は` as a topic separator. That is correct for `昨日は映画を見た`, but destructive when the object itself starts with `は`: `はさみ→さみ`, `はたき→たき`, `はいしゃ→いしゃ`, `はんばーぐ→んばーぐ`. Several exact conversions that should have prevented this were also dead because generic verb/noun orthography ran earlier. A broad lookahead exception is unsafe because post-time `は` is often a real topic marker and nouns such as `はし/はたき/はかり` are homophone-prone. The safe repair is action/context-specific conversion to a canonical non-`は` surface.
+
+### changes
+
+- repair dentist reservation/cancellation/negative chain keys to their post-conversion sources (`はいしゃを予約した`, `はいしゃの予約をきゃんせるした`, `はいしゃ行かなかった`等) so they reach `歯医者...`
+- repair scissors purchase to `ハサミを買った` for bare/explicit/direct correct inputs
+- repair feather-duster use/application/dusting forms to `ハタキ...`
+- repair flower watering chain to the existing intended `花に水をやった` frame
+- repair stick-on heat-pad forms to `貼りカイロを貼った`
+- repair hamburger praise and Häagen-Dazs eating chain keys to post-verb-conversion sources
+- repair scale/chopsticks use/purchase consistency (`ハカリを使った/買った`, `箸を使った`) where the existing conversion doctrine already selects those object readings
+- `game2002zzzzzzzzzzzzzzzzzzzzzzzzzzzz` 33 rows追加。repair forms、kanji controls (`橋/箸`)、ordinary post-time topic marker control、future negative rejectionをpin
+- 20 stale corrupt fixture expectations were improvement-migrated (`いしゃ/さみ/たき/なの/りカイロ/んばーぐ/ーげんだっつ` truncated objects)
+
+### validation
+
+- game2002 direct/manual: 33/33 exact
+- production probes: `きのうはさみをかった→昨日ハサミを買った`、`きのうはたきをつかった→昨日ハタキを使った`、`きのうはいしゃをよやくした→昨日歯医者を予約した`、`きのうはなのみずやりをした→昨日水を花にやった`
+- controls: `昨日は映画を見た→昨日映画を見た`、`昨日橋を使った` unchanged、`明日はいしゃに行かなかった` honest-None
+- pin-audit: violations 0（30,526 tuple pairs / 1,418 direct pins / 93 canon pins）
+- fixture scan: 55,873 inputs / 27 diffs。double-canonicalize scanとproduction direct scanで同じ27件になり、全てinitial-`は` noun repairまたはintentional migration
+- canonicalize fast/reference一致: 55,873 inputsでbad 0
+- canonicalize performance spot check: 約0.17-0.25ms/input（fast path、w302/w303差は測定noise程度）
+- full validation: bools false 18はSunday baseline key setと完全一致、game2002 pass、assertion failureなし、exit 0
+- battery826 (wave-302): false 18はSunday baseline key setと完全一致、correction/count/weekmonth/scaling badbool 0、82/82、27/27、49/49、reliability True
+
+### notes / boundaries / negative results
+
+- `はいしゃ` is homophonous with `医者` in hh isolation, but the repaired frames already had explicit dentist conversions; this is chain repair/parity, not a new sense-selection expansion
+- `はしを使った` can theoretically be bridge-use, but the existing bare-input conversion already selects chopsticks; kanji `橋を使った` remains untouched
+- negative dentist repair is exact negative parity only. future negative remains honest-None
+- `昨日はじめてパンを食べた→昨日パンを食べた` is a separate first-time-adverb weakening and was not changed

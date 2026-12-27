@@ -2515,3 +2515,10 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 
 - conversion targetがparseableかを`parse_event_write_impl(target)`だけで判断してはいけない。time+に retryやtime canonicalizationを含むproduction coreでprobeする。逆にfixturescanがdouble-canonicalizeしているとdead chainを検出できないため、direct scanも併用する。
 - chain repairは「source keyを足す」ではなく、targetを最終parseable surfaceへin-place rewriteする方が安全なことがある。intermediate targetがparser unsupported (`ストレスが取れた`) なら、実質dead keyである。
+
+
+### wave-303追記(2026-12-27)
+
+- post-time `は` stripをbroad lookaheadで止めてはいけない。`昨日は映画を見た`のtopic markerと、`はさみ`の語頭は同じsurfaceに見える。safe repairはaction/context-specificにcanonical non-`は` surface (`ハサミ/ハタキ/歯医者`) へ寄せること。
+- truncated fixture expectation (`昨日たきを使った`, `昨日さみを買った`) はpinとして守るものではなくwrite-ack lyingの証拠。candidate outputが明確に正しい場合はimprovement migrationする。
+- mixed hh conversion keyはgeneric orthography後のsourceへin-place rewriteする。`はいしゃをよやくした` keyは`よやく→予約`後にはdeadであり、`はいしゃを予約した`をkeyにしなければproductionで効かない。

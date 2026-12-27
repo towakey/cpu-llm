@@ -54499,9 +54499,11 @@ def parse_event_correction(content):
                 topic_ok = True
             if target_kind == "movement":
                 destination_adjunct = topic + target_particle
-                adjunct_ok = not input_adjunct or input_adjunct in (target_adjunct, destination_adjunct)
-            else:
+                adjunct_ok = count_correction_adjunct_match(input_adjunct, target_adjunct, destination_adjunct)
+            elif input_kind == "object":
                 adjunct_ok = not input_adjunct or input_adjunct == target_adjunct
+            else:
+                adjunct_ok = count_correction_adjunct_match(input_adjunct, target_adjunct)
             if topic_ok and same_time and same_action and adjunct_ok:
                 return "count", topic, old_event, input_count, target_date
         if input_count_parts and input_count_parts[2] and target_count_parts and old_event:
@@ -54570,9 +54572,11 @@ def parse_event_correction(content):
                 topic_ok = True
             if target_kind == "movement":
                 destination_adjunct = topic + target_particle
-                adjunct_ok = not input_adjunct or input_adjunct in (target_adjunct, destination_adjunct)
-            else:
+                adjunct_ok = count_correction_adjunct_match(input_adjunct, target_adjunct, destination_adjunct)
+            elif input_kind == "object":
                 adjunct_ok = not input_adjunct or input_adjunct == target_adjunct
+            else:
+                adjunct_ok = count_correction_adjunct_match(input_adjunct, target_adjunct)
             if topic_ok and same_time and same_action and adjunct_ok:
                 return "count", topic, old_event, 1, target_date
     # object-quantity count correction (`いや、2本だった`/`いや、2本買った` after
@@ -57869,6 +57873,36 @@ def quantityless_event_action(action):
     if quantity and not adjunct and bare:
         return bare
     return action
+
+
+def particle_adjunct_segments_exact(adjunct):
+    if not adjunct:
+        return []
+    segments = re.findall(r"[^をはがにへでと、。]{1,15}(?:に|で|と|へ)", adjunct)
+    if not segments or "".join(segments) != adjunct:
+        return []
+    return segments
+
+
+def count_correction_adjunct_match(input_adjunct, target_adjunct, destination_adjunct=""):
+    # count corrections often name only the slot being evidenced (`いや、計測館で見た`)
+    # while omitting other event adjuncts (`母と`) under normal correction ellipsis. the
+    # named slot must match a real target slot; omission itself is not retraction.
+    if not input_adjunct:
+        return True
+    _input_count, input_core = extract_adjunct_embedded_count(input_adjunct)
+    _target_count, target_core = extract_adjunct_embedded_count(target_adjunct or "")
+    if input_core == target_core or (destination_adjunct and input_core == destination_adjunct):
+        return True
+    input_segments = particle_adjunct_segments_exact(input_core)
+    target_segments = particle_adjunct_segments_exact(target_core)
+    if len(input_segments) != 1 or not target_segments:
+        return False
+    input_slot = quantity_stripped_adjunct_segment(input_segments[0])
+    if not input_slot:
+        return False
+    target_slots = [quantity_stripped_adjunct_segment(seg) for seg in target_segments]
+    return input_slot in target_slots
 
 
 def event_purpose_location_topics(event):

@@ -2695,3 +2695,12 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - time+count+adjunct correctionはdate metadata rebuild後にcountを適用する。先にold target dateへcountを書くと、rebuildで旧countへ戻るかwrong dateが残る。
 - countを伴わない`いや、企画館で見た`はcount removalではなくadjunct substitutionなので旧countを保持する。count removalはquantity-only machinery側の責務。explicit countを伴う`いや、4回父と見た`はcompanionでもmodulo-count matchingしてよい。禁止されているのはcount omissionを勝手に補う側。
 - transfer recipient extractionは`recipientにcount回+transfer verb`を許容する必要がある。countを挟むだけで`田中` keyが消えるとwrite-ack lying。movement rekeyでもcountをstripしてからdestination nounを取る。`4回図書館`はkeyではない。
+
+
+### wave-330追記(2026-12-27)
+
+- count correctionのadjunct照合はwhole-string equalityでは不足。inputがsingle particle segmentなら、target composite adjunct内の同じstripped slotへの一致を許可する。omitされたcompanion/locationはretractされていない。
+- このmatcherはcount correction専用。adjunct substitution全体へ広げると`いや、父と見た`のようなcompanion correction意味を壊す。different slotは引き続きwave-329 substitutionかconservative fallthroughへ送る。
+- count correctionがsurfaceをmigrateしなくてもよいのは、count metadata authoritative + rendererがfossil countを除去する設計が成立している間だけ。rendererを変えるときは化石countのechoを必ずprobeする。
+
+- objectful correction inputはcomplete replacement扱いを崩さない。subset adjunct matchingはobjectless fragment / movement coreに限定し、`いや、映画を…見た`で省略されたcompanionを勝手に保持しない。

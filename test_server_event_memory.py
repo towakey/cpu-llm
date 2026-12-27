@@ -64816,6 +64816,98 @@ def game2029zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 game2029zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
+
+def game2030zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    import copy as _copy2030
+    game2030_saved_index = _copy2030.deepcopy(dict(srv.experience_index))
+    game2030_saved_knowledge = _copy2030.deepcopy(dict(srv.knowledge_index))
+    bad = []
+
+    server2030 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2030.serve_forever, daemon=True).start()
+    port2030 = server2030.server_address[1]
+    def post2030(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2030}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+
+    correction_cases = [
+        ('object-embedded-removal-location-slot', '昨日映画を母と3回計測館で見た', 'いや、計測館で見た', '昨日映画を母と3回計測館で見た', ('映画', '母', '計測館'), 1, '昨日映画を母と計測館で見た。'),
+        ('object-action-removal-location-slot', '昨日映画を母と計測館で3回見た', 'いや、計測館で見た', '昨日映画を母と計測館で3回見た', ('映画', '母', '計測館'), 1, '昨日映画を母と計測館で見た。'),
+        ('object-embedded-removal-companion-slot', '昨日映画を3回母と計測館で見た', 'いや、母と見た', '昨日映画を3回母と計測館で見た', ('映画', '母', '計測館'), 1, '昨日映画を母と計測館で見た。'),
+        ('object-embedded-removal-full-adjunct', '昨日映画を母と3回計測館で見た', 'いや、母と計測館で見た', '昨日映画を母と3回計測館で見た', ('映画', '母', '計測館'), 1, '昨日映画を母と計測館で見た。'),
+        ('movement-removal-instrument-slot', '昨日母と電車で3回駅に行った', 'いや、電車で行った', '昨日母と電車で3回駅に行った', ('駅', '母', '電車'), 1, '昨日母と電車で駅に行った。'),
+        ('movement-removal-destination-control', '昨日母と電車で3回駅に行った', 'いや、駅に行った', '昨日母と電車で3回駅に行った', ('駅', '母', '電車'), 1, '昨日母と電車で駅に行った。'),
+        ('object-update-location-slot-embedded', '昨日映画を母と3回計測館で見た', 'いや、4回計測館で見た', '昨日映画を母と3回計測館で見た', ('映画', '母', '計測館'), 4, '昨日映画を母と計測館で4回見た。'),
+        ('object-update-location-slot-action', '昨日映画を母と計測館で3回見た', 'いや、計測館で4回見た', '昨日映画を母と計測館で3回見た', ('映画', '母', '計測館'), 4, '昨日映画を母と計測館で4回見た。'),
+        ('movement-update-instrument-slot', '昨日母と電車で3回駅に行った', 'いや、電車で4回行った', '昨日母と電車で3回駅に行った', ('駅', '母', '電車'), 4, '昨日母と電車で駅に4回行った。'),
+        ('object-addition-location-slot', '昨日映画を母と計測館で見た', 'いや、4回計測館で見た', '昨日映画を母と計測館で見た', ('映画', '母', '計測館'), 4, '昨日映画を母と計測館で4回見た。'),
+        ('movement-addition-instrument-slot', '昨日母と電車で駅に行った', 'いや、電車で4回行った', '昨日母と電車で駅に行った', ('駅', '母', '電車'), 4, '昨日母と電車で駅に4回行った。'),
+    ]
+    negative_cases = [
+        ('object-different-location-stays-substitution', '昨日映画を母と計測館で3回見た', 'いや、家で見た', '昨日映画を母と家で3回見た', ('映画', '母', '家'), '計測館', 3),
+        ('object-different-companion-stays-conservative', '昨日映画を母と計測館で3回見た', 'いや、父と見た', '昨日映画を母と計測館で3回見た', ('映画', '母', '計測館'), '', 3),
+        ('objectful-same-adjunct-remains-replacement-embedded', '昨日映画を母と3回計測館で見た', 'いや、映画を4回計測館で見た', '昨日映画を4回計測館で見た', ('映画', '計測館'), '母', 4),
+        ('objectful-same-adjunct-remains-replacement-action', '昨日映画を母と計測館で3回見た', 'いや、映画を計測館で4回見た', '昨日映画を計測館で4回見た', ('映画', '計測館'), '母', 4),
+    ]
+    try:
+        for label, write, correction, corrected, keys, expected_count, expected_answer in correction_cases:
+            srv.experience_index.clear()
+            srv.knowledge_index.clear()
+            if post2030(write) != 'はい。' or post2030(correction) != 'はい。':
+                bad.append((label + '-ack', write, correction))
+                continue
+            for key in keys:
+                if corrected not in srv.experience_index.get(key, []):
+                    bad.append((label + '-key', key, srv.experience_index.get(key, [])))
+            if srv.experience_index.get('見'):
+                bad.append((label + '-junk-topic', srv.experience_index.get('見')))
+            got_count = srv.experience_index.get('__counts__', {}).get(corrected)
+            if got_count != expected_count:
+                bad.append((label + '-count', got_count, expected_count))
+            date_counts = srv.experience_index.get('__dates__', {}).get(corrected, {})
+            if date_counts and any(value != expected_count for value in date_counts.values()):
+                bad.append((label + '-date-count', date_counts, expected_count))
+            query = '昨日映画を何回見た？' if 'object' in label else '昨日駅に何回行った？'
+            answer = post2030(query)
+            if answer != expected_answer:
+                bad.append((label + '-answer', answer, expected_answer))
+        for label, write, correction, corrected, keys, stale_key, expected_count in negative_cases:
+            srv.experience_index.clear()
+            srv.knowledge_index.clear()
+            if post2030(write) != 'はい。' or post2030(correction) != 'はい。':
+                bad.append((label + '-ack', write, correction))
+                continue
+            for key in keys:
+                if corrected not in srv.experience_index.get(key, []):
+                    bad.append((label + '-key', key, srv.experience_index.get(key, [])))
+            if stale_key:
+                stale_events = [event for events in srv.experience_index.values() if isinstance(events, list) for event in events if stale_key in event]
+                if stale_events:
+                    bad.append((label + '-stale-event', stale_key, stale_events))
+            got_count = srv.experience_index.get('__counts__', {}).get(corrected)
+            if got_count != expected_count:
+                bad.append((label + '-count', got_count, expected_count))
+    finally:
+        server2030.shutdown()
+        server2030.server_close()
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.experience_index.update(game2030_saved_index)
+        srv.knowledge_index.update(game2030_saved_knowledge)
+    total = len(correction_cases) + len(negative_cases)
+    print(f"game2030zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz count correction adjunct slots: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2030zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

@@ -24577,3 +24577,45 @@ before the patch these either left the target intact and wrote an independent ob
 - the correction-created movement surface inserts the count before the destination (`バスで4回駅に行った`) because that is the parser's canonical movement-count order; this is not a rewrite of the user's original write surface
 - a correction that restates the same adjunct and only changes count (`いや、4回計測館で見た`) remains count-only machinery: the stored surface can omit the count while metadata/rendering carry the truthful count
 - multi-segment correction inputs remain conservative whole replacements; this wave only closes single-adjunct same-action fragments, not arbitrary correction parsing
+
+## wave-330 — count correction adjunct-slot matching (`いや、計測館で見た`) (2026-12-27)
+
+### hypothesis / scope
+
+wave-329 made simultaneous count+adjunct substitution atomic, but the simpler count-correction path still required the input adjunct string to equal the target's whole adjunct string. under ordinary correction ellipsis users name only the evidenced slot and omit unretracted adjuncts:
+
+- target `昨日映画を母と3回計測館で見た` + correction `いや、計測館で見た`
+- target `昨日母と電車で3回駅に行った` + correction `いや、電車で行った`
+
+before the patch these inputs either wrote independent objectless events beside the counted target, or fell into adjunct substitution and dropped unretracted adjuncts. the same mismatch blocked explicit count retuning (`いや、4回計測館で見た`) when the target also had a companion.
+
+### changes
+
+- add particle-slot matching for count corrections: a single input adjunct segment may match the same stripped slot inside a composite target adjunct
+- occurrence-count prefixes are stripped before slot identity comparison; numeric lexical compounds and participant/duration quantity handling remain delegated to the existing quantity guards
+- apply the matcher to both:
+  - explicit count retuning (`いや、4回計測館で見た` → count metadata 4)
+  - count removal/bare restatement (`いや、計測館で見た` → count metadata reset 1)
+- nonmatching adjuncts do not use this arm: `いや、家で見た` remains adjunct substitution, and `いや、父と見た` against `母と…` remains conservative under the wave-326 boundary
+- add `game2030zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz` 15 rows
+
+### validation
+
+- direct before/after:
+  - `…母と3回計測館で見た` + `いや、計測館で見た` previously wrote independent `計測館で見た`; now the original memory is retained with count metadata reset to 1 and queries render without the fossil `3回`
+  - `…母と3回計測館で見た` + `いや、4回計測館で見た` now retunes the same memory to count 4 instead of requiring the companion to be restated
+  - `…母と電車で3回駅に行った` + `いや、電車で行った` now resets count metadata to 1 while preserving companion/instrument/destination
+- `game2030` isolated harness: 15/15 pass
+- focused regression: `game1054` true, `game1055` true
+- fixture production scan/canonicalize parity: 61,615 extracted fixture strings / scan diffs 0 / canon fast-reference bad 0 / parse diffs 0
+- pin-audit: violations 0
+- full validation: exit 0、false 18はSunday baseline key setと完全一致、game2030 15/15 pass、game2029 23/23 pass
+
+### notes / boundaries / negative results
+
+- the matcher is deliberately one-slot only. multi-segment partial inputs still require exact adjunct equality; guessing a subset of several adjuncts would be ambiguous
+- objectful corrections (`いや、映画を4回計測館で見た`) keep wave-328/329 complete-replacement semantics and do not use subset matching: because the object is explicitly restated, adjunct omission remains retraction-shaped. negative probes confirmed the initial broad matcher would incorrectly preserve `母と` in that case
+- matching a slot does not migrate the surface. this follows the existing count-correction doctrine: count metadata is authoritative and renderers strip fossil surface counts before answering
+- if the input names a different adjunct (`家で` rather than `計測館で`), this is not a count correction; wave-329 substitution owns that path
+
+- time-shifted same-slot corrections remain unresolved outside this wave: `いや、おととい電車で4回行った` after `昨日母と電車で3回駅に行った` still loses companion/destination in wave-329/330, and the no-count form preserves a stale count on a fragment surface. this is the wave-331 target, not a wave-330 regression

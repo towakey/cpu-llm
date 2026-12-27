@@ -2546,3 +2546,10 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - impossible surfaceを見つけたら「conversionで意味を直せるか」「canonicalize-unchanged pinがあるか」を先に分ける。pinがある入力はconversionで上書きせず、parse層のframe-specific guardでhonest-Noneへ落とす。
 - bare shorthand conversionはexplicit particle直後でfireさせない。`のりまちがえた`のbare-default train補完は、`バスにのりまちがえた`へ`電車を`を挿入するとsevere role corruptionになる。
 - negative/polite variantsを同時probeすること。`はいらなかった`だけ直して`はいりませんでした`を見ないと同型の`にをいりませんでした`が残る。
+
+
+### wave-308追記(2026-12-27)
+
+- seasonal matrixはnoun×verbのcross-productでsevere role noiseが残る。`かった`はpurchase可能objectか、`いった`はdestinationとして自然か、`かりた`はrental objectか、`あるいた`はwalkable location/objectかを個別に分類する。迷うimplicit-object insertionはconversion lineを消してhonest-Noneにする。
+- conversion pruningとparser guardを混同しない。explicit `ゲレンデを借りた`のような稀だが可能な文を禁止する必要はない。問題なのは shorthand `ゲレンデかりた` からそのreadingを一意に補うconversionである。
+- `Xかった`の省略object補完はnoun自体がticket/objectを一意に示す場合だけ。bare `リフト`はski以外のmeaningがあり`リフト券`へ推論しない。`リフト券かった`はobjectが明示なので`リフト券を買った`にできる。

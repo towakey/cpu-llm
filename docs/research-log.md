@@ -23790,3 +23790,43 @@ The wave uses frame-specific repair where an exact target exists, and frame-spec
 - correct `電車に乗り間違えた` is not converted because `game1851h_norimachi_guard` explicitly pins canonicalize-unchanged behavior. Since the prior memory surface was impossible (`電車にを…`), honest-None is the conservative repair; exact `Xを乗り間違えた` remains supported
 - exact `仕事が捗らなかった` remains unsupported. This wave rejects only the malformed split output and does not add a new `はかどる` frame
 - the guards are narrow frame-specific patterns, not a generalized malformed-particle validator
+
+
+## wave-308 — seasonal matrix role-noise pruning (2026-12-27)
+
+### hypothesis / scope
+
+The winter/seasonal noun matrix still contains mechanical cross-product conversions that assign impossible or non-unique roles: bath activities become purchasable/insertable objects (`サウナを買った`, `サウナを入れた`), ski equipment becomes a destination (`スキーウェアに行った`), places become rentable objects (`ゲレンデを借りた`), and food/meals become things walked through (`旅館の夕食を歩いた`). These are write-acklying conversions, but most underlying explicit sentences are not globally impossible enough to justify parser guards. The safe repair is therefore conversion pruning plus a small number of high-confidence role repairs.
+
+### changes
+
+- delete 29 unsafe conversions:
+  - bath activity purchase/insertion/destination noise（柚子湯/ゆず湯/サウナ/岩盤浴 purchase、半身浴/サウナ/岩盤浴/銭湯 insertion、バスソルト/入浴剤/半身浴 destination）
+  - ski equipment-as-destination noise（スキーウェア/スノボウェア/ゴーグル/スキー板/ストック）
+  - non-everyday rental shorthand noise（スキー場/ゲレンデ/ゴンドラ/リフト/雪山）
+  - hot-spring walking object noise（温泉まんじゅう/客室露天風呂/旅館の夕食/旅館の朝食/温泉卵/日帰り温泉/貸切風呂）
+- repair 2 high-confidence roles:
+  - `浴衣あるいた → 浴衣で歩いた`（walked in yukata）
+  - `コインランドリーあらった → コインランドリーで洗った`（washed at the laundromat）
+- add explicit-object normalization `リフト券かった → リフト券を買った`
+- remove 29 positive fixture rows that pinned pruned false-role memories, migrate 2 corrupt fixture pins, add `game2007zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz` 43 rows
+
+### validation
+
+- game2007 direct/manual: 43/43 exact
+- production probes: `きのう浴衣あるいた→昨日浴衣で歩いた`、`きのうコインランドリーあらった→昨日コインランドリーで洗った`、`きのうリフト券かった→昨日リフト券を買った`
+- pruned probes: `きのうサウナかった`、`きのうスキーウェアいった`、`きのうゲレンデかりた`、`きのう旅館の夕食あるいた` all honest-None
+- controls retained: `きのうバスソルトかった→昨日バスソルトを買った`、`きのう入浴剤かった→昨日入浴剤を買った`、`きのうサウナいった→昨日サウナに行った`、`きのうスキーウェアかりた→昨日スキーウェアを借りた`、`きのう温泉街あるいた→昨日温泉街を歩いた`
+- pin-audit: violations 0（30,551 tuple pairs / 1,418 direct pins / 93 canon pins）
+- fixture scan: 55,775 inputs / 2 diffs（コインランドリー、浴衣）in both scan modes; the scan is intentionally blind to the 29 pruned rows because their stale positive rows were removed, so those rows are pinned explicitly in game2007
+- canonicalize fast/reference一致: 55,775 inputsでbad 0
+- canonicalize cost sample remained sub-millisecond at about 0.19 ms/input
+- full validation: exit 0、false 18はSunday baseline key setと完全一致、game2007 43/43 pass
+
+### notes / boundaries / negative results
+
+- `リフトかった → リフト券を買った` was considered and rejected: unlike `新幹線`→ticket shorthand, bare `リフト` has non-ski meanings, so the ticket inference is not unique. Explicit `リフト券かった` is supported instead
+- conversion pruning does not mean the explicit sentence is rejected: explicit `ゲレンデを借りた` can still represent a rare real event. The pruned inference is only the shorthand `ゲレンデかりた → ゲレンデを借りた`
+- `温泉街あるいた` and `畳あるいた` were retained because location/object walking is at least coherent; `温泉街を歩いた` is the natural reading
+- `旅館の夕食かった/朝食かった` were retained because meal-service purchase is plausible, unlike walking through a meal
+- large parts of the seasonal matrix remain unaudited (`ゴーグル転んだ`, tax/procedure nouns, wedding objects, entrance placement). This wave intentionally covers only the clearest bath/ski/hot-spring/laundromat cluster

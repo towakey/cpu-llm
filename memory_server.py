@@ -5971,7 +5971,7 @@ def parse_event_write_impl(content):
     # leading-の topic corruption: `先週の洗濯まだしてない` indexes under `の洗濯` — the
     # attributive linker glued to the object after the time word was consumed, a key no
     # natural query reaches. valid の-leading nouns (のり/のど/のれん) are excepted
-    if parsed and parsed[0].startswith("の") and len(parsed[0]) > 1 and parsed[0] in parsed[1] and parsed[0] not in ("のり", "のど", "のれん", "のっぺり", "のし紙"):
+    if parsed and parsed[0].startswith("の") and len(parsed[0]) > 1 and parsed[0] in parsed[1] and parsed[0] not in ("のり", "のど", "のれん", "のっぺり", "のし紙", "のこぎり", "のし袋", "のし餅", "のど飴", "のぼり"):
         parsed = (parsed[0][1:], parsed[1])
     # trailing-の possessive fragment: `歯医者の予約しなきゃ` indexes under `歯医者の` —
     # the possessive linker stranded at the object tail after stem matching, a key no
@@ -39846,7 +39846,6 @@ def canonicalize_hh_event_input(content):
     content = content.replace("デパ地下いった", "デパ地下に行った")
     content = content.replace("サンプルかった", "サンプルを買った")
     content = content.replace("サンプルいった", "サンプルに行った")
-    content = content.replace("のし袋いった", "のし袋に行った")
     content = content.replace("試食いった", "試食に行った")
     content = content.replace("春季キャンプはじまった", "春季キャンプが始まった")
     content = content.replace("春の甲子園はじまった", "春の甲子園が始まった")
@@ -41074,8 +41073,6 @@ def canonicalize_hh_event_input(content):
     content = content.replace("卒業旅行きた", "卒業旅行に来た")
     content = content.replace("思い出とった", "思い出を撮った")
     content = content.replace("集合写真きた", "集合写真が届いた")
-    content = content.replace("はかまいった", "はかまに行った")
-    content = content.replace("はかまとった", "はかまを撮った")
     content = content.replace("入園式かった", "入園式で買った")
     content = content.replace("上靴かってた", "上靴を買ってた")
     content = content.replace("上靴そろえた", "上靴を揃えた")
@@ -49104,7 +49101,7 @@ def canonicalize_hh_event_input(content):
     return content
 
 
-EVENT_LEADING_HA_LEXICAL_NOUNS = ("はこべら", "はっさく", "はまぐり", "はんこ")
+EVENT_LEADING_HA_LEXICAL_NOUNS = ("はこべら", "はっさく", "はまぐり", "はんこ", "はかま", "はがき", "はたき", "はさみ")
 
 
 def parse_event_write(content):

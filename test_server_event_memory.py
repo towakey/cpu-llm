@@ -52544,7 +52544,6 @@ game1897zzzy_cases = [
     ("きのうデパ地下いった","昨日デパ地下に行った"),
     ("きのうサンプルかった","昨日サンプルを買った"),
     ("きのうサンプルいった","昨日サンプルに行った"),
-    ("きのうのし袋いった","昨日のし袋に行った"),
     ("きのう試食いった","昨日試食に行った"),
     ("きのう春季キャンプはじまった","昨日春季キャンプが始まった"),
     ("きのう春の甲子園はじまった","昨日春の甲子園が始まった"),
@@ -53548,8 +53547,6 @@ def game1900zzzzb():
         ("きのう卒業旅行きた","昨日卒業旅行に来た"),
         ("きのう思い出とった", "昨日思い出を撮った"),
         ("きのう集合写真きた","昨日集合写真が届いた"),
-        ("きのうはかまいった", "昨日かまに行った"),
-        ("きのうはかまとった", "昨日かまを撮った"),
         ("きのう式典いった", "昨日式典に行った"),
         ("きのう式典とった", "昨日式典を撮った"),
         ("きのう写真きた","昨日写真が届いた"),
@@ -64061,6 +64058,49 @@ def game2012zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
     assert not bad
 
 game2012zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+
+def game2013zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    cases = [
+        ('昨日のこぎりを使った', 'のこぎり', '昨日のこぎりを使った'),
+        ('昨日のし袋を入れた', 'のし袋', '昨日のし袋を入れた'),
+        ('昨日のし餅を飾った', 'のし餅', '昨日のし餅を飾った'),
+        ('昨日のど飴を使った', 'のど飴', '昨日のど飴を使った'),
+        ('昨日のぼりを立てた', 'のぼり', '昨日のぼりを立てた'),
+        ('昨日はかまを着た', 'はかま', '昨日はかまを着た'),
+        ('昨日はかまを選んだ', 'はかま', '昨日はかまを選んだ'),
+        ('昨日はがきを買った', 'はがき', '昨日はがきを買った'),
+        ('昨日はたきを買った', 'はたき', '昨日はたきを買った'),
+        ('きのうのこぎりつかった', 'のこぎり', '昨日のこぎりを使った'),
+        ('きのうのし袋いれた', 'のし袋', '昨日のし袋を入れた'),
+        ('きのうのし餅飾った', 'のし餅', '昨日のし餅を飾った'),
+        ('きのうのど飴つかった', 'のど飴', '昨日のど飴を使った'),
+        ('きのうのぼりたてた', 'のぼり', '昨日のぼりを立てた'),
+        ('きのうのぼりをたてた', 'のぼり', '昨日のぼりを立てた'),
+        ('きのうはかまきた', '袴', '昨日袴を着た'),
+        ('きのうはかまえらんだ', '袴', '昨日袴を選んだ'),
+        ('きのうはがきかった', '葉書', '昨日葉書を買った'),
+        ('きのうはたきつかった', 'ハタキ', '昨日ハタキを使った'),
+        ('きのうはかまいった', None, None),
+        ('きのうはかまとった', None, None),
+        ('きのうのし袋いった', None, None),
+        ('きのうのぼりべついった', '登別', '昨日登別に行った'),
+        ('きのうおはかまいりをした', 'お墓参り', '昨日お墓参りをした'),
+        ('昨日はがきを出した', '葉書', '昨日葉書を出した')
+    ]
+    bad = []
+    for inp, want_topic, want in cases:
+        canon = srv.canonicalize_hh_event_input(inp)
+        got = srv.parse_event_write(inp)
+        actual = None if got is None else got[1]
+        topic = None if got is None else got[0]
+        if topic != want_topic or actual != want:
+            bad.append((inp, canon, topic, actual, want_topic, want))
+    print(f"game2013zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz lexical noun guard expansion: {len(cases) - len(bad)} of {len(cases)} bad: {bad}")
+    assert not bad
+
+
+game2013zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None

@@ -24011,3 +24011,38 @@ Correct explicit object inputs can keep a verbatim surface while their retrieval
 - this wave intentionally does not unify orthography (`はっさく` vs `八朔`, `はんこ` vs `判子`); it fixes indexing corruption while preserving the user's script
 - `テストですを買った` type non-lexical strings still split corruptly and are not protected; only the closed brand noun `写ルンです` is masked
 - additional matrix nouns found by the same scan (`のこぎり/のし袋/のど飴/のぼり/はかま/はがき/はたき`) are deferred to wave-314
+
+## wave-314 — lexical noun guard expansion + adult-clothing noise pruning (2026-12-27)
+
+### hypothesis / scope
+
+The wave-313 lexical-index scan found additional closed nouns corrupted by the same cleanup rules: leading-の object nouns (`のこぎり→こぎり`, `のし袋→し袋`, `のし餅→し餅`, `のど飴→ど飴`, `のぼり→ぼり`) and initial-は object nouns (`はかま→かま`, `はがき` honest-None/truncation, `はたき→たき`). At the same time, the adult-clothing matrix contained false destination conversions (`袴に行った`, `のし袋に行った`) and ambiguous `とった→撮った` clothing conversions. The safe repair is to extend the closed lexical lists and prune only the clearest unsafe shorthand conversions.
+
+### changes
+
+- extend leading-の exact exceptions with `のこぎり/のし袋/のし餅/のど飴/のぼり`
+- extend initial-は sentinel masking with `はかま/はがき/はたき/はさみ`
+- delete 3 unsafe exact conversions:
+  - `はかまいった → はかまに行った`（object-as-destination noise）
+  - `はかまとった → はかまを撮った`（`取った/撮った` non-unique shorthand）
+  - `のし袋いった → のし袋に行った`（object-as-destination noise）
+- remove 3 stale positive fixture rows and add `game2013zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz` 25 rows asserting both topic and surface
+
+### validation
+
+- game2013 direct/manual: 25/25 exact including retrieval topics
+- correct explicit probes: `昨日のこぎりを使った→('のこぎり', …)`、`昨日のぼりを立てた→('のぼり', …)`、`昨日はかまを着た→('はかま', …)`、`昨日はがきを買った→('はがき', …)`
+- shorthand probes: `きのうのこぎりつかった→昨日のこぎりを使った`、`きのうのし袋いれた→昨日のし袋を入れた`、`きのうのぼりたてた→昨日のぼりを立てた`
+- pruning probes: `きのうはかまいった`、`きのうはかまとった`、`きのうのし袋いった` all honest-None
+- controls retained: `きのうのぼりべついった→昨日登別に行った`、`きのうおはかまいりをした→昨日お墓参りをした`、`きのうはがきかった→昨日葉書を買った`、`きのうはたきつかった→昨日ハタキを使った`
+- pin-audit: 6 violations, all verified topic-only improvement migrations (`し袋→のし袋`, `し餅→のし餅`, `ど飴→のど飴`, `ぼり→のぼり`) with unchanged correct surfaces; no regressions
+- fixture scan: 55,598 inputs / 0 diffs
+- canonicalize fast/reference一致: 55,598 inputsでbad 0
+- full validation: exit 0、false 18はSunday baseline key setと完全一致、game2013 25/25 pass
+
+### notes / boundaries / negative results
+
+- explicit impossible destinations such as `昨日はかまに行った` can still parse through the general movement frame; this wave only removes the unsafe shorthand inference, consistent with prior conversion-pruning waves. A general object/destination ontology remains out of scope
+- `はかまを撮った` remains accepted when the user explicitly writes the unambiguous kanji verb `撮った`; only shorthand `はかまとった` is rejected because `撮った/取った` cannot be distinguished
+- `はたち` was not added to the initial-は lexical list: its matrix conversions are themselves age-role noise and belong to a separate semantic-pruning wave
+- orthography fragmentation remains (`はかま` vs `袴`, `はがき` vs `葉書/ハガキ`). The mask preserves truthful user script but does not unify cross-script retrieval

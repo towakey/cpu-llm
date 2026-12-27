@@ -2589,3 +2589,10 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - post-time `は` stripのclosed lexical repairは、orthography conversionへ寄せずsentinel maskでも実装できる。maskはparse内部だけで、stored surfaceへrestoreする。 broad lookaheadは依然禁止。
 - trailing/leading particle stripは「exact lexical nounだけ例外」にする。`せとか`例外は`せとかとか`のouter `とか` stripを妨げない。
 - brand noun内部のparticle-like文字 (`写ルンです`の`で`) はplace captureとte-chain guardの両方でcorruptする。片方だけ直すとhonest-None化するので両方probeする。
+
+
+### wave-314追記(2026-12-27)
+
+- initial-は nounとleading-の nounはclosed lexical listを少しずつ拡張できるが、semantic noiseな noun (`はたち`) をmaskで「正しく」開通させてはいけない。mask前にrole自体がtruthfulかを見る。
+- ambiguous `Xとった→Xを撮った`はclothing/objectでは`取った` readingがあり得るためpruneする。explicit `Xを撮った`は残る。
+- place名compound (`のぼりべつ→登別`) とlexical noun (`のぼり`) が衝突しても、postprocess例外がexact topicならplace conversionには影響しない。control rowを残すこと。

@@ -821,7 +821,7 @@ EVENT_TIME_PATTERN = "(?:(?:お)?正月の間に|(?:お)?正月の[1-3]日に|(?
 EVENT_COUNT_NUMBER_CORE = r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)"
 EVENT_NUMERIC_QUANTITY_CORE = r"(?:" + EVENT_COUNT_NUMBER_CORE + r"回|(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:人前|時間半|時間|分間|分半|杯|分|週間|日間|ヶ月間|か月間|キロメートル|センチメートル|ミリメートル|メートル|キログラム|グラム|ミリリットル|リットル|パック|セット|ラウンド|周回|ゲーム|個|匹|本|冊|枚|丁|袋|曲|羽|頭|台|軒|隻|足|歩|錠|粒|玉|切れ|話|ページ|章|巻|行|つ|種類|缶|瓶|箱|キロ|センチ|km|cm|mm|kg|g|ml|cc|L|m)|(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m))"
 EVENT_ATTRIBUTIVE_MEASURE_CORE = r"(?:[0-9]+(?:万|千)?|[一二三四五六七八九十百千万]+)(?:ページ|グラム|キログラム|リットル|ミリリットル|センチメートル|メートル|キロメートル|キロ|km|cm|mm|kg|g|ml|cc|カロリー|kcal|円)"
-EVENT_QUANTITY_CORE = r"(?:一番|いちばん|たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|はやく|速く|遅くまで|遅く|おそく|ゆっくり|ぐっすり|そっと|こっそり|急いで|きっちり|お腹いっぱい|腹いっぱい|のんびり|ばたばた|じっくり|ぐったり|ざっと|さくっと|ちらっと|軽く|激しく|強く|弱く|長く|短く|深く|浅く|高く|優しく|厳しく|楽しく|嬉しく|悲しく|寂しく|苦しく|悔しく|怖く|忙しく|寒く|暑く|暖かく|温かく|涼しく|一瞬|きっぱり|きちんと|" + EVENT_NUMERIC_QUANTITY_CORE + r")"
+EVENT_QUANTITY_CORE = r"(?:一番(?!くじを)|いちばん(?!くじを)|たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|はやく|速く|遅くまで|遅く|おそく|ゆっくり|ぐっすり|そっと|こっそり|急いで|きっちり|お腹いっぱい|腹いっぱい|のんびり|ばたばた|じっくり|ぐったり|ざっと|さくっと|ちらっと|軽く|激しく|強く|弱く|長く|短く|深く|浅く|高く|優しく|厳しく|楽しく|嬉しく|悲しく|寂しく|苦しく|悔しく|怖く|忙しく|寒く|暑く|暖かく|温かく|涼しく|一瞬|きっぱり|きちんと|" + EVENT_NUMERIC_QUANTITY_CORE + r")"
 
 
 EVENT_COMPANION_WORDS = (
@@ -6669,7 +6669,7 @@ def canonicalize_hh_event_input(content):
     content = content.replace("あたまいたかった", "頭が痛かった")
     content = content.replace("あたまがいたかった", "頭が痛かった")
     # hh transport (#1646): のった unambiguously 乗った — daily highest-frequency
-    content = content.replace("のった", "乗った")
+    content = re.sub(r"(?<!とと)のった", "乗った", content)
     content = content.replace("のりました", "乗りました")
     # hh cooking (#1648, re-applied after revert): やいた/たいた/きった have ZERO
     # substring collision with negative forms (verified by enumeration) unlike
@@ -48581,6 +48581,22 @@ def canonicalize_hh_event_input(content):
     ):
         content = content.replace(fresh_longtail_src, fresh_longtail_target)
         content = content.replace("きのう" + fresh_longtail_target, "昨日" + fresh_longtail_target)
+    for guard_longtail_src, guard_longtail_target in (
+        ("おくさんと病院に行った", "奥さんと病院に行った"),
+        ("わりびきで買った", "割引で買った"),
+        ("50ぱーせんとおふで買った", "50パーセントオフで買った"),
+        ("ひゃっきんで買った", "百均で買った"),
+        ("ふで買った", "筆を買った"),
+        ("いんこを買った", "インコを買った"),
+        ("かみのけ切った", "髪の毛を切った"),
+        ("ずーむ会議ミュートを忘れた", "ズーム会議でミュートを忘れた"),
+        ("ずーむ会議でみゅーとを忘れた", "ズーム会議でミュートを忘れた"),
+        ("ねんまつやすみ入った", "年末休みに入った"),
+        ("ねんまつ休みが始まった", "年末休みが始まった"),
+        ("いちばんくじ", "一番くじ"),
+    ):
+        content = content.replace(guard_longtail_src, guard_longtail_target)
+        content = content.replace("きのう" + guard_longtail_target, "昨日" + guard_longtail_target)
     for adjeval_src, adjeval_target in (
         ("シャワー冷たかった", "シャワーが冷たかった"),
         ("シャワーが冷たかった", "シャワーが冷たかった"),

@@ -2359,3 +2359,9 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - count-1 rowsは自動採用しない。true homophone、compound/relation ambiguity、register lowering、target情報損失、go→enter strengtheningを手動除外した残りだけ採用する。
 - scan差分は自然入力probeで確認すること。scan harness上のintermediate collisionでも、自然入力が既に正しいtargetへ到達するならrepair不要（例: `ゆにくろでかった`は既に`ユニクロで買った`）。
 - scan targetより現行が情報を多く保つ場合は逆流させない。引き続きconversion parityとtruthfulnessを優先する。
+
+### wave-277追記(2026-12-27)
+
+- quantity/adverb先頭分割はlexicalized compoundを盗り得る。`一番くじ`のようにcompound readingが圧倒的なものは、広いpostprocessではなくquantity core側のexact lookaheadでguardする。genuine adverb `一番本を読んだ`と逆順`くじを一番引いた`を両方pinすること。
+- conversion corruptionをguardした結果がhonest-Noneになっても、それは失敗ではない。`ととのった`のようにkanji target自体がparseしないuniform gapへparaphrase conversionで無理に開通させるとstrengtheningになる。
+- scan差分を採用する前にnatural inputをprobeする一方で、scanに出ないcompound collision (`一番くじ`) もfixture外の高頻度語から能動的にprobeする価値がある。

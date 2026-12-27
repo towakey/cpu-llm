@@ -22845,3 +22845,31 @@ wave-273〜275でcount-2帯を処理した後、fresh scanを再生成するとd
 - count-1 rowでも`お城に行った→城に行った`のようなgo→enter strengthening、`上司ガッカリした`のようなsubject/target ambiguity、`スタバフラペチーノ`のようなregister/情報損失、`サウナととのった`のようなconversion corruption sourceは採用しない
 - scan差分は常にgapとは限らない。`YouTubeでチャンネル登録した`のように現行がplatform情報を保つ場合や、`ゆにくろ`のようなscan harnessのintermediate artifactで自然入力が既に正しい場合はbehavior維持が正しい
 - `ユニクロ` intermediate rowは`ゆ肉ろ` collisionとして観測されるが、自然入力`ゆにくろでかった`は既に`ユニクロで買った`へ到達するためreactivate不要だった。scan差分は自然入力probeで確認してから採用すること
+
+## wave-277 — quantity-compound and transport-corruption guards (2026-12-27)
+
+### hypothesis / scope
+
+wave-276の残scanにはconversion corruptionとparser quantity splitが残っていた。`ととのった`はgeneric transport conversion`のった→乗った`を埋め込み発火させ、`一番くじ`はquantity/adverb `一番`として誤分解される。両方とも広い一般化ではなく、lexicalized compoundに限定したframe-specific guardで修復できる。
+
+### changes
+
+- `のった→乗った`に`(?<!とと)` guardを追加し、`ととのった`の`とと乗った`化を遮断。`整った`はkanji inputでもparseしないuniform gapなので、無理に開通させずhonest-Noneへ寄せた
+- `EVENT_QUANTITY_CORE`の`一番/いちばん`に`(?!くじを)` lookaheadを追加し、`一番くじを引いた`をcompound topicとしてparse。`一番くじを2回引いた`/`一番くじを一番引いた`でもquantity順序を保つ
+- orthography/frame repair 12 pairs: `奥さんと病院に行った`、`割引で買った`、`50パーセントオフで買った`、`百均で買った`、`筆を買った`、`インコを買った`、`髪の毛を切った`、`ズーム会議でミュートを忘れた`、`年末休みに入った`、`年末休みが始まった`、`いちばんくじ→一番くじ`
+- `game1976zzzzz` 21 rows追加
+- pin-auditで検出された13 rowsは全てintentional improvementとしてmigration。 corrupt sauna pin 2 rowsはhonest-None pinへ置換
+
+### validation
+
+- game1976 direct: 21/21 exact
+- pin-audit最終: violations 0（27,722 tuple pairs / 1,418 direct pins / 93 canon pins）
+- canonicalize fast/reference一致: fixture由来23,566 inputsでbad 0
+- canonicalize: 約0.14-0.17 ms/input (representative inputs)
+- full validation: bools false 18はSunday baseline key setと完全一致、game1213 True、wave97 True、game1976 21/21、assertion failureなし
+
+### notes / boundaries / negative results
+
+- `ととのった→すっきりした`のようなparaphrase conversionは意味を足すため不採用。`整った`自体がparser未対応のuniform gapなので、現状はhonest-Noneが正しい
+- `一番本を読んだ`のようなgenuine adverbial quantityはlookaheadが`くじを`限定なので維持される。`くじを一番引いた`も変化しない
+- scan/intermediate artifactと違い、このclassはnatural input (`一番くじを引いた`) でもsevere false memoryになっていた。quantity regexの先頭分割はcompound brand名を盗り得る

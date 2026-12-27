@@ -62663,6 +62663,38 @@ def game1977zzzzz():
 
 game1977zzzzz()
 
+def game1978zzzzz():
+    cases = [
+        ("きのういちばんのりをした", "昨日一番乗りをした"),
+        ("きのういちばんぶろにはいった", "昨日一番風呂に入った"),
+        ("きのういちばんぶろをわかした", "昨日一番風呂を沸かした"),
+        ("ねんまつやすみはいった", "年末休みに入った"),
+        ("ねんまつやすみはじまった", "年末休みが始まった"),
+        ("はるやすみにはいった", "春休みに入った"),
+        ("ふゆやすみがおわった", "冬休みが終わった"),
+        ("なつやすみがはじまった", "夏休みが始まった"),
+        ("れんきゅうがはじまった", "連休が始まった"),
+        ("れんきゅうがおわった", "連休が終わった"),
+        ("GWがはじまった", "GWが始まった"),
+        ("GWがおわった", "GWが終わった"),
+        ("ごーるでんうぃーくがはじまった", "ゴールデンウィークが始まった"),
+        ("ねんまつねんしがはじまった", "年末年始が始まった"),
+        ("ねんまつねんしがおわった", "年末年始が終わった"),
+        ("なつやすみにえいがをみた", "映画を見た"),
+        ("れんきゅうりょこうにいった", "旅行に行った"),
+        ("GWりょこうにいった", "旅行に行った"),
+    ]
+    bad = []
+    for inp, want in cases:
+        r = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+        got = None if r is None else r[1]
+        if got != want:
+            bad.append((inp, want, got))
+    print("game1978zzzzz holiday transition repair:", len(cases) - len(bad), "of", len(cases), "bad:", bad[:5], flush=True)
+    assert not bad
+
+game1978zzzzz()
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

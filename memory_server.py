@@ -821,7 +821,7 @@ EVENT_TIME_PATTERN = "(?:(?:お)?正月の間に|(?:お)?正月の[1-3]日に|(?
 EVENT_COUNT_NUMBER_CORE = r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)"
 EVENT_NUMERIC_QUANTITY_CORE = r"(?:" + EVENT_COUNT_NUMBER_CORE + r"回|(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:人前|時間半|時間|分間|分半|杯|分|週間|日間|ヶ月間|か月間|キロメートル|センチメートル|ミリメートル|メートル|キログラム|グラム|ミリリットル|リットル|パック|セット|ラウンド|周回|ゲーム|個|匹|本|冊|枚|丁|袋|曲|羽|頭|台|軒|隻|足|歩|錠|粒|玉|切れ|話|ページ|章|巻|行|つ|種類|缶|瓶|箱|キロ|センチ|km|cm|mm|kg|g|ml|cc|L|m)|(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:キロメートル|センチメートル|ミリメートル|メートル|キロ|センチ|km|cm|mm|m))"
 EVENT_ATTRIBUTIVE_MEASURE_CORE = r"(?:[0-9]+(?:万|千)?|[一二三四五六七八九十百千万]+)(?:ページ|グラム|キログラム|リットル|ミリリットル|センチメートル|メートル|キロメートル|キロ|km|cm|mm|kg|g|ml|cc|カロリー|kcal|円)"
-EVENT_QUANTITY_CORE = r"(?:一番(?!(?:くじ|搾り)を|線に)|いちばん(?!(?:くじ|搾り)を|線に)|たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|はやく|速く|遅くまで|遅く|おそく|ゆっくり|ぐっすり|そっと|こっそり|急いで|きっちり|お腹いっぱい|腹いっぱい|のんびり|ばたばた|じっくり|ぐったり|ざっと|さくっと|ちらっと|軽く|激しく|強く|弱く|長く|短く|深く|浅く|高く|優しく|厳しく|楽しく|嬉しく|悲しく|寂しく|苦しく|悔しく|怖く|忙しく|寒く|暑く|暖かく|温かく|涼しく|一瞬|きっぱり|きちんと|" + EVENT_NUMERIC_QUANTITY_CORE + r")"
+EVENT_QUANTITY_CORE = r"(?:一番(?!(?:くじ|搾り|乗り|風呂)を|(?:線|風呂)に)|いちばん(?!(?:くじ|搾り|乗り|風呂)を|(?:線|風呂)に)|たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ|早く|はやく|速く|遅くまで|遅く|おそく|ゆっくり|ぐっすり|そっと|こっそり|急いで|きっちり|お腹いっぱい|腹いっぱい|のんびり|ばたばた|じっくり|ぐったり|ざっと|さくっと|ちらっと|軽く|激しく|強く|弱く|長く|短く|深く|浅く|高く|優しく|厳しく|楽しく|嬉しく|悲しく|寂しく|苦しく|悔しく|怖く|忙しく|寒く|暑く|暖かく|温かく|涼しく|一瞬|きっぱり|きちんと|" + EVENT_NUMERIC_QUANTITY_CORE + r")"
 
 
 EVENT_COMPANION_WORDS = (
@@ -48596,6 +48596,18 @@ def canonicalize_hh_event_input(content):
         ("いちばんくじ", "一番くじ"),
         ("いちばんしぼり", "一番搾り"),
         ("いちばんせん", "一番線"),
+        ("いちばんのり", "一番乗り"),
+        ("いちばんぶろ", "一番風呂"),
+        ("春休みがはじまった", "春休みが始まった"),
+        ("夏休みがはじまった", "夏休みが始まった"),
+        ("連休がはじまった", "連休が始まった"),
+        ("GWがはじまった", "GWが始まった"),
+        ("ゴールデンウィークがはじまった", "ゴールデンウィークが始まった"),
+        ("年末年始がはじまった", "年末年始が始まった"),
+        ("連休がおわった", "連休が終わった"),
+        ("GWがおわった", "GWが終わった"),
+        ("ゴールデンウィークがおわった", "ゴールデンウィークが終わった"),
+        ("年末年始がおわった", "年末年始が終わった"),
         ("くまで買った", "熊手を買った"),
         ("まっちんぐアプリ", "マッチングアプリ"),
         ("やちん遅れた", "家賃が遅れた"),
@@ -49383,13 +49395,14 @@ def _parse_event_write_impl(content):
     # topic (`連休旅行`) or a fake place (`お盆に帰った`). no exact date is determinable, so the
     # only truthful canonical is a timeless event: strip and store without a time prefix
     bare_holiday = re.match(r"^(?P<hw>ゴールデンウィーク|シルバーウィーク|年末年始|クリスマス|夏休み|冬休み|春休み|誕生日|正月|連休|年始|年末(?!年始)|お盆|GW|ひなまつり)(?P<hwmid>中に|中)?(?![に、は])", normalized)
-    if bare_holiday and not re.match(EVENT_TIME_PATTERN, normalized):
+    holiday_transition = re.match(r"^(?:ゴールデンウィーク|シルバーウィーク|年末年始|夏休み|冬休み|春休み|年末休み|正月|連休|年始|年末|お盆|GW)(?:に入った|が始まった|が終わった)", normalized)
+    if bare_holiday and not re.match(EVENT_TIME_PATTERN, normalized) and not holiday_transition:
         normalized = normalized[bare_holiday.end():]
     # に-marked school-holiday forms (`夏休みに映画見た`): the purpose-movement みに frame
     # claims the 休みに boundary and mangles the surface (`みに映画を夏休見た`) — write-ack
     # lying. same fuzzy-time timeless-strip philosophy as the bare forms above
     holiday_ni = re.match(r"^(?:夏休み|冬休み|春休み)に", normalized)
-    if holiday_ni and not re.match(EVENT_TIME_PATTERN, normalized):
+    if holiday_ni and not re.match(EVENT_TIME_PATTERN, normalized) and not holiday_transition:
         normalized = normalized[holiday_ni.end():]
     # measurement write (`昨日体重59kgだった`): the quantity must stay in the surface — it IS
     # the data — but fusing it into the topic (`体重59kg`) makes the memory unreachable from

@@ -22901,3 +22901,33 @@ wave-277の`一番くじ` guardと同型で、`一番搾り`と`一番線`はqua
 - `二番線に乗った`はquantity coreに`二番`がないため元から正しくparseする。lookaheadは`一番/いちばん`限定で十分
 - `一番搾りを一番飲んだ`のようなdouble-`一番`入力でもcompound側は保ち、quantity側は別に残ることを確認した
 - `家賃が遅れた`/`公園で桜が咲いた`はparserのcompound segmentation corruptionに対するframe-specific repairであり、汎用的なsubject inferenceへは広げない
+
+## wave-279 — ichiban transition compounds and holiday-transition frames (2026-12-27)
+
+### hypothesis / scope
+
+wave-278までのquantity guardと同型で、`一番乗り`と`一番風呂`はlexicalized compoundなのに先頭`一番`をquantityへ誤分解されていた。別クラスとして、fuzzy holiday stripが`年末休みに入った`の`年末`をtime frameとして削り、`連休が始まった`のようなholiday自体のtransition eventをhonest-Noneへ落としていた。holidayがtime frameではなくtransition eventの主語になる形だけをframe-specificにguardできる。
+
+### changes
+
+- `EVENT_QUANTITY_CORE`の`一番/いちばん` lookaheadを`乗り`と`風呂`へ拡張し、`一番乗りをした`/`一番風呂に入った`/`一番風呂を沸かした`をcompound topicとしてparse
+- orthography repair 2 pairs: `いちばんのり→一番乗り`、`いちばんぶろ→一番風呂`
+- parse層にholiday-transition guardを追加し、`年末休みに入った`、`春休みに入った`、`連休が始まった`、`年末年始が終わった`等でfuzzy time stripを適用しない
+- explicit-particle orthography 10 pairs: `春/夏休みがはじまった`、`連休/GW/ゴールデンウィーク/年末年始がはじまった`、`連休/GW/ゴールデンウィーク/年末年始がおわった`
+- `game1978zzzzz` 18 rows追加。fuzzy time frame (`夏休みに映画を見た`/`連休旅行に行った`) が従来通りstripされることもpin
+
+### validation
+
+- game1978 direct/manual: 18/18 exact
+- pin-audit最終: violations 0（27,739 tuple pairs / 1,418 direct pins / 93 canon pins）
+- targeted holiday/ichiban fixture diff: 15 diffsは全て今回のintentional rows、それ以外なし
+- canonicalize fast/reference一致: fixture由来23,590 inputsでbad 0
+- canonicalize: 0.1823 ms/input (representative 5 inputs, 1000 iterations)
+- full validation: bools false 18はSunday baseline key setと完全一致、game1213 True、wave97 True、game1977/game1978 pass、assertion failureなし
+
+### notes / boundaries / negative results
+
+- fuzzy time strip自体は維持する。`夏休みに映画を見た`はtimelessな`映画を見た`、`連休旅行に行った`は`旅行に行った`のままであることをpinした
+- transition guardはdurationを持つholiday/休暇nounに限定し、`誕生日`/`クリスマス`/`ひなまつり`には広げない
+- lowercase `gwはじまった`はscript conversionの対象外。uppercase `GW`と`ゴールデンウィーク`のみ採用
+- `一番茶`は引き続きadverbial ambiguityのため不採用。`一番乗り`/`一番風呂`はcompound readingが圧倒的なので採用

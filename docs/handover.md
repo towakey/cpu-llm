@@ -2372,3 +2372,10 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - double-quantity edge (`一番搾りを一番飲んだ`) と逆順 (`しぼりをいちばん飲んだ`) をpinに入れると、lookaheadがcompound全体を盗っていないか確認しやすい。
 - `家賃が遅れた`/`公園で桜が咲いた`のような修復は、parserがcompound nounを誤分割している場合のframe-specific repairに限定する。汎用のsubject/location inferenceへ拡張しない。
 - `熊手`や`マッチングアプリ`のような長い季節/サービスcompoundは、単なる表記揺れではなくparser suffix segmentationを防ぐrepairになることがある。
+
+### wave-279追記(2026-12-27)
+
+- fuzzy holiday stripは「休暇そのもののtransition」(`X休みに入った`/`連休が始まった`/`年末年始が終わった`) と「休暇中の行為」(`夏休みに映画を見た`) を分けること。後者のstripは維持し、前者だけframe-specificにguardする。
+- holiday transitionのexplicit `が` formはbare formよりconversion coverageが逆に欠けていることがある。bare `GWはじまった`が既に開通していても`GWがはじまった`をprobeすること。
+- `一番乗り`/`一番風呂`は`一番くじ`型のquantity lookaheadへ追加してよいが、`一番茶`のようなadverbial readingが残る語は追加しない。
+- uppercase `GW`と`ゴールデンウィーク`は別key。lowercase `gw`を無検証でbrand conversionへ寄せない。

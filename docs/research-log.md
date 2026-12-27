@@ -24619,3 +24619,48 @@ before the patch these inputs either wrote independent objectless events beside 
 - if the input names a different adjunct (`家で` rather than `計測館で`), this is not a count correction; wave-329 substitution owns that path
 
 - time-shifted same-slot corrections remain unresolved outside this wave: `いや、おととい電車で4回行った` after `昨日母と電車で3回駅に行った` still loses companion/destination in wave-329/330, and the no-count form preserves a stale count on a fragment surface. this is the wave-331 target, not a wave-330 regression
+
+## wave-331 — time-shifted same-slot count corrections (`いや、おととい電車で4回行った`) (2026-12-27)
+
+### hypothesis / scope
+
+wave-330 covered same-time count corrections that name one adjunct slot, but explicit time movement still fell through two bad paths:
+
+- `昨日母と電車で3回駅に行った` + `いや、おととい電車で行った` rewrote to a fragment surface `おととい電車で行った` while preserving stale count 3 in metadata
+- `…` + `いや、おととい電車で4回行った` wrote/replaced with the fragment `おととい電車で4回行った`, losing companion and destination
+- complete movement inputs (`いや、おととい4回駅に行った`) were preempted by the generic count+time replacement arm before the movement fragment machinery could preserve unretracted adjuncts
+
+### changes
+
+- treat a time-shifted fragment naming a slot already present in the target as a date move plus optional count correction, not as an adjunct substitution or independent fragment write
+- preserve object/companion/instrument/destination under correction ellipsis:
+  - `昨日映画を母と3回計測館で見た` + `いや、おととい計測館で見た` → `おととい映画を母と計測館で見た`, count metadata reset to 1
+  - `昨日母と電車で3回駅に行った` + `いや、おととい電車で4回行った` → `おととい母と電車で4回駅に行った`, count metadata 4
+- strip target occurrence counts from both adjunct-embedded and action-prefix positions before rebuilding; explicit input counts are reinserted in canonical object/movement positions
+- decompose action-position movement counts (`駅に3回行った`) before adjunct extraction so the trailing `3回` is not fused into the adjunct
+- route destination-only movement inputs away from the generic count+time replacement arm so the fragment arm can retain unretracted adjuncts. inputs that explicitly restate an instrument/companion plus destination (`いや、おととい4回バスで駅に行った`) remain complete replacements and may drop unstated adjuncts, preserving wave-328 semantics. pure intransitive replacement (`昨日3回走った` + `いや、おととい5回走った` → `2日前5回走った`) is unchanged
+- split source/goal prefixes before count-slot matching, so `家から電車で…` + `いや、おととい電車で…` preserves the source adjunct
+- mask a leading event-time expression before location/instrument and goal/source extraction. raw correction surfaces beginning with `おととい` previously exposed only the suffix after the charset-breaking `と`, producing junk secondary keys such as `い電車`/`い家`
+- add `game2031zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz` 23 rows
+
+### validation
+
+- direct before/after:
+  - object embedded/action count positions both update to count 4 with correct new date metadata
+  - movement embedded/action count positions both canonicalize to count-before-destination storage and truthful count-after-destination rendering (`おととい母と電車で駅に4回行った。`)
+  - no-count bare restatement removes the fossil count and resets metadata to 1
+  - same adjunct with no explicit count on either side is a pure date move
+  - different instrument/destination inputs still use wave-329 substitution/rekey semantics
+- `game2031` isolated harness: 23/23 pass
+- regression probes: `game2028` 13/13, `game2029` 23/23 and `game2030` 15/15 pass; `game1139` pure intransitive time+count replacement shape preserved
+- fixture production scan/canonicalize parity: 61,631 extracted fixture strings / scan diffs 0 / canon fast-reference bad 0 / parse diffs 0
+- compound-topic differential scan: only the two intended raw `おととい` correction-input extractions changed; seasonal lexical venues unchanged
+- pin-audit: violations 0
+- full validation: exit 0、false 18はSunday baseline key setと完全一致、game2031 23/23 pass、game2028/2029/2030 all pass
+
+### notes / boundaries / negative results
+
+- bare time-shifted restatement (`いや、おととい電車で行った`) is interpreted under the established count-removal doctrine: omission of the occurrence count retracts it to a single occurrence even though the primary correction is the date. this is consistent with existing bare corrections but remains a documented ambiguity; explicit count preservation requires saying the count
+- objectful corrections (`いや、映画を…見た`) remain outside subset matching and keep complete-replacement semantics
+- correction-created surfaces can retain input-style `おととい` rather than canonical `2日前`; retrieval/date metadata are correct, so this wave does not force surface normalization
+- an initial broad optional time mask in adjunct extraction consumed seasonal lexical heads (`バレンタインコーナー` → `コーナー`); this overreach was rejected and narrowed to the `と`-containing time words that actually cause suffix pollution

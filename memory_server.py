@@ -54534,7 +54534,7 @@ def parse_event_correction(content):
             # and without this gate a duration+adjunct input slipping past the quantity
             # machinery would retract its target through the wrong frame
             count_input2 = bool(re.search(r"[0-9０-９一二三四五六七八九十]+回", fc_event))
-            if topic_ok2 and same_action2 and chain_free2 and count_input2 and (adjunct_differs2 or time_differs2):
+            if (input_kind != "movement" or input_adjunct2) and topic_ok2 and same_action2 and chain_free2 and count_input2 and (adjunct_differs2 or time_differs2):
                 new_event2 = fc_event if input_time2 else target_time2 + fc_event
                 return "replace", topic, old_event, fc_topic, new_event2, target_date
         if input_count_parts and not input_count_parts[2] and old_event:
@@ -56011,6 +56011,36 @@ def parse_event_correction(content):
                     quantity_re = r"[0-9０-９一二三四五六七八九十]+(?:時間|分|メートル|m|cm|センチ|個|本|枚|人)"
                     frag_single_de = bool(re.fullmatch(r"[^をはがにへでと、。]{1,15}で", frag_adjunct_core))
                     frag_action_matches = adj_parts and adj_parts[1] and (adj_parts[1] == frag_action or ((frag_single_de or frag_count) and quantityless_event_action(adj_parts[1]) == frag_action))
+                    object_prefix = event_time_prefix(adjacent)
+                    if frag_action_matches and frag_time and frag_time != object_prefix and count_correction_adjunct_match(frag_adjunct_core, adj_parts[0]):
+                        # time-shifted same-slot fragment (`いや、おととい計測館で見た`):
+                        # the input names a slot already present, so there is no adjunct
+                        # substitution. it is a date move plus optional count correction, and
+                        # unretracted adjuncts/object stay intact under correction ellipsis
+                        dates = sorted(event_date_counts(adjacent))
+                        target_date = dates[-1] if dates else None
+                        raw_target_adjunct = adj_parts[0]
+                        target_embedded_count, base_adjunct = extract_adjunct_embedded_count(raw_target_adjunct)
+                        target_action = adj_parts[1]
+                        target_action_quantity, target_action_adjunct, target_action_bare = split_event_action_quantity(target_action)
+                        target_action_count = target_action_quantity if target_action_quantity and not target_action_adjunct and target_action_bare and count_quantity_value(target_action_quantity) else ""
+                        target_had_count = bool(target_embedded_count or target_action_count)
+                        base_action = target_action_bare if target_action_count else target_action
+                        new_adjunct = base_adjunct
+                        new_action = base_action
+                        if frag_count:
+                            input_core = _frag_adjunct_without_count
+                            if frag_count_from_action:
+                                new_action = frag_count + base_action
+                            elif input_core and input_core in new_adjunct:
+                                new_adjunct = new_adjunct.replace(input_core, frag_count + input_core, 1)
+                            else:
+                                new_action = frag_count + base_action
+                        rest_surface = adjacent[len(object_prefix):]
+                        object_part = rest_surface.split("を", 1)[0]
+                        new_event = frag_time + object_part + "を" + new_adjunct + new_action
+                        rewrite_count = count_quantity_value(frag_count) if frag_count else (1 if target_had_count else None)
+                        return "event_rewrite", topic_for_event(adjacent), adjacent, new_event, target_date, None, rewrite_count
                     if frag_action_matches and adj_parts[0] != frag_adjunct_core:
                         sololess_old = re.sub(r"一人っきりで|一人で|独りで|ひとりで|ぼっちで|単独で", "", target_adjunct)
                         sololess_frag = re.sub(r"一人っきりで|一人で|独りで|ひとりで|ぼっちで|単独で", "", frag_adjunct_core)
@@ -56081,13 +56111,17 @@ def parse_event_correction(content):
                             intr_frag_count = intr_action_quantity
                             intr_frag_count_from_action = True
                             intr_action = intr_action_bare
-                    if intr_rest.endswith(intr_action) and intr_rest != intr_action:
-                        intr_old_adjunct = intr_rest[:-len(intr_action)]
+                    intr_target_action = intr_action
+                    intr_counted_action = re.search(r"((?:" + EVENT_COUNT_NUMBER_CORE + r"回)?" + re.escape(intr_action) + r")$", intr_rest)
+                    if intr_counted_action:
+                        intr_target_action = intr_counted_action.group(1)
+                    if intr_rest.endswith(intr_target_action) and intr_rest != intr_target_action:
+                        intr_old_adjunct = intr_rest[:-len(intr_target_action)]
                         adjunct_shape = r"(?:[^をはがにへ、。]{1,10}(?:に|で|と|へ))+"
                         quantity_re = r"[0-9０-９一二三四五六七八九十]+(?:時間|分|メートル|m|cm|センチ|個|本|枚|人)"
                         solo_strip = lambda s: re.sub(r"一人っきりで|一人で|独りで|ひとりで|ぼっちで|単独で", "", s)
                         if (
-                            intr_old_adjunct != frag_adjunct
+                            (intr_old_adjunct != frag_adjunct or (frag_time and frag_time != intr_prefix))
                             and re.fullmatch(adjunct_shape, intr_old_adjunct)
                             and re.fullmatch(adjunct_shape, frag_adjunct)
                             and not re.search(quantity_re, solo_strip(frag_adjunct))
@@ -56116,8 +56150,34 @@ def parse_event_correction(content):
                             _om = peel_event_manner_prefix(intr_old_adjunct)
                             if _om[0]:
                                 old_manner, old_adj_core = _om[0], intr_old_adjunct[len(_om[0]):]
+                            count_unstripped_old_adj_core = old_adj_core
                             if intr_frag_count and old_adj_core:
                                 _intr_target_embedded_count, old_adj_core = extract_adjunct_embedded_count(old_adj_core)
+                            target_embedded_count, time_base_adj_core = extract_adjunct_embedded_count(count_unstripped_old_adj_core)
+                            time_base_dest = re.search(r"([^をはがにへでと、。]{1,15}(?:に|へ))$", time_base_adj_core)
+                            time_destination_adjunct = time_base_dest.group(1) if intr_action in MOVEMENT_PAST_ACTIONS and time_base_dest else ""
+                            if frag_time and frag_time != intr_prefix and count_correction_adjunct_match(frag_adj_core, count_unstripped_old_adj_core, time_destination_adjunct):
+                                # time-shifted same-slot movement/intransitive fragment: the
+                                # input supplies a new date and possibly a new count, not an
+                                # adjunct substitution. keep companion/instrument/destination
+                                # exactly as stored; count omission follows the established
+                                # bare-restatement count-removal doctrine
+                                target_action_quantity, target_action_adjunct, target_action_bare = split_event_action_quantity(intr_target_action)
+                                target_action_count = target_action_quantity if target_action_quantity and not target_action_adjunct and target_action_bare and count_quantity_value(target_action_quantity) else ""
+                                target_had_count = bool(target_embedded_count or target_action_count)
+                                base_action = target_action_bare if target_action_count else intr_action
+                                new_adj_core = time_base_adj_core
+                                new_action = base_action
+                                if intr_frag_count:
+                                    new_dest_tail = re.search(r"([^をはがにへでと、。]{1,15}(?:に|へ))$", new_adj_core)
+                                    if intr_action in MOVEMENT_PAST_ACTIONS and new_dest_tail:
+                                        new_adj_core = new_adj_core[:new_dest_tail.start(1)] + intr_frag_count + new_adj_core[new_dest_tail.start(1):]
+                                    else:
+                                        new_action = intr_frag_count + base_action
+                                eff_time_manner = frag_manner or old_manner
+                                intr_time_new = frag_time + eff_time_manner + new_adj_core + new_action
+                                intr_time_count = count_quantity_value(intr_frag_count) if intr_frag_count else (1 if target_had_count else None)
+                                return "event_rewrite", topic_for_event(adjacent) or "", adjacent, intr_time_new, target_date, None, intr_time_count
                             eff_manner = frag_manner or old_manner
                             frag_segs = re.findall(r"[^をはがにへでと、。]{1,15}(?:に|で|と|へ)", frag_adj_core)
                             old_segs = re.findall(r"[^をはがにへでと、。]{1,15}(?:に|で|と|へ)", old_adj_core)
@@ -57892,6 +57952,10 @@ def count_correction_adjunct_match(input_adjunct, target_adjunct, destination_ad
         return True
     _input_count, input_core = extract_adjunct_embedded_count(input_adjunct)
     _target_count, target_core = extract_adjunct_embedded_count(target_adjunct or "")
+    # movement source/goal prefixes (`家から電車で…`) are separate adjuncts, not part
+    # of the instrument noun. split them before particle-slot matching or the composite
+    # fails exact segmentation and a same-instrument time/count correction drops the source
+    target_core = re.sub(r"^[^をはがにへでと、。]{1,15}(?:から|まで)", "", target_core)
     if input_core == target_core or (destination_adjunct and input_core == destination_adjunct):
         return True
     input_segments = particle_adjunct_segments_exact(input_core)
@@ -57959,7 +58023,7 @@ def event_purpose_location_topics(event):
     for comp in re.findall(r"(" + EVENT_COMPANION_CORE + r")と", event):
         if comp not in topics:
             topics.append(comp)
-    for loc in re.findall(r"([^をはがにへでと、。]{1,15})で", event):
+    for loc in re.findall(r"(?:(?:おととい|ことし|ちょっとまえ|ちょっと前))?([^をはがにへでと、。]{1,15})で", event):
         # strip the fused time prefix (`昨日計測館で泳いだ` — no boundary separates them on the
         # canonical surface) and reject false positives: verb te-forms end in い/ん before で
         # (`泳いで`/`遊んで`), chain markers in 後/あと (`見た後で`). a candidate ending in ま is
@@ -58014,7 +58078,7 @@ def event_purpose_location_topics(event):
     # the place as the walk's goal or origin — a truthful retrieval key either way. clocks and
     # chain markers (`見てから`/`これから`) are filtered; the てから marker is already excluded
     # because chained surfaces return above
-    for goal in re.findall(r"([^をはがにへでと、。]{1,15}?)(?:まで|から)", event):
+    for goal in re.findall(r"(?:(?:おととい|ことし|ちょっとまえ|ちょっと前))?([^をはがにへでと、。]{1,15}?)(?:まで|から)", event):
         goal = re.sub(r"^(?:" + EVENT_TIME_PATTERN + r")", "", goal)
         goal = strip_event_adjunct_quantity_prefix(goal)
         if goal.endswith(("後", "あと", "これ", "それ", "あれ")) or re.fullmatch(r"(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃)?", goal):

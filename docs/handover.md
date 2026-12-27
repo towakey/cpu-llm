@@ -2704,3 +2704,11 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - count correctionがsurfaceをmigrateしなくてもよいのは、count metadata authoritative + rendererがfossil countを除去する設計が成立している間だけ。rendererを変えるときは化石countのechoを必ずprobeする。
 
 - objectful correction inputはcomplete replacement扱いを崩さない。subset adjunct matchingはobjectless fragment / movement coreに限定し、`いや、映画を…見た`で省略されたcompanionを勝手に保持しない。
+
+
+### wave-331追記(2026-12-27)
+
+- time-shifted correction fragmentがtargetに既にあるslotだけを指す場合はsubstitutionではない。date move + optional count correctionとしてtarget surfaceを再構成し、object/companion/instrument/destinationを保持する。
+- destination-only movement input (`…駅に行った`) をgeneric count+time replacementに先に処理させるとcompanion/instrumentが落ちる。destination-onlyはfragment armへ回すが、instrument/companion+destinationを明示したfull movement inputは従来のcomplete replacementへ残す。
+- adjunct/location/goal extractionはcharsetに`と`を入れられないため、`おととい`直後のinstrument captureが`い電車`化する。capture前にtime prefixをoptional maskすること。surface正規化だけに依存するとcorrection-generated raw time surfaceで再発する。
+- time maskをEVENT_TIME_PATTERN全体へ広げると`バレンタインコーナー`/`正月セール`のlexical headを食う。必要なのは`おととい/ことし/ちょっとまえ/ちょっと前`など`と`を含むtime語だけ。

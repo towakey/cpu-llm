@@ -22012,6 +22012,7 @@ prototype計測（8種混合入力、VM）:
 - `ニスかった`は`ニスを買った`を維持、`テニスかった`はNone
 - pin-audit: 27,341 tuple pins + 1,418 direct + 93 canon pins、`VIOLATIONS: 0`
 - full validation: false 19（documented Saturday set完全一致）、g1213 True、wave97 guard True、game1945zzzzu honest-None 133/133、Traceback/AssertionErrorなし
+- battery790: FULL GREEN（false 19、correction/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability True）
 
 ### notes / boundaries
 
@@ -22019,4 +22020,35 @@ prototype計測（8種混合入力、VM）:
 - `ポイント`はdigital points自体を購入するreadingが成立するため残した。`御朱印`もcolloquial purchase readingがあり得るため残した。
 - `延長保証/模試/点検`はservice purchase readingが残るため今回も未prune。
 - identity replacement削除はreference chain上`x->x`が常に無変換なためbehavior-preserving。position-dependent chain semanticsには影響しない。
+
+
+## wave-247 — parse-layer entry guard + arrival/compound repair (2026-12-26)
+
+### hypothesis / scope
+
+`X入った→Xに入った`のcanonicalize側だけを消しても、parserのcasual ni-drop movement frameがraw/hiragana入力を再度`Xに入った`へparseする。towakey合意どおり、このclassはconversion一般化ではなくparse層のframe-specific guardで防御する。一方、money arrivalやcompound入力はtruthfulなsubject/decomposition readingへ修復できる。
+
+### changes
+
+- false conversion 6 keys削除: `かぜぐすり/かいろ/おもち/おでん/もち/風呂上がり入った→Xに入った`
+- parse-layer guard: movement `入った/入りました`のdestinationとして成立しない`風邪薬/かぜぐすり/カイロ/かいろ/お餅/おもち/餅/もち/オデン/おでん/風呂上がり/つる`をhonest-None化。casual ni-dropだけでなくexplicit `Xに入った`とnegative movement surrogateも同じguardに入れる。money nouns（`給料/ボーナス/振込/入金/配当/還付金/お金/残業代/ざんぎょうだい`）もdestination readingではrejectし、bare formは既存money arrival frameへ流す
+- money arrival拡張: `お金/残業代/ざんぎょうだい`を`Xが入った`へ。`ざんぎょうだい`はindex/surfaceとも`残業代`へcanonicalize
+- compound repair:
+  - `窓すきまかぜ/窓すきま風/窓隙間風→すきま風が入った`（window adjunctを落とすtruthful weakening）
+  - `ぱそこんういるす/パソコンウイルス/パソコンウィルス→パソコンにウイルスが入った`
+  - `すまほひびはいった→スマホにひびが入った`
+- corrupt fixture rows 7件除去（false entry 6 + `つる`）、truthful fixture rows 5件へmigration、`game1946zzzzv` 31-input honest-None guard追加
+
+### validation
+
+- iso guard probe: 31/31 inputs -> None
+- positive probes: `布団/YouTubeプレミアム` entry維持、`給料/ボーナス` money arrival維持、`お金/残業代` repair成功
+- pin-audit: 27,337 tuple pins + 1,418 direct + 93 canon pins、`VIOLATIONS: 0`
+- full validation: false 18は同日HEAD control false 18と完全一致（UTC日付roll後のSunday date-dependent set。Saturday documented 19とは`time_plan_query/game729/game729b/game1020/game1019`入替を含むcalendar差分）、`g1213` True、wave97 guard True、`game1946zzzzv` 31/31、Traceback/AssertionErrorなし
+
+### notes / boundaries
+
+- `昼寝に入った`は睡眠stateへ入るfigurative readingがあり得るため残置。`毛布/布団に入った`はphysical entryとして成立するため残置。`YouTubeプレミアム/冬休み/新学期`はjoin/period entryとして残置。
+- `つる`はvine/crane等の一意readingがなくhonest-None。`窓すきまかぜ`はlocationを落とすweakeningに留め、`窓から`をinsertしない。
+- generic `X入った` parser overgenerationは残る。今回は観測済みのsevere nounsに限定したframe-specific lexiconであり、destination ontologyの一般化はしない。
 

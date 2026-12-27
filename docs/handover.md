@@ -2197,3 +2197,10 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - `replace(x, x)`のidentity conversionはchain semantics上dead opであり、shorter suffix keyを遮断しない。honest-None化はidentity行を残すより行削除でよい。削除後はguard fixtureで再発を検出する。
 - suffix collisionはexact keyだけでは防げない: `テニスかった`は`ニスかった`に埋め込み発火する。short product key側をnegative lookbehind regexへ変えるか、generic key自体をpruneすること。
 - sales venue shorthandはobject purchaseにせず`Xで買った`へ寄せる: `物販/屋台/デパ地下/バレンタインコーナー/ワゴン`。`ゲレンデ/新幹線ホーム`等は販売venueとして一意でないのでhonest-None側。
+
+### wave-247追記(2026-12-26)
+- validationはUTC日付rollの影響を受ける。Sundayではfalse 18がbaselineで、Saturday documented 19と一致しない。日付またぎでlandingするときはHEAD controlを同時実行して差分ゼロ確認が必要。
+
+- `X入った`のfalse movementはcanonicalize削除だけでは防げない。generic `はいった→入った`が先に効くとconversion keyがdead化し、parserのni-drop movementがraw nounを再度destination化する。観測severe nounsはparse層でguardすること。
+- money arrival (`給料/ボーナス/お金/残業代`) はmovement destinationではなくsubject arrival。`Xが入った` frameをni-dropより前に効かせる。index topicもcanonical形へ揃えること。
+- compound entry repairはimplicit object insertionではなく、入力compoundの分解またはweakeningに留める。`窓すきまかぜ`は`窓から`をinsertせず`すきま風が入った`へ弱める。

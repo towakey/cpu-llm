@@ -870,6 +870,17 @@ EVAL_SENSATION_WRITE_ADJS = EVAL_SENSATION_WRITE_ADJS + EVAL_SENSATION_NEGATIVE_
 EVAL_ADJ_CORRECTION_LEXICON = EVAL_ADJ_WRITE_LEXICON
 EVENT_CAUSAL_TE_SURFACE = r"(?:(?:とても|すごく|かなり|少し|めちゃくちゃ|めっちゃ|めちゃ))?(?:[^をは？\s、。]{1,12}?くて|疲れて)"
 EVENT_PLACE_PATTERN = r"(?:(?P<place>(?!急いで)" + EVENT_CAUSAL_TE_SURFACE + r"|(?!(?:急いで))(?:[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から))*[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から)))?"
+ENTRY_SPECIAL_MOVEMENT = {
+    "窓すきまかぜ": ("すきま風", "すきま風が入った"),
+    "窓すきま風": ("すきま風", "すきま風が入った"),
+    "窓隙間風": ("すきま風", "すきま風が入った"),
+    "ぱそこんういるす": ("ウイルス", "パソコンにウイルスが入った"),
+    "パソコンウイルス": ("ウイルス", "パソコンにウイルスが入った"),
+    "パソコンウィルス": ("ウイルス", "パソコンにウイルスが入った"),
+    "スマホひび": ("ひび", "スマホにひびが入った"),
+}
+ENTRY_INCOMPATIBLE_TOPICS = frozenset(("風邪薬", "かぜぐすり", "カイロ", "かいろ", "お餅", "おもち", "餅", "もち", "オデン", "おでん", "風呂上がり", "つる", "給料", "ボーナス", "振込", "入金", "配当", "還付金", "お金", "残業代", "ざんぎょうだい"))
+
 MOVEMENT_PAST_ACTIONS = ("行けました", "行けた", "来られました", "来られた", "来れました", "来れた", "帰れました", "帰れた", "会えました", "会えた", "入れました", "入れた", "乗れました", "乗れた", "連れて行きました", "連れて行った", "連れてきました", "連れてきた", "行ってきました", "行ってきた", "行きました", "行った", "来ました", "来た", "帰りました", "帰った", "向かいました", "向かった", "寄りました", "寄った", "着きました", "着いた", "乗りました", "乗った", "会いました", "会った", "入りました", "入った", "入ってきました", "入ってきた", "出ました", "出た", "出かけました", "出かけた", "戻りました", "戻った", "通いました", "通った", "登りました", "登った", "出掛けました", "出掛けた", "いました", "いた")
 MOVEMENT_VERB_PAST = "(?:" + "|".join(MOVEMENT_PAST_ACTIONS) + ")"
 MOVEMENT_VERB_FUTURE = r"(?:連れて行く|連れて行きます|連れてくる|連れてきます|行ってくる|行ってきます|行く|行きます|来る|来ます|帰る|帰ります|向かう|向かいます|寄る|寄ります|着く|着きます|乗る|乗ります|会う|会います|入る|入ります|出る|出ます|出かける|出かけます|戻る|戻ります|通う|通います|登る|登ります|出掛ける|出掛けます)"
@@ -4178,6 +4189,8 @@ def parse_negative_movement_write(normalized):
         # contract; とか/だけ never end legitimate place nouns. も excluded (くも/もも are real)
         topic = re.sub(r"(?:とか|だけ)$", "", movement.group("topic"))
         if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
+            return None
+        if positive_action in ("入った", "入りました") and (topic in ENTRY_INCOMPATIBLE_TOPICS or topic in ENTRY_SPECIAL_MOVEMENT):
             return None
         purpose_split = split_purpose_movement_topic(topic) if movement.group("particle") == "に" else None
         if purpose_split and quantity:
@@ -36974,7 +36987,6 @@ def canonicalize_hh_event_input(content):
     content = content.replace("風邪おいしかった", "風邪が美味しかった")
     content = content.replace("かぜぐすり食べた", "風邪薬を食べた")
     content = content.replace("かぜぐすりつけた", "風邪薬をつけた")
-    content = content.replace("かぜぐすり入った", "風邪薬に入った")
     content = content.replace("お餅おいしかった", "お餅が美味しかった")
     content = content.replace("もちおいしかった", "餅が美味しかった")
     content = content.replace("こたつつくった", "こたつを作った")
@@ -36996,20 +37008,16 @@ def canonicalize_hh_event_input(content):
     content = content.replace("かいろ食べた", "カイロを食べた")
     content = content.replace("かいろ飲んだ", "カイロを飲んだ")
     content = content.replace("かいろつけた", "カイロをつけた")
-    content = content.replace("かいろ入った", "カイロに入った")
     content = content.replace("かぜつくった", "風邪を作った")
     content = content.replace("くすりつけた", "薬をつけた")
     content = content.replace("おもち飲んだ", "お餅を飲んだ")
     content = content.replace("おもちつけた", "お餅をつけた")
-    content = content.replace("おもち入った", "お餅に入った")
     content = content.replace("もちつくった", "餅を作った")
-    content = content.replace("おでん入った", "おでんに入った")
     content = content.replace("かぜ食べた", "風邪を食べた")
     content = content.replace("かぜ飲んだ", "風邪を飲んだ")
     content = content.replace("かぜつけた", "風邪をつけた")
     content = content.replace("もち飲んだ", "餅を飲んだ")
     content = content.replace("もちつけた", "餅をつけた")
-    content = content.replace("もち入った", "餅に入った")
     content = content.replace("薬かった", "薬を買った")
     content = content.replace("餅かった", "餅を買った")
     content = content.replace("まちちかかった", "町が近かった")
@@ -42346,7 +42354,6 @@ def canonicalize_hh_event_input(content):
     content = content.replace("去勢すすめられた", "去勢を勧められた")
     content = content.replace("避妊すすめられた", "避妊を勧められた")
     content = content.replace("風呂上がりいった", "風呂上がりに行った")
-    content = content.replace("風呂上がり入った", "風呂上がりに入った")
     content = content.replace("風呂上がり飲んだ", "風呂上がりを飲んだ")
     content = content.replace("ドライバーうった", "ドライバーを打った")
     content = content.replace("ゴルフ場はじめた", "ゴルフ場を始めた")
@@ -48482,15 +48489,16 @@ def _parse_event_write_impl(content):
     # money-arrival が-drop (`給料入った`/`ボーナス入った`): without the lexicon the movement
     # ni-drop steals these into `給料に入った` — nonsense (salary is not a building). money
     # nouns are never movement destinations, so the lexicon keeps the frame unambiguous
-    money_arrival_drop = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>給料|ボーナス|振込|入金|配当|還付金)(?P<verb>入った|入りました)(?:の)?。?", normalized)
+    money_arrival_drop = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>給料|ボーナス|振込|入金|配当|還付金|お金|残業代|ざんぎょうだい)(?P<verb>入った|入りました)(?:の)?。?", normalized)
     if money_arrival_drop:
         money_time = money_arrival_drop.group("time")
         if money_time and is_strictly_future_write_time(money_time):
             return None
-        money_surface = money_arrival_drop.group("topic") + "が" + money_arrival_drop.group("verb")
+        money_topic = {"ざんぎょうだい": "残業代"}.get(money_arrival_drop.group("topic"), money_arrival_drop.group("topic"))
+        money_surface = money_topic + "が" + money_arrival_drop.group("verb")
         if money_time:
             money_surface = canonical_time_word(money_time) + money_surface
-        return money_arrival_drop.group("topic"), money_surface
+        return money_topic, money_surface
     # release が-drop (`続編出た`/`新刊出た`/`ガチャでレア出た`): `出た` is movement-heavy so a
     # generic frame is unsafe — but release nouns are never movement destinations nor symptom
     # nouns, so the lexicon keeps the frame unambiguous. canonical `Xが出た`
@@ -49781,6 +49789,13 @@ def _parse_event_write_impl(content):
         if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
             return None
         quantity = movement.groupdict().get("quantity") or ""
+        if movement.group("action") in ("入った", "入りました"):
+            if topic in ENTRY_INCOMPATIBLE_TOPICS:
+                return None
+            if movement.group("particle") == "に" and topic in ENTRY_SPECIAL_MOVEMENT:
+                index_topic, entered_surface = ENTRY_SPECIAL_MOVEMENT[topic]
+                event = canonical_time_word(movement.group("time") or "") + event_adjunct_from_match(movement) + quantity + entered_surface
+                return index_topic, event
         purpose_split = split_purpose_movement_topic(topic) if movement.group("particle") == "に" else None
         if purpose_split:
             object_topic, purpose_stem = purpose_split
@@ -50044,7 +50059,14 @@ def _parse_event_write_impl(content):
             # particles must drop or the canonical is ungrammatical and query scans miss
             ni_topic_raw = re.sub(r"(?:とか|だけ)$", "", ni_topic_raw)
             topic = canonical_event_topic(ni_topic_raw)
-            if topic is not None:
+            if topic is not None and ni_drop.group("action") in ("入った", "入りました"):
+                if topic in ENTRY_SPECIAL_MOVEMENT:
+                    index_topic, entered_surface = ENTRY_SPECIAL_MOVEMENT[topic]
+                    event = canonical_time_word(ni_drop.group("time") or "") + (ni_drop.groupdict().get("clock") or "") + entered_surface
+                    return index_topic, event
+                if topic in ENTRY_INCOMPATIBLE_TOPICS:
+                    ni_drop = None
+            if topic is not None and ni_drop:
                 future = ni_drop.group("action") in ("行ってくる", "行ってきます", "行く", "行きます", "帰る", "帰ります", "来る", "来ます", "寄る", "寄ります", "着く", "着きます", "出かける", "出かけます", "向かう", "向かいます", "乗る", "乗ります", "入る", "入ります")
                 if future and not is_future_write_time(ni_drop.group("time") or ""):
                     pass

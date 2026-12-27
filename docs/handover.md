@@ -2352,3 +2352,10 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - `めん`のような短いobject noun conversionはcompound noun末尾と一体化する。pin-auditで`そうめん→そう麺`型を検出したら部分修復せず、unsafe key自体を外す方が安全。
 - scan targetと現行挙動が違っても、現行が情報を多く保つ場合は逆流させない。例: `YouTubeでチャンネル登録した`を`チャンネル登録した`へ戻さない。
 - first-person diary memoryでは盗難victim frame `Xを盗まれた`はbare `X盗まれた`の意図を保存するが、これをgeneral victim-frame insertion ruleに広げない。
+
+### wave-276追記(2026-12-27)
+
+- fresh collision scanはlandingのたび縮小するので、古いscanで次waveを作らず再生成すること。wave-276 isoでdiff_event 488→63まで減った。
+- count-1 rowsは自動採用しない。true homophone、compound/relation ambiguity、register lowering、target情報損失、go→enter strengtheningを手動除外した残りだけ採用する。
+- scan差分は自然入力probeで確認すること。scan harness上のintermediate collisionでも、自然入力が既に正しいtargetへ到達するならrepair不要（例: `ゆにくろでかった`は既に`ユニクロで買った`）。
+- scan targetより現行が情報を多く保つ場合は逆流させない。引き続きconversion parityとtruthfulnessを優先する。

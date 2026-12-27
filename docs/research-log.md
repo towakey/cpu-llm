@@ -22818,3 +22818,30 @@ fresh collision scanのcount-2 long tailには、purchase object、pet care、tr
 - `資料が簡単だった`は資料/試料/飼料ambiguity、`模擬を受けた`はincomplete noun、`マッサージ` typo variantは不採用
 - `種をまいた` rowsは現行`蒔いた`の方が適切なため、hiragana targetへ逆流させない
 - standalone `すぐ寝れた`はparserが`すぐ`を落とし`眠ることができた`になる。falseではないweakeningだがdetail lossとして記録する
+
+## wave-276 — fresh scan count-1 long-tail repair (2026-12-27)
+
+### hypothesis / scope
+
+wave-273〜275でcount-2帯を処理した後、fresh scanを再生成するとdiff_eventは488→63まで縮小した。残りのcount-1 rowsは一度しか観測されないが、committed exact conversionが意図を明示し、target parseがkanjiで成立するならtruthful reachability repairになる。一方でcount-1でもtrue homophone、register lowering、target情報損失、go→enter strengtheningは自動採用できない。
+
+### changes
+
+- long-tail repair 237 pairs: 検査結果、金額、家族/知人、生活動作、購入、交通、通信、病院/介護、旅行、家電、季節行事、pet care、instrument/venue insertion等
+- 代表例: `検査結果が出た`、`1万円使った`、`家族が集まった`、`高尾山に登った`、`電車で座ることができた`、`バーゲンで買った`、`ツイッターでDMが来た`、`犬をお風呂に入れた`、`ベガスに泊まった`、`紅茶にミルクを入れた`
+- `game1975zzzzz` 20 rows追加
+
+### validation
+
+- iso probe: 採用263/263 exact、excluded 19 rows（重複/現行良好/homophone/情報損失/strengthening）
+- new rows 20/20 exact
+- pin-audit最終: violations 0
+- canonicalize: 0.1546 ms/input (representative inputs)
+- full validation: bools false 18はSunday baseline key setと完全一致、game1213 True、game1975 pass、assertion failureなし
+
+### notes / boundaries / negative results
+
+- fresh scan再生成は有効で、wave-276 iso時点でdiff_eventは488→63まで減った。scanはshort-lived artifactなのでwave landing後は再生成が必要
+- count-1 rowでも`お城に行った→城に行った`のようなgo→enter strengthening、`上司ガッカリした`のようなsubject/target ambiguity、`スタバフラペチーノ`のようなregister/情報損失、`サウナととのった`のようなconversion corruption sourceは採用しない
+- scan差分は常にgapとは限らない。`YouTubeでチャンネル登録した`のように現行がplatform情報を保つ場合や、`ゆにくろ`のようなscan harnessのintermediate artifactで自然入力が既に正しい場合はbehavior維持が正しい
+- `ユニクロ` intermediate rowは`ゆ肉ろ` collisionとして観測されるが、自然入力`ゆにくろでかった`は既に`ユニクロで買った`へ到達するためreactivate不要だった。scan差分は自然入力probeで確認してから採用すること

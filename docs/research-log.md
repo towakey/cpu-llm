@@ -23662,3 +23662,66 @@ Time normalization treats post-time `は` as a topic separator. That is correct 
 - `はしを使った` can theoretically be bridge-use, but the existing bare-input conversion already selects chopsticks; kanji `橋を使った` remains untouched
 - negative dentist repair is exact negative parity only. future negative remains honest-None
 - `昨日はじめてパンを食べた→昨日パンを食べた` is a separate first-time-adverb weakening and was not changed
+
+
+## wave-304 — recipient-medicine `にくすり` collision repair (2026-12-27)
+
+### hypothesis / scope
+
+`にく→肉` is useful for meat vocabulary, but `にくすり` in recipient-medicine context is not `肉+すり`; it is the recipient particle `に` plus lexical `くすり`. `肉すり` is not a live everyday noun here, while `犬にくすりをのませた` is a natural high-frequency input. Existing exact pet-medicine conversions were already correct but dead because the generic meat conversion fired first.
+
+### changes
+
+- add right-context guard `(?!すり)` to the generic `にく→肉` conversion, without weakening the existing adjectival `-にくい/-にくらしい/-にくたらしい/-にくしみ` guards
+- this reactivates existing exact downstream conversions:
+  - `いぬにくすりをのませた → 犬に薬を飲ませた`
+  - `ねこにくすりをのませた → 猫に薬を飲ませた`
+- 2 severe corrupt fixture pins (`昨日いぬ肉すりをのませた`, `昨日ねこ肉すりをのませた`) improvement-migrated to the correct recipient-medicine echoes
+- `game2003zzzzzzzzzzzzzzzzzzzzzzzzzzzzz` 12 rows追加。pet medicine positive repair、bare existing conversion、correct kanji control、meat positive controls、adjectival `-にくい` control、future rejectionをpin
+
+### validation
+
+- game2003 direct/manual: 12/12 exact
+- production probes: `きのういぬにくすりをのませた→昨日薬を犬に飲ませた`、`きのうねこにくすりをのませた→昨日薬を猫に飲ませた`
+- controls: `きのうにくをやいた→昨日肉を焼いた`、`きのうにくかった→昨日肉を買った`、`たべにくかった` unchanged honest-None、`明日いぬにくすりをのませた` honest-None
+- pin-audit: violations 0（30,536 tuple pairs / 1,418 direct pins / 93 canon pins）
+- fixture scan: 55,877 inputs / 2 diffs。double-canonicalize scanとproduction direct scanで同じ2件になり、両方intended repair
+- canonicalize fast/reference一致: 55,877 inputsでbad 0
+- full validation (wave-304+305 combined): bools false 18はSunday baseline key setと完全一致、game2003 pass、assertion failureなし、exit 0
+- battery827 (wave-303): false 18はSunday baseline key setと完全一致、correction/count/weekmonth/scaling badbool 0、82/82、27/27、49/49、reliability True
+
+### notes / boundaries / negative results
+
+- recipientless `きのうにくすりをのませた` is still not keyed: the recipient is implicit and the surface is too ambiguous to invent a pet/human role
+- `Xにくすりをあげた` and human recipients such as `こどもにくすりをのませた` are related coverage gaps, but no broad recipient lexicon was added in this wave
+- kanji-animal mixed input (`犬にくすりをのませた`) no longer corrupts to `犬肉すり`, but it does not yet canonicalize the hh causative verb fully; this is a smaller normalization gap, not a false memory
+
+
+## wave-305 — venue buy-return parity repair (2026-12-27)
+
+### hypothesis / scope
+
+`Xかった` venue shorthand was already canonicalized as `Xで買った` for curated stores/events, but the corresponding `Xかってきた` forms still targeted `Xを買ってきた`. That made the memory claim that the speaker bought the store/event itself (`ローソンを買った`, `100均を買った`). This is false-role corruption, not coverage. Since kanji `Xで買ってきた` already parses and truthfully weakens to `Xで買った`, the conversion target can be repaired in place without parser expansion.
+
+### changes
+
+- rewrite 26 venue buy-return conversion targets in place from `Xを買ってきた` to `Xで買ってきた`
+- venues/events: 調剤薬局、薬局、ファミリーマート、セブンイレブン、ローソン、ファミマ、セブン、キャンドゥ、100均、ダイソー、セリア、百均、ドラッグストア、サンドラッグ、マツキヨ、セレクトショップ、アウトレット、ユニクロ、しまむら、ジーユー、無印良品、バーゲン、洋服店、GU、無印、ペットショップ
+- 26 severe corrupt fixture pins (`昨日Xを買った`) improvement-migrated to venue echoes (`昨日Xで買った`)
+- `game2004zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz` 30 rows追加。26 venue repairs、object-purchase controls、correct explicit venue control、future rejectionをpin
+
+### validation
+
+- game2004 direct/manual: 30/30 exact after fixture control correction (`きっぷ` hh input; kanji `切符` + hh verb remains a separate mixed-script gap)
+- production probes: `きのうローソンかってきた→昨日ローソンで買った`、`きのう100均かってきた→昨日100均で買った`、`きのうペットショップかってきた→昨日ペットショップで買った`
+- controls: `きのうくすりかってきた→昨日薬を買った`、`きのうきっぷかってきた→昨日切符を買った`、`明日ローソンかってきた` honest-None
+- pin-audit: violations 0（30,565 tuple pairs / 1,418 direct pins / 93 canon pins）
+- fixture scan: 55,852 inputs / 26 diffs。double-canonicalize scanとproduction direct scanで同じ26件になり、全てintended venue repair
+- canonicalize fast/reference一致: 55,852 inputsでbad 0
+- full validation (wave-304+305 combined): bools false 18はSunday baseline key setと完全一致、game2004 pass、assertion failureなし、exit 0
+
+### notes / boundaries / negative results
+
+- `セブン/無印` have theoretically non-store readings, but this wave only makes `かってきた` consistent with the already-adopted `Xかった→Xで買った` venue doctrine; it does not broaden that sense selection
+- `買ってきた` remains normalized by the parser to the occurrence `買った`; the return-home nuance is a documented positive-occurrence weakening
+- kanji object + hh verb mixed input (`切符かってきた`) remains a separate normalization gap and was not broadened in this wave

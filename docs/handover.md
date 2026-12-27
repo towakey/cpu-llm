@@ -2522,3 +2522,15 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - post-time `は` stripをbroad lookaheadで止めてはいけない。`昨日は映画を見た`のtopic markerと、`はさみ`の語頭は同じsurfaceに見える。safe repairはaction/context-specificにcanonical non-`は` surface (`ハサミ/ハタキ/歯医者`) へ寄せること。
 - truncated fixture expectation (`昨日たきを使った`, `昨日さみを買った`) はpinとして守るものではなくwrite-ack lyingの証拠。candidate outputが明確に正しい場合はimprovement migrationする。
 - mixed hh conversion keyはgeneric orthography後のsourceへin-place rewriteする。`はいしゃをよやくした` keyは`よやく→予約`後にはdeadであり、`はいしゃを予約した`をkeyにしなければproductionで効かない。
+
+
+### wave-304追記(2026-12-27)
+
+- particle-initial noun conversionはleft-contextだけでなくright-context lexical boundaryを見ること。`にく`はmeat nounだが、`にくすり`はrecipient particle `に`+`くすり`の可能性が高く、`肉すり`はlive nounではない。`(?!すり)`のような狭いright guardで既存exact keyがliveになることがある。
+- 1行のgeneric regex guardでsevere corruptionが消えても、残る表面がcorrect canonical surfaceとは限らない。fixture diffが小さいときはnatural input probeで「正しいか」だけでなく「まだhh/role崩れか」を分けること。
+
+
+### wave-305追記(2026-12-27)
+
+- `Xかった→Xで買った`を採用したvenueは、対応する`Xかってきた`も必ずprobeする。`Xを買ってきた`へ寄せると「店そのものを買った」false-role memoryになる。kanji `Xで買ってきた`はparserが`Xで買った`へtruthful weakeningできるため、parser拡張なしでin-place repairできる。
+- shorthand venueとobject purchaseを分けるregressionには両方のpositive controlを入れること。`くすり/きっぷ`はobject purchase側のcontrolとして残す。

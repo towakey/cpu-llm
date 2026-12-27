@@ -23277,3 +23277,33 @@ Hiragana parent subjects `はは/ちち/まま/ぱぱ` remained unreachable or m
 - explicit `風呂が上がった` は変換しない。delimiterless lexical compoundだけを直す
 - `湯/サウナ/銭湯/温泉+上がった`も同型inversionだが、今回は風呂に限定。特に`ゆあがった`にはwave-131のdocumented skipがあり、target違いの修復として再検討が必要
 - `あさ風呂`のhh/kanji asymmetryと、`風呂上がったあと`のmulti-clause parseは別boundary
+
+## wave-291 — hh parent companion conversion (2026-12-27)
+
+### hypothesis / scope
+
+`ままに会った` was severely corrupted into `まに間に合った` (“made it in time for ma”), and `私はままに会った` had the same false achievement reading. `ままと出かけた` produced malformed `ままとに出かけた`, while object forms such as `ままと映画を見た` remained unreachable because the companion noun stayed hiragana. `ぱぱと/ぱぱに` has the same gap. However, `まま` is also the adverbial “as-is” state word (`思うままに`), so a global substring conversion would be unsafe.
+
+### changes
+
+- add anchored `まま/ぱぱ + と/に` conversion only at sentence start, after a valid time prefix, or after an explicit subject/topic prefix. The particle is preserved and the parent noun is converted to `ママ/パパ`
+- keep `とも/にも` additive forms outside this conversion with a narrow `も` lookahead guard, because `ままとも` is also the `ママ友` compound
+- add the missing parallel exact conversion `ぱぱともあった→パパ友に会った`; existing `ままともあった→ママ友に会った` remains unchanged
+- `game1990zzzzzzzzzzzzzzzz` 28 rows追加。object companion、objectless companion、recipient、future、negative、explicit subject、date、hh、katakana compounds、adverbial `まま` controlsをpin
+
+### validation
+
+- game1990 direct/manual: 28/28 exact
+- pin-audit: violations 0（30,325 tuple pairs / 1,418 direct pins / 93 canon pins）
+- fixture scan: 55,593 inputs / 19 diffs。diffは全てhh parent companion repair、`ぱぱともあった` correction、または既存corruptionからのpositive migration
+- canonicalize fast/reference一致: 55,593 inputsでbad 0
+- canonicalize speed: representative約0.15ms/input、subject-daypart positive control約0.16-0.17ms/input。CPU実用圏
+- full validation: bools false 18はSunday baseline key setと完全一致、game1990 pass、assertion failureなし、exit 0
+- battery817 (wave-290): FULL GREEN、false 18はSunday baseline key setと完全一致、correction/count/weekmonth/scaling badbool 0、82/82、27/27、49/49、reliability True
+
+### notes / boundaries / negative results
+
+- `思うままに書いた`/`心のままに生きた`/`そのままと言った`/`このままに進んだ`はadverbial/state reading collisionのため変換しない
+- `ままとも/ぱぱとも`は`ママ友/パパ友` compound collisionがあるため、このwaveではcompanion conversionしない。`ままにも/ぱぱにも`も同じnarrow guardで残る
+- object-firstやsubject collisionのgeneral companion reorderingは対象外。今回直すのはparent nounのscript normalizationに限定
+- negative date formsはtruthful weakeningとしてparseするが、desire formsは既存設計どおりhonest-None

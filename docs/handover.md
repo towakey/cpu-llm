@@ -2450,3 +2450,8 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 
 - `X上がった` lexical activityをconversionするとき、literal intermediate `X上がった`で止めるとintransitive parserが`Xが上がった`にinversionする。targetがparseするなら`Xから出た`まで一気に寄せ、旧keyはappend overrideではなくin-place rewriteする。
 - hh入力はgeneric `ふろ→風呂` conversionで先にkanji化される。`ふろあがった`のraw keyはdeadになりやすいので、post-conversion intermediate (`風呂あがった`) にkeyを当てること。`からあがった→から上がった`が下游にある場合も、その下游surfaceへin-place keyする。
+
+### wave-291追記(2026-12-27)
+
+- `まま`のcompanion/recipient conversionはglobal substringで行わない。`思うままに`のようなadverbial state readingがあるため、sentence-initial/time-prefix/explicit-subject prefixにanchorする。`とも`は`ママ友` collisionがあるのでparticle conversionから外す。
+- corruption probeはpositive repairだけでなく malformed output (`ままとに出かけた`) とfalse achievement (`まに間に合った`) をfixture scanで確認すること。surfaceが自然に見えるfalse achievementは特に重症。

@@ -866,6 +866,9 @@ EVENT_HH_PARENT_TRANSITIVE_SUBJECT_RE = re.compile(
     r"^(?P<prefix>.{0,20}?)(?P<subject>はは|ちち|まま|ぱぱ)(?:が|も)(?=[^。]*を)"
 )
 EVENT_HH_PARENT_SUBJECT_KANJI = {"はは": "母", "ちち": "父", "まま": "ママ", "ぱぱ": "パパ"}
+EVENT_HH_PARENT_COMPANION_RE = re.compile(
+    r"^(?P<prefix>.{0,20}?)(?P<subject>まま|ぱぱ)(?P<particle>と|に)(?!も)"
+)
 EVENT_COMPANION_PATTERN = r"(?:(?P<companion>" + EVENT_COMPANION_CORE + r")と(?!か(?!な)))?"
 EVENT_COMPANION_AFTER_PATTERN = r"(?:(?P<companion_after>" + EVENT_COMPANION_CORE + r")と(?!か(?!な)))?"
 EVAL_ADJ_LEXICON = r"気持ちよかった|気持ち良かった|気持ち悪かった|大変だった|すごかった|めんどくさかった|めんどかった|面白かった|楽しかった|つまらなかった|おいしかった|美味しかった|うまかった|旨かった|まずかった|疲れた|難しかった|簡単だった|やさしかった|優しかった|よくなかった|良くなかった|よかった|良かった|無事だった|無事ではなかった|微妙だった|最高だった|最悪だった|ひどかった|やばかった|寒かった|冷たかった|暑かった|熱かった|ぬるかった|暖かった|温かった|涼しかった|重かった|軽かった|きつかった|緩かった|痛かった|かゆかった|苦かった|辛かった|甘かった|酸っぱかった|塩辛かった|うるさかった|静かだった|暗かった|明るかった|長かった|短かった|安かった|高かった|多かった|少なかった|近かった|遠かった|早かった|遅かった|広かった|狭かった|汚かった|綺麗だった|きれいだった"
@@ -7095,6 +7098,21 @@ def canonicalize_hh_event_input(content):
     content = content.replace("じかん", "時間")
     for person_hh, person_kanji in (("ははと", "母と"), ("ちちと", "父と"), ("ははに", "母に"), ("ちちに", "父に")):
         content = content.replace(person_hh, person_kanji)
+    # まま/ぱぱ need particle-attached conversion too, but まま is also the adverbial
+    # "as-is" state word (`思うままに`/`そのままと`). convert only sentence-initial or
+    # time-prefixed or explicit-subject positions; keep ままとも intact because it is ママ友
+    def replace_hh_parent_companion(match):
+        prefix = match.group("prefix")
+        stripped_prefix = prefix.rstrip("は、")
+        time_prefix = re.fullmatch(EVENT_TIME_PATTERN, stripped_prefix)
+        subject_prefix = prefix.endswith(("は", "、")) and re.fullmatch(
+            EVENT_SUBJECT_CORE + r"|私|僕|俺|自分|わたし|ぼく|おれ", stripped_prefix
+        )
+        if prefix and not (time_prefix or subject_prefix):
+            return match.group(0)
+        return prefix + EVENT_HH_PARENT_SUBJECT_KANJI[match.group("subject")] + match.group("particle")
+
+    content = re.sub(EVENT_HH_PARENT_COMPANION_RE, replace_hh_parent_companion, content, count=1)
     # #1735: experience/count query nouns — のけいけん/なんかい are single-reading
     # unambiguous; per-object keying (#1725) left movement-destination objects uncovered
     # (初詣のけいけんは？ false denial while memory exists — misleading denial class)
@@ -17557,6 +17575,7 @@ def canonicalize_hh_event_input(content):
     content = content.replace("しんゆうあった", "親友に会った")
     content = content.replace("親友あった", "親友に会った")
     content = content.replace("ままともあった", "ママ友に会った")
+    content = content.replace("ぱぱともあった", "パパ友に会った")
     content = content.replace("ママ友あった", "ママ友に会った")
     content = content.replace("ちちたべた", "父と食べた")
     content = content.replace("父食べた", "父と食べた")

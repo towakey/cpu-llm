@@ -63204,6 +63204,51 @@ def game1989zzzzzzzzzzzzzzz():
 
 game1989zzzzzzzzzzzzzzz()
 
+
+def game1990zzzzzzzzzzzzzzzz():
+    cases = [
+        ("ままと映画を見た", "映画をママと見た"),
+        ("ぱぱと映画を見た", "映画をパパと見た"),
+        ("ままとえいがをみた", "映画をママと見た"),
+        ("ぱぱとえいがをみた", "映画をパパと見た"),
+        ("昨日ままと映画を見た", "昨日映画をママと見た"),
+        ("きのうぱぱとえいがをみた", "昨日映画をパパと見た"),
+        ("明日ままと映画を見る", "明日映画をママと見る予定"),
+        ("ままと映画を見てない", "映画をママと見てない"),
+        ("昨日ぱぱと映画を見なかった", "昨日映画をパパと見なかった"),
+        ("ままと出かけた", "ママと出かけた"),
+        ("ぱぱと食べた", "パパと食べた"),
+        ("ままに会った", "ママに会った"),
+        ("ぱぱに会った", "パパに会った"),
+        ("私はままに会った", "ママに会った"),
+        ("母はままに会った", "母がママに会った"),
+        ("田中さんはままと映画を見た", "映画を田中さんがママと見た"),
+        ("ままとはなした", "ママと話した"),
+        ("ぱぱとけんかした", "パパと喧嘩した"),
+        ("ままと遊んだ", "遊びをママとした"),
+        ("ぱぱとあそんだ", "遊びをパパとした"),
+        ("ままともあった", "ママ友に会った"),
+        ("ぱぱともあった", "パパ友に会った"),
+        ("ままともできた", "ママ友ができた"),
+        ("ぱぱともできた", "パパ友ができた"),
+        ("思うままに書いた", "思うままに書いた"),
+        ("心のままに生きた", None),
+        ("そのままと言った", None),
+        ("このままに進んだ", None),
+    ]
+    bad = []
+    for inp, want in cases:
+        canon = srv.canonicalize_hh_event_input(inp)
+        got = srv.parse_event_write(canon)
+        actual = None if got is None else got[1]
+        if actual != want:
+            bad.append((inp, canon, actual, want))
+    print(f"game1990zzzzzzzzzzzzzzzz hh parent companion repair: {len(cases) - len(bad)} of {len(cases)} bad: {bad}")
+    assert not bad
+
+
+game1990zzzzzzzzzzzzzzzz()
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

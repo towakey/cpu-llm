@@ -64646,6 +64646,9 @@ game2027zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
 
 def game2028zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    import copy as _copy2028
+    game2028_saved_index = _copy2028.deepcopy(dict(srv.experience_index))
+    game2028_saved_knowledge = _copy2028.deepcopy(dict(srv.knowledge_index))
     bad = []
     parse_cases = [
         ('object-embedded-surface', '昨日映画を母と3回計測館で見た', ('映画', '昨日映画を母と3回計測館で見た')),
@@ -64658,9 +64661,6 @@ def game2028zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
         if got != want:
             bad.append((label, inp, got, want))
 
-    import copy as _copy2028
-    saved_index2028 = _copy2028.deepcopy(dict(srv.experience_index))
-    saved_knowledge2028 = _copy2028.deepcopy(dict(srv.knowledge_index))
     server2028 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
     threading.Thread(target=server2028.serve_forever, daemon=True).start()
     port2028 = server2028.server_address[1]
@@ -64721,14 +64721,100 @@ def game2028zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
         server2028.server_close()
         srv.experience_index.clear()
         srv.knowledge_index.clear()
-        srv.experience_index.update(saved_index2028)
-        srv.knowledge_index.update(saved_knowledge2028)
+        srv.experience_index.update(game2028_saved_index)
+        srv.knowledge_index.update(game2028_saved_knowledge)
     total = len(parse_cases) + len(query_cases) + len(correction_cases)
     print(f"game2028zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz embedded occurrence counts: {total - len(bad)} of {total} bad: {bad}")
     assert not bad
 
 
 game2028zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+
+def game2029zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    import copy as _copy2029
+    game2029_saved_index = _copy2029.deepcopy(dict(srv.experience_index))
+    game2029_saved_knowledge = _copy2029.deepcopy(dict(srv.knowledge_index))
+    bad = []
+    parse_cases = [
+        ('object-action-count-surface', '昨日映画を母と企画館で4回見た', ('映画', '昨日映画を母と企画館で4回見た')),
+        ('movement-action-count-surface', '昨日母とバスで4回駅に行った', ('駅', '昨日母とバスで4回駅に行った')),
+    ]
+    for label, inp, want in parse_cases:
+        got = srv.parse_event_write(inp)
+        if got != want:
+            bad.append((label, inp, got, want))
+
+    server2029 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2029.serve_forever, daemon=True).start()
+    port2029 = server2029.server_address[1]
+    def post2029(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2029}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+
+    correction_cases = [
+        ('object-embedded-count-adjunct', '昨日母と3回計測館で映画を見た', 'いや、4回企画館で見た', '昨日映画を母と4回企画館で見た', ('映画', '母', '企画館'), '計測館', 4),
+        ('object-action-count-adjunct', '昨日母と3回計測館で映画を見た', 'いや、企画館で4回見た', '昨日映画を母と企画館で4回見た', ('映画', '母', '企画館'), '計測館', 4),
+        ('movement-embedded-count-adjunct', '昨日母と3回電車で駅に行った', 'いや、4回バスで行った', '昨日母と4回バスで駅に行った', ('駅', '母', 'バス'), '電車', 4),
+        ('movement-action-count-adjunct', '昨日母と3回電車で駅に行った', 'いや、バスで4回行った', '昨日母とバスで4回駅に行った', ('駅', '母', 'バス'), '電車', 4),
+        ('object-time-count-adjunct', '昨日母と3回計測館で映画を見た', 'いや、おととい4回企画館で見た', 'おととい映画を母と4回企画館で見た', ('映画', '母', '企画館'), '計測館', 4),
+        ('movement-time-count-adjunct', '昨日母と3回電車で駅に行った', 'いや、おととい4回バスで行った', 'おととい母と4回バスで駅に行った', ('駅', '母', 'バス'), '電車', 4),
+        ('object-no-count-control', '昨日母と3回計測館で映画を見た', 'いや、企画館で見た', '昨日映画を母と3回企画館で見た', ('映画', '母', '企画館'), '計測館', 3),
+        ('movement-no-count-control', '昨日母と3回電車で駅に行った', 'いや、バスで行った', '昨日母と3回バスで駅に行った', ('駅', '母', 'バス'), '電車', 3),
+        ('object-count-only-restated-adjunct', '昨日計測館で映画を見た', 'いや、4回計測館で見た', '昨日映画を計測館で見た', ('映画', '計測館'), '', 4),
+        ('object-old-action-count-embedded-input', '昨日映画を母と計測館で3回見た', 'いや、4回企画館で見た', '昨日映画を母と4回企画館で見た', ('映画', '母', '企画館'), '計測館', 4),
+        ('object-old-action-count-action-input', '昨日映画を母と計測館で3回見た', 'いや、企画館で4回見た', '昨日映画を母と企画館で4回見た', ('映画', '母', '企画館'), '計測館', 4),
+        ('movement-old-destination-count-embedded-input', '昨日母と電車で3回駅に行った', 'いや、4回バスで行った', '昨日母と4回バスで駅に行った', ('駅', '母', 'バス'), '電車', 4),
+        ('movement-old-destination-count-action-input', '昨日母と電車で3回駅に行った', 'いや、バスで4回行った', '昨日母とバスで4回駅に行った', ('駅', '母', 'バス'), '電車', 4),
+        ('object-recipient-count-embedded-input', '昨日手紙を友達に3回渡した', 'いや、4回田中に渡した', '昨日手紙を4回田中に渡した', ('手紙', '田中'), '友達', 4),
+        ('object-recipient-count-action-input', '昨日手紙を友達に3回渡した', 'いや、田中に4回渡した', '昨日手紙を田中に4回渡した', ('手紙', '田中'), '友達', 4),
+        ('object-companion-count-embedded-input', '昨日映画を母と計測館で3回見た', 'いや、4回父と見た', '昨日映画を4回父と計測館で見た', ('映画', '父', '計測館'), '母', 4),
+        ('object-companion-count-action-input', '昨日映画を母と計測館で3回見た', 'いや、父と4回見た', '昨日映画を父と計測館で4回見た', ('映画', '父', '計測館'), '母', 4),
+        ('movement-companion-count-embedded-input', '昨日母と3回電車で駅に行った', 'いや、4回父と行った', '昨日4回父と電車で駅に行った', ('駅', '父', '電車'), '母', 4),
+        ('movement-companion-count-action-input', '昨日母と3回電車で駅に行った', 'いや、父と4回行った', '昨日父と電車で4回駅に行った', ('駅', '父', '電車'), '母', 4),
+        ('movement-destination-count-embedded-input', '昨日母と3回電車で駅に行った', 'いや、4回図書館に行った', '昨日母と電車で4回図書館に行った', ('図書館', '母', '電車'), '駅', 4),
+        ('movement-destination-count-action-input', '昨日母と3回電車で駅に行った', 'いや、図書館に4回行った', '昨日母と電車で4回図書館に行った', ('図書館', '母', '電車'), '駅', 4),
+    ]
+    try:
+        for label, write, correction, corrected, keys, stale_key, expected_count in correction_cases:
+            srv.experience_index.clear()
+            srv.knowledge_index.clear()
+            if post2029(write) != 'はい。' or post2029(correction) != 'はい。':
+                bad.append((label + '-ack', write, correction))
+                continue
+            for key in keys:
+                if corrected not in srv.experience_index.get(key, []):
+                    bad.append((label + '-key', key, srv.experience_index.get(key, [])))
+            if stale_key:
+                stale_events = [event for events in srv.experience_index.values() if isinstance(events, list) for event in events if stale_key in event]
+                if stale_events:
+                    bad.append((label + '-stale-event', stale_key, stale_events))
+            got_count = srv.experience_index.get('__counts__', {}).get(corrected)
+            if got_count != expected_count:
+                bad.append((label + '-corrected-count', got_count, expected_count))
+            date_counts = srv.experience_index.get('__dates__', {}).get(corrected, {})
+            if date_counts and any(value != expected_count for value in date_counts.values()):
+                bad.append((label + '-date-count', date_counts, expected_count))
+    finally:
+        server2029.shutdown()
+        server2029.server_close()
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.experience_index.update(game2029_saved_index)
+        srv.knowledge_index.update(game2029_saved_knowledge)
+    total = len(parse_cases) + len(correction_cases)
+    print(f"game2029zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz count adjunct fragment corrections: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2029zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None

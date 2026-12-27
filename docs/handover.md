@@ -2686,3 +2686,12 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - pure movement/intransitive adjunct prefixのparseでは、末尾がparticleで終わるresidueはverbではなくadjunct continuation。`母と電車で`を`母と`+bare `電車で`と読むとmulti-adjunct movementのcount correctionが全部落ちる。
 - count metadataとsurface countはcorrection後に分離し得る。rendererはmetadata countを入れる前にembedded/trailing surface countを必ず外す。外さないと`母と3回電車で駅に3回行った`の二重countになる。
 - `3回戦`/`3回目`/`100円ショップ`系のlexical compoundはcount extraction禁止。`2時間`/`3人`はoccurrence countではないのでこの経路では触らない。
+
+
+### wave-329追記(2026-12-27)
+
+- count+adjunct elliptical correctionでは、new countを入れる前にtarget側のold occurrence countをadjunct embedded positionとaction prefixの両方から外す。片方だけ外すと`4回…3回見た`や`4回3回駅に行った`が化石する。
+- correction inputの`Xで4回見た`では、countはaction側に見えるがadjunct identityには含めない。objectはadjunct末尾へ、movementはdestination前へ挿入する。movementで単純末尾appendするとparser canonical orderとずれる。
+- time+count+adjunct correctionはdate metadata rebuild後にcountを適用する。先にold target dateへcountを書くと、rebuildで旧countへ戻るかwrong dateが残る。
+- countを伴わない`いや、企画館で見た`はcount removalではなくadjunct substitutionなので旧countを保持する。count removalはquantity-only machinery側の責務。explicit countを伴う`いや、4回父と見た`はcompanionでもmodulo-count matchingしてよい。禁止されているのはcount omissionを勝手に補う側。
+- transfer recipient extractionは`recipientにcount回+transfer verb`を許容する必要がある。countを挟むだけで`田中` keyが消えるとwrite-ack lying。movement rekeyでもcountをstripしてからdestination nounを取る。`4回図書館`はkeyではない。

@@ -24530,3 +24530,50 @@ The count belongs to the event, not to the instrument/location noun. The parser 
 - count-bearing elliptical corrections (`いや、4回企画館で見た` / `いや、バスで4回行った`) still fell through to independent objectless writes beside the surviving target in the wave-328 scope; they are the immediate wave-329 target rather than being silently accepted here
 - complete-sentence simultaneous corrections are replacement-shaped: adjuncts omitted from the correction sentence (for example `母と`) are dropped. this is weakening, not a false claim, but companion-preserving partial corrections remain the better user-facing form
 - count correction metadata remains authoritative when a corrected surface has a fossil/omitted count; rendering must always remove embedded surface counts before inserting the metadata count
+
+## wave-329 — elliptical count+adjunct correction fragments (`いや、4回企画館で見た`) (2026-12-27)
+
+### hypothesis / scope
+
+wave-328 left a truthful boundary: elliptical same-action corrections carrying both an occurrence count and an adjunct did not reach the correction machinery. examples:
+
+- target `昨日母と3回計測館で映画を見た` + correction `いや、4回企画館で見た`
+- target `昨日母と3回電車で駅に行った` + correction `いや、バスで4回行った`
+
+before the patch these either left the target intact and wrote an independent objectless event, or corrected only the count while ignoring the adjunct. when they did substitute, the old count could fossilize beside the new count (`4回…3回見た`).
+
+### changes
+
+- objectless correction fragments now recognize occurrence counts in both positions:
+  - before the adjunct noun: `4回企画館で見た`
+  - before the action after the adjunct: `企画館で4回見た`
+- simultaneous count+adjunct corrections return an optional replacement count through the existing correction tuple and apply it after surface replacement
+- count-carrying substitutions strip the target's superseded occurrence count from:
+  - embedded adjunct position (`3回計測館で` / `3回駅に`)
+  - action-prefix position (`3回見た`)
+- explicit count+companion corrections (`いや、4回父と見た`) use the same substitution machinery: companion replacement is safe here because the count is explicit, not an omitted-quantity guess
+- count insertion follows the correction position closely while respecting movement canonical order:
+  - object events: `母と企画館で4回見た`
+  - movement events: `母とバスで4回駅に行った`
+- time+count+adjunct corrections (`いや、おととい4回企画館で見た`) rebuild date metadata before applying the count so per-date counts do not retain the old count
+- transfer-recipient secondary indexing now admits an occurrence count between recipient and verb (`田中に3回渡した`) or before the recipient (`3回田中に渡した`); otherwise the corrected surface would lose the truthful `田中` retrieval key
+- movement rekeying strips the input occurrence count before extracting the destination, so `いや、4回図書館に行った` rekeys to `図書館`, not the fused non-key `4回図書館`
+- duration/participant quantities remain outside this arm; `いや、計測館で見た` without a count still preserves the old occurrence count under the wave-326 correction doctrine
+- add `game2029zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz` 23 rows
+
+### validation
+
+- direct before/after:
+  - `…3回計測館で映画を見た` + `いや、4回企画館で見た` → one memory `昨日映画を母と4回企画館で見た`, count 4, stale `計測館` key removed
+  - `…3回電車で駅に行った` + `いや、バスで4回行った` → one memory `昨日母とバスで4回駅に行った`, count 4
+  - target action-count surfaces no longer duplicate counts: `…計測館で3回見た` + `いや、企画館で4回見た` → `…企画館で4回見た`, not `…4回3回見た`
+- mismatched actions stay conservative: `いや、4回企画館で読んだ` remains an independent write rather than retracting a `見た` memory
+- `game2029` isolated harness: 23/23 pass
+- focused regression: `game1054` true, `game1055` true
+- battery847(wave-328): FULL GREEN（false keysは増加なし、correction/count/weekmonth/scaling badbool 0、stress 82/82、crowding 27/27、scaling 49/49、reliability True）
+
+### notes / boundaries / negative results
+
+- the correction-created movement surface inserts the count before the destination (`バスで4回駅に行った`) because that is the parser's canonical movement-count order; this is not a rewrite of the user's original write surface
+- a correction that restates the same adjunct and only changes count (`いや、4回計測館で見た`) remains count-only machinery: the stored surface can omit the count while metadata/rendering carry the truthful count
+- multi-segment correction inputs remain conservative whole replacements; this wave only closes single-adjunct same-action fragments, not arbitrary correction parsing

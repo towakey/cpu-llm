@@ -2223,3 +2223,9 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - `Xした→Xをした`のobject-insertion conversionは、入力が既に`を/に/で`adjunctを持つときだけ発火を止める必要がある。止めないと`スマホを充電をした`型の二重objectか`課金をゲームにした`型のinverse reorderになる。context-sensitive regexはpositive側を先に置く（positiveでkanji化した後はbare negativeにマッチしない）。
 - parse_event_writeは入力を再度canonicalizeするため、1回目で正しくなってもkanji generic conversionが2回目に同じcorruptionを再発させる。kanji側にもnegative lookbehindを置かないとrepairがdead化する。
 - exact keyをsuffix blockerより前へ動かしても、bare noun normalization (`らいん→LINE`, `おかね→お金`, `すまほ→スマホ`) がさらに早いとdeadのまま。頻出nounについてはnoun normalizationより前へmoveする方がend-of-chain repairよりcleanで、valid kanji direct inputを巻き込まない。
+
+### wave-252追記(2026-12-27)
+
+- `けした→消した`のようなshort verb conversionは、nominal `-け` + `した` (`片付けした`, `しつけした`, `飾り付けした`, `雑巾がけした`) を跨ぐとfalse deletionになる。axis-5 cover (`X消した→正しいactivity`) だけでなく、観測suffixはsource regexのnegative lookbehindで止める方がclean。
+- ただしboundaryなしregexはtime prefix (`きのうけした`) も連続文字列なので、単純に全ひらがなをexcludeするとbare deletionまで死ぬ。`もうけ`のような特定suffixは2文字lookbehindで除外し、bare `けした`を殺さないこと。
+- source guardで corruption を止めると、これまでcorrupt intermediate coverに隠れていたdead exact keyが露出する。noun normalizationで先に書き換わる場合は`雑巾がけした`/`お金もうけした`のpost-normalization intermediateも必要。

@@ -22145,3 +22145,35 @@ suru noun conversion (`Xした→Xをした`) はbare入力ではparser向けnor
 - `LINEに返事した` direct kanji入力はvalidなので返信へ書き換えない。返信targetはhh入力の既存exact conversionに限定
 - bare `充電した`/`チェックアウトした`は従来どおりobjectless suru normalization (`充電をした`) を維持
 - generic double-wo collapseはwave-251候補として別検証。今回は観測suru keysにscope限定
+
+## wave-252 — `けした` nominal-suffix collision repair (2026-12-27)
+
+### hypothesis / scope
+
+generic `けした→消した` conversionは、`片付けした`・`しつけした`・`飾り付けした`・`雑巾がけした`・`金儲けした`のようなnominal `-け` + `した`を跨いで発火し、`かたづを消した`/`いぬしつを消した`型のfalse deletionを作っていた。deletion meaningを残しつつ、lexical `-け` suffixでは発火を止める必要がある。
+
+### changes
+
+- `けした→消した` regexにnominal suffix guardを追加: `づ/つ/が/付/儲`および`もうけ`を除外。`やけ/焼け`の既存guardは維持
+- bare/object-marked activity formをcontext-sensitiveに開通:
+  - `かたづけした` → `片付けをした`
+  - `へやをかたづけした` → `部屋を片付けした`
+  - `かざりつけした` → `飾り付けをした`
+  - `しつけした` → `しつけをした`
+- noun normalizationでdead化するintermediateをrepair: `雑巾がけした`、`ツリー飾り付けをした`、`お金もうけした`
+- existing exact conversionを再活性化: `いぬ(を)しつけした`、`つりーかざりつけした`、`ぞうきんがけした`、`もっぷがけした`、`かね/おかねもうけした`
+- `ねこ(の)トイレしつけ`はfalse deletionではなく`猫のトイレのしつけをした`へtruthful weakening
+- corrupt fixture migration 6 rows: `犬をしつ消した`/`いぬしつを消した`/`猫トイレしつを消した`/`ツリーかざりつを消した`等を正しいsurfaceへ
+- `game1951zzzzz` 16 rows追加。`しゃしんけした→写真を消した`、`どうがけした→動画を消した`、`ろくがけした→録画を消した`のdeletion regressionも同時pin
+
+### validation
+
+- iso probe: 代表16/16が期待surfaceと完全一致
+- pin-audit: tuple pairs 27426 / direct pins 1418 / canon pins 93 / violations 0
+- full validation: false 18はSunday baselineと完全一致、`game1213=True`、`wave97=True`、`game1951zzzzz` 16/16、Traceback/AssertionErrorなし
+
+### notes / boundaries
+
+- bare `けした`は引き続き`消した`へ変換するが、objectlessなのでparseはNoneのまま。deletion coverageは`しゃしん/どうが/ろくが`等のanchored key側で維持
+- `いぬしつけした`は`犬をしつけした`（既存first key）を採用。`犬のしつけをした`でもほぼ同じtruth conditionだが、casualを-drop readingを優先した
+- generic `けした`はboundaryを持たないため、未知の`Xけした` nominalには残リスクがある。今回は観測suffixへのconservative guardであり、完全なtokenization解決ではない

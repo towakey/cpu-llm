@@ -8095,7 +8095,7 @@ def canonicalize_hh_event_input(content):
     content = content.replace("せんぷうき", "扇風機")
     content = content.replace("おゆ", "お湯")
     content = content.replace("かぎを", "鍵を")  # を-keyed — bare かぎ is substring-risky
-    content = re.sub(r"(?<![や焼])けした", "消した", content)
+    content = re.sub(r"(?<![や焼づつが付儲])(?<!もう)けした", "消した", content)
     content = content.replace("けして", "消して")
     content = content.replace("しめた", "閉めた")
     content = content.replace("しめて", "閉めて")
@@ -47657,6 +47657,17 @@ def canonicalize_hh_event_input(content):
     content = content.replace("スマホを充電をした", "スマホを充電した")
     content = content.replace("ゲーム課金をした", "ゲームに課金した")
     content = content.replace("ゲームに課金をした", "ゲームに課金した")
+    content = re.sub(r"(?<=を)かたづけした", "片付けした", content)
+    content = re.sub(r"(?<![をにで])かたづけした", "片付けをした", content)
+    content = re.sub(r"(?<=を)かざりつけした", "飾り付けした", content)
+    content = re.sub(r"(?<![をにで])かざりつけした", "飾り付けをした", content)
+    content = re.sub(r"(?<![をにで])しつけした", "しつけをした", content)
+    content = content.replace("雑巾がけした", "雑巾がけをした")
+    content = content.replace("ツリー飾り付けをした", "ツリーの飾り付けをした")
+    content = content.replace("へやを片付けした", "部屋を片付けした")
+    content = content.replace("ねこトイレしつけをした", "猫のトイレのしつけをした")
+    content = content.replace("お金もうけした", "金儲けをした")
+    content = content.replace("ねこのトイレをしつけした", "猫のトイレのしつけをした")
     return content
 
 

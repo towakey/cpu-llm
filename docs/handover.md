@@ -2624,3 +2624,10 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - bike-like vehicle + `はしった`は`Xを走った`ではなくinstrument `Xで走った`が一意寄せできる。ただしactivity/event noun (`マラソン`, `皇居ラン`) はrunnable objectなので混ぜない。
 - ambiguous maintenance/utility vehicle (`除雪車`) はinstrument/objectどちらにも一意化できないならconversionを消してhonest-Noneにする。
 - conversion repairはexplicit kanji target (`昨日Xで走った`) がparseできることを先にprobeする。targetがparseしないrepairはconversion-parity違反。
+
+
+### wave-321追記(2026-12-27)
+
+- object-overlap destination scanでは、compound削除後に必ずshort suffix keyをprobeする。`クリスマスツリーいった`を消しても`ツリーいった`が残ると復活する。一方で`スカイツリーいった`のようなlonger exact conversionが先にfireするpositive controlも確認する。
+- gift/errand nounでも`お年賀/年越し`のようなaction-purpose readingが成立するものは残す。`手土産/お歳暮/お土産`は単なる物なのでpurpose化しない。
+- `を見に行った`へのrepairはobject/purposeが一意でない限り足さない。pruneしてhonest-Noneにする方がfalse destinationより安全。

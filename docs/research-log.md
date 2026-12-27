@@ -24224,3 +24224,38 @@ Bicycle-like vehicles in `Xはしった` are plausible instruments of running/ri
 
 - vehicle instrument repair is not extended to activity nouns. `マラソン`/`皇居ラン` can be the thing run; `サイクリング`/`ランニング`/`ジョギング` are activities rather than paths/courses and are handled separately
 - conversion-parity was checked for all rewrite targets before adoption: the explicit kanji target `昨日Xで走った` parses without relying on the shorthand conversion
+
+## wave-321 — object destination overlap noise pruning (2026-12-27)
+
+### hypothesis / scope
+
+Object-overlap is a scan signal, not proof: `Xいった→Xに行った` beside `Xかった/飾った/集めた` often indicates that equipment, plants, animals, weather, time, prizes, or gift objects were incorrectly treated as destinations. Unlike action/event nominals (`納税`, `お年賀`, `年越し`, festivals), these nouns do not support a coherent purpose/attendance reading, so the exact conversion chooses an impossible destination role.
+
+### changes
+
+- delete 40 unsafe exact `Xいった→Xに行った` conversions:
+  - plants/food: `早咲き`, `福寿草`, `いちご`, `イチゴ`, `みかん`
+  - gift/errand objects: `手土産`, `お歳暮`, `お土産`
+  - animals: `パンダ`, `キリン`, `コアラ`, `象`
+  - equipment/media/shrine objects: `ツリー`, `クリスマスツリー`, `ザック`, `登山靴`, `図録`, `電飾`, `破魔矢`, `御神籤`, `薪`
+  - calendar/status abstractions: `干支`, `巳年`, `蛇年`, `午年`, `年男`, `年女`, `厄年`
+  - lottery/prize abstractions: `当たり`, `前後賞`, `くじ`, `当選`
+  - snow/weather/scenery: `雪景色`, `銀世界`, `雪化粧`, `牡丹雪`, `初雪`, `粉雪`, `新雪`, `綿雪`
+- retain action/purpose controls: `お年賀に行った`, `年越しに行った`, `苺狩りに行った`, `雪合戦に行った`, `抽選に行った`, `展示に行った`, `雪灯りに行った`, `光のページェントに行った`, `プロジェクションマッピングに行った`
+- retain explicit non-overlap controls: `破魔矢を買った`, `初雪が降った`, `スカイツリーに行った`
+- add `game2021zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz` 56 rows
+
+### validation
+
+- direct manual probes: all 40 target shorthand inputs honest-None after deletion; restored controls `きのうお年賀いった→昨日お年賀に行った` and `きのう年越しいった→昨日年越しに行った`
+- suffix-chain probe: deleting only `クリスマスツリーいった` was insufficient because shorter `ツリーいった` still fired; after deleting both, `きのうツリーいった` and `きのうクリスマスツリーいった` are honest-None while `きのうスカイツリーいった→昨日スカイツリーに行った` remains
+- pin-audit: violations 0
+- fixture scan after wave-320 landing: 55,331 inputs / 0 diffs
+- canonicalize fast/reference一致: 55,331 inputsでbad 0
+- full validation: exit 0、false 18はSunday baseline key setと完全一致、game2021 56/56 pass
+
+### notes / boundaries / negative results
+
+- object-overlap was not treated as sufficient evidence by itself. `お年賀` and `年越し` initially appeared in the broad scan but were restored because purpose/attendance readings are coherent
+- deletion is conversion pruning, not a parser-level prohibition. Explicit destination input may still parse when the general movement frame accepts it; the wave only stops the shorthand from inventing that role
+- animal/plant/scenery nouns often want `を見に行った`; that more precise purpose inference was not added because the object and purpose are not unique enough

@@ -2482,3 +2482,9 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 
 - impossible frameの防御はissue-#13どおりparse層のframe-specific guardへ寄せる。`履いた`は下半身/車両部品では成立するため、object semanticsを見ないblanket guardは禁止。`タイヤ/スタッドレス/チェーン`は必ずpositive controlに残す。
 - giant positive fixtureはNoneを表現できない。nonsense memoryを期待するpositive rowは、pinを残すために無理に残さず削除し、別game rowでhonest-Noneをpinする。
+
+
+### wave-297追記(2026-12-27)
+
+- exact conversionの削除は失敗ではなく、false homophone resolutionを残すより安全な修復である。positive fixtureがNoneを表現できない場合はstale positive rowを消し、honest-Noneをgame rowでpinする。
+- `はった`は`貼った/張った/走った/入った`等のcollisionがあり、単語辞書なしでsense-selectionしない。paste-attach lexicon以外はconservativeに落とす。

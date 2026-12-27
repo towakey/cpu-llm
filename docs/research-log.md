@@ -23450,3 +23450,32 @@ Upper-body clothing and accessories do not take the verb `履いた` in ordinary
 - `タイヤ/スタッドレス/チェーン`は実際のvehicle-履く例外として維持
 - `玄関タイルはいた→玄関タイルを掃いた`、`庭はいた→庭を掃いた`のsweep homophone repairは維持
 - 対象外のunknown nonwearableまでは一般化しない
+
+
+## wave-297 — unsafe `はった→貼った` conversion pruning (2026-12-27)
+
+### hypothesis / scope
+
+`Xはった→Xを貼った` is only safe for a small paste-attach lexicon. The existing exact list included medicine, household equipment, organizations, roles, mold/condensation, curtains, and mail objects where `貼った` is either semantically impossible or a false homophone resolution. Deleting those conversions is better than sense-selection because the inputs become honest-None rather than silently storing nonsense actions. Positive paste controls must remain.
+
+### changes
+
+- delete 34 exact conversion lines of the form `Xはった→Xを貼った` for non-paste or non-unique objects (`ビタミン剤/プロテイン/サプリ/消毒液/のど飴/目薬/腹巻/ハンコ/宅配便/印鑑/朱肉/封筒/軟膏/サーキュレーター/カーテン/加湿器/除湿器/結露/カビ/窓際/暖房/ホワイトボード/掲示板/回覧板/町内会/班長/役員/調剤薬局/処方箋/風邪薬/市販薬/頭痛薬/胃腸薬/薬局`)
+- keep positive paste controls (`湿布/絆創膏/メモ/フローリング/カイロ`) unchanged
+- `game1996zzzzzzzzzzzzzzzzzzzzzz` 41 rows追加。deleted formsのhonest-None、positive paste controls、object/person semantics controlsをpin
+- 34 stale positive fixture rows were deleted because they expected nonsense paste memories and the positive fixture format cannot represent honest-None
+
+### validation
+
+- game1996 direct/manual: 41/41 exact
+- pin-audit: violations 0（30,416 tuple pairs / 1,418 direct pins / 93 canon pins）
+- fixture scan: 55,768 inputs / 35 diffs。diffは全てunsafe `はった` conversion pruningによるhonest-None化
+- canonicalize fast/reference一致: 55,768 inputsでbad 0
+- full validation: bools false 18はSunday baseline key setと完全一致、game1996 pass、assertion failureなし、exit 0
+- battery823 (wave-296): false 18はSunday baseline key setと完全一致、correction/count/weekmonth/scaling badbool 0、82/82、27/27、49/49、reliability True
+
+### notes / boundaries / negative results
+
+- `カーテンはった`には`カーテンを張った`（掛けた/設置した）のreadingがあり得るが、`貼った`ではない。safe targetが一意でないためcoverageを足さずhonest-Noneへ寄せた
+- `湿布/絆創膏/メモ/フローリング/カイロ`はpaste-attach readingが支配的なので維持
+- これはvalidator一般化ではなく、unsafe conversionのconservative pruningである

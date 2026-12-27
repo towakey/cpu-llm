@@ -23978,3 +23978,36 @@ Broad hh orthography conversion `まど→窓` is mostly correct for window inpu
 - `紅窓んな…` is not repaired back to the fruit name. Once the user writes the impossible kanji-collapsed surface explicitly, the parser treats it as nonsense rather than silently guessing the fruit
 - the mask is intentionally lexical and narrow: ordinary bare `まど` still converts to `窓`; only the exact fruit-compound boundary `まどんな` is excluded
 - other initial-は / lexical-suffix noun corruptions discovered during the same scan (`はっさく`, `せとか`, `のし紙`, `写ルンです`) are intentionally deferred to wave-313
+
+## wave-313 — lexical noun index guards (2026-12-27)
+
+### hypothesis / scope
+
+Correct explicit object inputs can keep a verbatim surface while their retrieval topic is corrupted by parser cleanup rules. This is write-ack lying even when the visible surface looks correct: `せとか` indexes under `せ` because the trailing `とか` strip mistakes the fruit-name suffix for an approximation particle, `のし紙` indexes under `し紙` because the leading-の strip mistakes the noun prefix for an attributive linker, and initial-は nouns lose their first character when a time word precedes them (`はっさく→っさく`). `写ルンです` additionally splits at its internal `で`, producing the impossible inversion `すを写ルンで買った`. The safe repair is closed lexical protection, not a general tokenizer.
+
+### changes
+
+- add closed post-time lexical masking for `はこべら/はっさく/はまぐり/はんこ`; the sentinel prevents the time-word `は` strip and is restored before the memory surface is stored
+- except the exact lexical noun `のし紙` from the leading-の index-strip
+- except exact `せとか` from the trailing `とか` index-strip
+- protect `写ルンです` from place-adjunct capture at `写ルンで` and from the te-chain topic guard that sees its internal `で`
+- migrate 12 corrupt fixture expectations for initial-は nouns and add `game2012zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz` 21 rows asserting both topic and surface
+
+### validation
+
+- game2012 direct/manual: 21/21 exact including retrieval topics
+- correct explicit probes: `昨日はっさくを買った→('はっさく', …)`、`昨日せとかを買った→('せとか', …)`、`昨日のし紙を買った→('のし紙', …)`、`昨日写ルンですを買った→('写ルンです', …)`
+- shorthand probes: `きのうはんこかった→昨日はんこを買った`、`きのう写ルンですかった→昨日写ルンですを買った`
+- controls retained: `昨日コンビニとか行った→昨日コンビニに行った`、`昨日の洗濯をした` still indexes under `洗濯`、`昨日消しゴムはんこを買った` remains one compound topic
+- pin-audit: 7 violations, all verified topic-only improvement migrations (`せ→せとか`, `し紙→のし紙`) with unchanged correct surfaces; no regressions
+- fixture scan: 55,603 inputs / 25 diffs; all inspected diffs are intended restoration of truncated `はこべら/はっさく/はまぐり/はんこ` surfaces
+- canonicalize fast/reference一致: 55,603 inputsでbad 0
+- full validation: exit 0、false 18はSunday baseline key setと完全一致、game2012 21/21 pass
+
+### notes / boundaries / negative results
+
+- the initial-は mask is a closed lexical list, not a broad post-time `は` lookahead. `昨日は映画を見た` style topic particles remain untouched
+- the sentinel masking is parse-internal only; stored memory surfaces restore the original characters
+- this wave intentionally does not unify orthography (`はっさく` vs `八朔`, `はんこ` vs `判子`); it fixes indexing corruption while preserving the user's script
+- `テストですを買った` type non-lexical strings still split corruptly and are not protected; only the closed brand noun `写ルンです` is masked
+- additional matrix nouns found by the same scan (`のこぎり/のし袋/のど飴/のぼり/はかま/はがき/はたき`) are deferred to wave-314

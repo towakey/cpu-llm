@@ -2581,3 +2581,11 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - broad orthography replacementはlexical compound内部でもfireする。`まど→窓`のような高頻度変換を直すときは、inverse patch (`紅窓んな…`) を足すより、狭いlexical boundary mask (`まど(?!んな)`) でsource chain自体を正しく保つこと。
 - `Xなかった→Xを買った`はnegative-ending ambiguityがあるため採用しない。`紅まどんなかった`は`紅まどんなを買った`へ推測せずhonest-Noneを維持する。
 - fixture scanはpurchase-like exact conversionからcorrect explicit inputを逆生成すると、topicだけが壊れてsurfaceが変わらないwrite-ack lyingを見落とす。`parse_event_write`のtopic tupleも見ること。
+
+
+### wave-313追記(2026-12-27)
+
+- surfaceが正しくてもtopicが壊れていればwrite-ack lying。fixture rowのsurface一致だけでなく、少なくとも新規gameでは`parse_event_write`のtopic tupleもassertすること。
+- post-time `は` stripのclosed lexical repairは、orthography conversionへ寄せずsentinel maskでも実装できる。maskはparse内部だけで、stored surfaceへrestoreする。 broad lookaheadは依然禁止。
+- trailing/leading particle stripは「exact lexical nounだけ例外」にする。`せとか`例外は`せとかとか`のouter `とか` stripを妨げない。
+- brand noun内部のparticle-like文字 (`写ルンです`の`で`) はplace captureとte-chain guardの両方でcorruptする。片方だけ直すとhonest-None化するので両方probeする。

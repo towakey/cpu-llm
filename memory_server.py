@@ -882,7 +882,7 @@ EVAL_ADJ_WRITE_LEXICON = EVAL_ADJ_WRITE_LEXICON + ("|" + EVAL_ADJ_NEGATIVE_LEXIC
 EVAL_SENSATION_WRITE_ADJS = EVAL_SENSATION_WRITE_ADJS + EVAL_SENSATION_NEGATIVE_ADJS
 EVAL_ADJ_CORRECTION_LEXICON = EVAL_ADJ_WRITE_LEXICON
 EVENT_CAUSAL_TE_SURFACE = r"(?:(?:とても|すごく|かなり|少し|めちゃくちゃ|めっちゃ|めちゃ))?(?:[^をは？\s、。]{1,12}?くて|疲れて)"
-EVENT_PLACE_PATTERN = r"(?:(?P<place>(?!急いで)" + EVENT_CAUSAL_TE_SURFACE + r"|(?!(?:急いで))(?:[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から))*[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から)))?"
+EVENT_PLACE_PATTERN = r"(?:(?P<place>(?!急いで|写ルンで)" + EVENT_CAUSAL_TE_SURFACE + r"|(?!(?:急いで|写ルンで))(?:[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から))*[^をは？\s、。]{1,15}?(?:と一緒に|にて|へ|に|で|から)))?"
 ENTRY_SPECIAL_MOVEMENT = {
     "窓すきまかぜ": ("すきま風", "すきま風が入った"),
     "窓すきま風": ("すきま風", "すきま風が入った"),
@@ -5971,7 +5971,7 @@ def parse_event_write_impl(content):
     # leading-の topic corruption: `先週の洗濯まだしてない` indexes under `の洗濯` — the
     # attributive linker glued to the object after the time word was consumed, a key no
     # natural query reaches. valid の-leading nouns (のり/のど/のれん) are excepted
-    if parsed and parsed[0].startswith("の") and len(parsed[0]) > 1 and parsed[0] in parsed[1] and parsed[0] not in ("のり", "のど", "のれん", "のっぺり"):
+    if parsed and parsed[0].startswith("の") and len(parsed[0]) > 1 and parsed[0] in parsed[1] and parsed[0] not in ("のり", "のど", "のれん", "のっぺり", "のし紙"):
         parsed = (parsed[0][1:], parsed[1])
     # trailing-の possessive fragment: `歯医者の予約しなきゃ` indexes under `歯医者の` —
     # the possessive linker stranded at the object tail after stem matching, a key no
@@ -6000,6 +6000,8 @@ def parse_event_write_impl(content):
         #買わなきゃ` indexed under `沖縄なんか`/`牛乳ばっかり` — diminisher/limitative
         # particles are never part of the topic noun. longest first so ばっかり wins over ばっか
         for adv in ("ばっかり", "ばっか", "なんか", "なんて", "くらい", "ぐらい", "こそ", "すら", "さえ", "しか", "など", "ほんと", "マジ", "めちゃ", "すごく", "とか", "だけ"):
+            if parsed and parsed[0] == "せとか" and adv == "とか":
+                continue
             if parsed and parsed[0].endswith(adv) and len(parsed[0]) > len(adv) and parsed[0][:-len(adv)] in parsed[1]:
                 parsed = (parsed[0][:-len(adv)], parsed[1])
                 break
@@ -49102,23 +49104,35 @@ def canonicalize_hh_event_input(content):
     return content
 
 
+EVENT_LEADING_HA_LEXICAL_NOUNS = ("はこべら", "はっさく", "はまぐり", "はんこ")
+
+
 def parse_event_write(content):
     content = canonicalize_hh_event_input(content)
+    masked_content = content
     seasonal = SEASONAL_COMPOUND_RE.match(content.strip())
+    seasonal_prefix = None
+    seasonal_sentinel = None
     if seasonal:
-        stripped_xmas = content.strip()
-        prefix = seasonal.group(1)
-        sentinel = "\x00" * len(prefix)
-        result = parse_event_write_core(sentinel + stripped_xmas[len(prefix):])
-        if result is None:
-            return None
+        seasonal_prefix = seasonal.group(1)
+        seasonal_sentinel = "\x00" * len(seasonal_prefix)
+        seasonal_surface = content.strip()
+        masked_content = seasonal_sentinel + seasonal_surface[len(seasonal_prefix):]
+    for ha_noun in EVENT_LEADING_HA_LEXICAL_NOUNS:
+        masked_content = masked_content.replace(ha_noun, "\x01" + ha_noun[1:])
+    result = parse_event_write_core(masked_content)
+    if result is None:
+        return None
+    restored = tuple(
+        item.replace("\x01", "は") if isinstance(item, str) else item
+        for item in result
+    )
+    if seasonal_sentinel:
         restored = tuple(
-            item.replace(sentinel, prefix) if isinstance(item, str) else item
-            for item in result
+            item.replace(seasonal_sentinel, seasonal_prefix) if isinstance(item, str) else item
+            for item in restored
         )
-        return restored
-    result = parse_event_write_core(content)
-    return _surface_validated(result)
+    return _surface_validated(restored)
 
 
 def _surface_validated(result):
@@ -51147,7 +51161,7 @@ def _parse_event_write_impl(content):
     # same te-chain fusion guard as the drop-wo frame (`着替えて洗濯機を回した`): the first
     # verb's te-form fuses into the object noun — multi-event schema is unsupported, so
     # reject into honest fallback instead of indexing a garbage fused topic behind a false ack
-    if match and re.search(r"[^てで][てで].", match.group("topic")):
+    if match and match.group("topic") != "写ルンです" and re.search(r"[^てで][てで].", match.group("topic")):
         match = None
     if match and match.groupdict().get("place") and not match.groupdict().get("subject") and re.search(r"(?:(?![でにへ])[ぁ-んー]){1,6}(?:で|に|へ)$", match.group("place")):
         # hiragana-only trailing "place" adjuncts are object-internal particles, never real

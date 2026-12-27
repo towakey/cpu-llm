@@ -2560,3 +2560,10 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - compound keyを消してもshorter suffix keyが残ることがある。`住宅ローン控除いった`は`控除いった→控除に行った`で corruptionが再発した。prune後はsuffix chain probeを必ず行う。
 - object+`でた`は`Xに出た`(attend)ではなく`Xが出た`(issued/appeared)がobject nounでは高確率。`招待状/席札/指輪`はattendance conversionを削らずsubject roleへin-place repairできる。
 - procedure/status nounは`集めた`のobjectにしない。実際にcollectableなのは`レシートの束/領収書の束`などのphysical document nounだけ。
+
+
+### wave-310追記(2026-12-27)
+
+- numeric quantity + unitが語頭に見えるときでも、closed lexical nounならquantity splitをmaskできる。`万歩計`は`万歩`+`計`ではなくone nounなので、quantity coreのnegative lookaheadで守る。汎用tokenization根治はしない。
+- measurement matrixは「そのものが測れるscalarか」を分ける。`体脂肪/血圧/体温/体重`は測れるが、`散歩/ラジオ体操/検査結果/万歩計`は測る対象が一意でない。
+- `結果いった`のようなshort suffix keyは複数compoundのcorruption sourceになる。compoundを消すだけでなくsuffix chainをprobeし、意味的に目的地にならないならsuffix自体を消す。

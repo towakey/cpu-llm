@@ -23866,3 +23866,40 @@ The tax/procedure and wedding matrices contain the same cross-product role noise
 - `確定申告いった → 確定申告に行った` was retained because “went to file a tax return” is a natural metonymic destination reading, unlike a deduction itself being a destination
 - `レシートの束/領収書の束 + あつめた` were retained because they are real collectable object nouns
 - school/graduation object destinations (`ランドセルに行った` etc.) remain a separate matrix cluster and were not included in this wave
+
+## wave-310 — numeric-compound lexical mask + health measurement role pruning (2026-12-27)
+
+### hypothesis / scope
+
+`万歩計` is a closed lexical noun, but the quantity layer reads its prefix as numeric quantity `万歩` and leaves `計` as the object/destination. Correct explicit input therefore corrupts into write-ack lying (`昨日万歩計を買った → 昨日計を万歩買った`). Separately, the health/activity matrix mechanically assigns measurement, destination, replacement, and rise/fall roles to nouns that cannot bear them (`ラジオ体操を測った`, `血圧に行った`, `車検を替えた`). The safe repair is a narrow lexical quantity mask plus conservative conversion pruning; no ontology or validator generalization.
+
+### changes
+
+- add a closed negative lookahead `(?!万歩計)` to `EVENT_QUANTITY_CORE`, so `万歩` is not split off as quantity when the following character is `計`
+- delete 20 unsafe exact conversions:
+  - false measurement: `万歩計/人間ドックの結果/健康診断の結果/ラジオ体操/散歩 + はかった`
+  - false rise/fall: `万歩計/ラジオ体操/散歩 + あがった/さがった`
+  - false destination: `人間ドックの結果/健康診断の結果/結果/万歩計/体脂肪/血圧/体温/体重 + いった`
+  - false replacement: `車検かえた → 車検を替えた`
+- remove 20 stale positive fixture rows and add `game2009zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz` 33 rows
+
+### validation
+
+- game2009 direct/manual: 33/33 exact
+- repair probes: `昨日万歩計を買った → ('万歩計', '昨日万歩計を買った')`、`昨日万歩計を使った → ('万歩計', '昨日万歩計を使った')`
+- quantity controls retained: `昨日一万歩歩いた`、`昨日万歩歩いた`、`昨日5000歩歩いた`、`昨日2時間映画を見た → 昨日映画を2時間見た`
+- pruned probes: `きのう万歩計はかった`、`きのうラジオ体操はかった`、`きのう散歩はかった`、`きのう人間ドックの結果いった`、`きのう血圧いった`、`きのう車検かえた` all honest-None
+- health controls retained: `きのう体脂肪あがった→昨日体脂肪が上がった`、`きのう血圧あがった→昨日血圧が上がった`、`きのう体温さがった→昨日体温が下がった`
+- future rejection: `明日万歩計はかった` / `明日結果いった` honest-None
+- pin-audit: violations 0（30,532 tuple pairs / 1,418 direct pins / 93 canon pins）
+- fixture scan: 55,689 inputs / 0 diffs in both scan modes
+- canonicalize fast/reference一致: 55,689 inputsでbad 0
+- full validation: exit 0、false 18はSunday baseline key setと完全一致、game2009 33/33 pass
+
+### notes / boundaries / negative results
+
+- the lexical mask is intentionally closed: only exact `万歩計` is protected. It does not attempt a general numeric-unit lexicalization rule
+- exact `万歩計に行った` now indexes under the correct topic, but the semantic oddity of object-as-destination is not newly endorsed; that input was not pinned as a positive fixture
+- conversion pruning does not reject explicit correct input such as `万歩計を買った` or `万歩計を使った`; those now parse better than before
+- `体脂肪はかった → 体脂肪を測った` and the body-value rise/fall conversions were retained because body fat, blood pressure, temperature, and weight are directly measurable scalable values
+- `人間ドックの結果あがった/さがった` were retained as ambiguous but not impossible value-change shorthand; only measurement/destination roles were pruned

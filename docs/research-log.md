@@ -22963,3 +22963,38 @@ wave-278までのquantity guardと同型で、`一番乗り`と`一番風呂`は
 - delimiterless daypartのexemptは`昨日夜が明けた`系だけ。`昨日夜映画を見た`や`昨日夜が遅かった`は従来通りhonest-Noneで、一般的な`が`例外にはしなかった
 - `雪解け`はnounとしては残るが、`ゆきどけた`/`雪解けた`のpastevent readingは`雪が溶けた`へ寄せる方が自然なorthography normalizationと判断した
 - hh `よる` time modifierの広い corruption (`よるえいがをみた`→`よる映画`) は未解決。`による` collisionがあるためwave-281でcollocate限定を検証する
+
+## wave-281 — hh daypart collocate normalization (2026-12-27)
+
+### hypothesis / scope
+
+hh `よる/あさ/ひる`が活動nounやverbへ直結すると、`よるえいがをみた`は`よる映画`へfusionし、`きのうよるたべた`は`昨日よるを食べた`のfalse memoryになっていた。bare conversionは`による`/`あさって`/daypart compound衝突でunsafeだが、活動collocateに限定すればtime modifierとしてtruthfulに落とせる。date prefixがある場合はdaypartを落とすweakening、無い場合はkanji daypartへ寄せて既存bare-daypart stripで`今日`へ落とせる。
+
+### changes
+
+- canonicalize末尾にsingle-regexのhh daypart normalizationを追加。`(.{0,30}?)(よる|あさ|ひる)(?=collocate)`で候補だけを見て、prefixは`EVENT_TIME_PATTERN`またはkanji weekdayとしてfullmatchするときだけtime prefix扱いにする
+- prefixあり (`きのうよるえいがをみた`) では`よる`をdropし`昨日映画を見た`へ。prefixなし (`よるえいがをみた`) では`夜映画を見た`へ寄せ、既存bare-daypart stripで`今日映画を見た`に到達する
+- collocateは活動/場所/companion/predicateのcurated list。`みたい`をnegative lookaheadで除外し、`あさ`は風呂collocate前だけguardする
+- regexはcanonicalize末尾に置く。早い位置では`ひるね→昼寝`等の高precision compound conversionを先取りし、`きのうひるねたくさんした`の既存correct parseを壊すことが分かったため
+- `game1980zzzzzz` 70 rows追加。`よるごはん` compound維持、objectless動詞、evaluative predicate、companion、`昼寝` regression guard、unresolved boundaryもpin
+
+### validation
+
+- game1980 direct/manual: 70/70 exact
+- pin-audit最終: violations 0（27,770 tuple pairs / 1,418 direct pins / 93 canon pins）
+- targeted daypart fixture scan: 55 diffsは全て今回のintentional opening/corruption repair
+- canonicalize fast/reference一致: fixture由来55,294 inputsでbad 0
+- canonicalize: 0.1557 ms/input (representative 5 inputs, 1000 iterations)
+- full validation: bools false 18はSunday baseline key setと完全一致、game1213 True、wave97 log True、game1979/game1980 pass、assertion failureなし、exit 0
+
+### notes / boundaries / negative results
+
+- 最初の実装はcanonicalize早段に置き、`きのうひるねたくさんした`を`きのうねたくさんした`へ退行させた。最終版は末尾配置で`昼寝をたくさんした`を維持する
+- fast-canonicalizerはtraced `re.sub` replacement callableをreplayする。loop内lambdaが`kanji_daypart`をcaptureすると全opが最終loop値`昼`でreplayされたため、最終版はloopなしsingle-regex + stable dict参照にした
+- huge optional `EVENT_TIME_PATTERN`をregex先頭で直接試すとcanonicalizeが約0.28ms/inputまで悪化した。bounded prefix + replacement内fullmatch検証で0.156ms/input程度へ戻した
+- `あさふろ`は`朝風呂` compoundだが、広い`あさ風呂→朝風呂` replaceは`風呂敷`系へ埋め込み得るため今回は採用しない。`あさ`側に風呂guardを置き、現行の`あさ風呂` fragmentationを悪化させないに留めた
+- `あさかおあらった`系は`朝顔`衝突があるためface-washing collocateへ広げなかった
+- `よるみたい`は「夜みたい」と「夜に見たい」が競合するためhonest-None維持。`みた(?!い)`で除外した
+- `ともだちがよるえいがをみた`のようなexplicit subject/agent formは未解決。daypartが文頭time位置にないため今回のregexは触らない
+- `きのうよるはしった`/`はなした`/`はたらいた`は既存`よるは→夜は`等の先発conversionが邪魔して開通しない。`きのうひるねた`も`昼寝` conversionが先に効くため開通しない。無理に上書きせずboundaryとして残す
+- `きのうよるたべなかった`のnegative objectless formは`昼寝なかった`系との衝突を避けるため未開通。positive collocateのみに限定した

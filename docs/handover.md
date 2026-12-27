@@ -2387,3 +2387,11 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - `雪がとけた`系は`解けた`ではなく`溶けた`。`雪解け`nounと動詞`溶ける`を混同しない。既存keyの意味修正はin-place rewriteし、pin migrationを行う。
 - conversion targetがparseしなかったnominalization (`台風の上陸があった`) より、exact inputをparseできるframeを作る方がtruthful echoとして良い。旧conversionはremove/neutralizeしてよい。
 - canonicalizeへloop内regexを足すとき、fast-canonicalizerがreplacement callableをreplayするためlambda loop captureに注意。`lambda m, kd=kanji_daypart: ...`のようにdefault bindしないと全opが最終loop値でreplayされる。
+
+### wave-281追記(2026-12-27)
+
+- hh daypart conversionはcanonicalize末尾に置くこと。早段に置くと`ひるね→昼寝`のような高precision compound conversionを先取りし、既存correct parseを退行させる。conversionは原則としてcompound/orthography repairより後で評価する。
+- fast-canonicalizer下でloop内regex replacementを使わない。lambda captureで全opが最終loop値になる事故があった。single regex + stable mapか、loopするならdefault bind必須。
+- `EVENT_TIME_PATTERN`のような巨大optional patternをregex先頭で毎回試すとCPUコストが倍化する。`^(.{0,30}?)`でdaypart候補まで進ませ、replacement内でfullmatch検証する方がfast/reference一致を保ったまま速い。
+- `あさ風呂→朝風呂`のような短いsubstring repairは`風呂敷`系へ埋め込み得る。朝風呂を改善したくてもcontextつきregexかexact form限定にすること。
+- `よるみたい`はnight-like / want-to-watchの真のambiguity。daypart collocateへ`みた`を入れる場合は`みた(?!い)`で除外しないとfalse openingになる。

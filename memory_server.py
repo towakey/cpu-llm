@@ -56789,12 +56789,13 @@ def parse_event_correction(content):
             # through to fake-stem junk writes with the retracted original surviving
             objfrag_time = event_time_prefix(raw_rest)
             objfrag_body = raw_rest[len(objfrag_time):] if objfrag_time else raw_rest
-            fragment = re.fullmatch(r"(?P<adjunct>(?:[^をはがにへと、。]{1,10}(?:に|で|と|へ))+)(?P<action>[^をはがにへでと、。]{1,15}(?:た|だ|ました))(?:よね|よ|ね|の)?。?", objfrag_body)
+            fragment = re.fullmatch(r"(?P<adjunct>(?:[^をはがにへと、。]{1,10}(?:に|で|と|へ))+)(?P<action>[^をはがにへでと、。]{1,15}(?:なかった|ませんでした|た|だ|ました))(?:よね|よ|ね|の)?。?", objfrag_body)
             # negative corrections (`いや、しませんでした`) fragment-match as `しませんで`+`した` —
             # they belong to the negative machinery, never to adjunct substitution
             if fragment and re.search(r"(?:ません|ない)で$|ず$", fragment.group("adjunct")):
                 fragment = None
-            if fragment and "を" in adjacent and not event_is_negative(adjacent):
+            frag_negative = bool(fragment and re.search(r"(?:なかった|ませんでした)$", fragment.group("action")))
+            if fragment and "を" in adjacent and event_is_negative(adjacent) == frag_negative:
                 frag_time = objfrag_time
                 frag_adjunct_core = fragment.group("adjunct")
                 frag_count, _frag_adjunct_without_count = extract_adjunct_embedded_count(frag_adjunct_core)

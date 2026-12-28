@@ -2783,3 +2783,4 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - wave-395: `のせる/乗せる/載せる`の`XをYにV`はtarget argumentなのでYをsecondary key化できるが、`夜/年末/真面目`等のclosed time/manner nounはtarget key化しない。trailing-hiragana peelで`そばに`はplacement verbのときobject fragmentへ再結合しない。他food targetとclosed list外time nounは残件。
 - wave-396: `水/餌をXにやらなかった`はnegative stem `やら`もtarget extractionへ入れる。`に` target extraction全体で`朝/夜/年末/真面目`等のclosed time/manner nounはtarget key化しない（`EVENT_NI_TARGET_ADJUNCT_NOISE`）。negative same-polarity adjunct correctionは未対応。
 - wave-397: `Xを(寝る|起きる|来る|帰る|着く)前に…`はclosed non-object intransitiveなのでobject+adjunctをstripせずverbatim保持する。`走る/泳ぐ/歩く`はpath object ambiguityで対象外。
+- wave-398: objectless adjunct correctionはplain negative inputをsame-negative targetにだけ許し、`いや、庭にやらなかった`でnegative targetをsubstituteする。cross-polarity/objectful/polite negativeは未対応。composite adjunct中のtarget extractionは別件。

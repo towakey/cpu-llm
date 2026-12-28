@@ -25904,3 +25904,28 @@ negative result / boundary:
 - `スマホを走る前に見てた`などpath objectを取り得るverbは未解決。
 - negative same-polarity adjunct correction、objectful negative correction、composite adjunct中のtarget extractionは別件。
 
+### wave-398 — same-negative objectless adjunct correction（2026-12-28）
+
+positiveのobjectless adjunct correction（`昨日水を花にやった`→`いや、庭にやった`）は、inputがobjectを落としてもadjacent eventのobject/timeを引き継いで`adjunct_replace`できた。一方、same-negative形（`昨日水を花にやらなかった`→`いや、庭にやらなかった`）はfragment regexがpositive endingだけを受け付け、negative target自体もexplicitにexcludeしていたため、correctionはhonest fallbackへ落ち、old negative memoryが生きたままだった。positiveとnegativeで同じtarget complement構造なので、この非対称は意味上の制約ではなく実装漏れだった。
+
+修正:
+- objectless adjunct fragmentにplain/polite negative endingを追加し、`event_is_negative(target) == input negative`のsame-polarity一致時だけobject adjunct substitutionへ入るようにした。
+- cross-polarityは従来どおりnegative inverse correction machineryへ残し、このarmでは書き換えない。
+- `game2096`でwatering/feedingのnegative target correction、positive control、composite adjunctでのcompanion保持を固定した。
+
+negative result / boundary:
+- objectful negative correction（`いや、水を庭にやらなかった`）はtimeless negative inputが`parse_event_write`へ乗らないため未対応。correction専用parseが必要。
+- polite negative inputのfragmentは`ませんで`がadjunct particleとしてgreedyに読まれる境界があり、register一致するpolite negativeでも現状は開かない。plain negativeのみを採用した。
+- composite adjunct中のtarget extraction自体（`水を母と花に…`で`花`をsecondary key化する問題）は別件。correction surfaceとcompanion保持は直ったが、new targetのsecondary reachabilityはまだ欠ける。
+
+検証:
+- `game2096` 12/12。`花→庭`/`犬→猫`でold target denial・new target hit、positive control、composite adjunctで`母と`保持を確認。
+- full validation 2,704 keysでfalse 4は同日controlと完全一致。standalone correction 221 keys false 0。
+- fixture scan 62,367 inputs: scan diff 0、canon bad 0、parse diff 0。
+- pin-audit violations 0。compound auditはparse diff 0・compound diff 0。
+
+残boundary:
+- objectful/polite negative correction。
+- composite adjunct中のtarget extraction。
+- `疲れて映画を見た`で`見`をfalse retrieval key化するstative adjunct noise。
+

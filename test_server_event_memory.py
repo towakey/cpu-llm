@@ -69198,6 +69198,72 @@ game2093_placement_target_boundary()
 game2094_negative_watering_target_boundary()
 game2095_nonobject_temporal_adjunct_boundary()
 
+
+def game2096_negative_objectless_adjunct_correction_boundary():
+    bad = []
+    saved_index_2096 = dict(srv.experience_index)
+    saved_knowledge_2096 = dict(srv.knowledge_index)
+    saved_last_event_2096 = srv.DISCOURSE_LAST_EVENT
+    server2096 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2096.serve_forever, daemon=True).start()
+    port2096 = server2096.server_address[1]
+    def post2096(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2096}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    def reset2096():
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.DISCOURSE_LAST_EVENT = None
+    cases = [
+        (
+            '昨日水を花にやらなかった', 'いや、庭にやらなかった',
+            [('花の経験は？', '花の経験はまだ覚えていません。'), ('庭の経験は？', '昨日水を庭にやらなかった。')],
+        ),
+        (
+            '昨日餌を犬にやらなかった', 'いや、猫にやらなかった',
+            [('犬の経験は？', '犬の経験はまだ覚えていません。'), ('猫の経験は？', '昨日餌を猫にやらなかった。')],
+        ),
+        (
+            '昨日水を花にやった', 'いや、庭にやった',
+            [('花の経験は？', '花の経験はまだ覚えていません。'), ('庭の経験は？', '昨日水を庭にやった。')],
+        ),
+        (
+            '昨日水を母と花にやらなかった', 'いや、庭にやらなかった',
+            [('母の経験は？', '昨日水を母と庭にやらなかった。'), ('花の経験は？', '花の経験はまだ覚えていません。')],
+        ),
+    ]
+    total = sum(1 + len(checks) for _write, _correction, checks in cases)
+    try:
+        for write, correction, checks in cases:
+            reset2096()
+            post2096(write)
+            ack = post2096(correction)
+            if ack != 'はい。':
+                bad.append(('ack-' + correction, 'はい。', ack))
+            for query, want_response in checks:
+                got_response = post2096(query)
+                if got_response != want_response:
+                    bad.append(('reach-' + write + '/' + correction + '/' + query, want_response, got_response))
+    finally:
+        server2096.shutdown()
+        server2096.server_close()
+        srv.experience_index.clear(); srv.experience_index.update(saved_index_2096)
+        srv.knowledge_index.clear(); srv.knowledge_index.update(saved_knowledge_2096)
+        srv.DISCOURSE_LAST_EVENT = saved_last_event_2096
+    print('game2096_negative_objectless_adjunct_correction_boundary', total - len(bad), '/', total)
+    for row in bad:
+        print('game2096_bad', row)
+    return not bad
+
+game2096_negative_objectless_adjunct_correction_boundary()
+
 result = {
     "expected": expected,
     "actual": actual,

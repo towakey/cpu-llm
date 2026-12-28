@@ -48903,6 +48903,11 @@ def canonicalize_hh_event_input(content):
         ("まっちんぐアプリ", "マッチングアプリ"),
         ("やちん遅れた", "家賃が遅れた"),
         ("こうえん桜が咲いた", "公園で桜が咲いた"),
+        ("めにごみはいった", "目にゴミが入った"),
+        ("めにゴミ入った", "目にゴミが入った"),
+        ("めにゴミが入った", "目にゴミが入った"),
+        ("がめんにひびがはいった", "画面にヒビが入った"),
+        ("がめんにひびが入った", "画面にヒビが入った"),
     ):
         content = content.replace(guard_longtail_src, guard_longtail_target)
         content = content.replace("きのう" + guard_longtail_target, "昨日" + guard_longtail_target)
@@ -49554,6 +49559,29 @@ def occurrence_de_adjunct_lead_parts(topic):
     if len(adjunct) == 1 and re.fullmatch(r"[ぁ-ゖゝゞー]", adjunct):
         return None
     if subject.startswith("ん"):
+        return None
+    if len(subject) == 1 and re.fullmatch(r"[ぁ-ゖゝゞー]", subject):
+        return None
+    return adjunct, subject
+
+
+def occurrence_ni_adjunct_lead_parts(topic):
+    # `XにYがV` marks X as the destination/recipient adjunct and Y as the explicit
+    # subject (`画面にヒビが入った` keys ヒビ). medial に is common inside lexical
+    # nouns (`おにぎり`/`バニラ`/`こんにゃく`), so one-character fragments are closed
+    # to observed body-part adjuncts and small-kana/ん-starting splinters are rejected.
+    lead = re.match(r"^(?P<adjunct>[^をはがにへで？\s、。]{1,10}?)に(?P<subject>[^に].*)$", topic)
+    if not lead:
+        return None
+    adjunct = lead.group("adjunct")
+    subject = lead.group("subject")
+    if len(adjunct) == 1 and re.fullmatch(r"[ぁ-ゖゝゞー]", adjunct) and adjunct not in ("め", "て"):
+        return None
+    if len(adjunct) == 1 and re.fullmatch(r"[ァ-ヶー]", adjunct):
+        return None
+    if re.fullmatch(r"[ぁ-ゖゝゞー]+", adjunct) and adjunct.endswith("ん"):
+        return None
+    if subject.startswith(("ん", "ぁ", "ぃ", "ぅ", "ぇ", "ぉ", "ゃ", "ゅ", "ょ", "ゎ", "ァ", "ィ", "ゥ", "ェ", "ォ", "ャ", "ュ", "ョ", "ヮ", "ン")):
         return None
     if len(subject) == 1 and re.fullmatch(r"[ぁ-ゖゝゞー]", subject):
         return None
@@ -50943,6 +50971,9 @@ def _parse_event_write_impl(content):
             # (`大掃除でゴミが出た` keys ゴミ, not the fused adjunct string). keep the
             # surface verbatim: the frame's surfaces already preserve user word order.
             symptom_topic = symptom_de_lead[1]
+        symptom_ni_lead = occurrence_ni_adjunct_lead_parts(symptom_topic)
+        if symptom_ni_lead:
+            symptom_topic = symptom_ni_lead[1]
         if symptom_topic.startswith("から") and not symptom_topic.startswith(("からあげ", "からし", "からすみ", "から揚げ")):
             return None
         present_verb = symptom.group("verb") in ("痛い", "する", "します", "出る", "出ます")
@@ -58843,6 +58874,32 @@ def event_purpose_location_topics(event):
             continue
         if recipient and recipient not in topics:
             topics.append(recipient)
+    # ni-adjunct occurrence/state surfaces (`画面にヒビが入った`/`セーターに毛玉ができた`):
+    # the post-に noun is the explicit subject, but the destination/body part is still a
+    # truthful involvement key. use the same lexical-boundary helper as the parse rekey:
+    # `おにぎり`/`アニメ`/`バニラ` must not become one-character pseudo-adjuncts
+    ni_occurrence_verbs = r"(?:入った|入りました|できた|できました|届いた|届きました|来た|来ました|出た|出ました|詰まった|詰まりました|あった|ありました|なかった|ありませんでした)"
+    for ni_match in re.finditer(r"([^をはがにへでとて、。]{1,15})に([^をはがにへでて、。]{1,20})が" + ni_occurrence_verbs, event):
+        ni_parts = occurrence_ni_adjunct_lead_parts(ni_match.group(1) + "に" + ni_match.group(2))
+        if not ni_parts:
+            continue
+        ni_adjunct = ni_parts[0]
+        while True:
+            ni_stripped = re.sub(r"^(?:" + EVENT_TIME_PATTERN + r")", "", ni_adjunct)
+            if ni_stripped == ni_adjunct:
+                break
+            ni_adjunct = ni_stripped
+        if re.fullmatch(r"[0-9０-９]{1,2}時(?:半)?", ni_adjunct):
+            ni_adjunct = ""
+        ni_adjunct = strip_event_adjunct_quantity_prefix(ni_adjunct)
+        if len(ni_adjunct) == 1 and re.fullmatch(r"[ぁ-ゖゝゞー]", ni_adjunct) and ni_adjunct not in ("め", "て"):
+            continue
+        if len(ni_adjunct) == 1 and re.fullmatch(r"[ァ-ヶー]", ni_adjunct):
+            continue
+        if re.fullmatch(r"[ぁ-ゖゝゞー]+", ni_adjunct) and ni_adjunct.endswith("ん"):
+            continue
+        if ni_adjunct and ni_adjunct not in topics:
+            topics.append(ni_adjunct)
     # nagara/zuni chains (`計測館で走りながら音楽を聞いた`) carry their place adjunct in the
     # same pre-stem slot as standalone events — the chain skip false-matches them because
     # `で+stem+ながら+object+を` fits the skip's loose shape, and the place is then never

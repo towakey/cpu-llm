@@ -25733,3 +25733,27 @@ wave-387/388のscan残件として、`換気扇掃除した`/`フィルター掃
 - `風で目にゴミが入った`は`風で`だけ剥がれて`目にゴミ`が残る。`XにYがV`のdestination/body adjunct extractionは語彙内部`に`衝突が大きいため未設計。
 - `大掃除できれいになった`のcausal/adverbial complement、`ベッドから落ちた`のlegacy false canonical（`ベッドからが落ちた`）、`ぐっすり眠ること`のmanner internal decompositionは未解決。
 - `肌に痒みがあった`/`洗剤に効き目があった`のような`に` adjunct+existence frameは対象外。
+
+
+### wave-391 — ni-adjunct explicit subject boundary（2026-12-28）
+
+`昨日画面にヒビが入った`/`昨日セーターに毛玉ができた`はsurface自体は正しいのに、primary keyが`画面にヒビ`/`セーターに毛玉`へfuseし、`ヒビの経験は？`/`毛玉の経験は？`へ届かなかった。`目にゴミが入った`のbody part、`元旦に年賀状が届いた`のtime/destination、`肌に痒みがあった`/`洗剤に効き目があった`のexistence frameも同型だった。positive potential nominalでも`DMに返信することができた`が`DMに返信すること`へfuseし、bareな`返信することができた？`へ届かなかった。
+
+修正:
+- occurrence/symptom topicに`XにY` lead分割を追加し、explicit `が`の直前にある`Y`をprimary key、`Xに`はsurface verbatimのdestination/body/recipient/target adjunctとして残した。`風で目にゴミが入った`はwave-390の`風で`分離に続いて`ゴミ`まで到達する。
+- medial `に`は`おにぎり`/`アニメ`/`バニラ`/`ユニクロ`/`こんにゃく`で頻出するため、1-character hiragana adjunctは観測済み`め/て`だけ、1-character katakana adjunctはreject、ひらがな`ん`終端adjunctとsmall-kana/`ん`始まりsubjectをrejectした。time prefixを剥がした後のassociative extractionでも同じfragment guardを再適用し、`お`/`ア`/`バ`のようなpseudo-adjunct keyを防いだ。
+- destination/body/target adjunctをsecondary retrieval keyへ載せ、`ヒビ`/`画面`、`毛玉`/`セーター`、`ゴミ`/`目`、`返信すること`/`DM`の両側からtruthful echoできるようにした。date/clock-only adjunct（`元旦`/`9時`）はentity key化しない。
+- positive potential nominalでは`DMに返信することができた`→primary `返信すること`、`ホテルに泊まることができた`→primary `泊まること`へrekeyした。positiveにはexistential weakeningが成立し、`DM`/`ホテル`はsecondary keyで保持する。negative potential（`…できなかった`）はnon-entailmentがあるため開放していない。
+- compressed hh/mixed formのchain-order残件として、`めにごみはいった`→`目にゴミが入った`、`がめんにひびがはいった`→`画面にヒビが入った`をlate partial-form repairで開通した。
+
+検証:
+- `game2089` 36/36。occurrence/body/destination/recipient/potential targetのparseとself-reparse、adjunct両側reachability、`おにぎり/アニメ/バニラ/ユニクロ/こんにゃく` lexical control、compressed hh formを確認。
+- full validation 2,704 keysでfalse 4は同日controlと完全一致。standalone suites: correction 221 keys false 0、count correction 124 keys false 0、weekmonth 27 keys false 0。
+- fixture scan 62,272 inputs: scan diff 4は全てintended compressed canonical repair、canon bad 0。parse behavior diffはcompound audit基準で361（scan parse-only 357 + canonical-changed 4）。newly parseableはcompressed 2件だけで、残りは全てintended ni-adjunct/potential-target rekey。newly-None regression 0。
+- unchanged-parse compound diff 14は全て`画面/セーター/目/洗剤/背中`等のtruthful adjunct secondary key追加。pin-audit raw violations 196は全てsurface-identicalなintended internal rekeyで、scan parse-diff subset外の violation は0。topic差はpin tupleでは表現できないため、代表behaviorは`game2089`でexact pin化した。
+- battery894/wave-390はFULL GREEN（validation false 4 control一致、correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability pass）。
+
+残boundary:
+- negative potential（`DMに返信することができなかった`）とnegative ni-occurrence（`画面にヒビが入らなかった`）は現状honest-None。特にnegative potentialをbare `返信することができなかった`へ寄せるのはnon-entailmentなので開けない。
+- `花に水をやり忘れた`/`シャツにアイロンをかけた`のようなobject-action target fusionは別frameで未解決。
+- `ベッドから落ちた`のlegacy false canonical、`大掃除できれいになった`のcausal/adverbial complement、`ぐっすり眠ること`のmanner internal decompositionは未解決。

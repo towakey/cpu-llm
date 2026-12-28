@@ -68632,7 +68632,102 @@ def game2088zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
     return not bad
 
 
+
+
+def game2089_ni_adjunct_subject_boundary():
+    bad = []
+    saved_index_2089 = dict(srv.experience_index)
+    saved_knowledge_2089 = dict(srv.knowledge_index)
+    saved_last_event_2089 = srv.DISCOURSE_LAST_EVENT
+    server2089 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2089.serve_forever, daemon=True).start()
+    port2089 = server2089.server_address[1]
+    def post2089(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2089}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    def reset2089():
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.DISCOURSE_LAST_EVENT = None
+    parse_cases = [
+        ('昨日画面にヒビが入った', ('ヒビ', '昨日画面にヒビが入った')),
+        ('昨日セーターに毛玉ができた', ('毛玉', '昨日セーターに毛玉ができた')),
+        ('昨日パソコンにウイルスが入った', ('ウイルス', '昨日パソコンにウイルスが入った')),
+        ('昨日目にゴミが入った', ('ゴミ', '昨日目にゴミが入った')),
+        ('昨日風で目にゴミが入った', ('ゴミ', '昨日風で目にゴミが入った')),
+        ('昨日元旦に年賀状が届いた', ('年賀状', '昨日元旦に年賀状が届いた')),
+        ('昨日家に客が来た', ('客', '昨日家に客が来た')),
+        ('昨日私にメールが届いた', ('メール', '昨日私にメールが届いた')),
+        ('昨日おにぎりができた', ('おにぎり', '昨日おにぎりができた')),
+        ('昨日アニメがあった', ('アニメ', '昨日アニメがあった')),
+        ('昨日バニラがあった', ('バニラ', '昨日バニラがあった')),
+        ('昨日ユニクロができた', ('ユニクロ', '昨日ユニクロができた')),
+        ('昨日DMに返信することができた', ('返信すること', '昨日DMに返信することができた')),
+        ('昨日ホテルに泊まることができた', ('泊まること', '昨日ホテルに泊まることができた')),
+        ('きのうがめんひびはいった', ('ヒビ', '昨日画面にヒビが入った')),
+        ('きのうすまほひびはいった', ('ヒビ', '昨日スマホにヒビが入った')),
+        ('きのうかぜめにごみはいった', ('ゴミ', '昨日風で目にゴミが入った')),
+        ('きのうめにごみはいった', ('ゴミ', '昨日目にゴミが入った')),
+        ('きのうがめんにひびがはいった', ('ヒビ', '昨日画面にヒビが入った')),
+    ]
+    retrieval_cases = [
+        ('昨日画面にヒビが入った', 'ヒビの経験は？', '昨日画面にヒビが入った。'),
+        ('昨日画面にヒビが入った', '画面の経験は？', '昨日画面にヒビが入った。'),
+        ('昨日セーターに毛玉ができた', '毛玉の経験は？', '昨日セーターに毛玉ができた。'),
+        ('昨日セーターに毛玉ができた', 'セーターの経験は？', '昨日セーターに毛玉ができた。'),
+        ('昨日目にゴミが入った', 'ゴミの経験は？', '昨日目にゴミが入った。'),
+        ('昨日目にゴミが入った', '目の経験は？', '昨日目にゴミが入った。'),
+        ('昨日家に客が来た', '客の経験は？', '昨日家に客が来た。'),
+        ('昨日家に客が来た', '家の経験は？', '昨日家に客が来た。'),
+        ('昨日DMに返信することができた', '返信することができた？', '昨日DMに返信することができた。'),
+        ('昨日DMに返信することができた', 'DMの経験は？', '昨日DMに返信することができた。'),
+        ('昨日ホテルに泊まることができた', '泊まることができた？', '昨日ホテルに泊まることができた。'),
+        ('昨日ホテルに泊まることができた', 'ホテルの経験は？', '昨日ホテルに泊まることができた。'),
+    ]
+    associative_negative_cases = [
+        ('昨日おにぎりができた', 'お'),
+        ('昨日アニメがあった', 'ア'),
+        ('昨日バニラがあった', 'バ'),
+        ('昨日ユニクロができた', 'ユ'),
+        ('昨日こんにゃくがあった', 'こん'),
+    ]
+    total = len(parse_cases) + len(retrieval_cases) + len(associative_negative_cases)
+    try:
+        for inp, forbidden in associative_negative_cases:
+            if forbidden in srv.event_purpose_location_topics(inp):
+                bad.append(('assoc-negative-' + inp, 'without-' + forbidden, srv.event_purpose_location_topics(inp)))
+        for inp, want in parse_cases:
+            got = srv.parse_event_write(inp)
+            if got != want:
+                bad.append(('parse-' + inp, want, got))
+            elif srv.parse_event_write(got[1]) != want:
+                bad.append(('reparse-' + inp, want, srv.parse_event_write(got[1])))
+        for write, query, want_response in retrieval_cases:
+            reset2089()
+            post2089(write)
+            got_response = post2089(query)
+            if got_response != want_response:
+                bad.append(('reach-' + write + '/' + query, want_response, got_response))
+    finally:
+        server2089.shutdown()
+        server2089.server_close()
+        srv.experience_index.clear(); srv.experience_index.update(saved_index_2089)
+        srv.knowledge_index.clear(); srv.knowledge_index.update(saved_knowledge_2089)
+        srv.DISCOURSE_LAST_EVENT = saved_last_event_2089
+    print('game2089_ni_adjunct_subject_boundary', total - len(bad), '/', total)
+    for row in bad:
+        print('game2089_bad', row)
+    return not bad
+
 game2088zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+game2089_ni_adjunct_subject_boundary()
 
 result = {
     "expected": expected,

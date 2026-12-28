@@ -25303,3 +25303,31 @@ wave-365〜367 combined validation:
 - `すたばのんだ`/`どとーるのんだ`はgeneric `のんだ→飲んだ`が先に走り、`すたばを飲んだ`/`どとーるを飲んだ`というfalse object memoryを作る。`てんと/ていじ/てつや`でも同じchain-orderでorthographyが届かない。
 - `遊園地でへとへと`以外のplace+state一般化はしていない。
 
+
+### wave-368 — brand/activity orthography chain-order repairs（2026-12-28）
+
+wave-367の残件として、`すたばのんだ`/`どとーるのんだ`はgeneric `のんだ→飲んだ`が先に走り、`すたばを飲んだ`/`どとーるを飲んだ`というvenue自体を飲むfalse object memoryを作っていた。`てんと/ていじ/てつや`も、generic orthography replacementがspecific conversionを潰して最終surfaceへ届かなかった。
+
+修正:
+- exact context限定のlate partial-form repairを追加し、`すたば飲んだ/すたばで飲んだ/すたば勉強した/すたばで勉強した`、`どとーる飲んだ/どとーるで飲んだ/どとーるで勉強した`、`てんとで寝た`、`ていじで帰った`、`てつやで勉強した`をcanonical orthographyへ寄せた。
+- いずれも既に意図されていたconversionのchain-order repairで、generalなmissing-particle repairやobject-boundary推測へは広げない。
+
+検証:
+- `game2067` isolated/full: 13/13。Starbucks drink/study、Doutor、tent、定時、徹夜、既存work-form controlを確認。
+- pin-audit violations 0。fixture scan 62,012 inputs: scan diff 11は全てintended canonicalization、canon bad 0、parse diff 0。adjacent compound diff 0・parse diff 11は全てintended rekey。
+
+### wave-369 — venue-object chain-order repairs（2026-12-28）
+
+dead replace auditのleadを精査すると、brand/venue conversionがobject boundaryをまたいでdead化し、`まっくでハンバーガー`や`けんたっきーでちきん`が1つのfalse objectへfuseするcaseが残っていた。さらに`みにすとっぷ`は`すとっぷでソフトクリームをみに食べた`、`ufoきゃっちゃー`は`きゃっちゃーでお金をufo使った`のように、名詞片がverbへ混入するsevere corruptionを作っていた。
+
+修正:
+- exact context限定で`まっくでハンバーガーを食べた`→`マックでハンバーガーを食べた`、`けんたっきーでちきんを食べた`→`ケンタッキーでチキンを食べた`、`みにすとっぷでソフトクリームを食べた`→`ミニストップでソフトクリームを食べた`、`ufoきゃっちゃーでお金をつかった/使った`→`UFOキャッチャーでお金を使った`、`ばーべきゅーで肉を焼いた`→`バーベキューで肉を焼いた`、`どらっぐすとあシャンプー買った`→`ドラッグストアでシャンプーを買った`、`こんびにおせち予約した`→`コンビニでおせちを予約した`、`ぱそこんでーた消した`→`パソコンのデータを消した`を追加した。
+- これらはcontext付きのdead conversion repairであり、汎用object-boundary solverではない。既存fixtureはcanonical truth側へmigrateした。
+
+検証:
+- `game2068` isolated/full: 11/11。McDonald's/KFC/MiniStop/UFO/BBQ/drugstore/conbini/PC data、explicit controlを確認。
+- pin-audit violations 0。fixture scan 62,020 inputs: scan diff 8は全てintended canonicalization、canon bad 0、parse diff 0。adjacent compound diff 0・parse diff 8は全てintended repair。
+- wave-368のcanonical key化に伴い、game2052の`ドトール`/`テント` extraction期待をhh keyからcanonical keyへmigrateした。
+
+wave-368/369 combined validation:
+- full validation 2,704 keysでfalse 4は同日controlと完全一致（`time_plan_query_exact`, `game729_bare_day_plan_ok`, `game797_bare_day_suru_plan_ok`, `game1605_date_hiragana_ok`）。standalone suites: correction 221 keys false 0、count correction 124 keys false 0、weekmonth 22 keys false 0。

@@ -2749,4 +2749,6 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - wave-362: orthography chain-order repairはcontext-safe partial formまで必要。direct legacy extraction pinは既存memory surfaceが残り得るため維持する。`うめしゅロック`/`コンサート`/`トースター`/`縄跳び`はこの方式で修復済み。work-state corruption（`会社早くが上がった`/`仕事落ちに着いた`/`仕事暇`）は残件。
 - wave-365: `暇だった`はbare first-person stateがowner。topic-eval lexiconへ入れるときはbare-eval adjacency machineryから除外しないとstandalone `暇だった`がNone化する。`X落ち着いた`のinanimate state frameを開けずにni-drop guardだけ入れるとcoverageはhonest-None側へ落ちる。
 - wave-366: specific conversionがdeadでも、late partial-form repairで最終mixed-script形を直せる。`洗濯機の音`/`小説を一気読み`はcontext collocation限定で修復済み。
-- wave-367: place+`へとへと/ヘトヘト`はfirst-person exhaustion state。surfaceにplaceを保持しつつprimary keyはstateへ剥がす。placeはextractionがassociative-index済み。place+state一般化はしていない。`すたば/どとーる/てんと/ていじ/てつや`のchain-order orthographyは残件。
+- wave-367: place+`へとへと/ヘトヘト`はfirst-person exhaustion state。surfaceにplaceを保持しつつprimary keyはstateへ剥がす。placeはextractionがassociative-index済み。place+state一般化はしていない。
+- wave-368: brand/activity orthography conversionもchain-orderではexact contextのlate partial-form repairが必要。`すたばのんだ`/`どとーるのんだ`はvenue自体を飲むfalse objectなので特に優先。general missing-particle repairへは広げない。
+- wave-369: venue-object chain-order repair（McDonald's/KFC/MiniStop/UFO/BBQ/drugstore/conbini/PC data）はexact contextual repairであってgeneral object-boundary solverではない。canonical key化したvenueはextraction期待もcanonical側へmigrateする。

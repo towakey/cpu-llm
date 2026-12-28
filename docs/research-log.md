@@ -24854,3 +24854,29 @@ issue #16の不変条件を、個別correction fixtureの集合ではなくindex
 negative result / boundary:
 - probe中、mid-chain movement cancellation（`映画を見て計測館に行って本を読んだ`→`いや、計測館に行かなかった`）はhonest unsupportedで、index invariant testには含めない。別のcorrection coverage問題。
 - adjunctful movement chain（`映画を見て電車で計測館に行った`）ではwrite時に`見て電車`という未到達garbage keyが乗る。これはcorrection伝播ではなくextraction側の二次index noiseで、wave-340のdangling auditは「extractionが返したkey」をtrusted inputとして使うため検出できない。別waveで扱う。
+
+### wave-341 — chain内movement clause cancellationのrecomposition（2026-12-28）
+
+wave-340のprobeで、movement clauseを含むte-chainのcancellationが2つの破綻を持つことを確認した。
+
+- `昨日映画を見て計測館に行った`→`いや、計測館に行かなかった`はack後にchain全体を削除し、`映画を見た`のpositive assertionまで消えた。
+- `昨日計測館に行って映画を見た` / `昨日映画を見て計測館に行って本を読んだ`ではmovement cancellation自体がhonest unsupportedだった。
+
+根因は2層あった。movement clauseは`を`を持たないため、ordinary movement parserはfinal movement chainの前節(`映画を見て`)をmovement adjunctとしてmisparseする。adjunctless negative inputとの比較はellipsisを許してmatchするが、`chain_cancel_remaining_surface`はobject clauseしか切り出せずNoneを返し、application側がchain全体をdeleteしていた。first/middle movementではmovement parse自体が不通でcorrection候補に乗らなかった。
+
+修正:
+- `chained_movement_clause_parts`を追加し、unadorned destination movement clauseがobject te-chain内にexactly-oneある形状だけを認識する。first/middle/finalをspan情報付きで切り出し、除去後のsurfaceが`parse_event_write`で開通することをguardにする。
+- final movement除去で残った末尾te-formは既存object-chain doctrineと同じくmechanicalにpastへ閉じる。middle/firstでは残りのsurfaceを書き換えない。
+- negative/positive matcherではchain movementをordinary movement parseより先に比較する。前節objectをadjunctとしたmisparseには`を`含有guardを入れ、recomposeできないadjunctful movement chainではmatchさせない。
+- companion/quantityを持つ前節objectは、connectorがknown activity te-formで終わる場合だけ保持する。`電車で計測館に行った`のようなmovement自身のadjunctは除去spanを確定できないためconservative unsupportedのまま。
+
+検証:
+- probe/game2041: first/middle/final movement cancellationでpositive object clauseが残り、negative movementが独立memoryとして入る。middleでは`昨日映画を見て本を読んだ`を保持。polite negativeとcompanion remainderもpass。adjunctful movement/no movement controlはunsupported conservativeで原本維持。
+- `game2041` isolated harness: 8/8 pass。`game2028`-`game2040`既存harnessも全pass。
+- standalone correction suite false-count 0。
+- full validation: total 2704 / false 4。false setは同日HEAD controlと完全一致（`time_plan_query_exact`, `game729_bare_day_plan_ok`, `game797_bare_day_suru_plan_ok`, `game1605_date_hiragana_ok`）。`game1308`/`game1571`/`game1124`/`game1131`はTrue。
+- pin-audit violations 0。fixture scan 61,742 inputsでscan/canon/parse diffすべて0。
+
+残boundary:
+- movement clause自身にinstrument/source/companion adjunctがあるchainはunsupported。`行ってきて`型のcompound te-chain、intransitive clause混在、複数movement clauseは対象外。
+- adjunctful movement chain write時の`見て電車` garbage keyはextraction側の別問題（wave-342候補）。

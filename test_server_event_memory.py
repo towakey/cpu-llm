@@ -65570,6 +65570,83 @@ def game2040zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 game2040zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
+def game2041zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    import copy as _copy2041
+    saved_index = _copy2041.deepcopy(dict(srv.experience_index))
+    saved_knowledge = _copy2041.deepcopy(dict(srv.knowledge_index))
+    server2041 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2041.serve_forever, daemon=True).start()
+    port2041 = server2041.server_address[1]
+    def post2041(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2041}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+
+    def reset2041():
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        for name in (
+            'DISCOURSE_LAST_EVENT', 'DISCOURSE_LAST_EVENT_DATE', 'DISCOURSE_LAST_TIME_WORD',
+            'DISCOURSE_LAST_FAVORITE_KEY', 'DISCOURSE_FRAME_SOURCE', 'DISCOURSE_SM_PREV',
+            'DISCOURSE_SM_PREV_WRITE', 'DISCOURSE_SM_PREV_VERB_WRITE',
+            'DISCOURSE_WRITE_ADJACENT_EVENT', 'DISCOURSE_LAST_CORRECTED_EVENT',
+        ):
+            setattr(srv, name, None)
+        srv.DISCOURSE_LAST_EVENTS = []
+        srv.DISCOURSE_FRAME_ADJACENT = False
+        srv.DISCOURSE_SM_CHAIN = False
+        srv.DISCOURSE_SM_DEPTH = 0
+
+    cases = [
+        ('first-movement', '昨日計測館に行って映画を見た', 'いや、計測館に行かなかった', {'映画': ['昨日映画を見た'], '計測館': ['昨日計測館に行かなかった']}, '映画', '昨日映画を見た。'),
+        ('middle-movement', '昨日映画を見て計測館に行って本を読んだ', 'いや、計測館に行かなかった', {'映画': ['昨日映画を見て本を読んだ'], '本': ['昨日映画を見て本を読んだ'], '計測館': ['昨日計測館に行かなかった']}, '本', '昨日映画を見て本を読んだ。'),
+        ('final-movement', '昨日映画を見て計測館に行った', 'いや、計測館に行かなかった', {'映画': ['昨日映画を見た'], '計測館': ['昨日計測館に行かなかった']}, '映画', '昨日映画を見た。'),
+        ('polite-negative', '昨日映画を見て計測館に行った', 'いや、計測館に行きませんでした', {'映画': ['昨日映画を見た'], '計測館': ['昨日計測館に行きませんでした']}, '映画', '昨日映画を見た。'),
+        ('companion-remainder', '昨日映画を母と見て計測館に行った', 'いや、計測館に行かなかった', {'映画': ['昨日映画を母と見た'], '母': ['昨日映画を母と見た'], '計測館': ['昨日計測館に行かなかった']}, '母', '昨日映画を母と見た。'),
+        ('object-cancel-control', '昨日計測館に行って映画を見た', 'いや、映画を見なかった', {'計測館': ['昨日計測館に行った'], '映画': ['昨日映画を見なかった']}, '計測館', '昨日計測館に行った。'),
+    ]
+    conservative_cases = [
+        ('adjunctful-movement', '昨日映画を見て電車で計測館に行った', 'いや、計測館に行かなかった'),
+        ('no-movement-control', '昨日映画を見て本を読んだ', 'いや、計測館に行かなかった'),
+    ]
+    bad = []
+    try:
+        for label, write_input, correction_input, expected_index, query_key, expected_query in cases:
+            reset2041()
+            write_ack = post2041(write_input)
+            correction_ack = post2041(correction_input)
+            entries = {key: list(bucket) for key, bucket in srv.experience_index.items() if not key.startswith('__')}
+            query = post2041(query_key + 'の経験は？')
+            if write_ack != 'はい。' or correction_ack != 'はい。' or entries != expected_index or query != expected_query:
+                bad.append((label, write_ack, correction_ack, entries, expected_index, query, expected_query))
+        for label, write_input, correction_input in conservative_cases:
+            reset2041()
+            write_ack = post2041(write_input)
+            before = {key: list(bucket) for key, bucket in srv.experience_index.items() if not key.startswith('__')}
+            correction_ack = post2041(correction_input)
+            after = {key: list(bucket) for key, bucket in srv.experience_index.items() if not key.startswith('__')}
+            if write_ack != 'はい。' or correction_ack == 'はい。' or after != before:
+                bad.append((label, write_ack, correction_ack, before, after))
+    finally:
+        server2041.shutdown()
+        server2041.server_close()
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.experience_index.update(saved_index)
+        srv.knowledge_index.update(saved_knowledge)
+    total = len(cases) + len(conservative_cases)
+    print(f"game2041zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz chain movement cancellation: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2041zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

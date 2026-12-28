@@ -2724,4 +2724,5 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - wave-338: eval-intervened objectless correctionはeval topic配下のlatest verb-frame eventをtargetにする。objectless input blockとobjectless adjunct fragment block限定。object/movement/intransitive cross-frameとmovement destination/object adjunct fragmentが開通。negative/quantity/timed bare verb/non-eval gapはconservative維持。
 - wave-339: eval-intervened object input×movement targetはeval topic配下のlatest object/movement eventをtargetにする。intransitive targetはdirect時点でconservativeなので対象外。negative/quantity/non-eval gapは維持。
 - wave-340: adjunct secondary index invariantはgame2040で常設化。delete/polarity後のprimary/secondary query一致と、chain correction後のdangling membership 0をpinする。auditは`event_compound_topics`をtrusted inputとして使うため、extraction自体のgarbage key（例:`見て電車`）は別監査が必要。
+- wave-341: chain内movement cancellationは`chained_movement_clause_parts`でunadorned destination clauseだけを切り出し、残りobject chainをrecomposeしてからnegative movementをwriteする。final movement除去のte→past closureはobject chainと同じmechanical変換。前節objectをmovement adjunctとみなすmisparseは`を`含有guardでreject。movement自身にinstrument/source/companion adjunctがあるchainはunsupported。
 

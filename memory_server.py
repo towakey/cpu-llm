@@ -52889,16 +52889,27 @@ def negative_positive_correction_match(topic, negative_event, positive_event, st
         return positive_suru[1] in ("した", "しました")
     negative_movement = movement_event_action_parts(topic, negative_event)
     if negative_movement:
+        negative_particle = next((particle for particle in ("から", "に", "へ") if negative_movement[1].startswith(particle)), "")
+        negative_action = negative_movement[1][len(negative_particle):] if negative_particle else ""
+        chain_movement = chained_movement_clause_parts(topic, positive_event)
+        if chain_movement:
+            if not negative_particle or negative_particle != chain_movement[2]:
+                return False
+            return correction_action_matches(negative_action, chain_movement[3])
         positive_movement = movement_event_action_parts(topic, positive_event)
         if not positive_movement:
             return False
-        negative_particle = next((particle for particle in ("から", "に", "へ") if negative_movement[1].startswith(particle)), "")
         positive_particle = next((particle for particle in ("から", "に", "へ") if positive_movement[1].startswith(particle)), "")
         if not negative_particle or negative_particle != positive_particle:
             return False
+        if "を" in positive_movement[0]:
+            # an object clause before a chain-final movement is not a movement adjunct. when
+            # the conservative chain recomposer cannot remove the movement cleanly, matching
+            # here would delete the whole chain and lose the object assertion
+            return False
         if not negative_positive_adjunct_match(negative_movement[0], positive_movement[0], strict_adjunct, inverse_positive, ignore_subject):
             return False
-        negative_action, positive_action = negative_movement[1][len(negative_particle):], positive_movement[1][len(positive_particle):]
+        positive_action = positive_movement[1][len(positive_particle):]
         if allow_progressive:
             negative_action, positive_action = strip_aspectual_progressive(negative_action), strip_aspectual_progressive(positive_action)
         return correction_action_matches(negative_action, positive_action)
@@ -53097,6 +53108,49 @@ def chain_piece_canonical_quantity(piece):
     return piece
 
 
+def chained_movement_clause_parts(topic, event):
+    # movement clauses inside object te-chains carry no を, so the ordinary movement parser
+    # either misses them or treats the preceding object clause as an adjunct. recognize only
+    # the conservative shape needed for cancellation: an unadorned destination clause whose
+    # neighbours are object clauses; removing it must leave a parseable chain surface
+    prefix = event_time_prefix(event)
+    rest = event[len(prefix):] if prefix else event
+    if not topic or "を" not in rest:
+        return None
+    movement_te = "|".join(sorted(MOVEMENT_TE_ACTIONS, key=len, reverse=True))
+    movement_clause_re = re.compile(
+        r"(?P<dest>[^をはがにへでとて、。]{1,15})(?P<particle>に|へ)(?P<action>" + MOVEMENT_VERB_PAST + "|" + movement_te + r")"
+    )
+    matches = [match for match in movement_clause_re.finditer(rest) if match.group("dest") == topic]
+    if len(matches) != 1:
+        return None
+    match = matches[0]
+    before = rest[:match.start()]
+    if before:
+        last_object = before.rfind("を")
+        if last_object < 0:
+            return None
+        connector = before[last_object + 1:]
+        if not any(connector.endswith(te_action) for te_action in ACTIVITY_TE_ACTIONS):
+            return None
+    action = match.group("action")
+    movement_is_te = action in MOVEMENT_TE_ACTIONS
+    if movement_is_te:
+        if "を" not in rest[match.end():]:
+            return None
+    elif match.end() != len(rest):
+        return None
+    remaining = rest[:match.start()] + rest[match.end():]
+    if not remaining or "を" not in remaining:
+        return None
+    if match.end() == len(rest) and remaining and remaining[-1] in "てで":
+        remaining = remaining[:-1] + ("た" if remaining[-1] == "て" else "だ")
+    recomposed = prefix + remaining
+    if not re.search(r"(?:た|だ|ました)$", remaining) or not parse_event_write(recomposed):
+        return None
+    return match.start(), match.end(), match.group("particle"), action, recomposed
+
+
 def chain_cancel_remaining_surface(topic, event):
     # cancelling one clause of a te-chain (`昨日映画を見て本を読んだ` + `いや、本を読まなかった`):
     # deleting the whole chain surface loses the OTHER clauses' assertions with it — data loss
@@ -53177,6 +53231,9 @@ def chain_cancel_remaining_surface(topic, event):
     # cancelled clause or strand it in the wrong piece. walking back over the adjunct noun
     # is safe only when what precedes it is a connective or the string start: anything else
     # means the particle belongs to a more complex structure the machinery cannot recompose
+    chained_movement = chained_movement_clause_parts(topic, event)
+    if chained_movement:
+        return chained_movement[4]
     # movement-first chain cancellation (`計測館に行って映画を見た` + `いや、映画を見なかった`):
     # the movement clause carries no を, so the object scan below never counts it as a clause —
     # len(starts) < 2 and the whole surface is deleted, losing the movement assertion (same

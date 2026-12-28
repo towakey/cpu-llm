@@ -51629,10 +51629,13 @@ def _parse_event_write_impl(content):
         # suffix in the key made every copula-plan invisible to the cancellation machinery
         return future_copula_plan.group("plan"), canonical_plan_time + plan_rest
     first_object_prefix = normalized.split("を", 1)[0] if "を" in normalized else normalized
-    # object events canonicalize adjuncts after `Xを`. a POST-object clock stays rejected
-    # (`会議を9時にした` = turned it into 9 o'clock), but a PRE-object clock (`明日午後2時に映画を`)
-    # is unambiguous event time and the frame regexes already route it into the adjunct slot
-    if "を" in normalized and EVENT_CLOCK_TIME_RE.search(normalized.split("を", 1)[1].split("。", 1)[0] if "。" in normalized else normalized.split("を", 1)[1]):
+    # object events canonicalize adjuncts after `Xを`. a POST-object clock+に stays rejected
+    # (`会議を9時にした` = turned it into 9 o'clock), but clock+から is a start-time adjunct
+    # (`映画を10時から見た`), not the rescheduling ambiguity. PRE-object clocks are routed
+    # into the same adjunct slot by the frame regexes
+    post_object_text = normalized.split("を", 1)[1].split("。", 1)[0] if "を" in normalized else ""
+    post_object_clock = EVENT_CLOCK_TIME_RE.search(post_object_text) if post_object_text else None
+    if post_object_clock and not post_object_text[post_object_clock.end():].startswith("から"):
         return None
     clock_match = EVENT_CLOCK_TIME_RE.search(normalized)
     # subordinate clauses before the first object (`仕事が終わってから映画を...`) are not one noun;
@@ -51640,8 +51643,10 @@ def _parse_event_write_impl(content):
     if re.search(r"(?:てから|次第|ので|のに|けど|けれど)", first_object_prefix):
         return None
     # `昨日から/朝から` is a duration or habit frame, not one exact episodic occurrence;
-    # concrete sources like `東京から` remain supported as surface adjuncts
-    if re.search(r"(?:" + EVENT_TIME_PATTERN + r"|午前中|午前|午後|朝|昼|夜|晩|夕方|深夜)から", first_object_prefix):
+    # concrete sources like `東京から` remain supported as surface adjuncts. `からあげ/から揚げ`
+    # starts with the same characters lexically and must not be mistaken for time+から
+    time_from_lead = re.search(r"(?:" + EVENT_TIME_PATTERN + r"|午前中|午前|午後|朝|昼|夜|晩|夕方|深夜)から", first_object_prefix)
+    if time_from_lead and not first_object_prefix[time_from_lead.end():].startswith(("あげ", "揚げ")):
         return None
     if "を" in normalized and ACTIVITY_TE_OBJECT_CHAIN_RE.search(first_object_prefix):
         # `食べて映画を見た` is an activity+object chain, not an object named `食べて映画`;

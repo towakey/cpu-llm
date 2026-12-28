@@ -26055,3 +26055,23 @@ timeless episodic pastのexplicit `Xがあった`（`パンがあった`/`飲み
 - negative occurrence（`画面にヒビが入らなかった`）とnegative potentialはnon-entailmentのため閉じたまま。
 - movement purpose frame（`買い出しに行った`はgame1520 pin、`あやまりに行った`はgame2101 negative control）。
 - objectful/polite negative correction。
+
+### wave-405 — object post-positive adjunct self-reparse（2026-12-28）
+
+`昨日映画を10時から見た`はpost-object clock guard（`会議を9時にした`=9時へ変更、のreschedule ambiguity防止）がclock+`から`のstart-time adjunctまでrejectし、pre-object語順（`昨日10時から映画を見た`）がcanonicalizeするsurfaceがself-reparse不能だった。また`昨日からあげクンをローソンで買った`は`昨日から`がtime-from/habit guardに衝突し、語彙`からあげ`が時間+からと誤認されてhonest-None化していた。
+
+修正:
+- post-object clockは直後が`から`で始まる場合に限りstart-time adjunctとして許可。clock+`に`はreschedule ambiguityのままreject。
+- time-from guardは`から`直後が`あげ/揚げ`で始まる語彙的衝突（`からあげ/から揚げ`）を除外。
+
+検証:
+- `game2103` 10/10。
+- fixture scan 62,430 inputs: scan diff 0、canon bad 0。parse diff 5はすべてintended開通（`昨日映画を10時から見た`/`昨日からあげクンをローソンで買った`±`。`）。
+- pin-audit violations 0。compound audit compound diff 0。
+- full validation false 4は同日controlと完全一致。standalone correction 221 keys false 0、count correction 124 keys false 0、weekmonth 27 keys false 0。
+- battery908/wave-404はFULL GREEN（validation false 4 control一致、correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability pass）。
+
+残boundary:
+- `昨日から映画を見た`等の真のtime-from/habit frameはhonest-Noneのまま。
+- `コンビニにもつとりに行った`の`行き` garbage topic（chain-order）。
+- objectful/polite negative correction。

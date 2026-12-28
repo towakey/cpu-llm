@@ -69733,6 +69733,75 @@ def game2102_occurrence_canonical_selfreparse_boundary():
 
 game2102_occurrence_canonical_selfreparse_boundary()
 
+
+def game2103_object_adjunct_selfreparse_boundary():
+    bad = []
+    saved_index_2103 = dict(srv.experience_index)
+    saved_knowledge_2103 = dict(srv.knowledge_index)
+    saved_last_event_2103 = srv.DISCOURSE_LAST_EVENT
+    server2103 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2103.serve_forever, daemon=True).start()
+    port2103 = server2103.server_address[1]
+    def post2103(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2103}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    def reset2103():
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.DISCOURSE_LAST_EVENT = None
+    parse_cases = [
+        ('昨日映画を10時から見た', ('映画', '昨日映画を10時から見た')),
+        ('昨日10時から映画を見た', ('映画', '昨日映画を10時から見た')),
+        ('昨日からあげクンをローソンで買った', ('からあげクン', '昨日からあげクンをローソンで買った')),
+        ('昨日ローソンでからあげクンを買った', ('からあげクン', '昨日からあげクンをローソンで買った')),
+        ('昨日からあげをローソンで買った', ('からあげ', '昨日からあげをローソンで買った')),
+    ]
+    none_controls = [
+        '昨日から映画を見た',
+        '昨日会議を9時にした',
+        '昨日映画を9時に見た',
+    ]
+    retrieval_cases = [
+        ('昨日映画を10時から見た', '映画の経験は？', '昨日映画を10時から見た。'),
+        ('昨日からあげクンをローソンで買った', 'からあげクンの経験は？', '昨日からあげクンをローソンで買った。'),
+    ]
+    total = len(parse_cases) + len(none_controls) + len(retrieval_cases)
+    try:
+        for inp, want in parse_cases:
+            parsed = srv.parse_event_write(inp)
+            reparsed = srv.parse_event_write(parsed[1]) if parsed else None
+            if parsed != want or reparsed != parsed:
+                bad.append(('parse-' + inp, want, parsed, reparsed))
+        for inp in none_controls:
+            if srv.parse_event_write(inp) is not None:
+                bad.append(('none-control-' + inp, None, srv.parse_event_write(inp)))
+        for write, query, want_response in retrieval_cases:
+            reset2103()
+            post2103(write)
+            got_response = post2103(query)
+            if got_response != want_response:
+                bad.append(('reach-' + write + '/' + query, want_response, got_response))
+    finally:
+        server2103.shutdown()
+        server2103.server_close()
+        srv.experience_index.clear(); srv.experience_index.update(saved_index_2103)
+        srv.knowledge_index.clear(); srv.knowledge_index.update(saved_knowledge_2103)
+        srv.DISCOURSE_LAST_EVENT = saved_last_event_2103
+    print('game2103_object_adjunct_selfreparse_boundary', total - len(bad), '/', total)
+    for row in bad:
+        print('game2103_bad', row)
+    return not bad
+
+
+game2103_object_adjunct_selfreparse_boundary()
+
 result = {
     "expected": expected,
     "actual": actual,

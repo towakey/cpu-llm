@@ -2790,5 +2790,7 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - wave-402: composite adjunct中のtarget extractionはobject-anchored/placement frameのまま、leading particle adjunctをskipしてfinal `に` complementだけをtarget key化する。`母と`等のleading adjunct自体は従来keyが保持され、`年末/朝/真面目` noise guardは閉じたまま。objectful/polite negative correctionは未対応。
 - wave-403: movementの`と/や` topic rejectionはlisting/companion leakage防止だが、語彙内部に`と/や`を含む観測destination（`ふるさと`/`ほっともっと`/`やよい軒`）だけclosed exception。`帰り道に`は後続destinationがあるときだけlead adjunctで、pinned canonical `帰り道に寄った`ではmovement argument自体なのでstripしない。purpose noun（`あやまり`等）は閉じたまま。
 - wave-404: timeless explicit `Xがあった`はepisodic pastとしてparseし、が-drop frameとのparityでconversion targetをlive化する。present `ある`はfuture-gatedのまま。bare day-of-month fallbackはgeneral existence frameより先に判定しないとoptional-time regexがdateをtopicへ飲み込んでregressionする。positive weatherのexplicit `が`はoptional particleとしてが-drop入力と同じcanonicalへ寄せる。negative occurrence/potentialはnon-entailmentで閉じたまま。
+- wave-405: post-object clock guardはclock+`に`（reschedule ambiguity）だけrejectし、clock+`から`はstart-time adjunctとして許可する。time-from/habit guard（`昨日から`等）は`から`直後が`あげ/揚げ`の語彙的衝突（`からあげ`）を除外しないとobject nounを誤認する。真のtime-from frameはhonest-Noneのまま。
+
 
 

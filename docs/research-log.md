@@ -25367,3 +25367,22 @@ wave-370でanimal-agent object eventのre-keyは開通したが、hh入力では
 
 残boundary:
 - `いぬえさをたべた`/`いぬがえさたべた`、`いぬくすりをのんだ`など近接variantはまだmixed-scriptのまま。animal care/transport（`いぬしゃんぷーした`/`いぬびょういんいった`）とanimal-subject intransitiveは未開放。
+
+### wave-372 — composite movement destination memory/correction（2026-12-28）
+
+`駅に電車で行った`/`病院に初診で行った`はprimary keyがgeneric action（`行き`）、secondary keyがinstrument/purpose（`電車`/`初診`）に止まり、surfaceが明確に断言するdestination（`駅`/`病院`）へ自然言語queryが届かないwrite-ack lyingだった。さらに`いや、病院に行った`のdestination訂正は、cross-frameのintransitive→movement armが先に走ってdestination keyを消す、source（`家から`）を落とす、または訂正後もassociative-only memoryをadjacency対象として見つけられない破綻があった。
+
+修正:
+- composite adjunct movementでは、間に`で` adjunctを挟む場合だけdestinationをsecondary indexへ追加した。plain movement（`駅に行った`）はdestination自身がprimary keyなので重複抽出しない。
+- adjacency判定は「primary bucket内か」ではなくmemory内にeventが存在するかへ揃え、associative-only writeでも訂正対象を発見できるようにした。
+- intransitive→movement cross-frame replacementは、targetがすでにdestination付きmovementを断言している場合は適用しない。
+- destination訂正はsource/instrument/companion/countを保持し、final `に/へ` slotだけを置き換える。source付きinput（`家から学校に`）はwhole-input訂正側へ残し、stripped destinationが同一ならquantity removal/restorationなのでdestination substitutionへ入らない。`10時に`のようなclock adjunctを目的地と誤認しないようfinal slotを選ぶ。
+
+検証:
+- `game2071` 11/11: `駅に電車で` query開通、destination訂正でinstrument/source/companion保持、instrument訂正でdestination保持、cross-frame control維持。
+- `game2023` 9/9維持。full validation 2,704 keysでfalse 4は同日controlと完全一致（`time_plan_query_exact`, `game729_bare_day_plan_ok`, `game797_bare_day_suru_plan_ok`, `game1605_date_hiragana_ok`）。standalone suites: correction 221 keys false 0、count correction 124 keys false 0、weekmonth 27 keys false 0。
+- fixture scan 62,033 inputs: scan/canon/parse diff 0。pin-audit violations 0。unchanged-parse compound diff 13は全てintended destination key追加。
+- validation中に検出したnegative iteration: 初版は`会社から駅に`をdestination-onlyと誤認して`家から会社から駅に`へfuseし、quantity付きtargetのbare restatementをquantity removalとして扱えず、`10時に`をdestinationと誤認した。いずれもlanding前に修正し、最終validationでは`game1055_movement_quantity_addrem_ok`を含め無退行。
+
+残boundary:
+- quantity-carrying inputのdestination訂正語順はcanonical rendering側（`病院に電車で3回行った`）へ寄る。composite目的語+movement chain全般や`Xを見に行った`への一般化は未開放。

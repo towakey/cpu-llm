@@ -55699,7 +55699,12 @@ def parse_event_correction(content):
             if xm_in_parts and xm_in_parts[1] and not event_time_prefix(it_event) and "を" not in it_adjacent and "て" not in it_adjacent and not event_is_negative(it_adjacent) and len(stored_event_dates(it_adjacent)) <= 1 and not re.search(xm_quantity, it_adjacent):
                 xn_obj = topic_for_event(it_adjacent) or ""
                 xn_parts = intransitive_event_action_parts(xn_obj, it_adjacent)
-                if xn_parts and xn_parts[1]:
+                # target movement already asserts its destination (`駅に電車で行った`), so
+                # do not erase the destination key by replacing it with an intransitive key
+                xn_adj_rest = it_adjacent[len(event_time_prefix(it_adjacent)):]
+                xn_movement_terminal = "|".join(sorted((re.escape(action) for action in MOVEMENT_PAST_ACTIONS), key=len, reverse=True))
+                xn_target_movement = bool(re.search(r"[にへ][^を、。]{0,25}(?:" + xn_movement_terminal + r")$", xn_adj_rest))
+                if xn_parts and xn_parts[1] and not xn_target_movement:
                     xn_adj_time = event_time_prefix(it_adjacent)
                     xn_dates = sorted(event_date_counts(it_adjacent))
                     xn_new = xn_adj_time + (xn_parts[0] or "") + it_event
@@ -56625,8 +56630,32 @@ def parse_event_correction(content):
                             old_segs = re.findall(r"[^をはがにへでと、。]{1,15}(?:に|で|と|へ)", old_adj_core)
                             eff_adjunct = eff_manner + frag_adj_core
                             intr_quantity_only_fragment = False
+                            movement_destination_input = bool(
+                                intr_action in MOVEMENT_PAST_ACTIONS
+                                and not intr_frag_count
+                                and not re.search(r"(?:から|まで)", frag_adj_core)
+                                and re.fullmatch(r"[^をはがにへでと、。]{1,15}(?:に|へ)", frag_adj_core)
+                            )
+                            movement_destination_replaced = False
+                            if movement_destination_input:
+                                # movement destinations are に/へ slots even when sources
+                                # (`家から`) ride the same adjunct string. the generic particle
+                                # segmentation cannot split から/まで, so replacing its fused
+                                # first segment would silently drop the source. replace only
+                                # the destination tail and preserve source/instrument/companion
+                                md_matches = list(re.finditer(r"(?:[^をはがにへでと、。]{1,15}(?:から|まで))?([^をはがにへでと、。]{1,15}(?:に|へ))", old_adj_core))
+                                md_match = md_matches[-1] if md_matches else None
+                                if md_match:
+                                    raw_dest = md_match.group(1)
+                                    stripped_dest = strip_event_adjunct_quantity_prefix(raw_dest)
+                                    if stripped_dest != frag_adj_core:
+                                        dest_leading = len(raw_dest) - len(stripped_dest) if stripped_dest and raw_dest.endswith(stripped_dest) else 0
+                                        dest_start = md_match.start(1) + dest_leading
+                                        eff_adjunct = eff_manner + old_adj_core[:dest_start] + frag_adj_core + old_adj_core[md_match.end(1):]
+                                        movement_destination_replaced = True
                             if (
-                                len(frag_segs) == 1 and "".join(frag_segs) == frag_adj_core
+                                not movement_destination_replaced
+                                and len(frag_segs) == 1 and "".join(frag_segs) == frag_adj_core
                                 and len(old_segs) > 1 and "".join(old_segs) == old_adj_core
                             ):
                                 frag_particle = frag_segs[0][-1]
@@ -57824,6 +57853,10 @@ def canonical_event_text(topic, events, subject_query=None):
     return prompt + answer + "◆" + chr(10)
 
 
+def experience_has_event(event):
+    return any(event in events for events in experience_index.values() if isinstance(events, list))
+
+
 def experience_order():
     order = experience_index.setdefault(EVENT_ORDER_KEY, [])
     known = set(order)
@@ -58604,6 +58637,25 @@ def event_purpose_location_topics(event):
     # whose primary key already is the destination — extracting it as a compound inverts the
     # primary/compound classification and topic_for_event can no longer tell which key owns
     # the event (the duration correction then targets the companion bucket and fails)
+    # composite adjunct movement (`駅に電車で行った`/`病院に初診で行った`): the event is
+    # keyed under the generic action (`行き`) plus the instrument/purpose adjunct, so the
+    # destination itself otherwise becomes unreachable even though the surface asserts the
+    # arrival. plain movement (`駅に行った`) is intentionally excluded by the intervening
+    # で-adjunct lookahead — its primary key already is the destination
+    composite_dest_match = re.search(r"([^をはがにへでと、。]{1,15})(?:に|へ)(?=[^をはがにへでと、。]{1,15}で(?:" + movement_terminal + r")(?:予定)?$)", event)
+    if composite_dest_match:
+        composite_dest = re.sub(r"^(?:" + EVENT_TIME_PATTERN + r")", "", composite_dest_match.group(1))
+        composite_dest = strip_event_adjunct_quantity_prefix(composite_dest)
+        for te_action in sorted(ACTIVITY_TE_ACTIONS, key=len, reverse=True):
+            if composite_dest.startswith(te_action) and len(composite_dest) > len(te_action):
+                composite_dest = composite_dest[len(te_action):]
+                break
+        composite_dest = re.sub(r"^[^をはがにへでと、。]{1,15}(?:から|まで)", "", composite_dest)
+        composite_dest = strip_event_adjunct_quantity_prefix(composite_dest)
+        if "て" in composite_dest or "で" in composite_dest or (len(composite_dest) == 1 and re.fullmatch(r"[ぁ-ゖゝゞー]", composite_dest)):
+            composite_dest = ""
+        if composite_dest and composite_dest not in topics:
+            topics.append(composite_dest)
     dest_match = re.search(r"([^をはがにへでと、。]{1,15})(?:に|へ)(?:" + movement_terminal + r")(?:予定)?$", event)
     if dest_match and "を" not in event[:dest_match.start()]:
         dest_match = None
@@ -62501,12 +62553,12 @@ class Handler(BaseHTTPRequestHandler):
                             # it. len==1 was a degenerate case that silently excluded every
                             # genuine multi-write from anaphora (write-ack lying adjacent)
                             for cand in reversed(multi_prev):
-                                if cand[1] in experience_index.get(cand[0], []):
+                                if experience_has_event(cand[1]):
                                     parsed_prev = cand
                                     break
                     if parsed_prev:
                         ptopic, pevent = parsed_prev
-                        if pevent in experience_index.get(ptopic, []):
+                        if experience_has_event(pevent):
                             DISCOURSE_WRITE_ADJACENT_EVENT = pevent
                         break
                     if prev_content.rstrip("。！!") in ("へー", "へえ", "ふーん", "なるほど", "そうなんだ", "そうなんですね", "そっか", "うん", "はい", "ええ"):
@@ -62528,10 +62580,10 @@ class Handler(BaseHTTPRequestHandler):
                     sm_multi = parse_event_write_multi(DISCOURSE_SM_PREV)
                     if sm_multi:
                         for sm_cand in reversed(sm_multi):
-                            if sm_cand[1] in experience_index.get(sm_cand[0], []):
+                            if experience_has_event(sm_cand[1]):
                                 sm_parsed = sm_cand
                                 break
-                if sm_parsed and sm_parsed[1] in experience_index.get(sm_parsed[0], []):
+                if sm_parsed and experience_has_event(sm_parsed[1]):
                     DISCOURSE_WRITE_ADJACENT_EVENT = sm_parsed[1]
             if not DISCOURSE_WRITE_ADJACENT_EVENT and pending_corrected_event:
                 # correction-output bridge: the rewritten memory is the live correction target

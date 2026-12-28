@@ -49481,6 +49481,15 @@ def canonicalize_hh_event_input(content):
     content = content.replace("トレイ掃除した", "トレイを掃除した")
     content = content.replace("にわ掃除した", "庭を掃除した")
     content = content.replace("庭掃除した", "庭を掃除した")
+    # late chain-order repair: the committed `こんびににもつとりにいった` conversion
+    # never fires because generic hh->kanji verb/place conversions rewrite parts of the
+    # input first, leaving half-converted `コンビニにもつとりに行った` surfaces that parse
+    # into the `行き` verb-stem garbage key. only the コンビニ form is repaired: a bare
+    # `にもつとりにいった` substring repair would fuse a preceding destination noun into the
+    # surface (`郵便局にもつとりにいった` -> `郵便局荷物取りに行った`), which is worse than the
+    # status quo
+    content = content.replace("コンビニにもつとりにいった", "コンビニで荷物を取りに行った")
+    content = content.replace("コンビニにもつとりに行った", "コンビニで荷物を取りに行った")
     return content
 
 

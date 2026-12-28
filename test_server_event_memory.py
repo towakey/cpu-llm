@@ -41570,7 +41570,7 @@ game1854zl_cases = [
     ("きのうこんびにふぁっくすおくった", "昨日ファックスをコンビニで送った"),
     ("きのうこんびにでふぁっくすをおくった", "昨日ふぁっくすをコンビニで送った"),
     ("きのうこんびにでにもつをおくった", "昨日荷物をコンビニで送った"),
-    ("きのうこんびににもつとりにいった", "昨日コンビニにもつとりに行った"),
+    ("きのうこんびににもつとりにいった", "昨日荷物をコンビニで取りに行った"),
     ("きのうこんびにでにもつをとりにいった", "昨日荷物をコンビニでとりにいった"),
     ("きのうこんびにあまぞんうけとった", "昨日アマゾンをコンビニで受け取った"),
     ("きのうこんびにであまぞんをうけとった", "昨日アマゾンをコンビニで受け取った"),
@@ -69801,6 +69801,65 @@ def game2103_object_adjunct_selfreparse_boundary():
 
 
 game2103_object_adjunct_selfreparse_boundary()
+
+
+def game2104_konbini_motsutori_chainorder_boundary():
+    bad = []
+    saved_index_2104 = dict(srv.experience_index)
+    saved_knowledge_2104 = dict(srv.knowledge_index)
+    saved_last_event_2104 = srv.DISCOURSE_LAST_EVENT
+    server2104 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2104.serve_forever, daemon=True).start()
+    port2104 = server2104.server_address[1]
+    def post2104(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2104}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    def reset2104():
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.DISCOURSE_LAST_EVENT = None
+    parse_cases = [
+        ('きのうこんびににもつとりにいった', ('荷物', '昨日荷物をコンビニで取りに行った')),
+        ('昨日コンビニにもつとりに行った', ('荷物', '昨日荷物をコンビニで取りに行った')),
+        ('昨日コンビニにもつとりにいった', ('荷物', '昨日荷物をコンビニで取りに行った')),
+    ]
+    retrieval_cases = [
+        ('きのうこんびににもつとりにいった', '荷物の経験は？', '昨日荷物をコンビニで取りに行った。'),
+    ]
+    total = len(parse_cases) + len(retrieval_cases)
+    try:
+        for inp, want in parse_cases:
+            canon = srv.canonicalize_hh_event_input(inp)
+            parsed = srv.parse_event_write(canon)
+            reparsed = srv.parse_event_write(parsed[1]) if parsed else None
+            if parsed != want or reparsed != parsed:
+                bad.append(('parse-' + inp, want, parsed, reparsed))
+        for write, query, want_response in retrieval_cases:
+            reset2104()
+            post2104(write)
+            got_response = post2104(query)
+            if got_response != want_response:
+                bad.append(('reach-' + write + '/' + query, want_response, got_response))
+    finally:
+        server2104.shutdown()
+        server2104.server_close()
+        srv.experience_index.clear(); srv.experience_index.update(saved_index_2104)
+        srv.knowledge_index.clear(); srv.knowledge_index.update(saved_knowledge_2104)
+        srv.DISCOURSE_LAST_EVENT = saved_last_event_2104
+    print('game2104_konbini_motsutori_chainorder_boundary', total - len(bad), '/', total)
+    for row in bad:
+        print('game2104_bad', row)
+    return not bad
+
+
+game2104_konbini_motsutori_chainorder_boundary()
 
 result = {
     "expected": expected,

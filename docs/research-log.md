@@ -26075,3 +26075,24 @@ timeless episodic pastのexplicit `Xがあった`（`パンがあった`/`飲み
 - `昨日から映画を見た`等の真のtime-from/habit frameはhonest-Noneのまま。
 - `コンビニにもつとりに行った`の`行き` garbage topic（chain-order）。
 - objectful/polite negative correction。
+
+### wave-406 — コンビニにもつとり chain-order repair（2026-12-28）
+
+committed conversion `こんびににもつとりにいった`→`コンビニで荷物を取りに行った`は、generic hh→kanji conversionが先に`こんびに`/`いった`を書き換えるためdead化していた。半変換surface `コンビニにもつとりに行った`はmovement fallbackで`行き` verb-stem garbage keyへparseされ、surfaceは正しいのにretrieval topicが腐敗するwrite-ack lyingだった（wave-313 doctrine）。
+
+修正:
+- canonicalize chain末尾でpartial forms `コンビニにもつとりにいった/行った`を`コンビニで荷物を取りに行った`へlate repair。object eventとして`荷物` primary・`コンビニで` place adjunctでself-reparseする。
+- bare `にもつとりにいった` substring repairは不採用。前置destination noun（`郵便局`等）をsurface融合（`郵便局荷物取りに行った`）させる方がstatus quoより悪いため。
+- game1854zlのcorrupted intermediate pin（`昨日コンビニにもつとりに行った`）はtruthful surface（`昨日荷物をコンビニで取りに行った`）へmigrate。pinはsurfaceのみ検査でgarbage topicを捕捉できていなかった。
+
+検証:
+- `game2104` 4/4。
+- fixture scan 62,433 inputs: scan diff 3（すべてintended conversion変更）、canon bad 0。compound auditでparse diff 3は`行き` garbage→`荷物` truthful化とkanji input開通、compound diff 0。
+- pin-audit violations 0（migration後再実行）。
+- full validation false 4は同日controlと完全一致。standalone correction 221 keys false 0、count correction 124 keys false 0、weekmonth 27 keys false 0。
+- battery909/wave-405はFULL GREEN（validation false 4 control一致、correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability pass）。
+
+残boundary:
+- `郵便局にもつとり`等他placeのcompressed formとbare `にもつとりにいった`の`行き` garbageは既知残件。
+- `Xの練習した` attributive reparse（wave-407で検証中）。
+- objectful/polite negative correction。

@@ -2791,6 +2791,8 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - wave-403: movementの`と/や` topic rejectionはlisting/companion leakage防止だが、語彙内部に`と/や`を含む観測destination（`ふるさと`/`ほっともっと`/`やよい軒`）だけclosed exception。`帰り道に`は後続destinationがあるときだけlead adjunctで、pinned canonical `帰り道に寄った`ではmovement argument自体なのでstripしない。purpose noun（`あやまり`等）は閉じたまま。
 - wave-404: timeless explicit `Xがあった`はepisodic pastとしてparseし、が-drop frameとのparityでconversion targetをlive化する。present `ある`はfuture-gatedのまま。bare day-of-month fallbackはgeneral existence frameより先に判定しないとoptional-time regexがdateをtopicへ飲み込んでregressionする。positive weatherのexplicit `が`はoptional particleとしてが-drop入力と同じcanonicalへ寄せる。negative occurrence/potentialはnon-entailmentで閉じたまま。
 - wave-405: post-object clock guardはclock+`に`（reschedule ambiguity）だけrejectし、clock+`から`はstart-time adjunctとして許可する。time-from/habit guard（`昨日から`等）は`から`直後が`あげ/揚げ`の語彙的衝突（`からあげ`）を除外しないとobject nounを誤認する。真のtime-from frameはhonest-Noneのまま。
+- wave-406: dead conversionのlate repairはchain末尾でpartial formを対象にする。bare substring repairは前置destination nounをsurface融合させるため不採用（`郵便局にもつとりにいった`→`郵便局荷物取りに行った`はstatus quoより悪い）。pinはsurfaceのみ検査だとgarbage topicを捕捉できないので、corrupted intermediateをpin化していた場合はtruthful surfaceへmigrateし、topic+surface両方をgame assertionで固定する。
+
 
 
 

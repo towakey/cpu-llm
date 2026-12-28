@@ -2730,3 +2730,4 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - wave-343: adjunct付きchain movement cancellationを開通。`電車で/家から/母と`はmovement除去spanに含め、object clauseだけをrecomposeする。`家から計測館`はsource+destinationへ分離し、`見て家`を`家`へrepair。quantity入りmovement adjunct cancellationはunsupported。
 - wave-344: quantity/manner付きmovement chainはsurface verbatimを保ち、primary/secondary keyだけ`3回計測館`→`計測館`へstripする。`急いで`はinstrumentではなくpure manner。`100円のショップ`等のnumeric+`の` attributive nounはstripしない。quantity-bearing movement cancellationとquantity-before-companion語順はunsupported。
 - wave-345: chain final movement destination extractionをsafe movement subsetへ拡張。`着いた/戻った/寄った/通った/登った`、polite `向かいました`、漢字`出掛け`、casual dictionary future stemをsecondary keyへ届ける。parse/correctionは不変で、`乗った/会った/出なかった`は対象外。
+- wave-346: movement negative symmetryへ`戻らなかった/通わなかった/登らなかった`（polite含む）を追加。direct negative writeとpositive→negative correctionが開通。`出なかった`はappearance/exit ambiguityで保守的、potential/quantity cancellationは対象外。

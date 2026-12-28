@@ -24957,3 +24957,20 @@ wave-344後のprobeで、object chain後のmovement final verbが`入った/行�
 - `戻らなかった/通わなかった/登らなかった`自体はnegative movement lexiconに無く、対応correctionはhonest inabilityのまま。`出なかった`はappearance/exit ambiguityがあるため開けていない。
 - `乗った/会った`はdestinationではなくvehicle/person participantなので今回のdestination extractionには入れていない。複数movement clause、quantity-bearing movement cancellation、potential form全般は対象外。
 - extractionはstem regexであり形態素解析ではないため、稀なcompound verbではassociative keyが広めに出る可能性は残る。memory surface自体はverbatimで、keyによる推論ラベルは持たない。
+
+
+### wave-346 — movement negative symmetry for return/commute/climb（2026-12-28）
+
+wave-345後のprobeで、positive movementにはある`戻った/通った/登った`に対し、exact negative counterpartの`戻らなかった/通わなかった/登らなかった`（とpolite形）が`MOVEMENT_NEGATIVE_TO_POSITIVE`へ無く、direct negative writeとpositive→negative correctionの両方がhonest inabilityだったことを確認した。`昨日実家に戻った`→`いや、実家に戻らなかった`、`昨日映画を見て実家に戻った`→`いや、実家に戻らなかった`も同じだった。
+
+修正:
+- exact negative→positive surrogate mappingへ`戻る/通う/登る`のcasual/polite negative 6 formsだけを追加する。意味解釈を広げず、positive surfaceが既にmovement frameで成立する3 verbに限定する。`出なかった`はappearance/exit ambiguityがあるため開けない。
+
+検証:
+- `game2046` isolated/full: 10/10。6 direct negative parse、`昨日舞台に出なかった` conservative control、direct return/climb correction、chain return correction（object clause `昨日映画を見た`保持）を確認した。
+- full validation: total 2704 / false 4で、false setは同日controlと完全一致（`time_plan_query_exact`, `game729_bare_day_plan_ok`, `game797_bare_day_suru_plan_ok`, `game1605_date_hiragana_ok`）。standalone suites: correction keys 221 / false 0、count correction false 0、weekmonth false 0。pin-audit violations 0。
+- fixture scan 61,845 inputs: scan diff 0、canon bad 0、parse diffは6件のみで、すべて今回開けたdirect negative input（`戻らなかった/戻りませんでした/通わなかった/通いませんでした/登らなかった/登りませんでした`）だった。
+
+残boundary:
+- `出なかった`はappearance/exit ambiguityのためconservativeなまま。potential negative、quantity-bearing movement cancellation、複数movement clauseは対象外。
+- `通わなかった`はpass/attendの意味を区別しないが、correctionはpositive memoryそのもののpolarity inversionなので意味確定を必要としない。extractionは引き続きassociative keyであり、memory surfaceはverbatim。

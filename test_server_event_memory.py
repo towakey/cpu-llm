@@ -65908,6 +65908,68 @@ def game2045zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 game2045zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
+def game2046zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    negative_cases = [
+        ('return-negative-casual', '昨日実家に戻らなかった', ('実家', '昨日実家に戻らなかった')),
+        ('return-negative-polite', '昨日実家に戻りませんでした', ('実家', '昨日実家に戻りませんでした')),
+        ('commute-negative-casual', '昨日学校に通わなかった', ('学校', '昨日学校に通わなかった')),
+        ('commute-negative-polite', '昨日学校に通いませんでした', ('学校', '昨日学校に通いませんでした')),
+        ('climb-negative-casual', '昨日山に登らなかった', ('山', '昨日山に登らなかった')),
+        ('climb-negative-polite', '昨日山に登りませんでした', ('山', '昨日山に登りませんでした')),
+    ]
+    for label, inp, expected in negative_cases:
+        got = srv.parse_event_write(inp)
+        if got != expected:
+            bad.append((label, inp, got, expected))
+    if srv.parse_event_write('昨日舞台に出なかった') is not None:
+        bad.append(('exit-appearance-negative-conservative', srv.parse_event_write('昨日舞台に出なかった')))
+
+    saved_index = dict(srv.experience_index)
+    saved_knowledge = dict(srv.knowledge_index)
+    server2046 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2046.serve_forever, daemon=True).start()
+    port2046 = server2046.server_address[1]
+    def post2046(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2046}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    correction_cases = [
+        ('return-correction', '昨日実家に戻った', 'いや、実家に戻らなかった', '実家', '昨日実家に戻らなかった', None, None),
+        ('climb-correction', '昨日山に登った', 'いや、山に登らなかった', '山', '昨日山に登らなかった', None, None),
+        ('chain-return-correction', '昨日映画を見て実家に戻った', 'いや、実家に戻らなかった', '実家', '昨日実家に戻らなかった', '映画', '昨日映画を見た'),
+    ]
+    try:
+        for label, positive, correction, negative_topic, negative_event, kept_topic, kept_event in correction_cases:
+            srv.experience_index.clear()
+            srv.knowledge_index.clear()
+            write_ack = post2046(positive)
+            correction_ack = post2046(correction)
+            negative_events = srv.experience_index.get(negative_topic, [])
+            positive_left = [event for events in srv.experience_index.values() if isinstance(events, list) for event in events if event == positive]
+            kept_ok = kept_topic is None or kept_event in srv.experience_index.get(kept_topic, [])
+            if write_ack != 'はい。' or correction_ack != 'はい。' or negative_event not in negative_events or positive_left or not kept_ok:
+                bad.append((label, write_ack, correction_ack, dict(srv.experience_index), negative_event, positive, kept_event))
+    finally:
+        server2046.shutdown()
+        server2046.server_close()
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.experience_index.update(saved_index)
+        srv.knowledge_index.update(saved_knowledge)
+    total = len(negative_cases) + 1 + len(correction_cases)
+    print(f"game2046zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz movement negative symmetry: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2046zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

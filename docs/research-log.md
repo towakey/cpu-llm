@@ -25972,3 +25972,25 @@ negative object eventでquantityをaction内部から抽出する際、`split_ev
 - `忙しくて/眠くて`等のcausal state adjunctはnegative canonical self-reparseがまだmixed-polarity chain guardへ落ち、positiveでもverb-stem noise keyを出す。
 - causal adjunctとquantityが同時に出る形（`疲れて2時間見なかった`）のself-reparseは未開放。
 - composite adjunct中のtarget extraction、objectful/polite negative correction。
+
+### wave-401 — causal state adjunct boundary expansion（2026-12-28）
+
+wave-399で`疲れて`だけをclosed stative/causal adjunctとして扱ったが、同じ構造の`忙しくて/眠くて`はnegative canonical surfaceがmixed-polarity chain guardへ落ち、positiveでもverb-stem `見/読み`をfalse retrieval key化していた。さらに`母と疲れて`のようなparticle adjunct前置や`疲れて2時間`のようなduration quantity同時形も同じ境界に落ち、canonical surfaceがself-reparseできなかった。
+
+修正:
+- closed causal stateを`疲れて/忙しくて/眠くて`へ拡張し、直前のparticle-terminated adjunct（`母と`等）と直後のduration quantity（`2時間`等）を許した。これらはobject eventの状態/原因adjunctであり、mixed-polarity chainではない。
+- negative object frameでは`映画を母と疲れて2時間見なかった`型を単一negative eventとしてself-reparse可能にした。`映画を疲れて2回見なかった`のようなduration以外のcount fusionは従来どおりhonest-None。
+- compound topic extractionでは、manner lexiconが`忙しくて`を`忙しく`+`て…`へ剥がす衝突を避けるため、bare verb splitではなくobject action連続面との一致でcausal adjunctを判定し、`見/読み` noise keyを抑止した。真のchain activity（`ご飯を食べて寝た`の`寝`）は保持する。
+- `game2099`で`忙しくて/眠くて`、degree付き、composite adjunct、duration同時形、noise除去、真のchain control、object retrieval echoを固定した。
+
+検証:
+- `game2099` 15/15。
+- fixture scan 62,393 inputs: scan diff 0、canon bad 0。parse diff 8はすべてcausal negative canonical self-reparse開通。
+- pin-audit violations 0。compound auditはparse diff 8（同じ開通）とcompound diff 6で、6件はすべて`見/読み` noise除去。
+- full validation 2,704 keysでfalse 4は同日controlと完全一致。standalone correction 221 keys false 0、count correction 124 keys false 0、weekmonth 27 keys false 0。
+- battery904/wave-400はFULL GREEN（validation false 4 control一致、correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability pass）。
+
+残boundary:
+- causal stateはclosed 3語のみ。`転んで`等の一般cause adjunctは未開放。
+- composite adjunct中のtarget extraction、objectful/polite negative correction。
+

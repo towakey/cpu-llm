@@ -69418,6 +69418,94 @@ def game2098_negative_quantity_adjunct_preservation():
 
 game2098_negative_quantity_adjunct_preservation()
 
+
+def game2099_causal_state_adjunct_boundary():
+    bad = []
+    saved_index_2099 = dict(srv.experience_index)
+    saved_knowledge_2099 = dict(srv.knowledge_index)
+    saved_last_event_2099 = srv.DISCOURSE_LAST_EVENT
+    server2099 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2099.serve_forever, daemon=True).start()
+    port2099 = server2099.server_address[1]
+    def post2099(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2099}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    def reset2099():
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.DISCOURSE_LAST_EVENT = None
+    parse_cases = [
+        ('昨日映画を忙しくて見なかった', ('映画', '昨日映画を忙しくて見なかった')),
+        ('昨日映画を眠くて見なかった', ('映画', '昨日映画を眠くて見なかった')),
+        ('156日前ドキュメンタリーを忙しくて見なかった', ('ドキュメンタリー', '156日前ドキュメンタリーを忙しくて見なかった')),
+        ('昨日映画をとても眠くて見なかった', ('映画', '昨日映画をとても眠くて見なかった')),
+        ('昨日映画を母と疲れて見なかった', ('映画', '昨日映画を母と疲れて見なかった')),
+        ('昨日映画を疲れて2時間見なかった', ('映画', '昨日映画を疲れて2時間見なかった')),
+    ]
+    absent_cases = [
+        ('昨日忙しくて映画を見た', '見'),
+        ('昨日眠くて本を読んだ', '読み'),
+        ('昨日忙しくて映画を見なかった', '見'),
+        ('昨日母と疲れて映画を見た', '見'),
+        ('昨日疲れて映画を2時間見た', '見'),
+    ]
+    control_cases = [
+        ('昨日ご飯を食べて寝た', '寝'),
+    ]
+    none_controls = [
+        '昨日映画を見て寝なかった',
+    ]
+    retrieval_cases = [
+        ('昨日忙しくて映画を見なかった', '映画の経験は？', '昨日映画を忙しくて見なかった。'),
+        ('昨日映画を母と疲れて見なかった', '母の経験は？', '昨日映画を母と疲れて見なかった。'),
+    ]
+    total = len(parse_cases) + len(absent_cases) + len(control_cases) + len(none_controls) + len(retrieval_cases)
+    try:
+        for inp, want in parse_cases:
+            got = srv.parse_event_write(inp)
+            if got != want:
+                bad.append(('parse-' + inp, want, got))
+            elif srv.parse_event_write(got[1]) != want:
+                bad.append(('reparse-' + inp, want, srv.parse_event_write(got[1])))
+        for inp, absent in absent_cases:
+            parsed = srv.parse_event_write(inp)
+            topics = srv.event_compound_topics(parsed[1]) if parsed else []
+            if absent in topics:
+                bad.append(('noise-' + inp, 'no-' + absent, topics))
+        for inp, want_topic in control_cases:
+            parsed = srv.parse_event_write(inp)
+            topics = srv.event_compound_topics(parsed[1]) if parsed else []
+            if want_topic not in topics:
+                bad.append(('control-' + inp, want_topic, topics))
+        for inp in none_controls:
+            if srv.parse_event_write(inp) is not None:
+                bad.append(('none-control-' + inp, None, srv.parse_event_write(inp)))
+        for write, query, want_response in retrieval_cases:
+            reset2099()
+            post2099(write)
+            got_response = post2099(query)
+            if got_response != want_response:
+                bad.append(('reach-' + write + '/' + query, want_response, got_response))
+    finally:
+        server2099.shutdown()
+        server2099.server_close()
+        srv.experience_index.clear(); srv.experience_index.update(saved_index_2099)
+        srv.knowledge_index.clear(); srv.knowledge_index.update(saved_knowledge_2099)
+        srv.DISCOURSE_LAST_EVENT = saved_last_event_2099
+    print('game2099_causal_state_adjunct_boundary', total - len(bad), '/', total)
+    for row in bad:
+        print('game2099_bad', row)
+    return not bad
+
+game2099_causal_state_adjunct_boundary()
+
 result = {
     "expected": expected,
     "actual": actual,

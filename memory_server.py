@@ -51642,10 +51642,11 @@ def _parse_event_write_impl(content):
                 # `映画を見て寝なかった` is not a negative movie event, and `見ないで寝た`
                 # is not a positive one; mixed-polarity chains need a real multi-event schema.
                 # `連れて行かなかった` is the single transport compound 連れて行く instead.
-                # closed stative/causal `疲れて` is different: the negative object frame owns
-                # `映画を疲れて見なかった` as one scoped negative event, so treating the same
-                # te-form as a mixed-polarity chain makes the canonical surface non-reparseable.
-                stative_causal_prefix = re.fullmatch(r"(?:とても|すごく|かなり|少し|めちゃくちゃ|めっちゃ|めちゃ)?疲れて", chain_parts[2])
+                # closed stative/causal `疲れて/忙しくて/眠くて` is different: the negative
+                # object frame owns `映画を疲れて見なかった` as one scoped negative event,
+                # so treating the same te-form as a mixed-polarity chain makes the canonical
+                # surface non-reparseable.
+                stative_causal_prefix = re.fullmatch(r"(?:(?:[^をはがにへでと、。]{1,15}(?:に|で|と|へ))*)(?:とても|すごく|かなり|少し|めちゃくちゃ|めっちゃ|めちゃ)?(?:疲れて|忙しくて|眠くて)(?:(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:時間半|時間|分間|分半|分))?", chain_parts[2])
                 transport_compound_negative = transport_compound_chain_parts(chain_parts)
                 if not transport_compound_negative and not stative_causal_prefix:
                     return None
@@ -59479,14 +59480,16 @@ def _event_compound_topics_core(event):
     chain_parts = chained_intransitive_action_parts(action)
     if chain_parts and chain_parts[3] and not transport_compound_chain_parts(chain_parts):
         chain_topic = chain_parts[0]
-        # stative/causal `疲れて` inside an object event (`映画を疲れて見た`) is an
-        # adjunct of the object action, not evidence for a separate verb-stem topic.
+        # stative/causal `疲れて/忙しくて/眠くて` inside an object event (`映画を疲れて見た`)
+        # is an adjunct of the object action, not evidence for a separate verb-stem topic.
         # the object key already carries the event; indexing `見`/`読み` creates an
         # unnatural false retrieval noun. real chained activities keep their stem keys.
+        # compare the contiguous object action rather than the bare verb split: manner
+        # lexicon peeling splits `忙しくて` as `忙しく`+`て…`, but the adjunct is the same surface.
         object_parts = object_event_action_parts(main_topic, event)
         stative_object_adjunct = bool(
-            re.fullmatch(r"(?:とても|すごく|かなり|少し|めちゃくちゃ|めっちゃ|めちゃ)?疲れて", chain_parts[2])
-            and object_parts and object_parts[1] == chain_parts[1]
+            re.fullmatch(r"(?:(?:[^をはがにへでと、。]{1,15}(?:に|で|と|へ))*)(?:とても|すごく|かなり|少し|めちゃくちゃ|めっちゃ|めちゃ)?(?:疲れて|忙しくて|眠くて)(?:(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:時間半|時間|分間|分半|分))?", chain_parts[2])
+            and object_parts and "".join(object_parts) == chain_parts[2] + chain_parts[1]
         )
         if not stative_object_adjunct and chain_topic != main_topic and chain_topic not in topics:
             topics.append(chain_topic)

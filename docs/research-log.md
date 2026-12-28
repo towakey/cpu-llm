@@ -25929,3 +25929,26 @@ negative result / boundary:
 - composite adjunct中のtarget extraction。
 - `疲れて映画を見た`で`見`をfalse retrieval key化するstative adjunct noise。
 
+
+### wave-399 — stative/causal object adjunctのself-reparseとretrieval noise（2026-12-28）
+
+`疲れて映画を見た`系では、canonical化後のobject-first surface `映画を疲れて見た`がcompound actionとして解釈され、verb stem `見`/`読み`をsecondary retrieval keyにしていた。しかしここでの`疲れて`はobject eventに付随するstative/causal adjunctであって、独立した`見`という活動を新たに主張していない。object keyだけでtruthfulに届くため、`見` keyは無関係なretrieval noiseだった。
+
+さらにnegativeでは同じcanonical surface `映画を疲れて見なかった`がmixed-polarity chain guardに誤認され、direct writeではparseできるのにcanonical surface自身は`None`へ落ちるself-reparse failureがあった。degree付き（`とても疲れて`）では、`とても`をnegative eventのquantityとして読み、`疲れて`を落とす二重の corruption があった。
+
+修正:
+- `疲れて`とdegree付き`とても/すごく/かなり/少し/めちゃくちゃ/めっちゃ/めちゃ + 疲れて`だけをclosed stative/causal adjunctとして、object eventのmixed-polarity chain判定から外した。`映画を見て寝なかった`等の本当のmixed-polarity chainは引き続きhonest-None。
+- degree+causeをnegative event quantityとして扱わず、canonical surfaceから`疲れて`を落とさないようにした。
+- compound topic extractionでは、object event本体と同じverb stemを持つclosed stative/causal adjunctを独立verb key化しない。`ご飯を食べて寝た`や`本を読んで寝た`の真のchain activity keyは保持する。
+- `game2097`でpositive/negative/degree付きself-reparse、`見/読み` noise除去、真のchain control、object retrieval echoを固定した。
+
+検証:
+- `game2097` 11/11。
+- fixture scan 62,376 inputs: scan diff 0、canon bad 0。parse diff 6はすべてnegative causal canonical self-reparse開通。
+- pin-audit violations 0。compound auditはparse diff 6（同じ開通）とcompound diff 12で、12件はすべて`見/読み` noise除去。
+- full validation 2,704 keysでfalse 4は同日controlと完全一致。standalone correction 221 keys false 0、count correction 124 keys false 0、weekmonth 27 keys false 0。
+
+残boundary:
+- `疲れて`以外のcause/adverbial adjunct全般は未開放。
+- negative quantity+adjunctでcanonical surfaceがcompanion/placeを落とす別件のself-reparse failure。
+- composite adjunct中のtarget extraction、objectful/polite negative correction。

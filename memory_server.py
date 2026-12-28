@@ -4326,7 +4326,14 @@ def parse_negative_object_event_write(normalized):
     if action.endswith("ません") and not action.endswith("ませんでした"):
         return None
     lead_quantity = match.groupdict().get("quantity") or ""
-    action_quantity = split_event_action_quantity(action)[0]
+    action_quantity_parts = split_event_action_quantity(action)
+    action_quantity = action_quantity_parts[0]
+    causal_degree_action = bool(action_quantity in ("とても", "すごく", "かなり", "少し", "めちゃくちゃ", "めっちゃ", "めちゃ") and re.fullmatch(EVENT_CAUSAL_TE_SURFACE, action_quantity_parts[1] or ""))
+    if causal_degree_action:
+        # degree+cause inside the action (`とても疲れて見なかった`) degrees the tiredness,
+        # not the negative event quantity. quantity validation must not reject or strip it;
+        # the verbatim action carries the scoped surface through self-reparse
+        action_quantity = ""
     if match.groupdict().get("quantity_no") or (lead_quantity and action_quantity):
         return None
     quantity = lead_quantity or action_quantity
@@ -4338,7 +4345,7 @@ def parse_negative_object_event_write(normalized):
     if topic is None:
         return None
     qa, _nqadj, qbase = split_event_action_quantity(action)
-    if qa and qbase:
+    if qa and qbase and not causal_degree_action:
         action = qa + HIRAGANA_DROP_WO_TO_KANJI.get(qbase, qbase)
     else:
         action = HIRAGANA_DROP_WO_TO_KANJI.get(action, action)
@@ -51629,9 +51636,13 @@ def _parse_event_write_impl(content):
             if chain_parts and ((chain_parts[3] and chain_parts[1] in INTRANSITIVE_NEGATIVE_TO_POSITIVE) or CHAIN_INTRANSITIVE_NEGATIVE_LEAD_RE.search(chain_parts[2])):
                 # `映画を見て寝なかった` is not a negative movie event, and `見ないで寝た`
                 # is not a positive one; mixed-polarity chains need a real multi-event schema.
-                # `連れて行かなかった` is the single transport compound 連れて行く instead
+                # `連れて行かなかった` is the single transport compound 連れて行く instead.
+                # closed stative/causal `疲れて` is different: the negative object frame owns
+                # `映画を疲れて見なかった` as one scoped negative event, so treating the same
+                # te-form as a mixed-polarity chain makes the canonical surface non-reparseable.
+                stative_causal_prefix = re.fullmatch(r"(?:とても|すごく|かなり|少し|めちゃくちゃ|めっちゃ|めちゃ)?疲れて", chain_parts[2])
                 transport_compound_negative = transport_compound_chain_parts(chain_parts)
-                if not transport_compound_negative:
+                if not transport_compound_negative and not stative_causal_prefix:
                     return None
     activity_intransitive_chain = parse_activity_intransitive_chain_write(normalized)
     if activity_intransitive_chain:
@@ -59463,7 +59474,16 @@ def _event_compound_topics_core(event):
     chain_parts = chained_intransitive_action_parts(action)
     if chain_parts and chain_parts[3] and not transport_compound_chain_parts(chain_parts):
         chain_topic = chain_parts[0]
-        if chain_topic != main_topic and chain_topic not in topics:
+        # stative/causal `疲れて` inside an object event (`映画を疲れて見た`) is an
+        # adjunct of the object action, not evidence for a separate verb-stem topic.
+        # the object key already carries the event; indexing `見`/`読み` creates an
+        # unnatural false retrieval noun. real chained activities keep their stem keys.
+        object_parts = object_event_action_parts(main_topic, event)
+        stative_object_adjunct = bool(
+            re.fullmatch(r"(?:とても|すごく|かなり|少し|めちゃくちゃ|めっちゃ|めちゃ)?疲れて", chain_parts[2])
+            and object_parts and object_parts[1] == chain_parts[1]
+        )
+        if not stative_object_adjunct and chain_topic != main_topic and chain_topic not in topics:
             topics.append(chain_topic)
     # chain first-clause object: the extraction treats main_topic as the implicit primary and
     # never returns it, but rewrite-reindex (replace_experience_event_surface) re-derives every

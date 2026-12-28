@@ -69264,6 +69264,85 @@ def game2096_negative_objectless_adjunct_correction_boundary():
 
 game2096_negative_objectless_adjunct_correction_boundary()
 
+
+def game2097_stative_object_adjunct_boundary():
+    bad = []
+    saved_index_2097 = dict(srv.experience_index)
+    saved_knowledge_2097 = dict(srv.knowledge_index)
+    saved_last_event_2097 = srv.DISCOURSE_LAST_EVENT
+    server2097 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2097.serve_forever, daemon=True).start()
+    port2097 = server2097.server_address[1]
+    def post2097(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2097}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    def reset2097():
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.DISCOURSE_LAST_EVENT = None
+    parse_cases = [
+        ('昨日映画を疲れて見なかった', ('映画', '昨日映画を疲れて見なかった')),
+        ('157日前海洋映画をとても疲れて見なかった', ('海洋映画', '157日前海洋映画をとても疲れて見なかった')),
+    ]
+    absent_cases = [
+        ('昨日疲れて映画を見た', '見'),
+        ('昨日疲れて本を読んだ', '読み'),
+        ('昨日疲れて映画を見なかった', '見'),
+        ('昨日とても疲れて海洋映画を見なかった', '見'),
+    ]
+    control_cases = [
+        ('昨日ご飯を食べて寝た', '寝'),
+        ('昨日本を読んで寝た', '寝'),
+    ]
+    retrieval_cases = [
+        ('昨日疲れて映画を見た', '映画の経験は？', '昨日映画を疲れて見た。'),
+        ('昨日疲れて本を読んだ', '本の経験は？', '昨日本を疲れて読んだ。'),
+        ('昨日疲れて映画を見なかった', '映画の経験は？', '昨日映画を疲れて見なかった。'),
+    ]
+    total = len(parse_cases) + len(absent_cases) + len(control_cases) + len(retrieval_cases)
+    try:
+        for inp, want in parse_cases:
+            got = srv.parse_event_write(inp)
+            if got != want:
+                bad.append(('parse-' + inp, want, got))
+            elif srv.parse_event_write(got[1]) != want:
+                bad.append(('reparse-' + inp, want, srv.parse_event_write(got[1])))
+        for inp, absent in absent_cases:
+            parsed = srv.parse_event_write(inp)
+            topics = srv.event_compound_topics(parsed[1]) if parsed else []
+            if absent in topics:
+                bad.append(('noise-' + inp, 'no-' + absent, topics))
+        for inp, want_topic in control_cases:
+            parsed = srv.parse_event_write(inp)
+            topics = srv.event_compound_topics(parsed[1]) if parsed else []
+            if want_topic not in topics:
+                bad.append(('control-' + inp, want_topic, topics))
+        for write, query, want_response in retrieval_cases:
+            reset2097()
+            post2097(write)
+            got_response = post2097(query)
+            if got_response != want_response:
+                bad.append(('reach-' + write + '/' + query, want_response, got_response))
+    finally:
+        server2097.shutdown()
+        server2097.server_close()
+        srv.experience_index.clear(); srv.experience_index.update(saved_index_2097)
+        srv.knowledge_index.clear(); srv.knowledge_index.update(saved_knowledge_2097)
+        srv.DISCOURSE_LAST_EVENT = saved_last_event_2097
+    print('game2097_stative_object_adjunct_boundary', total - len(bad), '/', total)
+    for row in bad:
+        print('game2097_bad', row)
+    return not bad
+
+game2097_stative_object_adjunct_boundary()
+
 result = {
     "expected": expected,
     "actual": actual,

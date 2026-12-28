@@ -65449,6 +65449,127 @@ def game2039zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 game2039zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
+def game2040zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    import copy as _copy2040
+    saved_index = _copy2040.deepcopy(dict(srv.experience_index))
+    saved_knowledge = _copy2040.deepcopy(dict(srv.knowledge_index))
+    server2040 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2040.serve_forever, daemon=True).start()
+    port2040 = server2040.server_address[1]
+    def post2040(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2040}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+
+    def reset2040():
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        for name in (
+            'DISCOURSE_LAST_EVENT', 'DISCOURSE_LAST_EVENT_DATE', 'DISCOURSE_LAST_TIME_WORD',
+            'DISCOURSE_LAST_FAVORITE_KEY', 'DISCOURSE_FRAME_SOURCE', 'DISCOURSE_SM_PREV',
+            'DISCOURSE_SM_PREV_WRITE', 'DISCOURSE_SM_PREV_VERB_WRITE',
+            'DISCOURSE_WRITE_ADJACENT_EVENT', 'DISCOURSE_LAST_CORRECTED_EVENT',
+        ):
+            setattr(srv, name, None)
+        srv.DISCOURSE_LAST_EVENTS = []
+        srv.DISCOURSE_FRAME_ADJACENT = False
+        srv.DISCOURSE_SM_CHAIN = False
+        srv.DISCOURSE_SM_DEPTH = 0
+
+    def dangling2040():
+        bad_entries = []
+        for key, bucket in list(srv.experience_index.items()):
+            if key.startswith("__") or not isinstance(bucket, list):
+                continue
+            for event in bucket:
+                if not isinstance(event, str):
+                    continue
+                parsed = srv.parse_event_write(event)
+                primary = parsed[0] if parsed else None
+                allowed = set(srv.event_compound_topics(event))
+                if primary:
+                    allowed.add(primary)
+                if key not in allowed:
+                    bad_entries.append((key, event, primary, sorted(allowed)))
+        return bad_entries
+
+    delete_cases = [
+        ('delete-location', '昨日計測館で映画を見た', ['映画', '計測館']),
+        ('delete-companion', '昨日母と映画を見た', ['映画', '母']),
+        ('delete-instrument', '昨日自転車で走った', ['走り', '自転車']),
+        ('delete-source-instrument', '昨日家から電車で駅に行った', ['駅', '家', '電車']),
+        ('delete-recipient', '昨日母に手紙を送った', ['手紙', '母']),
+    ]
+    polarity_cases = [
+        ('negative-location', '昨日計測館で映画を見た', 'いや、昨日計測館で映画を見なかった', '映画', '計測館', '昨日映画を計測館で見なかった'),
+        ('negative-companion', '昨日母と映画を見た', 'いや、昨日母と映画を見なかった', '映画', '母', '昨日映画を母と見なかった'),
+        ('negative-instrument', '昨日自転車で走った', 'いや、昨日自転車で走らなかった', '走り', '自転車', '昨日自転車で走らなかった'),
+        ('negative-source-instrument', '昨日家から電車で駅に行った', 'いや、昨日家から電車で駅に行かなかった', '駅', '家', '昨日家から電車で駅に行かなかった'),
+        ('negative-recipient', '昨日母に手紙を送った', 'いや、昨日母に手紙を送らなかった', '手紙', '母', '昨日手紙を母に送らなかった'),
+    ]
+    rewrite_cases = [
+        ('chain-cancel-second', ['昨日映画を見て本を読んだ', 'いや、本を読まなかった']),
+        ('chain-cancel-first', ['昨日映画を見て本を読んだ', 'いや、映画を見なかった']),
+        ('chain-cancel-adjunct', ['昨日映画を見て母と本を読んだ', 'いや、映画を見なかった']),
+        ('chain-quantity-second', ['昨日映画を見て3時間本を読んだ', 'いや、2時間本を読んだ']),
+        ('chain-companion-corr', ['昨日母と映画を見て本を読んだ', 'いや、父と映画を見て本を読んだ']),
+        ('chain-redate', ['昨日映画を見て本を読んだ', 'いや、おととい映画を見て本を読んだ']),
+    ]
+    bad = []
+    try:
+        for label, write_input, query_keys in delete_cases:
+            reset2040()
+            write_ack = post2040(write_input)
+            delete_ack = post2040('いや、最後のは嘘')
+            queries = {key: post2040(key + 'の経験は？') for key in query_keys}
+            entries = {key: list(bucket) for key, bucket in srv.experience_index.items() if not key.startswith('__')}
+            if write_ack != 'はい。' or delete_ack != 'はい。' or entries or any(query != key + 'の経験はまだ覚えていません。' for key, query in queries.items()):
+                bad.append((label, write_ack, delete_ack, entries, queries))
+        for label, write_input, correction_input, primary, extra, negative_surface in polarity_cases:
+            reset2040()
+            write_ack = post2040(write_input)
+            correction_ack = post2040(correction_input)
+            primary_events = srv.experience_index.get(primary, [])
+            extra_events = srv.experience_index.get(extra, [])
+            primary_query = post2040(primary + 'の経験は？')
+            extra_query = post2040(extra + 'の経験は？')
+            dangling = dangling2040()
+            if not (
+                write_ack == 'はい。'
+                and correction_ack == 'はい。'
+                and primary_events == [negative_surface]
+                and extra_events == [negative_surface]
+                and primary_query == negative_surface + '。'
+                and extra_query == negative_surface + '。'
+                and not dangling
+            ):
+                bad.append((label, write_ack, correction_ack, primary_events, extra_events, primary_query, extra_query, dangling, dict(srv.experience_index)))
+        for label, inputs in rewrite_cases:
+            reset2040()
+            acks = [post2040(write) for write in inputs]
+            dangling = dangling2040()
+            if acks != ['はい。'] * len(inputs) or dangling:
+                bad.append((label, acks, dangling, dict(srv.experience_index)))
+    finally:
+        server2040.shutdown()
+        server2040.server_close()
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.experience_index.update(saved_index)
+        srv.knowledge_index.update(saved_knowledge)
+    total = len(delete_cases) + len(polarity_cases) + len(rewrite_cases)
+    print(f"game2040zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz adjunct secondary index invariants: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2040zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

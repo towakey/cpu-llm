@@ -24836,3 +24836,21 @@ probe:
 `game2039` isolated harness: 6/6 pass。`game2028`-`game2038`既存harnessも全pass。
 
 full validation: total 2704 / false 4。false setは同日HEAD controlと完全一致（`time_plan_query_exact`, `game729_bare_day_plan_ok`, `game797_bare_day_suru_plan_ok`, `game1605_date_hiragana_ok`）。`game1308`/`game1571`はTrue。pin-audit violations 0。fixture scan 61,712 inputsでscan/canon/parse diffすべて0。standalone correction suite false-count 0。
+
+### wave-340 — adjunct secondary index invariantの常設property test（2026-12-28）
+
+issue #16の不変条件を、個別correction fixtureの集合ではなくindex整合性のpropertyとして常設化した。wave-323以降の実装では`replace_experience_event_surface`が旧surfaceを全compound bucketから除去し、新surfaceを`event_compound_topics`へ再indexする。deleteも全bucketをscanする。したがって二次indexの正しさは「全mutationがこの2経路に収束し、canonical episode側とbucket membershipが一致する」ことに依存する。
+
+追加した`game2040`は3系列をpinする:
+- delete propagation: location/companion/instrument/source+instrument/recipientのwrite後に`いや、最後のは嘘`で削除し、primary/secondary双方のbucketが空になり、双方のqueryがhonest-Noneへ戻ること。
+- polarity inversion consistency: 同じadjunct種別でpositive→negative correction後、旧positive surfaceが残らず、negative surfaceがprimary/secondaryで同一echoになること。
+- dangling audit: chain cancellation、chain quantity、chain companion correction、chain redate後に、index内の全(key,event)について`parse_event_write`のprimaryまたは`event_compound_topics`のいずれにも属さないbucket membershipが0件であること。
+
+検証:
+- `game2040` isolated harness: 16/16 pass。`game2028`-`game2039`既存harnessも全pass。
+- full validation: total 2704 / false 4。false setは同日HEAD controlと完全一致（`time_plan_query_exact`, `game729_bare_day_plan_ok`, `game797_bare_day_suru_plan_ok`, `game1605_date_hiragana_ok`）。`game1308`/`game1571`はTrue。
+- behavior変更なしのtest/docs-only wave。pin/scan対象surfaceはwave-339から不変。
+
+negative result / boundary:
+- probe中、mid-chain movement cancellation（`映画を見て計測館に行って本を読んだ`→`いや、計測館に行かなかった`）はhonest unsupportedで、index invariant testには含めない。別のcorrection coverage問題。
+- adjunctful movement chain（`映画を見て電車で計測館に行った`）ではwrite時に`見て電車`という未到達garbage keyが乗る。これはcorrection伝播ではなくextraction側の二次index noiseで、wave-340のdangling auditは「extractionが返したkey」をtrusted inputとして使うため検出できない。別waveで扱う。

@@ -25994,3 +25994,24 @@ wave-399で`疲れて`だけをclosed stative/causal adjunctとして扱った�
 - causal stateはclosed 3語のみ。`転んで`等の一般cause adjunctは未開放。
 - composite adjunct中のtarget extraction、objectful/polite negative correction。
 
+### wave-402 — composite adjunct中のobject-action target extraction（2026-12-28）
+
+wave-393/395/396で`水を花にやった`や`写真をインスタにのせた`のtarget secondary keyをobject-anchored frameへ限定開放したが、実際のcomposite adjunct形（`水を母と花にやらなかった`）ではleading adjunctが正则に挟まり、final `に` complementをtargetとして拾えなかった。そのためcorrection surfaceでは`母と`を保持できても、new target `庭/花`のsecondary reachabilityだけが欠けるwrite-ack lyingが残っていた。
+
+修正:
+- object-anchored target extraction（`水/餌…やる`、`アイロン/電話…かける`）とplacement target extraction（`のせる/乗せる/載せる`）で、`を`とfinal targetの間にあるparticle-terminated adjunct segment（`母と`/`朝に`等）をskipし、final `に` segmentだけをtarget key化するようにした。
+- leading adjunct自体は従来どおりcompanion/time extractionが保持し、`年末`等のclosed time/manner nounは引き続きtarget化しない。
+- `game2100`でnegative/positive composite target、`インスタ/シャツ` placement/object-action target、noise control、`花→庭` correction後のold denial/new hit/companion保持を固定した。
+
+検証:
+- `game2100` 11/11。
+- fixture scan 62,399 inputs: scan diff 0、canon bad 0、parse diff 0。
+- pin-audit violations 0。compound auditはparse diff 0・compound diff 6で、6件はすべてintended target key追加。
+- full validation 2,704 keysでfalse 4は同日controlと完全一致。standalone correction 221 keys false 0、count correction 124 keys false 0、weekmonth 27 keys false 0。
+- battery905/wave-401はFULL GREEN（validation false 4 control一致、correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability pass）。
+
+残boundary:
+- objectful/polite negative correction。
+- movement lexical/purpose self-reparse（`ふるさとに帰った`/`買い出しに行った`等）。
+- occurrence canonical self-reparse（timeless explicit `Xがあった`、explicit `地震が起きた`等）。
+

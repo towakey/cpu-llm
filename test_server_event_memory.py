@@ -69506,6 +69506,87 @@ def game2099_causal_state_adjunct_boundary():
 
 game2099_causal_state_adjunct_boundary()
 
+
+def game2100_composite_target_extraction_boundary():
+    bad = []
+    saved_index_2100 = dict(srv.experience_index)
+    saved_knowledge_2100 = dict(srv.knowledge_index)
+    saved_last_event_2100 = srv.DISCOURSE_LAST_EVENT
+    server2100 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2100.serve_forever, daemon=True).start()
+    port2100 = server2100.server_address[1]
+    def post2100(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2100}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    def reset2100():
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.DISCOURSE_LAST_EVENT = None
+    target_cases = [
+        ('昨日水を母と花にやらなかった', '花'),
+        ('昨日水を朝に花にやった', '花'),
+        ('昨日写真を母とインスタにのせた', 'インスタ'),
+        ('昨日アイロンを母とシャツにかけた', 'シャツ'),
+    ]
+    noise_controls = [
+        ('昨日水を母と年末にやった', '年末'),
+        ('昨日写真を母と年末にのせた', '年末'),
+    ]
+    retrieval_cases = [
+        ('昨日水を母と花にやらなかった', '花の経験は？', '昨日水を母と花にやらなかった。'),
+    ]
+    correction_checks = [
+        ('母の経験は？', '昨日水を母と庭にやらなかった。'),
+        ('庭の経験は？', '昨日水を母と庭にやらなかった。'),
+        ('花の経験は？', '花の経験はまだ覚えていません。'),
+    ]
+    total = len(target_cases) + len(noise_controls) + len(retrieval_cases) + 1 + len(correction_checks)
+    try:
+        for inp, want_topic in target_cases:
+            parsed = srv.parse_event_write(inp)
+            topics = srv.event_compound_topics(parsed[1]) if parsed else []
+            if want_topic not in topics:
+                bad.append(('target-' + inp, want_topic, topics))
+        for inp, absent in noise_controls:
+            parsed = srv.parse_event_write(inp)
+            topics = srv.event_compound_topics(parsed[1]) if parsed else []
+            if absent in topics:
+                bad.append(('noise-' + inp, 'no-' + absent, topics))
+        for write, query, want_response in retrieval_cases:
+            reset2100()
+            post2100(write)
+            got_response = post2100(query)
+            if got_response != want_response:
+                bad.append(('reach-' + write + '/' + query, want_response, got_response))
+        reset2100()
+        post2100('昨日水を母と花にやらなかった')
+        ack = post2100('いや、庭にやらなかった')
+        if ack != 'はい。':
+            bad.append(('correction-ack', 'はい。', ack))
+        for query, want_response in correction_checks:
+            got_response = post2100(query)
+            if got_response != want_response:
+                bad.append(('correction-' + query, want_response, got_response))
+    finally:
+        server2100.shutdown()
+        server2100.server_close()
+        srv.experience_index.clear(); srv.experience_index.update(saved_index_2100)
+        srv.knowledge_index.clear(); srv.knowledge_index.update(saved_knowledge_2100)
+        srv.DISCOURSE_LAST_EVENT = saved_last_event_2100
+    print('game2100_composite_target_extraction_boundary', total - len(bad), '/', total)
+    for row in bad:
+        print('game2100_bad', row)
+    return not bad
+
+game2100_composite_target_extraction_boundary()
+
 result = {
     "expected": expected,
     "actual": actual,

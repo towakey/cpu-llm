@@ -58953,7 +58953,10 @@ def event_purpose_location_topics(event):
     # に is the target of the action only for these object-anchored frames. open やる/かける
     # extraction would mistake manner/time adjuncts (`仕事を真面目にやった`) for recipients.
     for object_re, verb_re in ((r"(?:アイロン|電話)", r"(?:かけ)"), (r"(?:水|餌)", r"(?:やり|やっ|やら)")):
-        for target in re.findall(object_re + r"を([^をはがにへでと、。]{1,15})に(?=" + verb_re + r")", event):
+        # leading adjuncts do not change the final に complement's structural role:
+        # `水を母と花にやった` still asserts watering the flowers. consume preceding
+        # particle-terminated adjunct segments, then key the final target segment only.
+        for target in re.findall(object_re + r"を(?:(?:[^をはがにへでと、。]{1,15}(?:に|で|と|へ))*)([^をはがにへでと、。]{1,15})に(?=" + verb_re + r")", event):
             target = re.sub(r"^(?:" + EVENT_TIME_PATTERN + r")", "", target)
             target = strip_event_adjunct_quantity_prefix(target)
             if target in EVENT_NI_TARGET_ADJUNCT_NOISE:
@@ -58970,7 +58973,7 @@ def event_purpose_location_topics(event):
     # placement-target adjuncts (`写真をインスタにのせた`/`天ぷらをそばに乗せた`): のせる/乗せる/載せる
     # require a placement target, so unlike open やる/かける extraction the に complement is
     # structurally a target. reject closed time/manner nouns that can share the same surface.
-    for target in re.findall(r"[^をはがにへでと、。]{1,15}を([^をはがにへでと、。]{1,15})に(?=(?:のせ|乗せ|載せ))", event):
+    for target in re.findall(r"[^をはがにへでと、。]{1,15}を(?:(?:[^をはがにへでと、。]{1,15}(?:に|で|と|へ))*)([^をはがにへでと、。]{1,15})に(?=(?:のせ|乗せ|載せ))", event):
         target = re.sub(r"^(?:" + EVENT_TIME_PATTERN + r")", "", target)
         target = strip_event_adjunct_quantity_prefix(target)
         if target in EVENT_NI_TARGET_ADJUNCT_NOISE:

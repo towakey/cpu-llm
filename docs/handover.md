@@ -2763,3 +2763,4 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - wave-378: duration+count double quantityは両方向ともhonest-None。raw inputで離れていてもquantity normalization後のcanonical surfaceにadjacent fusionがあればrejectする。`3時間の映画`のようなattributive object durationはevent quantityではないので残す。
 - wave-379: collective relation `親子`はcompanion lexicon entry。canonicalize chain-orderはappend-only/position-dependentなので、generic replacementの前へ動かすよりlate partial-form repairが安全。雷/Twitter/マラソン自己ベストはこの方式で修復。`親子丼`のようなlexical object controlは影響しないこと。
 - wave-380: particle fusionをrepairするときは一意なmissing particleがある場合だけ。`でがあった`やplace+`に楽しかった`はambiguousなのでhonest-Noneが正しい。dead conversionを消すとhh artifactが別形でparse復活することがあるため、normalization後のartifactも確認する。
+- wave-381: short exact conversionはverb stem内部へ発火する。`みすぎてしまった→見…`のような1文字stem conversionは、少なくとも観測された`飲み`系をnegative lookbehindで守る。object-action chain-order residualはlate partial-form repairでまとめて潰せる。

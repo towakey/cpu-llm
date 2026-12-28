@@ -25538,3 +25538,21 @@ wave-379後のsurface監査で、parseが生きているmalformed particle fusio
 
 残boundary:
 - `Xに楽しかった`一般のparticle ambiguityは開けず、観測されたHawaii形だけhonest-None。`学校の近くであった`/`ハワイで楽しかった`への推測repairはしない。`飲みすぎてしまった→飲を見すぎた`のoverbroad conversion collisionと`ピザちゅうもんした` fusionは次候補。
+
+### wave-381 — drink-excess collision + pizza order chain-order（2026-12-28）
+
+chain-order residual scanで2件の高確度 corruptionを確認した。direct kanji `昨日飲みすぎてしまった`は、bare `みすぎてしまった→見すぎてしまった` conversionが`飲み`内部へ発火して`飲見すぎてしまった`化し、最終的に`飲を見すぎた`という意味破壊memoryになっていた。`ぴざちゅうもんした`は`ぴざ→ピザ`が先に発火してexact conversionへ届かず、`ピザちゅうもん` fused topicのままだった。
+
+修正:
+- `みすぎてしまった` conversionをregex化し、直前が`の/飲/み`のときは発火させない。bare `みすぎてしまった`は従来どおり`見すぎてしまった`、hh `のみすぎてしまった`は`飲みすぎてしまった`、direct kanji `飲みすぎてしまった`はcorruptしない。object付き`酒を飲みすぎてしまった`も維持。
+- `ピザちゅうもんした`/`ピザをちゅうもんした`をlate partial-form repairで`ピザを注文した`へ寄せた。
+
+検証:
+- `game2079` 9/9。compressed/object pizza、reachability、direct/object drink excess、hh drink/watch controlを確認。
+- full validation 2,704 keysでfalse 4は同日controlと完全一致。standalone suites: correction 221 keys false 0、count correction 124 keys false 0、weekmonth 27 keys false 0。
+- fixture scan 62,114 inputs: scan diff 5は全てintended conversion repair、canon bad 0。adjacent parse diff 6は全てintended corruption repair。pin-audit violations 0、unchanged-parse compound diff 0。
+- pin-auditで検出したnegative iteration: compressed pizza pinは更新済みだったがobject付き`ぴざをちゅうもんした` pin更新を漏らしviolation 1になった。実装ではなくfixture migration漏れとして修正。
+- battery884/wave-380はFULL GREEN（validation false 4 control一致、correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability pass）。
+
+残boundary:
+- `みすぎてしまった` collisionは観測された`飲み`系だけguardしており、他の`Xみ` verb stemの一般解決ではない。object-action chain-order residual（`目覚ましすぬーずした`/`LINEむしした`/`お風呂わかした`等）は次候補。

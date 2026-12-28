@@ -9397,7 +9397,7 @@ def canonicalize_hh_event_input(content):
     content = content.replace("てをあらった", "手を洗った")
     content = content.replace("ひふのおていれをした", "肌のお手入れをした")
     content = content.replace("てつだってもらった", "手伝ってもらった")
-    content = content.replace("みすぎてしまった", "見すぎてしまった")
+    content = re.sub(r"(?<![の飲み])みすぎてしまった", "見すぎてしまった", content)
     content = content.replace("のみすぎてしまった", "飲みすぎてしまった")
     content = content.replace("おちこんでしまった", "落ち込んでしまった")
     content = content.replace("やさしい先生", "優しい先生")
@@ -49309,6 +49309,8 @@ def canonicalize_hh_event_input(content):
     content = content.replace("さぷりめんとを飲んだ", "サプリを飲んだ")
     content = content.replace("食べ放題でもとをとった", "食べ放題で元を取った")
     content = content.replace("食べ放題でもとを取った", "食べ放題で元を取った")
+    content = content.replace("ピザちゅうもんした", "ピザを注文した")
+    content = content.replace("ピザをちゅうもんした", "ピザを注文した")
     return content
 
 

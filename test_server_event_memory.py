@@ -41496,8 +41496,8 @@ game1854zl_cases = [
     ("きのうぴざをたべた", "昨日ピザを食べた"),
     ("きのうぴざとった", "昨日ピザを取った"),
     ("きのうぴざをとった", "昨日ピザをとった"),
-    ("きのうぴざちゅうもんした", "昨日ピザちゅうもんした"),
-    ("きのうぴざをちゅうもんした", "昨日ピザをちゅうもんした"),
+    ("きのうぴざちゅうもんした", "昨日ピザを注文した"),
+    ("きのうぴざをちゅうもんした", "昨日ピザを注文した"),
     ("きのうぴざでりばりーした", "昨日ピザデリバリーした"),
     ("きのうぴざをでりばりーした", "昨日ピザをデリバリーした"),
     ("きのうぴざおいしかった", "きのうピザ美味しかった"),
@@ -67702,6 +67702,66 @@ def game2078zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
     print(f"game2078zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz particle-fusion chain-order batch: {total - len(bad)} of {total} bad: {bad}")
     assert not bad
 game2078zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+
+def game2079zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    saved_index_2079 = dict(srv.experience_index)
+    saved_knowledge_2079 = dict(srv.knowledge_index)
+    saved_last_event_2079 = srv.DISCOURSE_LAST_EVENT
+    server2079 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2079.serve_forever, daemon=True).start()
+    port2079 = server2079.server_address[1]
+    def post2079(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2079}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    def reset2079():
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.DISCOURSE_LAST_EVENT = None
+    try:
+        if srv.parse_event_write(srv.canonicalize_hh_event_input('きのうぴざちゅうもんした')) != ('ピザ', '昨日ピザを注文した'):
+            bad.append(('pizza-order-compressed-chain-order', srv.parse_event_write(srv.canonicalize_hh_event_input('きのうぴざちゅうもんした'))))
+        if srv.parse_event_write(srv.canonicalize_hh_event_input('きのうぴざをちゅうもんした')) != ('ピザ', '昨日ピザを注文した'):
+            bad.append(('pizza-order-object-chain-order', srv.parse_event_write(srv.canonicalize_hh_event_input('きのうぴざをちゅうもんした'))))
+        reset2079()
+        post2079('きのうぴざちゅうもんした')
+        if post2079('ピザの経験は？') != '昨日ピザを注文した。':
+            bad.append(('pizza-order-reachability', dict(srv.experience_index)))
+        drink_canon = srv.canonicalize_hh_event_input('昨日飲みすぎてしまった')
+        if drink_canon != '昨日飲みすぎてしまった' or '飲見' in drink_canon:
+            bad.append(('drink-excess-canonical-corruption', drink_canon))
+        drink_parse = srv.parse_event_write('昨日飲みすぎてしまった')
+        if drink_parse != ('飲み', '昨日飲みすぎた') or 'を見' in drink_parse[1]:
+            bad.append(('drink-excess-parse-corruption', drink_parse))
+        object_drink_parse = srv.parse_event_write('昨日酒を飲みすぎてしまった')
+        if object_drink_parse != ('酒', '昨日酒を飲みすぎた') or '飲見' in object_drink_parse[1]:
+            bad.append(('object-drink-excess-corruption', object_drink_parse))
+        if srv.parse_event_write(srv.canonicalize_hh_event_input('きのうのみすぎてしまった')) != ('飲み', '昨日飲みすぎた'):
+            bad.append(('hh-drink-excess-control', srv.parse_event_write(srv.canonicalize_hh_event_input('きのうのみすぎてしまった'))))
+        if srv.parse_event_write(srv.canonicalize_hh_event_input('きのうみすぎてしまった')) != ('見', '昨日見すぎた'):
+            bad.append(('hh-watch-excess-control', srv.parse_event_write(srv.canonicalize_hh_event_input('きのうみすぎてしまった'))))
+        if srv.parse_event_write('昨日見すぎてしまった') != ('見', '昨日見すぎた'):
+            bad.append(('watch-excess-control', srv.parse_event_write('昨日見すぎてしまった')))
+    finally:
+        server2079.shutdown()
+        server2079.server_close()
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.experience_index.update(saved_index_2079)
+        srv.knowledge_index.update(saved_knowledge_2079)
+        srv.DISCOURSE_LAST_EVENT = saved_last_event_2079
+    total = 9
+    print(f"game2079zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz excess/pizza chain-order batch: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+game2079zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)

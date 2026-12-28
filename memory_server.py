@@ -6071,11 +6071,11 @@ def parse_event_write_impl(content):
         return None
     def strip_temporal_object_clause(match):
         whole = match.group(0)
-        # `寝る` is intransitive, so the preceding object belongs to the main clause
-        # (`スマホを寝る前に見てた`), not to a subordinate `寝る` clause. stripping the
+        # these closed verbs are non-object intransitives, so the preceding object belongs
+        # to the main clause (`スマホを寝る前に見てた`), not to the temporal clause. stripping the
         # whole span would delete the object; stripping only the adjunct would make the
         # canonical surface non-reparseable. leave it for the object frame verbatim.
-        if re.search(r"を寝る(?:前に|うちに|後で|あとで|ために)", whole):
+        if re.search(r"を(?:寝る|起きる|来る|帰る|着く)(?:前に|うちに|後で|あとで|ために)", whole):
             return whole
         return match.group(1)
     content = re.sub(r"((?:" + EVENT_TIME_PATTERN + r")?)[ぁ-ん一-龯ァ-ヶ]{1,15}を[ぁ-ん一-龯ァ-ヶ]{0,10}?(?:前に|うちに|後で|あとで|ために)(?=[ぁ-ん一-龯ァ-ヶ])", strip_temporal_object_clause, content)

@@ -25881,3 +25881,26 @@ negative result / boundary:
 - negative same-polarity adjunct correction（negative targetの訂正）は未対応。
 - `起きる/来る/帰る/着く`等非object intransitive temporal adjunctはwave-394の`寝る`と同じobject喪失を起こす。probeではclosed list追加で修復できるが、`走る/泳ぐ/歩く`はpath object ambiguityがあるため対象外。
 
+### wave-397 — non-object intransitive temporal adjunct boundary（2026-12-28）
+
+wave-394では`寝る`だけをintransitive guardしていたため、同じ非object intransitiveでも`起きる/来る/帰る/着く`はtemporal-subordinate stripがobject+adjunct全体を消していた。例:`昨日スマホを起きる前に見てた`が`昨日見てた`へ縮み、object `スマホ`も時間adjunctも失われていた。`スマホを起きる前に見てた`では`起きる`は`スマホ`をobjectに取れず、objectはmain clause `見てた`のものなので、surfaceをそのまま保持する方がtruthful echoとして正しい。
+
+修正:
+- temporal-object stripのintransitive guardをclosed set `(寝る|起きる|来る|帰る|着く)`へ拡大し、これらの`前に/うちに/後で/あとで/ために`ではobject+adjunct surfaceをverbatim保持した。
+- `game2095`でself-reparse、object retrieval、transitive control、path-object controlを固定した。
+
+negative result / boundary:
+- `走る/泳ぐ/歩く`は`道を走る`のようなpath objectを取り得るため対象外。`昨日スマホを走る前に見てた`は依然objectを失うが、同じ表面が`道を走る`型とも区別できないため保守側に残す。
+- temporal clauseの主語が明示される形（`母が来る前に`）は未対応。
+
+検証:
+- `game2095` 9/9。`起きる/来る/帰る/着く`でobject surfaceを保持し、`食べる前に`は従来どおりsubordinate strip、`走る前に`はpath-object ambiguity側を維持。
+- full validation 2,704 keysでfalse 4は同日controlと完全一致。
+- fixture scan 62,357 inputs: scan diff 0、canon bad 0、parse diff 6。6件は全て`起きる/来る/帰る/着く`のintended repair。
+- pin-audit violations 0。compound auditはparse diff同じ6件のみでcompound diff 0。
+- battery900/wave-396はFULL GREEN（validation false 4 control一致、correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability pass）。
+
+残boundary:
+- `スマホを走る前に見てた`などpath objectを取り得るverbは未解決。
+- negative same-polarity adjunct correction、objectful negative correction、composite adjunct中のtarget extractionは別件。
+

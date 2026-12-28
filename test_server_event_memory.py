@@ -69128,6 +69128,67 @@ def game2094_negative_watering_target_boundary():
         print('game2094_bad', row)
     return not bad
 
+
+def game2095_nonobject_temporal_adjunct_boundary():
+    bad = []
+    saved_index_2095 = dict(srv.experience_index)
+    saved_knowledge_2095 = dict(srv.knowledge_index)
+    saved_last_event_2095 = srv.DISCOURSE_LAST_EVENT
+    server2095 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2095.serve_forever, daemon=True).start()
+    port2095 = server2095.server_address[1]
+    def post2095(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2095}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    def reset2095():
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.DISCOURSE_LAST_EVENT = None
+    parse_cases = [
+        ('昨日スマホを寝る前に見てた', ('スマホ', '昨日スマホを寝る前に見てた')),
+        ('昨日スマホを起きる前に見てた', ('スマホ', '昨日スマホを起きる前に見てた')),
+        ('昨日本を来る前に読んだ', ('本', '昨日本を来る前に読んだ')),
+        ('昨日本を帰る前に読んだ', ('本', '昨日本を帰る前に読んだ')),
+        ('昨日カメラを着く前に買った', ('カメラ', '昨日カメラを着く前に買った')),
+        ('昨日ご飯を食べる前に歯を磨いた', ('歯', '昨日歯を磨いた')),
+        ('昨日道を走る前に準備した', ('準備', '昨日準備した')),
+    ]
+    retrieval_cases = [
+        ('昨日スマホを起きる前に見てた', 'スマホの経験は？', '昨日スマホを起きる前に見てた。'),
+        ('昨日本を帰る前に読んだ', '本の経験は？', '昨日本を帰る前に読んだ。'),
+    ]
+    total = len(parse_cases) + len(retrieval_cases)
+    try:
+        for inp, want in parse_cases:
+            got = srv.parse_event_write(inp)
+            if got != want:
+                bad.append(('parse-' + inp, want, got))
+            elif srv.parse_event_write(got[1]) != want:
+                bad.append(('reparse-' + inp, want, srv.parse_event_write(got[1])))
+        for write, query, want_response in retrieval_cases:
+            reset2095()
+            post2095(write)
+            got_response = post2095(query)
+            if got_response != want_response:
+                bad.append(('reach-' + write + '/' + query, want_response, got_response))
+    finally:
+        server2095.shutdown()
+        server2095.server_close()
+        srv.experience_index.clear(); srv.experience_index.update(saved_index_2095)
+        srv.knowledge_index.clear(); srv.knowledge_index.update(saved_knowledge_2095)
+        srv.DISCOURSE_LAST_EVENT = saved_last_event_2095
+    print('game2095_nonobject_temporal_adjunct_boundary', total - len(bad), '/', total)
+    for row in bad:
+        print('game2095_bad', row)
+    return not bad
+
 game2088zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 game2089_ni_adjunct_subject_boundary()
 game2090_source_fall_surface_boundary()
@@ -69135,6 +69196,7 @@ game2091_object_action_target_boundary()
 game2092_sleep_tuning_chain_order_boundary()
 game2093_placement_target_boundary()
 game2094_negative_watering_target_boundary()
+game2095_nonobject_temporal_adjunct_boundary()
 
 result = {
     "expected": expected,

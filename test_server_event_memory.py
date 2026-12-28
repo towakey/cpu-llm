@@ -4434,10 +4434,16 @@ game787_ok = (
 
 # game788: の-phrase fusion corruption guard——`歯医者の予約した`→topic `歯医者の`+nonsense
 # canonical `歯医者のを予約した`。`のを` は valid canonical に出ない
+# wave-407 migration: the drop-wo の-final topic guard now routes the input to the suru
+# attributive whole-topic frame — same design family as `夕食の支度をした`/`Xの掃除をした`.
+# the corruption this pin guarded against was object-insertion `のを`; the attributive
+# parse never inserts を and self-reparses verbatim, so the pin now asserts the truthful
+# attributive parse plus the continued absence of `のを` from every canonical surface
 game788_ok = (
-    srv.parse_event_write("歯医者の予約した") is None
+    srv.parse_event_write("歯医者の予約した") == ("歯医者の予約", "歯医者の予約した")
     and srv.parse_event_write("歯医者予約した") == ("歯医者", "歯医者を予約した")
     and srv.parse_event_write("夕食の支度をした") == ("夕食の支度", "夕食の支度をした")
+    and "のを" not in srv.parse_event_write("歯医者の予約した")[1]
 )
 
 # game789: arrangement form `Xことになった/ことにした`——decided-plan report を inner plan
@@ -69860,6 +69866,72 @@ def game2104_konbini_motsutori_chainorder_boundary():
 
 
 game2104_konbini_motsutori_chainorder_boundary()
+
+
+def game2105_attributive_no_dropwo_boundary():
+    bad = []
+    saved_index_2105 = dict(srv.experience_index)
+    saved_knowledge_2105 = dict(srv.knowledge_index)
+    saved_last_event_2105 = srv.DISCOURSE_LAST_EVENT
+    server2105 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2105.serve_forever, daemon=True).start()
+    port2105 = server2105.server_address[1]
+    def post2105(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2105}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    def reset2105():
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.DISCOURSE_LAST_EVENT = None
+    parse_cases = [
+        ('ピアノの練習した', ('ピアノの練習', 'ピアノの練習した')),
+        ('昨日ピアノの練習した', ('ピアノの練習', '昨日ピアノの練習した')),
+        ('獅子舞の練習した', ('獅子舞の練習', '獅子舞の練習した')),
+        ('昨日獅子舞の練習もした', ('獅子舞の練習', '昨日獅子舞の練習した')),
+        ('仕事の確認した', ('仕事の確認', '仕事の確認した')),
+    ]
+    control_cases = [
+        ('練習した', ('練習', '練習した')),
+        ('ピアノ練習した', ('ピアノ', 'ピアノを練習した')),
+        ('テストの勉強した', ('テストの勉強', 'テストの勉強した')),
+    ]
+    retrieval_cases = [
+        ('昨日ピアノの練習した', 'ピアノの練習の経験は？', '昨日ピアノの練習した。'),
+        ('昨日獅子舞の練習もした', '獅子舞の練習の経験は？', '昨日獅子舞の練習した。'),
+    ]
+    total = len(parse_cases) + len(control_cases) + len(retrieval_cases)
+    try:
+        for inp, want in parse_cases + control_cases:
+            parsed = srv.parse_event_write(inp)
+            reparsed = srv.parse_event_write(parsed[1]) if parsed else None
+            if parsed != want or reparsed != parsed:
+                bad.append(('parse-' + inp, want, parsed, reparsed))
+        for write, query, want_response in retrieval_cases:
+            reset2105()
+            post2105(write)
+            got_response = post2105(query)
+            if got_response != want_response:
+                bad.append(('reach-' + write + '/' + query, want_response, got_response))
+    finally:
+        server2105.shutdown()
+        server2105.server_close()
+        srv.experience_index.clear(); srv.experience_index.update(saved_index_2105)
+        srv.knowledge_index.clear(); srv.knowledge_index.update(saved_knowledge_2105)
+        srv.DISCOURSE_LAST_EVENT = saved_last_event_2105
+    print('game2105_attributive_no_dropwo_boundary', total - len(bad), '/', total)
+    for row in bad:
+        print('game2105_bad', row)
+    return not bad
+
+
+game2105_attributive_no_dropwo_boundary()
 
 result = {
     "expected": expected,

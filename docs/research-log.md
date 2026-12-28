@@ -26096,3 +26096,23 @@ committed conversion `こんびににもつとりにいった`→`コンビニ�
 - `郵便局にもつとり`等他placeのcompressed formとbare `にもつとりにいった`の`行き` garbageは既知残件。
 - `Xの練習した` attributive reparse（wave-407で検証中）。
 - objectful/polite negative correction。
+
+### wave-407 — attributive の-final drop-wo guard（2026-12-28）
+
+`ピアノの練習した`/`歯医者の予約した`は、actionがsuru noun動詞（`練習した`/`確認した`/`予約した`）のときdrop-wo regexがattributive ownerをtopic `ピアノの`として窃取し、`のを` nonsenseを防ぐguardでhonest-None化していた。しかし`テストの勉強した`等（actionがdrop-wo lexicon外）はsuru attributive whole-topic frameでparseできており、どちらに落ちるかは動詞lexiconの偶然だった。さらに`獅子舞の練習もした`はも-stripでparseするもののcanonical surface `獅子舞の練習した`がreparse不能なwrite-ack lyingだった。
+
+修正:
+- drop-wo guardにの-final topic rejectionを追加。topic末尾の`の`はattributive particleのfusionであり`ピアノのを練習した`はnonsenseなので、drop-woをrejectしてsuru attributive frameへfall-throughさせる。`と/や`-final guardと同じクラス。
+- game788 pin migration: pinがguardしていたのはobject-insertion `のを` corruptionであってattributive parse自体ではない。attributive parseは`夕食の支度をした`/`Xの掃除をした`と同じdesign familyでsurface verbatim self-reparseするため、pinはtruthful attributive parse + `のを`不在をassertする形へmigrateした。
+
+検証:
+- `game2105` 10/10。`game2104` 4/4（再確認）。
+- fixture scan 62,447 inputs: scan diff 0、canon bad 0。parse diff 8はすべてintended attributive開通（`ピアノの練習した`/`仕事の確認した`/`獅子舞の練習した`/`歯医者の予約した`±時間・句点）。
+- pin-audit violations 0。compound audit compound diff 0。
+- full validation（pin migration後に再実行）false 4は同日controlと完全一致、game788 True。standalone correction 221 keys false 0、count correction 124 keys false 0、weekmonth 27 keys false 0。
+- battery910/wave-406はFULL GREEN（validation false 4 control一致、correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability pass）。
+
+残boundary:
+- `の`で終わる真のobject nounは理論上あり得るがscan 62,447 inputsで退行なし。
+- objectful/polite negative correction（cross-polarity target substitution）。
+- movement purpose frame（pin済み境界）。

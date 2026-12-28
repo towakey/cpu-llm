@@ -51947,6 +51947,13 @@ def _parse_event_write_impl(content):
         # (`りんごとみかん` compounds end in a noun, so they are unaffected)
         if drop_wo and drop_wo.group("topic").endswith("と"):
             drop_wo = None
+        # attributive-の residue (`ピアノの練習した`): when the action verb is itself a
+        # suru noun (`練習した`/`確認した`), the drop-wo regex steals the attributive owner
+        # as topic `ピアノの` — but a topic ending in の is the attributive particle fused
+        # into the object and `ピアノのを練習した` is nonsense. reject so the suru frame
+        # owns the input as the attributive whole-topic event (`ピアノの練習した`)
+        if drop_wo and drop_wo.group("topic").endswith("の"):
+            drop_wo = None
         # listing-particle fusion (`母や父と泳いだ`/`母や泳いだ` → topic `母や` nonsense): the や
         # enumeration conjunction never ends object nouns in hiragana — companion extraction
         # pulled the trailing person and the leading `Xや` residue is not a noun. honest-None

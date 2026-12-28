@@ -25804,3 +25804,29 @@ negative result / boundary:
 - negative watering/feeding（`水を花にやらなかった`）はtarget extractionに乗らない。`かけなかった/もらわなかった`側はverb stem lookaheadで既に届く。
 - `ねるまえにスマホを見てた`/`ねるまえに本を読んだ`はexact conversionのchain-order残件で、`ねるまえにスマホ`/`ねるまえに本`へfuseする。
 
+### wave-394 — sleep-time adjunct self-reparse + tuning chain-order（2026-12-28）
+
+wave-393の残件として、`昨日ねるまえにスマホを見てた`/`昨日ねるまえに本を読んだ`は`ねるまえにスマホ`/`ねるまえに本`へfuseし、`きのうぎたーのちゅーにんぐをした`は`昨日ーのちゅーにんぐをギタした`という意味破壊canonicalを作っていた。さらにgame化の過程で、既にtruthfulなcanonical出力である`昨日スマホを寝る前に見てた`自体がself-reparseできず、`昨日見てた`（primary `見`）へ落ちることを確認した。原因はtemporal-subordinate stripが`Xを…前に`を一律にsubordinate object clauseとみなし、objectまで削除することだった。`寝る`はintransitiveなので、直前の`Xを`はsubordinate clauseのobjectになり得ず、main clauseのobjectである。
+
+修正:
+- `ねるまえにスマホを見てた`/`ねるまえに本を読んだ`をlate chain-order repairで`寝る前に…`へ寄せた。
+- `ギターちゅーにんぐした`/`ギターのちゅーにんぐをした`/`ギターのちゅーにんぐした`を、direct-kanji parse可能な`ギターのチューニングをした`へ寄せた。conversion-parityの範囲で、attributive topic `ギターのチューニング`の分解は変更しない。
+- temporal-subordinate stripで`を寝る(前に|うちに|後で|あとで|ために)`に当たる場合はstripしない。`寝る`はintransitiveなのでobject-first surfaceをobject frameへ残し、`昨日スマホを寝る前に見てた`をsurface verbatimでself-reparse可能にした。
+- stale tuple pinをtruthful canonicalへmigrateし、`game2092`で代表形とtransitive subordinate/purpose controlを固定した。
+
+negative result / boundary:
+- object-only stripへ弱める案（`スマホを`だけ残す）はcanonical surfaceから`寝る前に`が消え、self-reparseは通ってもtruthful echoを失うため不採用。intransitive adjunctならstripせずsurfaceを保持する必要がある。
+- `起きる前に`等他のintransitive temporal clauseは未開放。`寝る`だけを対象化した。
+- temporal subordinate clauseのmulti-event化自体は未変更。`ご飯を食べる前に歯を磨いた`は従来どおりmain event `歯`側へ寄り、subordinate eating eventはmulti path側の責務。
+
+検証:
+- `game2092` 18/18。sleep-time object adjunctのparse/self-reparse、guitar tuning repair、`ご飯を寝る前に食べた`のintransitive-adjunct control、`ご飯を食べる前に歯を磨いた`/`映画を見るために駅に行った`のtransitive subordinate/purpose controlを確認。
+- full validation 2,704 keysでfalse 4は同日controlと完全一致。standalone suites: correction 221 keys false 0、count correction 124 keys false 0、weekmonth 27 keys false 0。
+- fixture scan 62,324 inputs: scan diff 10は全てintended sleep/tuning canonical repair、canon bad 0。scan parse diff 8は全て`寝る前` object-adjunctのtruthful repair。
+- pin-audit violations 0。compound auditはparse diff 16・compound diff 0。parse diffはsleep/tuning repairと`昨日スマホを寝る前に見てた`/`昨日ホットミルクを寝る前に飲んだ`/`昨日音楽を寝る前に聴いた`等のself-reparse修復のみ。
+- battery897/wave-393はFULL GREEN（validation false 4 control一致、correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability pass）。
+
+残boundary:
+- `写真をインスタにのせた`/`そばに天ぷらを乗せた`のplacement target frameは未landing。probeでは`インスタ` target key追加と`そば` fusion修復が成立し、scan差分はintendedのみ。
+- `水を花にやらなかった`のnegative watering target extraction、`ギター` owner associative key、`起きる前に`等の他intransitive temporal adjunctは未解決。
+

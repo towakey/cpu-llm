@@ -36258,11 +36258,11 @@ game1854zg_cases = [
     ("きのうねるまえにほっとみるくのんだ", "昨日ホットミルクを寝る前に飲んだ"),
     ("きのうねるまえにほっとみるくをのんだ", "昨日ホットミルクを寝る前に飲んだ"),
     ("きのうねるまえにすまほみてた", "昨日スマホを寝る前に見てた"),
-    ("きのうねるまえにすまほをみてた", "昨日ねるまえにスマホを見てた"),
+    ("きのうねるまえにすまほをみてた", "昨日スマホを寝る前に見てた"),
     ("きのうねるまえすまほやめた", "昨日ねるまえスマホをやめた"),
     ("きのうねるまえのすまほをやめた", "昨日ねるまえのスマホをやめた"),
-    ("きのうねるまえにほんよんだ", "昨日ねるまえに本を読んだ"),
-    ("きのうねるまえにほんをよんだ", "昨日ねるまえに本を読んだ"),
+    ("きのうねるまえにほんよんだ", "昨日本を寝る前に読んだ"),
+    ("きのうねるまえにほんをよんだ", "昨日本を寝る前に読んだ"),
     ("きのうねるまえにおんがくきいた", "昨日音楽を寝る前に聴いた"),
     ("きのうねるまえにおんがくをきいた", "昨日音楽を寝る前に聴いた"),
     ("きのうめをとじてもねむれなかった", "昨日めをとじても眠れなかった"),
@@ -38082,10 +38082,10 @@ game1854zi_cases = [
     ("きのうぎたーがむずかしかった", "きのうギターが難しかった"),
     ("きのうぎたーげんきれた", "昨日ギター弦が切れた"),
     ("きのうぎたーたのしかった", "きのうギター楽しかった"),
-    ("きのうぎたーちゅーにんぐした", "昨日ギターちゅーにんぐした"),
+    ("きのうぎたーちゅーにんぐした", "昨日ギターのチューニングをした"),
     ("きのうぎたーでゆびがいたかった", "昨日ギターで指が痛かった"),
     ("きのうぎたーのげんがきれた", "昨日ギターの弦が切れた"),
-    ("きのうぎたーのちゅーにんぐをした", "昨日ーのちゅーにんぐをギタした"),
+    ("きのうぎたーのちゅーにんぐをした", "昨日ギターのチューニングをした"),
     ("きのうぎたーのれんしゅうをした", "昨日ギターの練習をした"),
     ("きのうぎたーはじめた", "昨日ギターを始めた"),
     ("きのうぎたーひいた", "昨日ギターをひいた"),
@@ -68885,10 +68885,87 @@ def game2091_object_action_target_boundary():
         print('game2091_bad', row)
     return not bad
 
+
+def game2092_sleep_tuning_chain_order_boundary():
+    bad = []
+    saved_index_2092 = dict(srv.experience_index)
+    saved_knowledge_2092 = dict(srv.knowledge_index)
+    saved_last_event_2092 = srv.DISCOURSE_LAST_EVENT
+    server2092 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2092.serve_forever, daemon=True).start()
+    port2092 = server2092.server_address[1]
+    def post2092(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2092}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    def reset2092():
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.DISCOURSE_LAST_EVENT = None
+    parse_cases = [
+        ('昨日ねるまえにスマホを見てた', ('スマホ', '昨日スマホを寝る前に見てた')),
+        ('きのうねるまえにすまほをみてた', ('スマホ', '昨日スマホを寝る前に見てた')),
+        ('昨日寝る前にスマホを見てた', ('スマホ', '昨日スマホを寝る前に見てた')),
+        ('昨日ねるまえに本を読んだ', ('本', '昨日本を寝る前に読んだ')),
+        ('きのうねるまえにほんをよんだ', ('本', '昨日本を寝る前に読んだ')),
+        ('きのうぎたーちゅーにんぐした', ('ギターのチューニング', '昨日ギターのチューニングをした')),
+        ('昨日ギターちゅーにんぐした', ('ギターのチューニング', '昨日ギターのチューニングをした')),
+        ('きのうぎたーのちゅーにんぐをした', ('ギターのチューニング', '昨日ギターのチューニングをした')),
+        ('昨日ギターのチューニングをした', ('ギターのチューニング', '昨日ギターのチューニングをした')),
+        ('昨日ご飯を寝る前に食べた', ('ご飯', '昨日ご飯を寝る前に食べた')),
+        ('昨日ご飯を食べる前に歯を磨いた', ('歯', '昨日歯を磨いた')),
+        ('昨日映画を見るために駅に行った', ('駅', '昨日駅に行った')),
+    ]
+    canonical_controls = [
+        ('昨日ねるまえスマホをやめた', '昨日ねるまえスマホをやめた'),
+        ('昨日ねるまえのスマホをやめた', '昨日ねるまえのスマホをやめた'),
+    ]
+    retrieval_cases = [
+        ('昨日ねるまえにスマホを見てた', 'スマホの経験は？', '昨日スマホを寝る前に見てた。'),
+        ('昨日ねるまえに本を読んだ', '本の経験は？', '昨日本を寝る前に読んだ。'),
+        ('きのうぎたーちゅーにんぐした', 'チューニングの経験は？', '昨日ギターのチューニングをした。'),
+        ('きのうぎたーちゅーにんぐした', 'ギターのチューニングの経験は？', '昨日ギターのチューニングをした。'),
+    ]
+    total = len(parse_cases) + len(canonical_controls) + len(retrieval_cases)
+    try:
+        for inp, want in parse_cases:
+            got = srv.parse_event_write(inp)
+            if got != want:
+                bad.append(('parse-' + inp, want, got))
+            elif srv.parse_event_write(got[1]) != want:
+                bad.append(('reparse-' + inp, want, srv.parse_event_write(got[1])))
+        for inp, want in canonical_controls:
+            got = srv.canonicalize_hh_event_input(inp)
+            if got != want:
+                bad.append(('canonical-control-' + inp, want, got))
+        for write, query, want_response in retrieval_cases:
+            reset2092()
+            post2092(write)
+            got_response = post2092(query)
+            if got_response != want_response:
+                bad.append(('reach-' + write + '/' + query, want_response, got_response))
+    finally:
+        server2092.shutdown()
+        server2092.server_close()
+        srv.experience_index.clear(); srv.experience_index.update(saved_index_2092)
+        srv.knowledge_index.clear(); srv.knowledge_index.update(saved_knowledge_2092)
+        srv.DISCOURSE_LAST_EVENT = saved_last_event_2092
+    print('game2092_sleep_tuning_chain_order_boundary', total - len(bad), '/', total)
+    for row in bad:
+        print('game2092_bad', row)
+    return not bad
+
 game2088zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 game2089_ni_adjunct_subject_boundary()
 game2090_source_fall_surface_boundary()
 game2091_object_action_target_boundary()
+game2092_sleep_tuning_chain_order_boundary()
 
 result = {
     "expected": expected,

@@ -6065,7 +6065,16 @@ def parse_event_write_impl(content):
     # is intention, not occurrence
     if re.search(r"[てで]いるうちに(?=.)", content.strip()) or re.search(r"(?<=[ただ])(?:後|あと)で(?=.)", content.strip()):
         return None
-    content = re.sub(r"((?:" + EVENT_TIME_PATTERN + r")?)[ぁ-ん一-龯ァ-ヶ]{1,15}を[ぁ-ん一-龯ァ-ヶ]{0,10}?(?:前に|うちに|後で|あとで|ために)(?=[ぁ-ん一-龯ァ-ヶ])", r"\1", content)
+    def strip_temporal_object_clause(match):
+        whole = match.group(0)
+        # `寝る` is intransitive, so the preceding object belongs to the main clause
+        # (`スマホを寝る前に見てた`), not to a subordinate `寝る` clause. stripping the
+        # whole span would delete the object; stripping only the adjunct would make the
+        # canonical surface non-reparseable. leave it for the object frame verbatim.
+        if re.search(r"を寝る(?:前に|うちに|後で|あとで|ために)", whole):
+            return whole
+        return match.group(1)
+    content = re.sub(r"((?:" + EVENT_TIME_PATTERN + r")?)[ぁ-ん一-龯ァ-ヶ]{1,15}を[ぁ-ん一-龯ァ-ヶ]{0,10}?(?:前に|うちに|後で|あとで|ために)(?=[ぁ-ん一-龯ァ-ヶ])", strip_temporal_object_clause, content)
     # concessive connectors (`疲れたのに泳いだ`/`疲れたが泳いだ`): both clauses are true
     # events (the concession is discourse structure, not negation), so the multi path splits
     # them like the causal/temporal cases. past-tense anchoring keeps the subject particle
@@ -48659,6 +48668,11 @@ def canonicalize_hh_event_input(content):
         ("ねるまえにほっとみるくを飲んだ", "寝る前にホットミルクを飲んだ"),
         ("ねるまえに音楽を聞いた", "寝る前に音楽を聴いた"),
         ("ねるまえに音楽を聴いた", "寝る前に音楽を聴いた"),
+        ("ねるまえにスマホを見てた", "寝る前にスマホを見てた"),
+        ("ねるまえに本を読んだ", "寝る前に本を読んだ"),
+        ("ギターちゅーにんぐした", "ギターのチューニングをした"),
+        ("ギターのちゅーにんぐをした", "ギターのチューニングをした"),
+        ("ギターのちゅーにんぐした", "ギターのチューニングをした"),
         ("おお雪が降った", "大雪が降った"),
         ("電車座ることができた", "電車で座ることができた"),
         ("かふぇマッタリした", "カフェでマッタリした"),

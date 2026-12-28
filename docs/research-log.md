@@ -25046,3 +25046,25 @@ wave-349後のextraction-trust auditで、noun-list coordination extractionが�
 - lexical listに無い未知の`と`含有nounは、true coordinationとの区別が形態素解析なしでは付かないため従来どおりsplit sideに残る。false memoryを避けるには語彙登録が必要。
 - `ほんと映画`のようなdiscourse adverb+object fusion、`すきなひとご飯`のparticle-less companion fusion、`じいじと将棋`のcompanion lexicon欠損は別arc。
 - secondary keyのhh/漢字表記統一（`こんさーと`/`コンサート`など）は今回の対象外。
+
+### wave-351 — locative `と` boundary normalization（2026-12-28）
+
+wave-350後のcompound diffで、locative/instrument extractionが`と`をcharset除外しているため、`あやとりで遊んだ`→`り`、`なわとびで遊んだ`→`び`、`とーすたーで焼いた`→`ーすたー`、`どとーるで飲んだ`→`ーる`のようなunreachable suffix fragmentだけを作り、自然query（`あやとりの経験は？`）へ答えられないことを確認した。逆にcharsetを広げるだけでは`撫でた`→`撫`、`茹でた`→`茹`、`おでん`→`お`のような動詞/noun内部をadjunct化する。
+
+修正:
+- `で` capture charsetから`と`除外を外し、`と`含有lexical nounをそのままkey化できるようにした。
+- 1-character captureが`で+た/すぎ/過ぎ/ん`に続く場合はverb/noun interiorとして捨てる。残った1-characterひらがなfragmentも捨て、漢字1字の実place key（`駅`等）は維持する。
+- companion/quantity/chain-boundary prefixはiterativeにstripし、`3回母と計測館で`→`計測館`、`見て母と電車で`→`電車`を維持する。
+
+negative result:
+- `一人で`/`3人で`等のparticipant-count keyは一見noiseだが、game2026がsame-slot adjunct correctionのanchorとして明示pinしていた（`昨日3人で西展示ホールで…`→`いや、東展示ホールで…`）。初版validationで`participant-count-location`がfailしたため除去は撤回し、participant countはkeyとして保持する。`3回電車`のような別nounへ fused したquantity stripとは別物。
+
+検証:
+- `game2052` isolated/full: 24/24。`あやとり/なわとび/とーすたー/どとーる/こんさーと/てんと/ららぽーと`のwhole key開通、`撫/茹/ゆ/お`のinterior key消去、participant-count anchor保持を確認。
+- full validation false 4は同日controlと完全一致（`time_plan_query_exact`, `game729_bare_day_plan_ok`, `game797_bare_day_suru_plan_ok`, `game1605_date_hiragana_ok`）。standalone suites: correction keys 202 / false 0、count correction 115 / false 0、weekmonth 22 / false 0。pin-audit violations 0。
+- fixture scan 61,927 inputs: scan diff 0、canon bad 0、parse diff 0。compound topic diffは81件で、interior fragment削除とwhole lexical instrument/place key追加が中心だった。`カラオケひとりで行った`のようなparticle欠損surfaceでは`カラオケひとり` keyが残るが、入力自体がunsupported shapeで退行ではない。
+
+残boundary:
+- `けとる`/`こんさーと`等のhh/katakana表記不一致はextractionではなくcanonicalization/query側の問題。
+- `卵とせとかを買った`はsecondary keyでは`卵`+`せとか`に届くが、primary topicはtrailing`とか` stripで`卵とせ`に短縮される。lexical suffix guardが必要。
+- `ほんと映画`のようなdiscourse adverb+object fusionは引き続き`ほん` fragmentを出す。

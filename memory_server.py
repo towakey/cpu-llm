@@ -58413,21 +58413,42 @@ def event_purpose_location_topics(event):
             comp = comp[len(event_time):]
         if comp not in topics:
             topics.append(comp)
-    for loc in re.findall(r"(?:(?:おととい|ことし|ちょっとまえ|ちょっと前))?([^をはがにへでと、。]{1,15})で", event):
+    for loc_match in re.finditer(r"(?:(?:おととい|ことし|ちょっとまえ|ちょっと前))?([^をはがにへで、。]{1,15})で", event):
         # strip the fused time prefix (`昨日計測館で泳いだ` — no boundary separates them on the
         # canonical surface) and reject false positives: verb te-forms end in い/ん before で
         # (`泳いで`/`遊んで`), chain markers in 後/あと (`見た後で`). a candidate ending in ま is
         # the まで goal particle fused (`計測館まで` -> `計測館ま`) — place nouns ending in ま
         # (埼玉) are the rare casualty, the particle is systematic corruption
+        loc = loc_match.group(1)
+        following = event[loc_match.end():]
         loc = re.sub(r"^(?:" + EVENT_TIME_PATTERN + r")", "", loc)
-        loc = strip_event_adjunct_quantity_prefix(loc)
-        # object-chain boundary + movement instrument (`映画を見て電車で計測館に行った`):
-        # the で-capture starts at the previous clause's te-form action because the charset
-        # cannot see the clause boundary, producing the unreachable key `見て電車`. strip a
-        # leading activity te-form; the instrument itself remains a truthful retrieval key
-        for te_action in sorted(ACTIVITY_TE_ACTIONS, key=len, reverse=True):
-            if loc.startswith(te_action) and len(loc) > len(te_action):
-                loc = loc[len(te_action):]
+        # one-character stems before で+た/すぎ/ん are verb or noun interiors (`撫でた`,
+        # `茹ですぎた`, `おでん`), not instrumental/place adjuncts. valid one-character
+        # adjuncts are normally followed by a kanji action or adjunct word; a rare hiragana
+        # action after a one-character place is the accepted undercoverage casualty
+        if len(loc) == 1 and following.startswith(("た", "すぎ", "過ぎ", "ん")):
+            continue
+        # the capture charset now permits と so lexical nouns containing it (`あやとり`/
+        # `なわとび`) stay whole. that can also fuse a leading companion (`母と計測館で`);
+        # companions are already extracted above, so strip only that prefix here. quantity
+        # and chain-boundary prefixes can surround the companion (`3回母と…`/`見て母と…`),
+        # so normalize iteratively until none of the prefix strippers fires
+        for _ in range(3):
+            before_normalize = loc
+            loc = strip_event_adjunct_quantity_prefix(loc)
+            quantity_companion_prefix = re.match(r"^(?:" + EVENT_COUNT_NUMBER_CORE + r"回)?(?:" + EVENT_COMPANION_CORE + r")と(?=.)", loc)
+            if quantity_companion_prefix:
+                loc = loc[quantity_companion_prefix.end():]
+            loc = strip_event_adjunct_quantity_prefix(loc)
+            # object-chain boundary + movement instrument (`映画を見て電車で計測館に行った`):
+            # the で-capture starts at the previous clause's te-form action because the charset
+            # cannot see the clause boundary, producing the unreachable key `見て電車`. strip a
+            # leading activity te-form; the instrument itself remains a truthful retrieval key
+            for te_action in sorted(ACTIVITY_TE_ACTIONS, key=len, reverse=True):
+                if loc.startswith(te_action) and len(loc) > len(te_action):
+                    loc = loc[len(te_action):]
+                    break
+            if loc == before_normalize:
                 break
         # source/goal + instrument composites (`家から電車で駅に行った`) otherwise fuse the
         # source into the instrument key (`家から電車`) — a non-word bucket no query can use.
@@ -58437,7 +58458,12 @@ def event_purpose_location_topics(event):
         # source-first quantity order (`家から3回電車で…`) only exposes the quantity after
         # the source segment is removed; strip again so the instrument key is still `電車`
         loc = strip_event_adjunct_quantity_prefix(loc)
-        if loc.endswith(("後", "あと")) or loc[-1:] in ("い", "ん", "ま"):
+        # one-character hiragana fragments are usually the inside of a verb/noun (`なでた`,
+        # `ゆですぎた`, `おでん`) rather than a place or instrument. real one-character place
+        # keys in the corpus are kanji (`駅`/`上`), so keep kanji but drop kana fragments
+        # participant counts (`一人で`/`3人で`) are correction anchors for same-slot
+        # adjunct replacement (game2026), not extraction noise — keep them as keys
+        if loc.endswith(("後", "あと")) or loc[-1:] in ("い", "ん", "ま") or (len(loc) == 1 and re.fullmatch(r"[ぁ-ゖゝゞー]", loc)):
             continue
         if loc and loc not in topics:
             topics.append(loc)

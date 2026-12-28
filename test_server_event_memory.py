@@ -66302,6 +66302,99 @@ def game2051zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 game2051zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
+def game2052zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    whole_instrument_cases = [
+        ('ayatori', '昨日あやとりで遊んだ', 'あやとり'),
+        ('nawatobi', '昨日なわとびで遊んだ', 'なわとび'),
+        ('toaster', '昨日とーすたーで焼いた', 'とーすたー'),
+        ('doutor-place', '昨日どとーるで飲んだ', 'どとーる'),
+        ('concert-place', '昨日こんさーとで泣いた', 'こんさーと'),
+        ('tent-place', '昨日てんとで寝た', 'てんと'),
+        ('lalaport-place', '昨日ららぽーとで買った', 'ららぽーと'),
+    ]
+    for label, event, required_key in whole_instrument_cases:
+        topics = srv.event_compound_topics(event)
+        if required_key not in topics:
+            bad.append((label, event, topics, required_key))
+    verb_interior_cases = [
+        ('nade-kanji', '昨日犬を撫でた', '撫'),
+        ('nade-hiragana', '昨日猫をなでた', 'な'),
+        ('yude-kanji', '昨日うどんを茹でた', '茹'),
+        ('yude-hiragana', '昨日パスタをゆですぎた', 'ゆ'),
+        ('oden-interior', 'きのうおでんが熱かった', 'お'),
+    ]
+    for label, event, forbidden_key in verb_interior_cases:
+        canonical = srv.canonicalize_hh_event_input(event)
+        parsed = srv.parse_event_write(event)
+        surface = parsed[1] if parsed else canonical
+        topics = srv.event_compound_topics(surface)
+        if forbidden_key in topics:
+            bad.append((label, event, surface, topics, forbidden_key))
+    participant_count_anchor_cases = [
+        ('solo-count', '昨日一人でしゃべることができた', '一人'),
+        ('pair-count', '昨日映画を二人で見た', '二人'),
+        ('numeric-count', '昨日木版画を3人で西展示ホールで見た', '3人'),
+        ('hiragana-count', '昨日映画をひとりで見た', 'ひとり'),
+    ]
+    for label, event, required_key in participant_count_anchor_cases:
+        topics = srv.event_compound_topics(event)
+        if required_key not in topics:
+            bad.append((label, event, topics, required_key))
+    if '西展示ホール' not in srv.event_compound_topics('昨日木版画を3人で西展示ホールで見た'):
+        bad.append(('numeric-count-place-preserved', srv.event_compound_topics('昨日木版画を3人で西展示ホールで見た')))
+    valid_place_cases = [
+        ('atsumori-tame', '昨日金をあつ森でためた', ['あつ森']),
+        ('ensoku-takusan', '昨日遠足でたくさん歩いた', ['遠足']),
+        ('train-standing', '昨日電車でたちっぱなしだった', ['電車']),
+        ('quantity-companion-place', '昨日映画を3回母と計測館で見た', ['母', '計測館']),
+        ('chain-companion-instrument', '昨日映画を見て母と電車で計測館に行った', ['母', '電車', '計測館']),
+    ]
+    for label, event, expected in valid_place_cases:
+        topics = srv.event_compound_topics(event)
+        if topics != expected:
+            bad.append((label, event, topics, expected))
+    saved_index_2052 = dict(srv.experience_index)
+    saved_knowledge_2052 = dict(srv.knowledge_index)
+    server2052 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2052.serve_forever, daemon=True).start()
+    port2052 = server2052.server_address[1]
+    def post2052(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2052}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    e2e_cases = [
+        ('e2e-ayatori', '昨日あやとりで遊んだ', 'あやとりの経験は？', '昨日あやとりで遊んだ。'),
+        ('e2e-count-place', '昨日3人で西展示ホールで木版画を見た', '西展示ホールの経験は？', '昨日木版画を3人で西展示ホールで見た。'),
+    ]
+    try:
+        for label, write, query, expected in e2e_cases:
+            srv.experience_index.clear()
+            srv.knowledge_index.clear()
+            write_ack = post2052(write)
+            answer = post2052(query)
+            if write_ack != 'はい。' or answer != expected:
+                bad.append((label, write_ack, answer, expected, dict(srv.experience_index)))
+    finally:
+        server2052.shutdown()
+        server2052.server_close()
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.experience_index.update(saved_index_2052)
+        srv.knowledge_index.update(saved_knowledge_2052)
+    total = len(whole_instrument_cases) + len(verb_interior_cases) + len(participant_count_anchor_cases) + 1 + len(valid_place_cases) + len(e2e_cases)
+    print(f"game2052zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz locative to-boundary extraction: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2052zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None

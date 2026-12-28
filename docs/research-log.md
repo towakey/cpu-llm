@@ -25830,3 +25830,29 @@ negative result / boundary:
 - `写真をインスタにのせた`/`そばに天ぷらを乗せた`のplacement target frameは未landing。probeでは`インスタ` target key追加と`そば` fusion修復が成立し、scan差分はintendedのみ。
 - `水を花にやらなかった`のnegative watering target extraction、`ギター` owner associative key、`起きる前に`等の他intransitive temporal adjunctは未解決。
 
+### wave-395 — placement-target reachability（2026-12-28）
+
+`昨日写真をインスタにのせた`はprimary `写真`だけで、target `インスタ`がsecondary keyへ載らず`インスタの経験は？`がwrite済みmemoryを否定していた。`昨日そばに天ぷらを乗せた`はさらに悪く、trailing-hiragana peelが`そばに`をobject fragmentと誤認してprimary keyを`そばに天ぷら`へfuseしていた。`そば`は食品なのでplace/person lexiconでは守れず、placement verbのtargetであることを使う必要があった。
+
+修正:
+- placement verbs `のせる/乗せる/載せる`では、object-anchoredな`XをYにのせ/乗せ/載せ`の`Y`をtarget secondary keyへ載せる。`のせる`系はtargetを取る动词なので、openな`やる/かける`抽出よりprecisionが高い。
+- 同じsurfaceを取り得るclosed time/manner noun（`夜/年末/真面目`等）はtarget key化しない。`Xを年末にのせた`や`Xを真面目にのせた`の時間/様態readingをrecipient/targetへ誤認しないためである。
+- trailing-hiragana peelで、`そば`が`のせ/乗せ/載せ`のtargetとして立つ場合はobject fragmentへ再結合しない。これにより`そばに天ぷらを乗せた`はprimary `天ぷら`、canonical `昨日天ぷらをそばに乗せた`となる。
+- stale tuple pinをtruthful canonicalへmigrateし、`game2093`でparse/self-reparse、target reachability、time/manner negative controlを固定した。
+
+negative result / boundary:
+- target候補を無条件に載せる案は、`写真を夜にのせた`/`写真を年末にのせた`/`写真を真面目にのせた`でtime/mannerをtarget key化するため不採用。ただしclosed list外の時間名詞は残り得る。
+- food targetは観測済みの`そば`だけをpeel exception化した。`うどん/パン/ごはん`等の同型は未開放。
+
+検証:
+- `game2093` 18/18。`インスタ`/`そば` targetの両側reachability、`載せ` variant、compressed hiragana input、`夜/年末/真面目` negative controlを確認。
+- full validation 2,704 keysでfalse 4は同日controlと完全一致。standalone suites: correction 221 keys false 0、count correction 124 keys false 0、weekmonth 27 keys false 0。
+- fixture scan 62,338 inputs: scan diff 0、canon bad 0、parse diff 2は全て`そばに天ぷら` fusion repair。
+- pin-audit violations 0（`きのうそばに天ぷらのせた`のtuple pinはtruthful canonicalへmigration）。compound auditはparse diff 2・compound diff 10で、compound diffは全て`インスタ`/`そば` target key追加。
+- battery898/wave-394はFULL GREEN（validation false 4 control一致、correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability pass）。
+
+残boundary:
+- `水を花にやらなかった`のplain negativeは`やら` stem mismatchでtarget keyへ乗らない。probeでは`やら`追加で開通するが、wave-393側にも`年末/朝/真面目`のtime/manner noiseがあるため同時整理が必要。
+- `起きる前に`等他intransitive temporal adjunctはwave-394の`寝る` guard外でobject喪失し得る。
+- `ギター` owner associative key、`うどん/パン`等の他food placement targetは未解決。
+

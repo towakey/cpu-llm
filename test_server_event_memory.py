@@ -48880,7 +48880,7 @@ game1893zzzq_cases = [
     ("きのうしょっきわった","昨日食器を割った"),
     ("きのうすけーと転んだ","昨日スケートで転んだ"),
     ("きのうそばあつかった","きのうそばが熱かった"),
-    ("きのうそばに天ぷらのせた","昨日そばに天ぷらを乗せた"),
+    ("きのうそばに天ぷらのせた","昨日天ぷらをそばに乗せた"),
     ("きのうだてまきあまかった","きのう伊達巻が甘かった"),
     ("きのうちゅうしょくおいしかった","きのう昼食が美味しかった"),
     ("きのうちょうしょくおいしかった","きのう朝食が美味しかった"),
@@ -68961,11 +68961,96 @@ def game2092_sleep_tuning_chain_order_boundary():
         print('game2092_bad', row)
     return not bad
 
+
+def game2093_placement_target_boundary():
+    bad = []
+    saved_index_2093 = dict(srv.experience_index)
+    saved_knowledge_2093 = dict(srv.knowledge_index)
+    saved_last_event_2093 = srv.DISCOURSE_LAST_EVENT
+    server2093 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2093.serve_forever, daemon=True).start()
+    port2093 = server2093.server_address[1]
+    def post2093(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2093}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    def reset2093():
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.DISCOURSE_LAST_EVENT = None
+    parse_cases = [
+        ('昨日写真をインスタにのせた', ('写真', '昨日写真をインスタにのせた')),
+        ('昨日写真をインスタに載せた', ('写真', '昨日写真をインスタに載せた')),
+        ('昨日インスタに写真をのせた', ('写真', '昨日写真をインスタにのせた')),
+        ('きのういんすたにしゃしんのせた', ('写真', '昨日写真をインスタにのせた')),
+        ('昨日そばに天ぷらを乗せた', ('天ぷら', '昨日天ぷらをそばに乗せた')),
+        ('きのうそばに天ぷらのせた', ('天ぷら', '昨日天ぷらをそばに乗せた')),
+        ('昨日天ぷらをそばに乗せた', ('天ぷら', '昨日天ぷらをそばに乗せた')),
+        ('昨日クリームを乗せた', ('クリーム', '昨日クリームを乗せた')),
+    ]
+    topic_cases = [
+        ('昨日写真をインスタにのせた', 'インスタ'),
+        ('昨日写真をインスタに載せた', 'インスタ'),
+        ('昨日天ぷらをそばに乗せた', 'そば'),
+    ]
+    assoc_controls = [
+        ('昨日写真を夜にのせた', '夜'),
+        ('昨日写真を年末にのせた', '年末'),
+        ('昨日写真を真面目にのせた', '真面目'),
+    ]
+    retrieval_cases = [
+        ('昨日写真をインスタにのせた', 'インスタの経験は？', '昨日写真をインスタにのせた。'),
+        ('昨日写真をインスタにのせた', '写真の経験は？', '昨日写真をインスタにのせた。'),
+        ('昨日そばに天ぷらを乗せた', 'そばの経験は？', '昨日天ぷらをそばに乗せた。'),
+        ('昨日そばに天ぷらを乗せた', '天ぷらの経験は？', '昨日天ぷらをそばに乗せた。'),
+    ]
+    total = len(parse_cases) + len(topic_cases) + len(assoc_controls) + len(retrieval_cases)
+    try:
+        for inp, want in parse_cases:
+            got = srv.parse_event_write(inp)
+            if got != want:
+                bad.append(('parse-' + inp, want, got))
+            elif srv.parse_event_write(got[1]) != want:
+                bad.append(('reparse-' + inp, want, srv.parse_event_write(got[1])))
+        for inp, want_topic in topic_cases:
+            parsed = srv.parse_event_write(inp)
+            topics = srv.event_compound_topics(parsed[1]) if parsed else []
+            if want_topic not in topics:
+                bad.append(('target-' + inp, want_topic, topics))
+        for inp, absent in assoc_controls:
+            parsed = srv.parse_event_write(inp)
+            topics = srv.event_compound_topics(parsed[1]) if parsed else []
+            if absent in topics:
+                bad.append(('assoc-control-' + inp, 'no-' + absent, topics))
+        for write, query, want_response in retrieval_cases:
+            reset2093()
+            post2093(write)
+            got_response = post2093(query)
+            if got_response != want_response:
+                bad.append(('reach-' + write + '/' + query, want_response, got_response))
+    finally:
+        server2093.shutdown()
+        server2093.server_close()
+        srv.experience_index.clear(); srv.experience_index.update(saved_index_2093)
+        srv.knowledge_index.clear(); srv.knowledge_index.update(saved_knowledge_2093)
+        srv.DISCOURSE_LAST_EVENT = saved_last_event_2093
+    print('game2093_placement_target_boundary', total - len(bad), '/', total)
+    for row in bad:
+        print('game2093_bad', row)
+    return not bad
+
 game2088zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 game2089_ni_adjunct_subject_boundary()
 game2090_source_fall_surface_boundary()
 game2091_object_action_target_boundary()
 game2092_sleep_tuning_chain_order_boundary()
+game2093_placement_target_boundary()
 
 result = {
     "expected": expected,

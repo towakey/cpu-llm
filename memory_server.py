@@ -5710,6 +5710,10 @@ def _refuse_trailing_hiragana_place(match):
     # non-word `ばあばにお菓子`; the fragment class this peel owns is never a person noun
     if match.group("place") == seg and re.fullmatch(EVENT_COMPANION_CORE, seg[:-1]):
         return match
+    # placement-target nouns are real targets for 乗せる/載せる even when written in hiragana
+    # (`そばに天ぷらを乗せた`). the object-fragment peel owns noun fragments, not whole foods
+    if match.group("place") == seg and seg[:-1] == "そば" and (match.groupdict().get("action") or "").startswith(("のせ", "乗せ", "載せ")):
+        return match
     # collective-manner adjuncts in pure hiragana (`みんなで`/`ひとりで`/`ふたりで`): these are
     # genuine group-participation adjuncts, not fragmented object nouns — peeling them fused
     # `みんなで` into the topic (`みんなで映画` junk key, write-ack lying: `映画の経験は？`
@@ -58937,6 +58941,18 @@ def event_purpose_location_topics(event):
     for source in re.findall(r"[^をはがにへでと、。]{1,15}を([^をはがにへでと、。]{1,15})に(?=もら)", event):
         if re.fullmatch(EVENT_COMPANION_CORE, source) and source not in topics:
             topics.append(source)
+    # placement-target adjuncts (`写真をインスタにのせた`/`天ぷらをそばに乗せた`): のせる/乗せる/載せる
+    # require a placement target, so unlike open やる/かける extraction the に complement is
+    # structurally a target. reject closed time/manner nouns that can share the same surface.
+    for target in re.findall(r"[^をはがにへでと、。]{1,15}を([^をはがにへでと、。]{1,15})に(?=(?:のせ|乗せ|載せ))", event):
+        target = re.sub(r"^(?:" + EVENT_TIME_PATTERN + r")", "", target)
+        target = strip_event_adjunct_quantity_prefix(target)
+        if target in ("朝", "昼", "夜", "晩", "夕方", "深夜", "早朝", "年末", "年始", "週末", "月末", "最後の日", "節分", "真面目", "丁寧", "一生懸命", "適当", "雑", "真剣"):
+            continue
+        if "て" in target or "で" in target:
+            continue
+        if target and target not in topics:
+            topics.append(target)
     # ni-adjunct occurrence/state surfaces (`画面にヒビが入った`/`セーターに毛玉ができた`):
     # the post-に noun is the explicit subject, but the destination/body part is still a
     # truthful involvement key. use the same lexical-boundary helper as the parse rekey:

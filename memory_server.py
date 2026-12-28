@@ -8102,8 +8102,11 @@ def canonicalize_hh_event_input(content):
 
     content = content.replace("たのんだ", "頼んだ")  # note: fires only if のんだ conversion hasn't yet — see cover below
     content = content.replace("たのんで", "頼んで")
-    content = content.replace("た飲んだ", "頼んだ")  # axis-5 cover — bare のんだ→飲んだ fires inside たのんだ upstream
-    content = content.replace("た飲んで", "頼んで")
+    # axis-5 cover — bare のんだ→飲んだ fires inside たのんだ upstream. keep the cover
+    # behind a ま boundary guard: `また飲んだ` contains the same bytes across the adverb
+    # boundary (`ま` + `た飲んだ`) but means repetition+drink, not ordering/requesting
+    content = re.sub(r"(?<!ま)た飲んだ", "頼んだ", content)
+    content = re.sub(r"(?<!ま)た飲んで", "頼んで", content)
     content = content.replace("ばいきんぐ", "バイキング")
     content = content.replace("たべほうだい", "食べ放題")
     content = content.replace("のみほうだい", "飲み放題")
@@ -49428,6 +49431,12 @@ def _parse_event_write_impl(content):
             return zuni_chain
         if "ずに" in content or re.search(r"を[^を、。]{1,10}ないで[^を、。]{1,15}(?:た|だ|ました)", content):
             return None
+    # post-object repetition adverb (`映画をまた見た`): また is occurrence repetition
+    # marking, not part of the action or object. stripping it is weakening but truthful —
+    # the raw write source preserves the marker and the duplicate-write layer increments
+    # the occurrence count. protect the 跨ぐ/またがる verb family (`川をまたいだ`), where
+    # また is lexical verb stem rather than an adverb
+    content = re.sub(r"をまた(?!(?:いだ|いで|ぐ|ぎ|が))(?=[^をはがにへ？\s、。]{1,15}(?:た|だ|ました)(?:よね|よ|ね|の)?。?$)", "を", content)
     # 見/観 orthographic variant unification: the variants are semantically identical for
     # viewing events, but memory written in one script and queried in the other mismatches
     # the surface exactly and denies existing memory (lying-class). normalize 観-conjugations
@@ -59267,8 +59276,19 @@ def occurrence_countless_event_key(topic, event):
     return topic + "\0" + canonical_prefix + rest
 
 
-def write_experience_event(topic, event):
+def explicit_repeat_marker_in_input(text):
+    stripped_input = re.sub(r"^(?:" + EVENT_TIME_PATTERN + r")[、は]?", "", text.strip())
+    return bool(
+        re.search(r"(?:もう一度|もう一回|再度|再び|[0-9０-９一二三四五六七八九十]+回目)", stripped_input)
+        or stripped_input.startswith("また")
+        or "をまた" in stripped_input
+        or re.search(r"[、。]また", stripped_input)
+    )
+
+
+def write_experience_event(topic, event, write_source=None):
     global DISCOURSE_LAST_EVENT, DISCOURSE_LAST_EVENT_DATE, DISCOURSE_LAST_TIME_WORD, DISCOURSE_LAST_EVENTS, DISCOURSE_LAST_FAVORITE_KEY
+    previous_write_event = DISCOURSE_LAST_EVENT
     DISCOURSE_LAST_FAVORITE_KEY = None
     for conflict in exact_polarity_conflicts(topic, event):
         delete_experience_event(topic, conflict, event_write_date(event))
@@ -59281,6 +59301,26 @@ def write_experience_event(topic, event):
     negative_repeat = event in events and event_is_negative(event)
     future_repeat = event in events and event_is_future(event)
     write_count = 1 if event_is_negative(event) or event_is_future(event) else explicit_event_occurrence_count(topic, event) or 1
+    repeat_increment = write_count
+    if event in events and not event_is_negative(event) and not event_is_future(event):
+        date_counts_before = event_date_counts(event)
+        write_date_before = event_write_date(event)
+        same_occurrence_date = (write_date_before in date_counts_before) if write_date_before else not date_counts_before
+        explicit_repeat = explicit_event_occurrence_count(topic, event) is not None
+        repeat_marker = bool(write_source and explicit_repeat_marker_in_input(write_source))
+        close_variant_rereport = bool(
+            write_source
+            and previous_write_event == event
+            and not repeat_marker
+        )
+        # exact retransmission of a count-qualified report is idempotent: `2回見た` already
+        # states the occurrence total, so a second identical report must not become 4回.
+        # immediate canonical-identical writes (`見た` → `見たわ` → `見たんだ`, but exact
+        # unmarked repetition too) are emphasis/re-report, not new occurrences. repetition
+        # needs an explicit marker (また/もう一度/再度/再び/N回目); non-adjacent repeats stay
+        # conservative and still count because the adjacency evidence is gone.
+        if same_occurrence_date and (explicit_repeat or close_variant_rereport):
+            repeat_increment = 0
     if event not in events:
         events.append(event)
         counts[event] = write_count
@@ -59288,7 +59328,7 @@ def write_experience_event(topic, event):
         if event not in order:
             order.append(event)
     elif not negative_repeat and not future_repeat:
-        counts[event] = counts.get(event, 1) + write_count
+        counts[event] = counts.get(event, 1) + repeat_increment
     for extra in event_compound_topics(event):
         extra_events = experience_index.setdefault(extra, [])
         if event not in extra_events:
@@ -59297,7 +59337,7 @@ def write_experience_event(topic, event):
     if write_date:
         date_counts = event_date_counts(event).copy()
         # repeating a negative assertion or future plan is emphasis/restatement, not multiple occurrences
-        date_counts[write_date] = 1 if negative_repeat or future_repeat else int(date_counts.get(write_date, 0)) + write_count
+        date_counts[write_date] = 1 if negative_repeat or future_repeat else int(date_counts.get(write_date, 0)) + repeat_increment
         experience_index.setdefault(EVENT_DATE_KEY, {})[event] = date_counts
     else:
         event_range = time_range(event_time_prefix(event))
@@ -62384,7 +62424,7 @@ def latest_user_memory_text(messages):
                 event_write = positive_correction_fallback_write(content)
             if event_write:
                 topic, event = event_write
-                write_experience_event(topic, event)
+                write_experience_event(topic, event, write_source=content)
                 # track the CANONICAL surface as the write-turn: context-dependent writes
                 # (bare evals like `面白かった` → canonical `映画は面白かった`) never reparse
                 # from the raw input in a later fresh state, so the adjacency bridge died

@@ -52,8 +52,9 @@ def post(content):
         return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
 
 
-for _ in range(3):
-    post("昨日映画を見ました")
+post("昨日映画を見ました")
+for _ in range(2):
+    post("昨日また映画を見ました")
 initial = post("映画の経験は？")
 post("いや、昨日映画を見たのは2回だけ")
 count2 = post("映画の経験は？")
@@ -66,8 +67,8 @@ count1 = post("映画の経験は？")
 time_actual = post("昨日何をした？")
 post("いや、昨日映画を見たのは0回だけ")
 zero_unknown = post("映画の経験は？")
-for _ in range(2):
-    post("昨日漫画を読みました")
+post("昨日漫画を読みました")
+post("昨日また漫画を読みました")
 post("今日音楽を聞いた")
 post("漫画の経験は？")
 post("いや、そのうち一回は違う")
@@ -98,8 +99,8 @@ movement_companion_count_ack = post("いや、8日前友達と水族館に行っ
 srv.memory_state = None
 movement_companion_count = post("水族館の経験は？")
 movement_companion_wrong_adjunct = srv.parse_event_correction("いや、8日前駅で水族館に行ったのは2回だけ") is None
-for _ in range(2):
-    post("7日前友達と遊園地に行った")
+post("7日前友達と遊園地に行った")
+post("7日前また友達と遊園地に行った")
 movement_companion_reduction_ack = post("いや、7日前友達と遊園地に行ったのは1回分違う")
 srv.memory_state = None
 movement_companion_reduced = post("遊園地の経験は？")
@@ -116,8 +117,8 @@ movement_late_companion_count_ack = post("いや、9日前植物園に友達と�
 srv.memory_state = None
 movement_late_companion_count = post("植物園の経験は？")
 movement_late_wrong_companion = srv.parse_event_correction("いや、9日前植物園に母と行ったのは2回だけ") is None
-for _ in range(2):
-    post("6日前駅で科学館に友達と行った")
+post("6日前駅で科学館に友達と行った")
+post("6日前また駅で科学館に友達と行った")
 movement_late_reduction_ack = post("いや、6日前駅で科学館に友達と行ったのは1回分違う")
 srv.memory_state = None
 movement_late_reduced = post("科学館の経験は？")
@@ -131,8 +132,8 @@ movement_range_count_ack = post("いや、先週映画館に行ったのは2回�
 srv.memory_state = None
 movement_range_count = post("映画館の経験は？")
 movement_range_mismatch = srv.parse_event_correction("いや、先月映画館に行ったのは2回だけ") is None
-for _ in range(2):
-    post("先週末友達とプールに行った")
+post("先週末友達とプールに行った")
+post("先週末また友達とプールに行った")
 movement_range_reduction_ack = post("いや、先週末友達とプールに行ったのは1回分違う")
 srv.memory_state = None
 movement_range_reduced = post("プールの経験は？")

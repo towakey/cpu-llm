@@ -2759,3 +2759,4 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - wave-374: petshop/stray-catも既存conversionの最終形へlate repairで寄せる。`ペットショップこいぬ`のようなfalse compound objectと`のらねこ→らねこ`切断は、exact orthography completionで潰せる。
 - wave-375: already-parsed animal locative movementは`猫が膝` fusionをsurfaceごと拒否せず、primary keyだけdestinationへrekeyする。訂正もanimal subjectを保持する。`犬が走った`を開けずに済む境界。
 - wave-376: explicit object eventのagent rekeyは、agent coreをobject action分解・associative extraction・subject queryで同時に揃えないとcorrection/queryが片手落ちになる。recipient-first feedingはobject-first canonicalへ寄せるとrecipient extractionに乗る。
+- wave-377: duplicate writeのcountはoccurrence evidenceで決める。markerなし即時canonical-identical writeはre-reportでincrementしない。`また/もう一度/再度/再び/N回目`だけ反復を開ける。explicit `2回見た`の同一再送はtotal再送でidempotent。post-object `をまた`はsurfaceから落としてcountへ寄せるが`川をまたいだ`系は lexical verb stem。`また飲んだ`境界は`た飲んだ→頼んだ` coverの`ま`跨ぎをguardしないと`ま頼んだ`化する。server restart/non-adjacent repeatはconservative count。

@@ -25461,3 +25461,25 @@ wave-370/375のanimal rekey後も、explicit objectを持つagent surfaceがい�
 
 残boundary:
 - `ハムスター/うさぎ/金魚`等の未観測agent-subject object拡張はしていない。`ルンバが壊れた`型occurrenceはsubject query対象外。`また`重複や同一canonical再報告のcount inflationはissue #14としてwave-377候補。
+
+### wave-377 — duplicate-write re-report idempotency（2026-12-28）
+
+issue #14の残件として、同一canonical writeを逐語の新規occurrenceとして数えるとcount inflationになる問題を検証した。`昨日映画を見た`→`昨日映画を見たわ`→`昨日映画を見たの`→`昨日映画を見たんだ`は同一出来事のre-report/given informationであり4回観た証拠ではない。一方で、明示的な反復markerがある場合はcount対象として扱う必要がある。
+
+修正:
+- direct writeにraw input sourceを渡し、canonical同一eventの連続writeをin-memory discourse evidenceとして判定する。markerなしの即時同一canonical writeはre-reportとみなしoccurrence count/date countを増やさない。間に別eventが挟まったrepeatはadjacency evidenceが消えるため、conservativeに従来どおりcountする。
+- explicit count-qualified write（`2回見た`）の同一再送はincrementではなくtotalのretransmissionとしてidempotentにした。2回→2回が4回化しない。
+- 明示反復markerは`また`/`もう一度`/`もう一回`/`再度`/`再び`/`N回目`。`たまたま`の内部`また`はmarker扱いしない。
+- leading `また`に加えて、単純なpost-object `映画をまた見た`もcanonical surfaceから`また`を落として同一eventへ寄せ、raw markerだけcount incrementに使う。`川をまたいだ`/`またがる`系は lexical verb stemなのでstripしない。
+- post-object `また`導入で発見したchain-order collisionを修正: `緑茶をまた飲んだ`は`た飲んだ` coverが`また`境界を跨いで発火し`ま頼んだ`化していた。`た飲んだ/た飲んで` coverに`ま` boundary guardを付け、`かえだまたのんだ`のような既存collocationは維持しつつrepetition+drinkを ordering/requestingへ誤変換しないようにした。
+- exact duplicate writeでcountする前提だったvalidation/count-correction fixtureは、issue #14どおりexplicit `また` markerへmigrateした。これはbehavior regressionではなく、re-report semantics導入に伴うcount suiteの明示化。
+
+検証:
+- `game2076` 9/9。exact unmarked repeat、casual variant chain、hh/orthographic variant、leading/post-object explicit `また`、drink boundary、explicit count idempotency、interrupted repeat、`たまたま` controlを確認。
+- full validation 2,704 keysでfalse 4は同日control（`time_plan_query_exact`/`game729`/`game797`/`game1605`）と完全一致。standalone suites: correction 221 keys false 0、count correction 124 keys false 0、weekmonth 27 keys false 0。
+- validation中に検出したnegative iteration: 初回runでは旧fixtureの`41日前泣いた`×2と`34日前緑茶を飲んだ`×2がre-reportとしてcount1になりfalse 2増加した。これは意図されたsemantics変化なのでfixtureをexplicit markerへmigrateし、post-object drink側は`ま頼んだ` collisionを発見・修正した。
+- fixture scan 62,074 inputs: scan diff 1は`緑茶をまた飲んだ` collision repair、parse diff 2は`緑茶をまた飲んだ`と`映画をまた見た`のintended canonical統一。canon bad 0、pin-audit violations 0、unchanged-parse compound diff 0。
+- battery880/wave-376はFULL GREEN（correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability pass）。
+
+残boundary:
+- re-report判定のadjacency evidenceはin-memory discourseのみで、server restart後のrepeatはevidence欠如としてconservative count側へ落ちる。non-adjacent repeatも同じくcountする。`3時間2回`のduration+count fusionは未解決。post-object `また`は単純な`をまた+action`だけで、adjunctを挟む語順や`またもう一度`重複markerは未対応。複数回のoccurrenceを日付またぎで区別する設計もまだない。

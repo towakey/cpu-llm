@@ -1133,7 +1133,7 @@ srv.memory_state = None
 intrans_semdup_query = post("遊びの経験は？")
 intrans_semdup_index_ok = srv.experience_index.get("遊び") == ["40日前遊びました", "40日前遊んだ"]
 post("41日前泣いた")
-post("41日前泣いた")
+post("41日前また泣いた")
 srv.memory_state = None
 intrans_count_query = post("泣きの経験は？")
 post("32日前麦茶を飲みました")
@@ -1148,7 +1148,7 @@ post("33日前雑誌を読んだ")
 srv.memory_state = None
 semdup_godan_query = post("雑誌の経験は？")
 post("34日前緑茶を飲んだ")
-post("34日前緑茶を飲んだ")
+post("34日前緑茶をまた飲んだ")
 srv.memory_state = None
 semdup_count_query = post("緑茶の経験は？")
 post("35日前烏龍茶を飲みました")
@@ -67459,6 +67459,92 @@ def game2075zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 
 game2075zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+
+def game2076zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    saved_index_2076 = dict(srv.experience_index)
+    saved_knowledge_2076 = dict(srv.knowledge_index)
+    saved_last_event_2076 = srv.DISCOURSE_LAST_EVENT
+    server2076 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2076.serve_forever, daemon=True).start()
+    port2076 = server2076.server_address[1]
+    def post2076(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2076}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    def reset2076():
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.DISCOURSE_LAST_EVENT = None
+    try:
+        reset2076()
+        for _ in range(3):
+            post2076('昨日映画を見た')
+        if post2076('映画の経験は？') != '昨日映画を見た。':
+            bad.append(('exact-repeat-rereport-control', dict(srv.experience_index)))
+        reset2076()
+        for text in ('昨日映画を見た', '昨日映画を見たわ', '昨日映画を見たの', '昨日映画を見たんだ'):
+            post2076(text)
+        if post2076('映画の経験は？') != '昨日映画を見た。':
+            bad.append(('casual-variant-rereport', dict(srv.experience_index)))
+        reset2076()
+        post2076('昨日映画を見た')
+        post2076('きのうえいがをみた')
+        if post2076('映画の経験は？') != '昨日映画を見た。':
+            bad.append(('orthographic-variant-rereport', dict(srv.experience_index)))
+        reset2076()
+        post2076('昨日映画を見た')
+        post2076('昨日また映画を見た')
+        post2076('昨日また映画を見た')
+        if post2076('映画の経験は？') != '昨日映画を3回見た。':
+            bad.append(('explicit-again-repetition', dict(srv.experience_index)))
+        reset2076()
+        post2076('昨日映画を見た')
+        post2076('昨日映画をまた見た')
+        if post2076('映画の経験は？') != '昨日映画を2回見た。':
+            bad.append(('post-object-again-repetition', dict(srv.experience_index)))
+        reset2076()
+        post2076('34日前緑茶を飲んだ')
+        post2076('34日前緑茶をまた飲んだ')
+        if post2076('緑茶の経験は？') != '34日前緑茶を2回飲んだ。':
+            bad.append(('post-object-again-drink-repetition', dict(srv.experience_index)))
+        reset2076()
+        post2076('昨日映画を見た')
+        post2076('昨日たまたま映画を見た')
+        if post2076('映画の経験は？') != '昨日映画を見た。':
+            bad.append(('tamatama-not-repeat-marker', dict(srv.experience_index)))
+        reset2076()
+        post2076('昨日映画を2回見た')
+        post2076('昨日映画を2回見た')
+        if post2076('映画の経験は？') != '昨日映画を2回見た。':
+            bad.append(('explicit-count-idempotency', dict(srv.experience_index)))
+        reset2076()
+        post2076('昨日映画を見た')
+        post2076('昨日パンを食べた')
+        post2076('昨日映画を見たわ')
+        if post2076('映画の経験は？') != '昨日映画を2回見た。':
+            bad.append(('interrupted-variant-conservative', dict(srv.experience_index)))
+    finally:
+        server2076.shutdown()
+        server2076.server_close()
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.experience_index.update(saved_index_2076)
+        srv.knowledge_index.update(saved_knowledge_2076)
+        srv.DISCOURSE_LAST_EVENT = saved_last_event_2076
+    total = 9
+    print(f"game2076zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz duplicate-write re-report idempotency: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2076zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)

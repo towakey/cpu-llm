@@ -24769,3 +24769,28 @@ wave-335後のprobeで、eval writeが挟まるとobject event同士のverb-chan
 
 残boundary:
 - eval-intervened movement/intransitive targetへのobject-input correction、quantity-carrying input、複数eval chainのreferent selectionは未対応。
+
+### wave-337 — negative inverse targetへのscan競合guard（2026-12-28）
+
+wave-335/336 landing後のbattery853で`test_server_event_correction`にbadbool 2（`positive_timeless_write_ok`, `positive_time_mismatch`）を検出した。full validationでは出ない regression だったため、batteryの役割が効いた形である。
+
+根因はwave-335のobject correction candidate scanである。scanはnegative candidateを正しくskipするが、その結果、positive inverse correctionがownershipを持つべきsame-object negative targetを飛び越え、無関係なpositive same-action memoryをobject_replace対象にしてしまう。
+
+具体例:
+- `23日前短歌を読まなかった`→`いや、短歌を読んだ`の前にpositive `28日前記事を読んだ`があると、scanが記事eventを短歌へobject_replaceしようとし、正しいnegative→positive inverseより先にreturnする。
+- `31日前脚本を読まなかった`→`いや、30日前脚本を読んだ`でも、time mismatchでpositive inverseがrejectすべき入力に対し、scanが`28日前記事を読んだ`へのobject_replace tupleを返した。
+
+修正:
+- scan inputと同じobject topicにnegative object eventがあり、そのnegative actionがinput positive actionと`correction_action_matches`で一致する場合、scanをabstainする。
+- abstain後は従来のpositive inverse machineryがtime/polarity semanticsを判定する。time一致/ timelessならnegativeをpositiveへreplaceし、time mismatchならcorrectionせずindependent write/coexistenceへ落ちる。
+- negative側の判定にpositive scanと同じstrict register matcherは使わない。ここはabstain guardなので、broad matcherによるconservative側の見逃しは許容する。
+
+検証:
+- standalone `test_server_event_correction`: badbool 0（wave-335/336では2）。
+- `game2037` isolated harness: 3/3 pass。casual/polite negative inverse competitionとtimed mismatch coexistenceをpin。
+- `game2028`-`game2036`既存harnessも全pass。
+- full validation: total 2704 / false 4。false setは同日HEAD controlと完全一致（`time_plan_query_exact`, `game729_bare_day_plan_ok`, `game797_bare_day_suru_plan_ok`, `game1605_date_hiragana_ok`）。`game1308`/`game1571`はTrue。
+- pin-audit violations 0。fixture scan 61,712 inputsでscan/canon/parse diffすべて0。
+
+残boundary:
+- negative candidateがmodifier objectや複合adjunctでobject parserから落ちる形はguard漏れし得る。scan自体はexactly-one positive scanのままなので、negative inverse競合がない従来caseは維持。

@@ -55046,6 +55046,26 @@ def parse_event_correction(content):
                             scan_obj_hits.append((scan_candidate, cand_obj))
                 if not scan_obj_input_ok:
                     scan_obj_hits = []
+                # positive inverse corrections own same-object negative targets. the scan
+                # deliberately skips negative candidates, so without this guard it jumps past
+                # the negative target and object-replaces an unrelated positive same-action
+                # memory (`31日前脚本を読まなかった` + `いや、30日前脚本を読んだ` rewrote
+                # `28日前記事を読んだ`). abstain and let the polarity machinery correct or
+                # reject by its own time semantics
+                scan_negative_same_object = False
+                if scan_bare:
+                    for scan_negative_candidate in experience_index.get(scan_topic, []):
+                        if not isinstance(scan_negative_candidate, str) or not event_is_negative(scan_negative_candidate):
+                            continue
+                        scan_negative_parts = object_event_action_parts(scan_topic, scan_negative_candidate)
+                        if not scan_negative_parts or not scan_negative_parts[1]:
+                            continue
+                        _nq, _na, scan_negative_bare = split_event_action_quantity(scan_negative_parts[1])
+                        if scan_negative_bare and correction_action_matches(scan_bare, scan_negative_bare):
+                            scan_negative_same_object = True
+                            break
+                if scan_negative_same_object:
+                    scan_obj_hits = []
                 # bare timeless inputs only: a quantified or adjuncted input is never a pure
                 # restatement — the quantity/adjunct correction machinery owns those, and the
                 # stem-prefix match otherwise noop-steals their corrections (game1132/1133/1113/1054

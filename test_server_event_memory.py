@@ -65295,6 +65295,55 @@ def game2036zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 game2036zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
+def game2037zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    game2037_saved_index = dict(srv.experience_index)
+    game2037_saved_knowledge = dict(srv.knowledge_index)
+    server2037 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2037.serve_forever, daemon=True).start()
+    port2037 = server2037.server_address[1]
+    def post2037(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2037}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+
+    cases = [
+        ('negative-inverse-scan-competition', ['昨日記事を読んだ', '23日前短歌を読まなかった', 'いや、短歌を読んだ'], ['昨日記事を読んだ', '23日前短歌を読んだ'], '短歌', ['23日前短歌を読んだ']),
+        ('negative-inverse-scan-competition-polite', ['昨日記事を読んだ', '23日前短歌を読みませんでした', 'いや、短歌を読んだ'], ['昨日記事を読んだ', '23日前短歌を読んだ'], '短歌', ['23日前短歌を読んだ']),
+        ('timed-positive-mismatch-coexistence', ['28日前記事を読んだ', '31日前脚本を読まなかった', 'いや、30日前脚本を読んだ'], ['28日前記事を読んだ', '31日前脚本を読まなかった', '30日前脚本を読んだ'], '記事', ['28日前記事を読んだ']),
+    ]
+    try:
+        for label, writes, expected_order, bucket_topic, expected_bucket in cases:
+            srv.experience_index.clear()
+            srv.knowledge_index.clear()
+            acks = [post2037(write) for write in writes]
+            if acks != ['はい。'] * len(writes):
+                bad.append((label + '-ack', acks))
+                continue
+            if srv.experience_index.get('__order__', []) != expected_order:
+                bad.append((label + '-order', srv.experience_index.get('__order__', []), expected_order))
+            if srv.experience_index.get(bucket_topic, []) != expected_bucket:
+                bad.append((label + '-bucket', srv.experience_index.get(bucket_topic, []), expected_bucket))
+    finally:
+        server2037.shutdown()
+        server2037.server_close()
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.experience_index.update(game2037_saved_index)
+        srv.knowledge_index.update(game2037_saved_knowledge)
+    total = len(cases)
+    print(f"game2037zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz negative inverse scan guards: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2037zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

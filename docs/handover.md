@@ -2720,3 +2720,5 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
  eval-intervened cross-object verb-changeは別設計の残件。 timed inputをpositive restatement noop blockへ通すとgame1308/game1571 redateを奪うため、noopはtimeless限定。
 - wave-336: eval-intervened object verb-changeは、write-adjacent evalにverb frameがないときだけeval topic配下のlatest single-`を` object eventをtargetにする。movement/intransitiveはfallback対象外。negative/quantity/chain/multi-date exclusionsは維持。eval以外のnon-event gapへは拡張しない。
  bare evalはresolver topic経由でrecencyを継承し、explicit eval topicが優先。
+- wave-337: object correction scanはsame-object negative inverse candidateを検出したらabstainする。negative candidateをskipしたまま無関係positive same-action memoryへ飛ぶと、positive inverse ownershipを奪い`記事→短歌/脚本`型のobject_replace regressionになる。battery853のcorrection badbool 2はこのguardで0化。
+

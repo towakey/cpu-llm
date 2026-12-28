@@ -58521,7 +58521,14 @@ def event_purpose_location_topics(event):
     # the place as the walk's goal or origin — a truthful retrieval key either way. clocks and
     # chain markers (`見てから`/`これから`) are filtered; the てから marker is already excluded
     # because chained surfaces return above
-    for goal in re.findall(r"(?:(?:おととい|ことし|ちょっとまえ|ちょっと前))?([^をはがにへでと、。]{1,15}?)(?:まで|から)", event):
+    for goal_match in re.finditer(r"(?:(?:おととい|ことし|ちょっとまえ|ちょっと前))?([^をはがにへでと、。]{1,15}?)(?:まで|から)", event):
+        goal = goal_match.group(1)
+        following = event[goal_match.end():]
+        # negative る-verb inflection contains the literal sequence からなかった
+        # (`受からなかった`/`分からなかった`); that から is morphology, not a source
+        # particle. real sources keep an action after から (`家から行かなかった`)
+        if following.startswith(("なかった", "ない", "ませんでした", "ません", "ず")):
+            continue
         goal = re.sub(r"^(?:" + EVENT_TIME_PATTERN + r")", "", goal)
         goal = strip_event_adjunct_quantity_prefix(goal)
         # object-chain boundary + movement source (`映画を見て家から計測館に行った`):
@@ -58532,6 +58539,10 @@ def event_purpose_location_topics(event):
                 goal = goal[len(te_action):]
                 break
         if goal.endswith(("後", "あと", "これ", "それ", "あれ")) or re.fullmatch(r"(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃)?", goal):
+            continue
+        # one-character hiragana heads (`こまで` from malformed input) are fragments,
+        # not place nouns; one-character kanji places/sources (`駅`/`上`) stay valid
+        if len(goal) == 1 and re.fullmatch(r"[ぁ-ゖゝゞー]", goal):
             continue
         # temporal chain markers (`宿題をしてから遊んだ`): the から is a clause connective,
         # not a source place. the capture is the preceding te-form action (`して`/`食べて`),
@@ -58685,6 +58696,14 @@ def _event_compound_topics_core(event):
         if passive_agent:
             agent_head = passive_agent.group(1)
             agent_head = re.sub(r"^(" + EVENT_TIME_PATTERN + r")", "", agent_head)
+            # discourse emphasis before a stative predicate (`本当に疲れた`) is not a
+            # passive agent even though 疲れた mechanically ends in れた
+            if agent_head in ("ほんとうに", "ほんとう", "ほんとに", "ほんと", "本当に", "本当"):
+                agent_head = ""
+            # one-character hiragana agents (`かに刺された` -> `か`) are noun/particle
+            # boundary fragments; real one-character agents in the corpus are kanji (`蚊`)
+            if len(agent_head) == 1 and re.fullmatch(r"[ぁ-ゖゝゞー]", agent_head):
+                agent_head = ""
             if agent_head:
                 return [agent_head]
         movement_chain = EVENT_MOVEMENT_INTRANSITIVE_CHAIN_RE.fullmatch(event)

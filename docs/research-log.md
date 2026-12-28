@@ -25159,3 +25159,22 @@ particle省略surface `昨日カラオケひとりで行った`はcolloquialに�
 残boundary:
 - negative `る` verb内の`から`（`受からなかった`/`分からなかった`）をsource particleと誤認して`受`/`分` key化する。passive extractionでも`本当に疲れた`→`本当`、`かに刺された`→`か`のfragmentが残る。
 - `すきなひとご飯` missing-particle fragment、`好きな人が来た` subject phrase、hh/漢字表記統一は未解決。
+
+
+### wave-357 — negative/passive extraction boundary（2026-12-28）
+
+wave-356後の残件として、secondary-key extractionがnegative `る`-verb morphology内のliteral `から`をsource particleと誤認し、`選考に受からなかった`→`受`、`分からなかった`→`分`という未到達keyを作っていた。passive-agent extractionでも`本当に疲れた`→`本当`、`かに刺された`→`か`のようなdiscourse/1-char fragmentをagent化していた。
+
+修正:
+- `から`直後がnegative inflection（`なかった/ない/ませんでした/ません/ず`）の場合はsource/goal extractionをskipする。`家から行かなかった`のような真のsource negativeは後続actionがあるため維持する。
+- 1-character hiragana goal fragment（`こまで`→`こ`）をrejectする。1-character kanji place（`駅`）は維持する。
+- passive-agent extractionでdiscourse emphasis（`ほんと/本当`系）と1-character hiragana fragmentをrejectする。漢字1字agent（`母`/`蚊`）は維持する。
+
+検証:
+- `game2058` isolated/full: 10/10。`受/分/わ/こ/本当/か` fragment除去と、`家/渋谷/駅/母` control維持を確認。
+- full validation false 4は同日controlと完全一致（`time_plan_query_exact`, `game729_bare_day_plan_ok`, `game797_bare_day_suru_plan_ok`, `game1605_date_hiragana_ok`）。standalone suites: correction keys 221 / false 0、count correction 124 / false 0、weekmonth 27 / false 0。pin-audit violations 0。
+- fixture scan 61,979 inputs: scan diff 0、canon bad 0、parse diff 0。adjacent compound diffは13件で全てintended noise removalだった。
+
+残boundary:
+- `昨日棚から取った`はparserが`棚からを取った`というnonsense object insertionを作る。source adjunct+objectless `取った`のframeが必要。
+- `かに刺された`のfalse fragmentは消えたが、`蚊` orthographyへはまだ届かない。`好きな人が来た`のlexical person subject化も残件。

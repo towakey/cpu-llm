@@ -2741,3 +2741,4 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - wave-354: discourse emphasis `ほんと/ほんとう/本当`はobject key extractionでだけstripし、surface verbatim。longest-firstで`ほんとう`を`ほんと`+`う`へpartial stripしない。`すきなひと` companion lexiconとparticle省略participant-count fusion（`カラオケひとり`）は残件。
 - wave-355: `すきなひと/好きな人`はexplicit companion lexicon。`すきなひとご飯`のparticle省略は意味ambiguityでrepair禁止。`好きな人が来た`のadjective-stripは別件。
 - wave-356: participant-count suffix stripはnonempty prefix限定。standalone `ひとり/3人` keyはgame2026 correction anchorなので絶対にstripしない。negative `る` verb内`から`（`受からなかった`）とpassive discourse/agent fragment（`本当`/`か`）は残件。
+- wave-357: negative `る` verb内のliteral `から`（`受からなかった`/`分からなかった`）はmorphologyであってsource particleではない。passive agentのdiscourse emphasis（`本当`）と1-char hiragana fragment（`か`/`こ`）はkey化禁止。漢字1字の真のplace/agent（`駅`/`母`/`蚊`）は保持。`棚から取った` object insertionと`蚊` orthographyは残件。

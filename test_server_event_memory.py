@@ -66617,6 +66617,39 @@ def game2057zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 game2057zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
 
+
+def game2058zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    forbidden_cases = [
+        ('negative-ukuru-kanji', '18日前選考に受からなかった', '受'),
+        ('negative-wakaru-kanji', '昨日分からなかった', '分'),
+        ('negative-wakaru-hiragana', '昨日わからなかった', 'わ'),
+        ('malformed-onechar-goal', '昨日こまで遊んだ', 'こ'),
+        ('discourse-stative-passive-boundary', '昨日本当に疲れた', '本当'),
+        ('passive-onechar-fragment', '昨日かに刺された', 'か'),
+    ]
+    for label, event, forbidden_key in forbidden_cases:
+        topics = srv.event_compound_topics(event)
+        if forbidden_key in topics:
+            bad.append((label, event, topics, forbidden_key))
+    control_cases = [
+        ('source-negative-movement', '昨日家から行かなかった', ['家']),
+        ('source-walk', '昨日渋谷から歩いた', ['渋谷']),
+        ('goal-movement', '昨日駅まで行った', ['駅']),
+        ('passive-agent', '昨日母に褒められた', ['母']),
+    ]
+    for label, event, expected in control_cases:
+        topics = srv.event_compound_topics(event)
+        if topics != expected:
+            bad.append((label, event, topics, expected))
+    total = len(forbidden_cases) + len(control_cases)
+    print(f"game2058zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz negative passive extraction boundary: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2058zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

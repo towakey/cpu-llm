@@ -4490,6 +4490,11 @@ def transport_compound_chain_parts(parts):
 
 
 MOVEMENT_TE_ACTIONS = ("向かって", "帰って", "行って", "寄って", "着いて", "乗って", "会って", "来て", "入って")
+# chain-final verbs whose に/へ argument is a truthful involvement key. most entries are
+# stem alternations (the historical extraction deliberately covers casual/polite/future and
+# potential forms); 出 is exact-form-only because the bare stem is too ambiguous outside the
+# curated movement lexicon
+CHAIN_FINAL_MOVEMENT_VERB_PATTERN = r"(?:行っ|行き|行く|帰っ|帰り|帰る|入っ|入り|入る|出かけ|出掛け|向かっ|向かい|向かう|来|着い|着き|着く|戻っ|戻り|戻る|寄っ|寄り|寄る|通っ|通い|通う|登っ|登り|登る|乗っ|乗り|乗る|会っ|会い|会う|出た|出ました|出る|出ます)"
 EVENT_MOVEMENT_INTRANSITIVE_CHAIN_RE = re.compile(
     r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
     + EVENT_SUBJECT_PATTERN
@@ -4623,6 +4628,15 @@ def strip_movement_chain_topic_prefix(text):
     if stripped.startswith("急いで") and len(stripped) > len("急いで"):
         return stripped[len("急いで"):]
     return stripped
+
+
+def clean_chain_movement_topic(chain_dest):
+    chain_dest = re.sub(r"^(?:" + EVENT_COMPANION_CORE + r")と", "", chain_dest)
+    chain_dest = re.sub(r"^から", "", chain_dest)
+    source_destination = re.match(r"^[^をはがにへでとて、。]{1,10}から(.+)$", chain_dest)
+    if source_destination:
+        chain_dest = source_destination.group(1)
+    return strip_movement_chain_topic_prefix(chain_dest)
 
 
 def parse_movement_object_chain_write(normalized):
@@ -58606,20 +58620,11 @@ def _event_compound_topics_core(event):
     # on a second を, which movement clauses never carry — the destination was completely
     # unindexed and `計測館の経験は？` denied a memory the surface asserts (write-ack lying).
     # the に/へ head before a movement verb inside a chain segment is always the destination
-    for chain_dest in re.findall(r"(?:て|で|たり|だり)、?([^をはがにへでと、。]{1,10})(?:に|へ)(?:行っ|行き|行く|帰っ|帰り|帰る|入っ|入り|入る|出かけ|出掛け|向かっ|向かい|向かう|来|着い|着き|着く|戻っ|戻り|戻る|寄っ|寄り|寄る|通っ|通い|通う|登っ|登り|登る)", action):
-        chain_dest = re.sub(r"^(?:" + EVENT_COMPANION_CORE + r")と", "", chain_dest)
+    for chain_dest in re.findall(r"(?:て|で|たり|だり)、?([^をはがにへでと、。]{1,10})(?:に|へ)" + CHAIN_FINAL_MOVEMENT_VERB_PATTERN, action):
         # `してから買い物に行った`: the regex starts at the previous clause's te and the
-        # capture spans the temporal から. strip that connective; the movement clause's own
-        # destination/activity noun is the truthful key
-        chain_dest = re.sub(r"^から", "", chain_dest)
-        # `家から計測館に行った`: the chain regex cannot see the source/destination boundary.
-        # the noun before から is indexed separately by goal/source extraction; the truthful
-        # destination key is the noun after it. temporal te-heads cannot match because the
-        # head charset excludes て
-        source_destination = re.match(r"^[^をはがにへでとて、。]{1,10}から(.+)$", chain_dest)
-        if source_destination:
-            chain_dest = source_destination.group(1)
-        chain_dest = strip_movement_chain_topic_prefix(chain_dest)
+        # capture spans the temporal から. `家から計測館に行った` likewise spans the source.
+        # strip both to the movement clause's truthful destination/participant key
+        chain_dest = clean_chain_movement_topic(chain_dest)
         if chain_dest and chain_dest != main_topic and chain_dest not in topics:
             topics.append(chain_dest)
     chain_parts = chained_intransitive_action_parts(action)

@@ -24974,3 +24974,22 @@ wave-345後のprobeで、positive movementにはある`戻った/通った/登�
 残boundary:
 - `出なかった`はappearance/exit ambiguityのためconservativeなまま。potential negative、quantity-bearing movement cancellation、複数movement clauseは対象外。
 - `通わなかった`はpass/attendの意味を区別しないが、correctionはpositive memoryそのもののpolarity inversionなので意味確定を必要としない。extractionは引き続きassociative keyであり、memory surfaceはverbatim。
+
+
+### wave-347 — chain movement participant coverage（2026-12-28）
+
+wave-345/346後のprobeで、object chain後の`乗った/会った/出た`がsecondary extractionへなく、surfaceがassertするvehicle/person/venueへ届かないwrite-ack lyingを確認した。例:`昨日映画を見て電車に乗った`は`電車` keyを作らず、`友達に会った`/`舞台に出た`も同じだった。`乗らなかった/会わなかった`のnegative mappingは既にあり、keyさえ開通すれば既存chain cancellationがcomposeする状態だった。
+
+修正:
+- chained movement extractionのverb patternを一元化し、destinationだけでなくtruthful participant roleを持つ`乗/会/出`を追加する。`乗`はvehicle、`会`はperson、`出`はappearance/exit venueとして、いずれもsurface上のinvolvement keyであり役割推論ラベルは作らない。`出`はbare stemが広すぎるため`出た/出ました/出る/出ます`のexact formだけに限定する。
+- temporal `から`、source+destination、quantity/manner prefixのcleanupを`clean_chain_movement_topic`へ集約する。parse/canonicalize/correction machineryは変更しない。
+
+検証:
+- `game2047` isolated/full: 15/15。casual/polite/futureのvehicle/meeting/appearance extraction、`電車/友達/舞台の経験は？`のend-to-end truthful echo、`乗らなかった/会わなかった`correctionでobject clause `昨日映画を見た`を保持すること、`いや、舞台に出なかった`がhonest inabilityのままであることを確認した。
+- full validation: total 2704 / false 4で、false setは同日controlと完全一致（`time_plan_query_exact`, `game729_bare_day_plan_ok`, `game797_bare_day_suru_plan_ok`, `game1605_date_hiragana_ok`）。`game1211`はtrueで、`歩いて/走って`+movementをactivity chainへ誤って拡張していないことを確認した。standalone suites: correction keys 221 / false 0、count correction 124 / false 0、weekmonth 27 / false 0。pin-audit violations 0。
+- fixture scan 61,858 inputs: scan diff 0、canon bad 0、parse diff 0。compound topic diffは9件のみで、すべて今回追加したvehicle/meeting/appearance fixtureのintended key追加だった。既存fixtureのcompound diffは0。
+
+残boundary / negative result:
+- leading activity+movement chain (`食べて風呂に入った`, `起きて新幹線に乗った`) は別arc。初期prototypeで`ACTIVITY_TE_ACTIONS`を広くindexする案を試したが、`歩いて学校に行った`/`走って計測館に行った`はgame1211がpinするmanner/means readingであり、全activity te-formをevent化するのは不正確なので採用しなかった。sequential activityとmannerの分類が先に必要。
+- `出なかった`はappearance/exit ambiguityのためnegative correctionを開けない。quantity-bearing movement cancellation、複数movement clause、mixed intransitive chainは対象外。
+- extractionはassociative keyであり、`乗`を交通手段確定、`会`を対面確定、`出`を出演/退出確定として推論しない。memory surfaceはverbatim。

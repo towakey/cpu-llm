@@ -65970,6 +65970,88 @@ def game2046zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 game2046zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
+
+def game2047zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    extraction_cases = [
+        ('chain-vehicle-casual', '昨日映画を見て電車に乗った', '電車'),
+        ('chain-vehicle-polite', '昨日映画を見て電車に乗りました', '電車'),
+        ('chain-vehicle-future', '明日映画を見て電車に乗る', '電車'),
+        ('chain-meeting-casual', '昨日映画を見て友達に会った', '友達'),
+        ('chain-meeting-polite', '昨日映画を見て友達に会いました', '友達'),
+        ('chain-meeting-future', '明日映画を見て友達に会う', '友達'),
+        ('chain-appearance-casual', '昨日映画を見て舞台に出た', '舞台'),
+        ('chain-appearance-polite', '昨日映画を見て舞台に出ました', '舞台'),
+        ('chain-appearance-future', '明日映画を見て舞台に出る', '舞台'),
+    ]
+    for label, inp, required_key in extraction_cases:
+        parsed = srv.parse_event_write(inp)
+        topics = srv.event_compound_topics(parsed[1]) if parsed else []
+        if not parsed or required_key not in topics:
+            bad.append((label, inp, parsed, topics, required_key))
+    saved_index = dict(srv.experience_index)
+    saved_knowledge = dict(srv.knowledge_index)
+    server2047 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2047.serve_forever, daemon=True).start()
+    port2047 = server2047.server_address[1]
+    def post2047(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2047}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    e2e_cases = [
+        ('e2e-chain-vehicle', '昨日映画を見て電車に乗った', '電車の経験は？'),
+        ('e2e-chain-meeting', '昨日映画を見て友達に会った', '友達の経験は？'),
+        ('e2e-chain-appearance', '昨日映画を見て舞台に出た', '舞台の経験は？'),
+    ]
+    try:
+        for label, write, query in e2e_cases:
+            srv.experience_index.clear()
+            srv.knowledge_index.clear()
+            write_ack = post2047(write)
+            answer = post2047(query)
+            if write_ack != 'はい。' or answer != write + '。':
+                bad.append((label, write_ack, answer, write + '。', dict(srv.experience_index)))
+        correction_cases = [
+            ('correction-chain-vehicle', '昨日映画を見て電車に乗った', 'いや、電車に乗らなかった', '電車', '昨日電車に乗らなかった', '映画', '昨日映画を見た'),
+            ('correction-chain-meeting', '昨日映画を見て友達に会った', 'いや、友達に会わなかった', '友達', '昨日友達に会わなかった', '映画', '昨日映画を見た'),
+        ]
+        for label, positive, correction, negative_topic, negative_event, kept_topic, kept_event in correction_cases:
+            srv.experience_index.clear()
+            srv.knowledge_index.clear()
+            write_ack = post2047(positive)
+            correction_ack = post2047(correction)
+            negative_events = srv.experience_index.get(negative_topic, [])
+            positive_left = [event for events in srv.experience_index.values() if isinstance(events, list) for event in events if event == positive]
+            kept_ok = kept_event in srv.experience_index.get(kept_topic, [])
+            if write_ack != 'はい。' or correction_ack != 'はい。' or negative_event not in negative_events or positive_left or not kept_ok:
+                bad.append((label, write_ack, correction_ack, dict(srv.experience_index), negative_event, positive, kept_event))
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        appearance_write = post2047('昨日映画を見て舞台に出た')
+        appearance_correction = post2047('いや、舞台に出なかった')
+        appearance_left = srv.experience_index.get('舞台', [])
+        if appearance_write != 'はい。' or appearance_correction == 'はい。' or '昨日映画を見て舞台に出た' not in appearance_left:
+            bad.append(('correction-chain-appearance-conservative', appearance_write, appearance_correction, dict(srv.experience_index)))
+    finally:
+        server2047.shutdown()
+        server2047.server_close()
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.experience_index.update(saved_index)
+        srv.knowledge_index.update(saved_knowledge)
+    total = len(extraction_cases) + len(e2e_cases) + 3
+    print(f"game2047zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz chain movement participant keys: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2047zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

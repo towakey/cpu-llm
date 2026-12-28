@@ -2739,3 +2739,5 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - wave-352: `じいじ/ばあば`はfamily companion/subject lexicon。追加すると`じいじ…面白かった`系はperson-evaluative guardによりhonest-Noneになるが、これは以前のobject-like誤認parseが消えただけでcoverage casualty。dead conversionはconversion-parityのため残さない。`すきなひと/好きな人` companion lexicon、`卵とせとか` trailing `とか`、`ほんと映画` discourse fusionは残件。
 - wave-353: trailing `とか`はuncertainty/listing particle。末尾bare `か` fragmentはobject coordinationではないが、登録lexical noun suffix `せとか`はstrip禁止。mixed `卵とせとか`はprimary保持。`ほんと映画` discourse fusionとparticle省略participant-count fusion（`カラオケひとり`）は残件。
 - wave-354: discourse emphasis `ほんと/ほんとう/本当`はobject key extractionでだけstripし、surface verbatim。longest-firstで`ほんとう`を`ほんと`+`う`へpartial stripしない。`すきなひと` companion lexiconとparticle省略participant-count fusion（`カラオケひとり`）は残件。
+- wave-355: `すきなひと/好きな人`はexplicit companion lexicon。`すきなひとご飯`のparticle省略は意味ambiguityでrepair禁止。`好きな人が来た`のadjective-stripは別件。
+- wave-356: participant-count suffix stripはnonempty prefix限定。standalone `ひとり/3人` keyはgame2026 correction anchorなので絶対にstripしない。negative `る` verb内`から`（`受からなかった`）とpassive discourse/agent fragment（`本当`/`か`）は残件。

@@ -25128,3 +25128,34 @@ wave-353後の残件として、`ほんと映画を見た`はpostprocessのprefi
 残boundary:
 - `すきなひと/好きな人` explicit companion lexicon欠損は次wave。`昨日すきなひとと映画を見た`はobject fused topic化する。
 - `カラオケひとりで行った`のparticle省略participant-count fusionは別wave。standalone participant-count anchorを壊さないようsuffix限定が必要。
+
+
+### wave-355 — `すきなひと/好きな人` companion lexicon（2026-12-28）
+
+wave-354後の残件として、`昨日すきなひとと映画を見た`がobject fused topic `すきなひとと映画`化し、hh入力`きのうすきなひととごはんをたべた`も`すきなひととご飯`をobjectとして保存していた。`好きな人と映画を見た`も`人と映画`化していた。`すきなひと`はwave-350で「語彙内部`と`を持つobject noun」としてcoordination guardへ入れていたが、explicit `と` companionとしては未認識だった。
+
+修正:
+- `すきなひと`/`好きな人`をcompanion lexiconへ追加した。explicit companion inputはobject-first canonical surfaceへ寄り、`昨日ご飯をすきなひとと食べた`/`昨日映画を好きな人と見た`としてtruthfulにparseされる。
+- game1854 fixtureはcanonical parse surface `昨日ご飯をすきなひとと食べた`へmigrateした。game2051の`すきなひととご飯` caseはobject-list evidenceではなくなり、expected secondary keyを`すきなひと`のみへmigrateした（`ご飯`はprimary keyとして届く）。
+
+negative result / casualty:
+- particle省略`昨日すきなひとご飯を食べた`は引き続きfused object `すきなひとご飯`で、`すきなひ` fragmentが残る。companionship/possessiveの意味 ambiguityがあるためrepairしない。
+- `昨日好きな人が来た`のsubjectは既存adjective-stripで`人`のまま。lexical phrase subject化は別設計。
+
+### wave-356 — fused participant-count suffix normalization（2026-12-28）
+
+particle省略surface `昨日カラオケひとりで行った`はcolloquialには「カラオケへ一人で行った」と読めるが、extractionは`カラオケひとり`という未到達keyを作っていた。`昨日映画ひとりで見た`も同型で、`カラオケ3人で行った`は`カラオケ3人`化していた。一方、standalone `ひとりで`/`3人で`はgame2026 pinned correction anchorなので除去できない（wave-351 negative result）。
+
+修正:
+- locative/instrument key正規化に`strip_fused_participant_count_suffix`を追加し、participant-count suffix（`一人/二人/ひとり/ふたり/N人`）の前に nonempty noun がある場合だけsuffixを剥がす。`カラオケひとり`→`カラオケ`、`映画ひとり`→`映画`、`カラオケ3人`→`カラオケ`。
+- standalone `ひとり`/`3人`はstripしない。memory surfaceはverbatimを保ち、parse/correction machineryは変更しない。
+
+検証（wave-355+356 combined）:
+- `game2056` isolated/full: 6/6。explicit companion 3件、object-use/missing-particle conservative control 2件、E2E `すきなひとの経験は？`を確認。
+- `game2057` isolated/full: 6/6。fused participant 3件、standalone anchor control 2件、E2E `カラオケの経験は？`を確認。
+- full validation false 4は同日controlと完全一致（`time_plan_query_exact`, `game729_bare_day_plan_ok`, `game797_bare_day_suru_plan_ok`, `game1605_date_hiragana_ok`）。standalone suites: correction keys 221 / false 0、count correction keys 124 / false 0、weekmonth keys 22 / false 0。pin-audit violations 0。
+- fixture scan 61,967 inputs: scan diff 0、canon bad 0、parse diff 4は全て`すきなひと/好きな人` intended rekey。wave-355 adjacent compound diffは4件で全てcompanion key追加、wave-356 adjacent compound diffは5件で全てfused participant keyのtruthful noun化。
+
+残boundary:
+- negative `る` verb内の`から`（`受からなかった`/`分からなかった`）をsource particleと誤認して`受`/`分` key化する。passive extractionでも`本当に疲れた`→`本当`、`かに刺された`→`か`のfragmentが残る。
+- `すきなひとご飯` missing-particle fragment、`好きな人が来た` subject phrase、hh/漢字表記統一は未解決。

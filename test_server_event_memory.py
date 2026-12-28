@@ -38580,7 +38580,7 @@ game1854zj_cases = [
     ("きのうすきなひとこくられた", "昨日好きな人に告白された"),
     ("きのうすきなひとごはんたべた", "昨日すきなひとご飯を食べた"),
     ("きのうすきなひとできた", "昨日好きな人ができた"),
-    ("きのうすきなひととごはんをたべた", "昨日すきなひととご飯を食べた"),
+    ("きのうすきなひととごはんをたべた", "昨日ご飯をすきなひとと食べた"),
     ("きのうすきなひとにこくった", "昨日好きな人に告白した"),
     ("きのうすきなひとにこくられた", "昨日好きな人に告白された"),
     ("きのうすきなひとにふられた", "昨日好きな人に振られた"),
@@ -66287,7 +66287,7 @@ def game2051zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
         ('list-lexical-first', '昨日せとかとりんごを食べた', ['せとか', 'りんご']),
         ('list-lexical-second', '昨日卵とせとかを買った', ['卵', 'せとか']),
         ('list-lexical-katakana', '昨日ほっとけーきと牛乳を買った', ['ほっとけーき', '牛乳']),
-        ('list-person-phrase', '昨日すきなひととご飯を食べた', ['すきなひと', 'ご飯']),
+        ('companion-person-phrase', '昨日すきなひととご飯を食べた', ['すきなひと']),
     ]
     for label, event, expected in coordination_cases:
         topics = srv.event_compound_topics(event)
@@ -66504,6 +66504,117 @@ def game2055zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 
 game2055zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+
+
+def game2056zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    parse_cases = [
+        ('hh-explicit-companion', 'きのうすきなひととごはんをたべた', ('ご飯', '昨日ご飯をすきなひとと食べた'), 'すきなひと'),
+        ('hiragana-explicit-companion', '昨日すきなひとと映画を見た', ('映画', '昨日映画をすきなひとと見た'), 'すきなひと'),
+        ('kanji-explicit-companion', '昨日好きな人と映画を見た', ('映画', '昨日映画を好きな人と見た'), '好きな人'),
+    ]
+    for label, inp, expected_parse, required_key in parse_cases:
+        parsed = srv.parse_event_write(inp)
+        topics = srv.event_compound_topics(parsed[1]) if parsed else []
+        if parsed != expected_parse or required_key not in topics:
+            bad.append((label, inp, parsed, topics, expected_parse, required_key))
+    conservative_cases = [
+        ('person-object-control', '昨日好きな人を紹介した', ('人', '昨日好きな人を紹介した')),
+        ('missing-particle-conservative', '昨日すきなひとご飯を食べた', ('すきなひとご飯', '昨日すきなひとご飯を食べた')),
+    ]
+    for label, inp, expected in conservative_cases:
+        parsed = srv.parse_event_write(inp)
+        if parsed != expected:
+            bad.append((label, inp, parsed, expected))
+    saved_index = dict(srv.experience_index)
+    saved_knowledge = dict(srv.knowledge_index)
+    server2056 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    port2056 = server2056.server_address[1]
+    thread2056 = threading.Thread(target=server2056.serve_forever, daemon=True)
+    thread2056.start()
+    def post2056(content):
+        payload = json.dumps({'messages': [{'role': 'user', 'content': content}]}).encode('utf-8')
+        request = urllib.request.Request(f'http://127.0.0.1:{port2056}/v1/chat/completions', data=payload, headers={'Content-Type': 'application/json'})
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode('utf-8'))['choices'][0]['message']['content']
+    try:
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        write_ack = post2056('きのうすきなひととごはんをたべた')
+        answer = post2056('すきなひとの経験は？')
+        if write_ack != 'はい。' or answer != '昨日ご飯をすきなひとと食べた。':
+            bad.append(('e2e-sukinahito-meal', write_ack, answer, dict(srv.experience_index)))
+    finally:
+        server2056.shutdown()
+        server2056.server_close()
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.experience_index.update(saved_index)
+        srv.knowledge_index.update(saved_knowledge)
+    total = len(parse_cases) + len(conservative_cases) + 1
+    print(f"game2056zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz sukinahito companion lexicon: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2056zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+
+
+def game2057zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    fused_cases = [
+        ('karaoke-hitori', '昨日カラオケひとりで行った', 'カラオケ', 'カラオケひとり'),
+        ('movie-hitori', '昨日映画ひとりで見た', '映画', '映画ひとり'),
+        ('karaoke-numeric', '昨日カラオケ3人で行った', 'カラオケ', 'カラオケ3人'),
+    ]
+    for label, event, required_key, forbidden_key in fused_cases:
+        topics = srv.event_compound_topics(event)
+        if required_key not in topics or forbidden_key in topics:
+            bad.append((label, event, topics, required_key, forbidden_key))
+    control_cases = [
+        ('standalone-hiragana-anchor', '昨日映画をひとりで見た', ['ひとり']),
+        ('standalone-numeric-anchor', '昨日木版画を3人で西展示ホールで見た', ['3人', '西展示ホール']),
+    ]
+    for label, event, expected in control_cases:
+        topics = srv.event_compound_topics(event)
+        if topics != expected:
+            bad.append((label, event, topics, expected))
+    saved_index = dict(srv.experience_index)
+    saved_knowledge = dict(srv.knowledge_index)
+    server2057 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2057.serve_forever, daemon=True).start()
+    port2057 = server2057.server_address[1]
+    def post2057(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2057}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    try:
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        write_ack = post2057('昨日カラオケひとりで行った')
+        answer = post2057('カラオケの経験は？')
+        if write_ack != 'はい。' or answer != '昨日カラオケひとりで行った。':
+            bad.append(('e2e-karaoke-hitori', write_ack, answer, dict(srv.experience_index)))
+    finally:
+        server2057.shutdown()
+        server2057.server_close()
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.experience_index.update(saved_index)
+        srv.knowledge_index.update(saved_knowledge)
+    total = len(fused_cases) + len(control_cases) + 1
+    print(f"game2057zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz fused participant count suffix: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2057zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)

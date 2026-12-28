@@ -839,7 +839,7 @@ EVENT_COMPANION_WORDS = (
     # (`ははとえいがをみた`); without recognition the companion fuses into a garbage
     # `とえいが` topic (write-ack lying). おじ/おば are 叔父/伯父-ambiguous and stay out
     "はは", "ちち", "あに", "あね", "おとうと", "いもうと", "そふ", "そぼ",
-    "じいじ", "ばあば",
+    "じいじ", "ばあば", "すきなひと", "好きな人",
     "ともだち", "かぞく", "せんせい", "こども", "かのじょ", "かれし",
     # kanji-form relatives — いとこ was present but the kanji series was not, and
     # leading-companion strips key off this list: `従兄と映画を見た` fused the whole
@@ -58320,6 +58320,13 @@ def quantity_stripped_adjunct_segment(segment):
     return segment
 
 
+def strip_fused_participant_count_suffix(topic):
+    participant_suffix = re.search(r"(?:[0-9０-９]+人|[一二三四五六七八九十百千万]+人|一人|二人|ひとり|ふたり)$", topic)
+    if participant_suffix and len(topic) > len(participant_suffix.group(0)):
+        return topic[:participant_suffix.start()]
+    return topic
+
+
 def quantityless_event_action(action):
     quantity, adjunct, bare = split_event_action_quantity(action)
     if quantity and not adjunct and bare:
@@ -58466,6 +58473,10 @@ def event_purpose_location_topics(event):
         # source-first quantity order (`家から3回電車で…`) only exposes the quantity after
         # the source segment is removed; strip again so the instrument key is still `電車`
         loc = strip_event_adjunct_quantity_prefix(loc)
+        # particle-omission surfaces (`カラオケひとりで行った`) fuse the participant count
+        # onto the destination/place noun. strip only a nonempty prefix so standalone
+        # participant-count keys (`ひとり`/`3人`) remain game2026 correction anchors
+        loc = strip_fused_participant_count_suffix(loc)
         # one-character hiragana fragments are usually the inside of a verb/noun (`なでた`,
         # `ゆですぎた`, `おでん`) rather than a place or instrument. real one-character place
         # keys in the corpus are kanji (`駅`/`上`), so keep kanji but drop kana fragments

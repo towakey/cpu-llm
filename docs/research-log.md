@@ -25012,3 +25012,19 @@ wave-347のnegative resultとして残したleading activity+movement chainを�
 - leading activityは`食べて/起きて`のclosed setだけ。`歩いて/走って`はmanner/means、他のactivity te-form、future/mixed polarity、explicit `てから` chainは対象外。
 - subject/companion/place付きchainのleading cancellation、manner/degree negative input、複数leading clause、quantity-bearing movement cancellationはunsupported。`なべ食べた` remainderはdrop-wo surfaceをverbatim保持するが、keyはcanonical `鍋`。
 
+
+### wave-349 — honorific companion time-fused extraction key（2026-12-28）
+
+wave-348後のissue #16 extraction-trust auditで、honorific companion extractionがsentence-initial time prefixを巻き込み、`昨日奥さん`/`昨日お母さん`/`昨日田中さん`という自然queryから届かないsecondary keyを作っていることを確認した。例:`昨日奥さんと病院に行った`はsurfaceが奥さんの同行をassertするのに、index keyは`昨日奥さん`で、`奥さんの経験は？`へ届かないwrite-ack lyingだった。
+
+修正:
+- companion extractionでcaptureしたhonorific companionが、eventの実際のtime prefixで始まる場合だけそのprefixをstripする。timeless inputでたまたまtime語で始まる人名/呼称を壊さないよう、汎用time stripではなく`event_time_prefix(event)`一致限定にする。
+
+検証:
+- `game2050` isolated/full: 9/9。`奥さん/お母さん/お父さん/お兄ちゃん/ご近所さん/田中さん`のextractionと、`田中さんの経験は？`/`奥さんの経験は？`/`お母さんの経験は？`のtruthful echoを確認した。
+- full validation false 4は同日controlと完全一致（`time_plan_query_exact`, `game729_bare_day_plan_ok`, `game797_bare_day_suru_plan_ok`, `game1605_date_hiragana_ok`）。standalone suites: correction keys 202 / false 0、count correction 115 / false 0、weekmonth 22 / false 0。pin-audit violations 0。
+- fixture scan 61,884 inputs: scan diff 0、canon bad 0、parse diff 0。compound topic diffは27件のみで、すべてtime-fused companion keyがtruthful companion keyへ置き換わるintended improvementだった。
+
+残boundary:
+- `昨日おくさん`がhiraganaのまま残るfixtureはcompanion key自体のstrip後もhh orthographyで、漢字`奥さん`との表記統一は別arc。
+- noun-list coordinationの`と`誤分割（`せとか`→`せ/か`、`ほっとけーき`→`ほっ/けーき`）は別のextraction corruptionとして残る。今回はcompanion time prefixだけを扱った。

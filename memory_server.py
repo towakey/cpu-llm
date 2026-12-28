@@ -58362,7 +58362,13 @@ def event_purpose_location_topics(event):
     # companion adjuncts (`映画を母と見た`/`母と計測館に行った`): the surface asserts the shared
     # activity, so the companion is a truthful retrieval key — `母の経験は？` denying the memory
     # is write-ack lying (person keys already exist in the design: `母が来た` keys 母)
+    event_time = event_time_prefix(event)
     for comp in re.findall(r"(" + EVENT_COMPANION_CORE + r")と", event):
+        # honorific companions are open-ended (`田中さん`), so the capture can span the fused
+        # sentence-initial time prefix (`昨日田中さんと…`). strip only the event's actual time
+        # prefix — a timeless lexical name starting with a time noun must not be truncated
+        if event_time and comp.startswith(event_time) and len(comp) > len(event_time):
+            comp = comp[len(event_time):]
         if comp not in topics:
             topics.append(comp)
     for loc in re.findall(r"(?:(?:おととい|ことし|ちょっとまえ|ちょっと前))?([^をはがにへでと、。]{1,15})で", event):

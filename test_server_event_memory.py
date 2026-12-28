@@ -66203,6 +66203,63 @@ def game2049zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 game2049zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
+def game2050zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    extraction_cases = [
+        ('wife-hh', 'きのうおくさんとびょういんいった', '奥さん'),
+        ('mother-hh', 'きのうおかあさんたべた', 'お母さん'),
+        ('father-hh', 'きのうおとうさんたべた', 'お父さん'),
+        ('brother-hh', 'きのうおにいちゃんあそんだ', 'お兄ちゃん'),
+        ('neighbor-hh', 'きのうご近所さんはなした', 'ご近所さん'),
+        ('honorific-kanji', '昨日田中さんとやり直した', '田中さん'),
+    ]
+    for label, inp, required_key in extraction_cases:
+        parsed = srv.parse_event_write(inp)
+        topics = srv.event_compound_topics(parsed[1]) if parsed else []
+        if not parsed or required_key not in topics or any(topic.startswith(('昨日', '今日', '明日')) for topic in topics):
+            bad.append((label, inp, parsed, topics, required_key))
+    saved_index = dict(srv.experience_index)
+    saved_knowledge = dict(srv.knowledge_index)
+    server2050 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2050.serve_forever, daemon=True).start()
+    port2050 = server2050.server_address[1]
+    def post2050(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2050}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    e2e_cases = [
+        ('e2e-honorific', '昨日田中さんと映画を見た', '田中さんの経験は？', '昨日映画を田中さんと見た。'),
+        ('e2e-wife', 'きのうおくさんとびょういんいった', '奥さんの経験は？', '昨日奥さんと病院に行った。'),
+        ('e2e-mother', 'きのうおかあさんたべた', 'お母さんの経験は？', '昨日お母さんと食べた。'),
+    ]
+    try:
+        for label, write, query, expected in e2e_cases:
+            srv.experience_index.clear()
+            srv.knowledge_index.clear()
+            write_ack = post2050(write)
+            answer = post2050(query)
+            if write_ack != 'はい。' or answer != expected:
+                bad.append((label, write_ack, answer, expected, dict(srv.experience_index)))
+    finally:
+        server2050.shutdown()
+        server2050.server_close()
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.experience_index.update(saved_index)
+        srv.knowledge_index.update(saved_knowledge)
+    total = len(extraction_cases) + len(e2e_cases)
+    print(f"game2050zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz companion time key extraction: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2050zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None

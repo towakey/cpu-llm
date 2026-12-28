@@ -2785,3 +2785,4 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - wave-397: `Xを(寝る|起きる|来る|帰る|着く)前に…`はclosed non-object intransitiveなのでobject+adjunctをstripせずverbatim保持する。`走る/泳ぐ/歩く`はpath object ambiguityで対象外。
 - wave-398: objectless adjunct correctionはplain negative inputをsame-negative targetにだけ許し、`いや、庭にやらなかった`でnegative targetをsubstituteする。cross-polarity/objectful/polite negativeは未対応。composite adjunct中のtarget extractionは別件。
 - wave-399: `映画を疲れて見た/見なかった`の`疲れて`はclosed stative/causal adjunctで、独立verb stem `見/読み`をsecondary key化しない。negative canonical surfaceはmixed-polarity chainではなく単一negative object eventとしてself-reparseし、degree+cause（`とても疲れて`）も落とさない。真のchain activity（`寝`等）は保持。
+- wave-400: negative object eventのaction-internal quantity再構築ではadjunctを落とさず、`母と2時間`/`計測館で3時間`をadjunct-first canonical orderで保持する。plain/polite negativeともself-reparseし、quantity correctionもadjunctを保持する。因果state adjunctとquantity同時形は未開放。

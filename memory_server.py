@@ -4346,7 +4346,12 @@ def parse_negative_object_event_write(normalized):
         return None
     qa, _nqadj, qbase = split_event_action_quantity(action)
     if qa and qbase and not causal_degree_action:
-        action = qa + HIRAGANA_DROP_WO_TO_KANJI.get(qbase, qbase)
+        # quantity extraction separates the action into quantity/adjunct/bare, but the
+        # adjunct is still asserted (`母と`/`計測館で`). rebuilding only quantity+bare
+        # silently drops it from the canonical surface — data loss behind a write ack.
+        # adjunct order is free in Japanese, so use the frame's canonical adjunct-first
+        # arrangement while preserving every segment
+        action = _nqadj + qa + HIRAGANA_DROP_WO_TO_KANJI.get(qbase, qbase)
     else:
         action = HIRAGANA_DROP_WO_TO_KANJI.get(action, action)
     event = time_word + clock_only_place(match) + topic + "を" + event_adjunct_from_match(match, skip_clock_place=True) + lead_quantity + action

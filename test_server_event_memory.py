@@ -69343,6 +69343,81 @@ def game2097_stative_object_adjunct_boundary():
 
 game2097_stative_object_adjunct_boundary()
 
+
+def game2098_negative_quantity_adjunct_preservation():
+    bad = []
+    saved_index_2098 = dict(srv.experience_index)
+    saved_knowledge_2098 = dict(srv.knowledge_index)
+    saved_last_event_2098 = srv.DISCOURSE_LAST_EVENT
+    server2098 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2098.serve_forever, daemon=True).start()
+    port2098 = server2098.server_address[1]
+    def post2098(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2098}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    def reset2098():
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.DISCOURSE_LAST_EVENT = None
+    parse_cases = [
+        ('昨日立体映画を母と2時間見なかった', ('立体映画', '昨日立体映画を母と2時間見なかった')),
+        ('昨日立体映画を2時間母と見なかった', ('立体映画', '昨日立体映画を母と2時間見なかった')),
+        ('昨日映画を計測館で3時間見なかった', ('映画', '昨日映画を計測館で3時間見なかった')),
+        ('昨日映画を3時間計測館で見なかった', ('映画', '昨日映画を計測館で3時間見なかった')),
+        ('昨日映画を3時間見なかった', ('映画', '昨日映画を3時間見なかった')),
+        ('昨日映画を母と見なかった', ('映画', '昨日映画を母と見なかった')),
+        ('昨日立体映画を母と2時間見ませんでした', ('立体映画', '昨日立体映画を母と2時間見ませんでした')),
+    ]
+    retrieval_cases = [
+        ('昨日立体映画を母と2時間見なかった', '母の経験は？', '昨日立体映画を母と2時間見なかった。'),
+        ('昨日立体映画を母と2時間見なかった', '立体映画の経験は？', '昨日立体映画を母と2時間見なかった。'),
+    ]
+    correction_cases = [
+        ('昨日映画を母と2時間見なかった', 'いや、3時間見なかった', '昨日映画を母と3時間見なかった'),
+        ('昨日映画を計測館で3時間見なかった', 'いや、2時間見なかった', '昨日映画を計測館で2時間見なかった'),
+    ]
+    total = len(parse_cases) + len(retrieval_cases) + len(correction_cases)
+    try:
+        for inp, want in parse_cases:
+            got = srv.parse_event_write(inp)
+            if got != want:
+                bad.append(('parse-' + inp, want, got))
+            elif srv.parse_event_write(got[1]) != want:
+                bad.append(('reparse-' + inp, want, srv.parse_event_write(got[1])))
+        for write, query, want_response in retrieval_cases:
+            reset2098()
+            post2098(write)
+            got_response = post2098(query)
+            if got_response != want_response:
+                bad.append(('reach-' + write + '/' + query, want_response, got_response))
+        for write, correction, want_surface in correction_cases:
+            reset2098()
+            post2098(write)
+            ack = post2098(correction)
+            topic = '映画'
+            got_surface = srv.experience_index.get(topic)
+            if ack != 'はい。' or got_surface != [want_surface]:
+                bad.append(('correct-' + write + '/' + correction, ('はい。', [want_surface]), (ack, got_surface)))
+    finally:
+        server2098.shutdown()
+        server2098.server_close()
+        srv.experience_index.clear(); srv.experience_index.update(saved_index_2098)
+        srv.knowledge_index.clear(); srv.knowledge_index.update(saved_knowledge_2098)
+        srv.DISCOURSE_LAST_EVENT = saved_last_event_2098
+    print('game2098_negative_quantity_adjunct_preservation', total - len(bad), '/', total)
+    for row in bad:
+        print('game2098_bad', row)
+    return not bad
+
+game2098_negative_quantity_adjunct_preservation()
+
 result = {
     "expected": expected,
     "actual": actual,

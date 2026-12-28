@@ -25952,3 +25952,23 @@ negative result / boundary:
 - `疲れて`以外のcause/adverbial adjunct全般は未開放。
 - negative quantity+adjunctでcanonical surfaceがcompanion/placeを落とす別件のself-reparse failure。
 - composite adjunct中のtarget extraction、objectful/polite negative correction。
+
+### wave-400 — negative quantity+adjunct preservation（2026-12-28）
+
+negative object eventでquantityをaction内部から抽出する際、`split_event_action_quantity`は`(quantity, adjunct, bare)`へ分解していたが、canonical surface再構成では`quantity+bare`だけを使い、adjunctを落としていた。そのため`昨日映画を母と2時間見なかった`は`昨日映画を2時間見なかった`へ、`昨日映画を計測館で3時間見なかった`は`昨日映画を3時間見なかった`へ縮退し、write ackの裏でcompanion/place assertionが失われていた。pre-object入力（`昨日母と立体映画を2時間見なかった`）では正しく`母と2時間`を保持するため、これは意味制約ではなくpost-object canonical pathだけのchain-order corruptionだった。polite negative（`見ませんでした`）も同じ経路で落ちていた。
+
+修正:
+- quantity再構成時にaction-internal adjunctを削除せず、adjunct-first canonical orderで`adjunct+quantity+bare`を再構成するようにした。adjunct語順は日本語で意味を変えない範囲の正規化で、全segmentを保持する。
+- plain/polite negative両方でself-reparseを固定し、quantity correctionがcompanion/placeを保持することも`game2098`へ追加した。
+
+検証:
+- `game2098` 11/11。companion/place両語順、polite negative、negative quantity correctionを確認。
+- fixture scan 62,380 inputs: scan diff 0、canon bad 0。parse diff 13はすべてcompanion/place preservationのintended repair。
+- pin-audit violations 0。compound auditは同じparse diff 13のみでcompound diff 0。
+- full validation 2,704 keysでfalse 4は同日controlと完全一致。standalone correction 221 keys false 0、count correction 124 keys false 0、weekmonth 27 keys false 0。
+- battery903/wave-399はFULL GREEN（validation false 4 control一致、correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability pass）。
+
+残boundary:
+- `忙しくて/眠くて`等のcausal state adjunctはnegative canonical self-reparseがまだmixed-polarity chain guardへ落ち、positiveでもverb-stem noise keyを出す。
+- causal adjunctとquantityが同時に出る形（`疲れて2時間見なかった`）のself-reparseは未開放。
+- composite adjunct中のtarget extraction、objectful/polite negative correction。

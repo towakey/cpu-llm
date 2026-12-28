@@ -25386,3 +25386,21 @@ wave-370でanimal-agent object eventのre-keyは開通したが、hh入力では
 
 残boundary:
 - quantity-carrying inputのdestination訂正語順はcanonical rendering側（`病院に電車で3回行った`）へ寄る。composite目的語+movement chain全般や`Xを見に行った`への一般化は未開放。
+
+### wave-373 — compressed animal care/transport chain-order repairs（2026-12-28）
+
+wave-371後も、animal care/transportのexact conversionがchain-orderでdeadだった。`いぬしゃんぷーした`は`いぬシャンプーした`まで進んで`犬をシャンプーした`へ届かず、`いぬびょういんいった`/`いぬじゅういいった`/`いぬさんぽいった`も`いぬ病院`/`いぬ獣医`/`いぬ散歩`というfalse compound keyを作っていた。`いぬえさをたべた`/`いぬくすりをのんだ`もpositive completionが欠けてobject fused keyへ落ちていた。
+
+修正:
+- 既存conversionで意図されていたcompressed care/transportをlate partial-form repairで開通: `いぬシャンプーした`→`犬をシャンプーした`、`ねこシャンプーした`→`猫をシャンプーした`、`いぬ病院に行った`→`犬を病院に行った`、`ねこ病院に行った`→`猫を病院に行った`、`いぬ獣医に行った`→`犬を獣医に行った`、`いぬ散歩に行った`→`犬を散歩に行った`。
+- negative/excessと同じrole evidenceを持つpositive residualをexact context限定で補完: `いぬえさを食べた`/`いぬがえさ食べた`→`犬が餌を食べた`、`いぬくすりを飲んだ`/`いぬがくすり飲んだ`/`いぬが薬を飲んだ`→`犬が薬を飲んだ`。
+- fixture pin 6件は従来のfalse compound canonicalを正しいsurfaceへmigrateした。
+
+検証:
+- `game2072` 13/13。food/medicine/shampoo/hospital/vet/walkのparseとE2E retrievalを確認。
+- full validation 2,704 keysでfalse 4は同日controlと完全一致。standalone suites: correction 221 keys false 0、count correction 124 keys false 0、weekmonth 27 keys false 0。
+- fixture scan 62,039 inputs: scan diff 16は全てintended、canon bad 0、parse diff 0。pin-audit violations 0。adjacent parse diff 16は全てintended rekey/orthography completion、unchanged-parse compound diff 0。
+- battery876/wave-372はFULL GREEN（correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability pass）。
+
+残boundary:
+- animal-subject intransitive全開放はしない。`ねこが布団に入った`/`猫が膝に乗った`のようなalready-parsed animal movementのfused destination keyは別wave候補。animal care/transportもfixture確認済みform以外へは広げていない。

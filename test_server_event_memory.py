@@ -41020,7 +41020,7 @@ game1854zl_cases = [
     ("きのういぬをとりみんぐにいった", "昨日犬をトリミングに行った"),
     ("きのういぬとりみんぐした", "昨日犬のトリミングをした"),
     ("きのういぬのとりみんぐをした", "昨日犬のトリミングをした"),
-    ("きのういぬしゃんぷーした", "昨日いぬシャンプーした"),
+    ("きのういぬしゃんぷーした", "昨日犬をシャンプーした"),
     ("きのういぬをしゃんぷーした", "昨日犬をシャンプーした"),
     ("きのういぬおふろいれた", "昨日犬をお風呂に入れた"),
     ("きのういぬをおふろにいれた", "昨日犬をお風呂にいれた"),
@@ -41036,9 +41036,9 @@ game1854zl_cases = [
     ("きのういぬがにげた", "昨日犬が逃げた"),
     ("きのういぬみつかった", "昨日犬が見つかった"),
     ("きのういぬがみつかった", "昨日犬が見つかった"),
-    ("きのういぬびょういんいった", "昨日いぬ病院に行った"),
+    ("きのういぬびょういんいった", "昨日犬を病院に行った"),
     ("きのういぬをびょういんにいった", "昨日犬を病院に行った"),
-    ("きのういぬじゅういいった", "昨日いぬ獣医に行った"),
+    ("きのういぬじゅういいった", "昨日犬を獣医に行った"),
     ("きのういぬをじゅういにいった", "昨日犬を獣医に行った"),
     ("きのういぬわくちんうった", "昨日ワクチンを犬に打った"),
     ("きのういぬにわくちんをうった", "昨日ワクチンを犬に打った"),
@@ -41052,7 +41052,7 @@ game1854zl_cases = [
     ("きのういぬとさんぽにいった", "昨日犬と散歩に行った"),
     ("きのういぬのさんぽいった", "昨日犬の散歩に行った"),
     ("きのういぬのさんぽにいった", "昨日犬の散歩に行った"),
-    ("きのういぬさんぽいった", "昨日いぬ散歩に行った"),
+    ("きのういぬさんぽいった", "昨日犬を散歩に行った"),
     ("きのういぬをさんぽにいった", "昨日犬を散歩に行った"),
     ("きのうねことあそんだ", "昨日猫と遊んだ"),
     ("きのうねこえさあげた", "昨日餌を猫にあげた"),
@@ -41069,7 +41069,7 @@ game1854zl_cases = [
     ("きのうねこのといれをかえた", "昨日ねこのトイレをかえた"),
     ("きのうねこすなかえた", "昨日猫砂を変えた"),
     ("きのうねこのすなをかえた", "昨日猫の砂を替えた"),
-    ("きのうねこしゃんぷーした", "昨日ねこシャンプーした"),
+    ("きのうねこしゃんぷーした", "昨日猫をシャンプーした"),
     ("きのうねこをしゃんぷーした", "昨日猫をシャンプーした"),
     ("きのうねこぶらっしんぐした", "昨日猫をブラッシングした"),
     ("きのうねこをぶらっしんぐした", "昨日猫をブラッシングした"),
@@ -41085,7 +41085,7 @@ game1854zl_cases = [
     ("きのうねこのなきごえがうるさかった", "きのう猫の鳴き声がうるさかった"),
     ("きのうねこひざのった", "昨日猫が膝に乗った"),
     ("きのうねこがひざにのった", "昨日猫が膝に乗った"),
-    ("きのうねこびょういんいった", "昨日ねこ病院に行った"),
+    ("きのうねこびょういんいった", "昨日猫を病院に行った"),
     ("きのうねこをびょういんにいった", "昨日猫を病院に行った"),
     ("きのうねこわくちんうった", "昨日ワクチンを猫に打った"),
     ("きのうねこにわくちんをうった", "昨日ワクチンを猫に打った"),
@@ -67188,6 +67188,71 @@ def game2071zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 
 game2071zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+
+def game2072zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    parse_cases = [
+        ('dog-food-object-marked', 'きのういぬえさをたべた', ('餌', '昨日犬が餌を食べた')),
+        ('dog-food-subject-marked', 'きのういぬがえさたべた', ('餌', '昨日犬が餌を食べた')),
+        ('dog-medicine-object-marked', 'きのういぬくすりをのんだ', ('薬', '昨日犬が薬を飲んだ')),
+        ('dog-medicine-subject-marked', 'きのういぬがくすりのんだ', ('薬', '昨日犬が薬を飲んだ')),
+        ('dog-shampoo-compressed', 'きのういぬしゃんぷーした', ('犬', '昨日犬をシャンプーした')),
+        ('cat-shampoo-compressed', 'きのうねこしゃんぷーした', ('猫', '昨日猫をシャンプーした')),
+        ('dog-hospital-compressed', 'きのういぬびょういんいった', ('犬', '昨日犬を病院に行った')),
+        ('cat-hospital-compressed', 'きのうねこびょういんいった', ('猫', '昨日猫を病院に行った')),
+        ('dog-vet-compressed', 'きのういぬじゅういいった', ('犬', '昨日犬を獣医に行った')),
+        ('dog-walk-compressed', 'きのういぬさんぽいった', ('犬', '昨日犬を散歩に行った')),
+    ]
+    for label, inp, expected in parse_cases:
+        canonical = srv.canonicalize_hh_event_input(inp)
+        parsed = srv.parse_event_write(canonical)
+        if parsed != expected:
+            bad.append((label, inp, canonical, parsed, expected))
+    saved_index_2072 = dict(srv.experience_index)
+    saved_knowledge_2072 = dict(srv.knowledge_index)
+    server2072 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2072.serve_forever, daemon=True).start()
+    port2072 = server2072.server_address[1]
+    def post2072(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2072}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    try:
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        post2072('きのういぬえさをたべた')
+        if post2072('犬の経験は？') != '昨日犬が餌を食べた。' or post2072('餌の経験は？') != '昨日犬が餌を食べた。':
+            bad.append(('compressed-food-reachability', dict(srv.experience_index)))
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        post2072('きのういぬしゃんぷーした')
+        if post2072('犬の経験は？') != '昨日犬をシャンプーした。':
+            bad.append(('compressed-shampoo-reachability', dict(srv.experience_index)))
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        post2072('きのういぬびょういんいった')
+        if post2072('犬の経験は？') != '昨日犬を病院に行った。' or post2072('病院の経験は？') != '昨日犬を病院に行った。':
+            bad.append(('compressed-hospital-reachability', dict(srv.experience_index)))
+    finally:
+        server2072.shutdown()
+        server2072.server_close()
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.experience_index.update(saved_index_2072)
+        srv.knowledge_index.update(saved_knowledge_2072)
+    total = len(parse_cases) + 3
+    print(f"game2072zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz compressed animal care chain-order repairs: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2072zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)

@@ -32504,7 +32504,7 @@ game1854y_cases = [
     ("きのうかーとまわした", "昨日カートを回した"),
     ("きのうかーとこわれた", "昨日カートが壊れた"),
     ("きのうたなあさった", "昨日棚を漁った"),
-    ("きのうたなからとった", "昨日棚からを取った"),
+    ("きのうたなからとった", "昨日棚から取った"),
     ("きのうしなきれてた", "昨日品切れだった"),
     ("きのうしなきれだった", "昨日品切れだった"),
     ("きのうねだんくらべた", "昨日値段を比べた"),
@@ -36033,7 +36033,7 @@ game1854zf_cases = [
     ("きのうけとるがこわれた", "昨日ケトルが壊れた"),
     ("きのうけとるかった", "昨日ケトルを買った"),
     ("きのうけとるをかった", "昨日ケトルを買った"),
-    ("きのうけとるでおゆわかした", "昨日けとるでお湯わかした"),
+    ("きのうけとるでおゆわかした", "昨日お湯をケトルで沸かした"),
     ("きのうけとるでおゆをわかした", "昨日お湯をケトルで沸かした"),
     ("きのうおゆわかした", "昨日お湯わかした"),
     ("きのうおゆをわかした", "昨日お湯を沸かした"),
@@ -66648,6 +66648,100 @@ def game2058zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 
 game2058zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+
+
+def game2059zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    parse_cases = [
+        ('source-take-shelf', '昨日棚から取った', ('取り', '昨日棚から取った'), '棚'),
+        ('source-take-desk', '昨日机から取った', ('取り', '昨日机から取った'), '机'),
+        ('source-take-hh', 'きのうたなからとった', ('取り', '昨日棚から取った'), '棚'),
+        ('bare-take', '昨日取った', ('取り', '昨日取った'), None),
+    ]
+    for label, inp, expected_parse, required_key in parse_cases:
+        parsed = srv.parse_event_write(inp)
+        topics = srv.event_compound_topics(parsed[1]) if parsed else []
+        if parsed != expected_parse or (required_key and required_key not in topics):
+            bad.append((label, inp, parsed, topics, expected_parse, required_key))
+    control_cases = [
+        ('memo-dropwo-control', '昨日メモ取った', ('メモ', '昨日メモを取った')),
+        ('existing-objectless-control', '昨日作った', ('作り', '昨日作った')),
+    ]
+    for label, inp, expected in control_cases:
+        parsed = srv.parse_event_write(inp)
+        if parsed != expected:
+            bad.append((label, inp, parsed, expected))
+    total = len(parse_cases) + len(control_cases)
+    print(f"game2059zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz objectless toru source frame: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2059zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+
+
+def game2060zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    parse_cases = [
+        ('kanji-person-subject', '昨日好きな人が来た', ('好きな人', '昨日好きな人が来た'), []),
+        ('hiragana-person-subject-control', '昨日すきなひとが来た', ('すきなひと', '昨日すきなひとが来た'), []),
+        ('mosquito-passive-hh', 'きのうかにさされた', ('刺され', '昨日蚊に刺された'), ['蚊']),
+        ('mosquito-passive-mixed', '昨日かに刺された', ('刺され', '昨日蚊に刺された'), ['蚊']),
+    ]
+    for label, inp, expected_parse, required_keys in parse_cases:
+        canonical = srv.canonicalize_hh_event_input(inp)
+        parsed = srv.parse_event_write(canonical)
+        topics = srv.event_compound_topics(parsed[1]) if parsed else []
+        if parsed != expected_parse or any(key not in topics for key in required_keys):
+            bad.append((label, inp, canonical, parsed, topics, expected_parse, required_keys))
+    control_cases = [
+        ('person-object-strip-control', '昨日好きな人を紹介した', ('人', '昨日好きな人を紹介した'), []),
+        ('kanji-mosquito-control', '昨日蚊に刺された', ('刺され', '昨日蚊に刺された'), ['蚊']),
+        ('crab-agent-control', '昨日蟹に刺された', ('刺され', '昨日蟹に刺された'), ['蟹']),
+    ]
+    for label, inp, expected, required_keys in control_cases:
+        parsed = srv.parse_event_write(inp)
+        topics = srv.event_compound_topics(parsed[1]) if parsed else []
+        if parsed != expected or any(key not in topics for key in required_keys):
+            bad.append((label, inp, parsed, topics, expected, required_keys))
+    total = len(parse_cases) + len(control_cases)
+    print(f"game2060zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz person-subject mosquito-agent boundary: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2060zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+
+
+def game2061zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    parse_cases = [
+        ('kettle-no-wo-hh', 'きのうけとるでおゆわかした', ('お湯', '昨日お湯をケトルで沸かした'), ['ケトル']),
+        ('kettle-explicit-wo-hh', 'きのうけとるでおゆをわかした', ('お湯', '昨日お湯をケトルで沸かした'), ['ケトル']),
+        ('pot-no-wo-control', 'きのうぽっとでおゆわかした', ('お湯', '昨日お湯をポットで沸かした'), ['ポット']),
+    ]
+    for label, inp, expected_parse, required_keys in parse_cases:
+        canonical = srv.canonicalize_hh_event_input(inp)
+        parsed = srv.parse_event_write(canonical)
+        topics = srv.event_compound_topics(parsed[1]) if parsed else []
+        if parsed != expected_parse or any(key not in topics for key in required_keys):
+            bad.append((label, inp, canonical, parsed, topics, expected_parse, required_keys))
+    extraction_cases = [
+        ('bare-baka-fixed-expression', 'ばかにされた', ('ばかにされ', 'ばかにされた'), [], ['ばか']),
+        ('baka-agent-control', '昨日田中にばかにされた', ('ばかにされ', '昨日田中にばかにされた'), ['田中'], []),
+    ]
+    for label, inp, expected_parse, required_keys, forbidden_keys in extraction_cases:
+        parsed = srv.parse_event_write(inp)
+        topics = srv.event_compound_topics(parsed[1]) if parsed else []
+        if parsed != expected_parse or any(key not in topics for key in required_keys) or any(key in topics for key in forbidden_keys):
+            bad.append((label, inp, parsed, topics, expected_parse, required_keys, forbidden_keys))
+    total = len(parse_cases) + len(extraction_cases)
+    print(f"game2061zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz kettle chain-order baka extraction boundary: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2061zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)

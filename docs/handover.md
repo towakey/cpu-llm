@@ -2742,3 +2742,6 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - wave-355: `すきなひと/好きな人`はexplicit companion lexicon。`すきなひとご飯`のparticle省略は意味ambiguityでrepair禁止。`好きな人が来た`のadjective-stripは別件。
 - wave-356: participant-count suffix stripはnonempty prefix限定。standalone `ひとり/3人` keyはgame2026 correction anchorなので絶対にstripしない。negative `る` verb内`から`（`受からなかった`）とpassive discourse/agent fragment（`本当`/`か`）は残件。
 - wave-357: negative `る` verb内のliteral `から`（`受からなかった`/`分からなかった`）はmorphologyであってsource particleではない。passive agentのdiscourse emphasis（`本当`）と1-char hiragana fragment（`か`/`こ`）はkey化禁止。漢字1字の真のplace/agent（`駅`/`母`/`蚊`）は保持。`棚から取った` object insertionと`蚊` orthographyは残件。
+- wave-358: objectless everyday verbとして`取った`はintransitive frameで扱う。`棚から取った`のsource adjunctをobject化しない。surface verbatim、primary `取り`、sourceはsecondary key。
+- wave-359: `好きな人が…`はlexical person subjectなのでadjective-stripしない。object `好きな人を…`は従来どおり`人`へstrip。`かに刺された`はexact collocation限定で`蚊` orthography。
+- wave-360: canonicalize chain-orderでは、generic orthography replacementがspecific frame replacementを潰す。`けとるでお湯わかした`型はlate partial-form repairが必要。bare `ばかにされた`はfixed expressionでagent `ばか`ではない。`はつデート` chain-orderと`かっと/むかっと` ni-dropは残件。

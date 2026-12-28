@@ -1514,6 +1514,7 @@ EVENT_INTRANSITIVE_ACTION_TOPICS = {
     "聞いた": "聞き", "聞きました": "聞き",
     "借りた": "借り", "借りました": "借り",
     "出した": "出し", "出しました": "出し",
+    "取った": "取り", "取りました": "取り",
     "履いた": "履き", "履きました": "履き",
     "着た": "着", "着ました": "着",
     "片付けた": "片付け", "片付けました": "片付け",
@@ -6163,6 +6164,11 @@ def parse_event_write_impl(content):
     # canonical-containment check confines this to true attributive use
     if parsed and parsed is not None:
         for adj in ("新しい", "古い", "小さい", "大きい", "美味しい", "おいしい", "可愛い", "かわいい", "赤い", "面白い", "おもしろい", "便利な", "有名な", "好きな", "嫌いな", "大切な", "大事な", "簡単な", "静かな", "元気な", "綺麗な", "きれいな", "新鮮な", "変な", "特別な", "必要な", "立派な", "上手な", "下手な", "すごい", "凄い", "ひどい"):
+            # `好きな人が来た` is a lexical person subject, not an attributive noun
+            # whose natural query head is bare 人. object position (`好きな人を紹介した`)
+            # keeps the strip because that frame is genuinely attributive
+            if adj == "好きな" and parsed[0] == "好きな人" and "好きな人が" in parsed[1]:
+                continue
             if parsed[0].startswith(adj) and len(parsed[0]) > len(adj):
                 stripped_topic = parsed[0][len(adj):]
                 if adj + stripped_topic in parsed[1]:
@@ -13417,6 +13423,8 @@ def canonicalize_hh_event_input(content):
     content = content.replace("はちさされた", "蜂に刺された")
     content = content.replace("蜂さされた", "蜂に刺された")
     content = content.replace("はち刺された", "蜂に刺された")
+    content = content.replace("かにさされた", "蚊に刺された")
+    content = content.replace("かに刺された", "蚊に刺された")
     content = content.replace("かさされた", "蚊に刺された")
     content = content.replace("蚊さされた", "蚊に刺された")
     content = content.replace("か刺された", "蚊に刺された")
@@ -49037,6 +49045,7 @@ def canonicalize_hh_event_input(content):
     content = content.replace("ふくたたみ忘れた", "服を畳み忘れた")
     content = content.replace("ふく暖かかった", "服が温かった")
     content = content.replace("お風呂みじかかった", "お風呂が短かった")
+    content = content.replace("けとるでお湯わかした", "ケトルでお湯を沸かした")
     content = content.replace("ぽっとでお湯わかした", "ポットでお湯を沸かした")
     content = content.replace("かぜで仕事を休んだ", "風邪で仕事を休んだ")
     content = content.replace("かぜで学校を休んだ", "風邪で学校を休んだ")
@@ -58703,6 +58712,10 @@ def _event_compound_topics_core(event):
             # one-character hiragana agents (`かに刺された` -> `か`) are noun/particle
             # boundary fragments; real one-character agents in the corpus are kanji (`蚊`)
             if len(agent_head) == 1 and re.fullmatch(r"[ぁ-ゖゝゞー]", agent_head):
+                agent_head = ""
+            # bare `ばかにされた` is the fixed expression "was made a fool of" (primary
+            # topic ばかにされ), not an event performed by an agent called ばか
+            if agent_head == "ばか":
                 agent_head = ""
             if agent_head:
                 return [agent_head]

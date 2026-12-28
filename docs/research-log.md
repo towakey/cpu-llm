@@ -25178,3 +25178,47 @@ wave-356後の残件として、secondary-key extractionがnegative `る`-verb m
 残boundary:
 - `昨日棚から取った`はparserが`棚からを取った`というnonsense object insertionを作る。source adjunct+objectless `取った`のframeが必要。
 - `かに刺された`のfalse fragmentは消えたが、`蚊` orthographyへはまだ届かない。`好きな人が来た`のlexical person subject化も残件。
+
+
+### wave-358 — objectless `取った` source frame（2026-12-28）
+
+wave-357後の残件として、`昨日棚から取った`はdrop-wo frameがsource adjunct `棚から`をobject化し、`昨日棚からを取った`というnonsense canonicalを返していた。`取った`は既存のobjectless everyday verb群（`作った`/`聞いた`/`撮った`）と同じくellipsis可能で、intransitive frameのplace slotは`棚から`を正しく保持できる。
+
+修正:
+- `取った`/`取りました`を`EVENT_INTRANSITIVE_ACTION_TOPICS`へ追加し、verb-stem key `取り`でsurface verbatim保持にした。source `棚`/`机`はsecondary keyとして従来どおり届く。
+- object省略の`昨日取った`も`作った`等と同じobjectless activityとして開通。`昨日メモ取った`はplace particleを持たないため従来どおりdrop-wo object `メモを取った`になる。
+
+検証:
+- `game2059` isolated/full: 6/6。`棚から/机から` truthful surface、`棚` secondary key、bare `取った`、`メモ取った` controlを確認。
+- pin-audit violations 0。fixture scan 61,987 inputs: scan diff 0、canon bad 0、parse diff 5は全てintended repair/opening。adjacent compound diff 0。
+
+### wave-359 — lexical person subject / mosquito agent orthography（2026-12-28）
+
+wave-355で`好きな人`をcompanion lexiconへ入れた後も、`好きな人が来た`はpostprocessのi-adjective stripでprimary `人`へ潰れ、hh `すきなひと`と不一致だった。また`かに刺された`はwave-357でfalse fragment `か`を消したが、蚊というagent orthographyには届かなかった。
+
+修正:
+- i-adjective stripで`好きな人`を剥がすのはobject/attributive positionに限定し、`好きな人が…`のlexical person subjectはfull phrase `好きな人`をprimary keyにする。object `好きな人を紹介した`は従来どおり`人`へstripする。
+- exact passive collocationだけ`かにさされた`/`かに刺された`→`蚊に刺された`へcanonicalizeする。漢字`蟹`は変えない。
+
+検証:
+- `game2060` isolated/full: 7/7。`好きな人が来た` full key、object-strip control、`蚊` agent key、`蟹` controlを確認。
+- pin-audit violations 0（`すきなひとできた`系のintended rekeyはgame2060 pin）。fixture scan 61,994 inputs: scan diff 2（mosquito orthography）、canon bad 0、parse diff 4は全てlexical person intended rekey。adjacent compound diff 0。
+
+### wave-360 — kettle chain-order / fixed `ばかにされた` extraction（2026-12-28）
+
+`きのうけとるでおゆわかした`は、generic `おゆ→お湯` conversionがspecific `けとるでおゆわかした` ruleより先に走るため、`けとるでお湯わかした`という半端な中間形で止まり、parserが`お湯わか`という未到達stem topicを作っていた。`ぽっと`にはlate partial-form repairがあったが`けとる`だけ欠けていた。また、bare `ばかにされた`はfixed expression「馬鹿にされた」なのに、passive-agent extractionが`ばか`をagent key化していた。
+
+修正:
+- late partial-form repairに`けとるでお湯わかした→ケトルでお湯を沸かした`を追加し、`ぽっと`と同じchain-order boundaryを閉じた。
+- passive-agent extractionでbare fixed expressionの`ばか`をagent key化しない。`田中にばかにされた`の`田中`は維持する。
+
+検証:
+- `game2061` isolated/full: 5/5。kettle no-`を` / explicit-`を` / pot controlと、`ばか` key除去・`田中` agent controlを確認。
+- pin-audit violations 0。fixture scan 61,997 inputs: scan diff 1はkettle intended canonicalize repairのみ、canon bad 0。adjacent diffはparse 1（`お湯わか`→`お湯`）とcompound 1（`ばか` noise除去）で全てintended。
+
+wave-358〜360 combined validation:
+- full validation false 4は同日controlと完全一致（`time_plan_query_exact`, `game729_bare_day_plan_ok`, `game797_bare_day_suru_plan_ok`, `game1605_date_hiragana_ok`）。standalone suites: correction keys 221 / false 0、count correction 124 / false 0、weekmonth 27 / false 0。
+
+残boundary:
+- `はつでーとだった`はmixed-script chain-orderingで`初デート`へ届かず`つデート`化する。`かっと来た`/`むかっと来た`はsudden-anger idiomなのにni-drop movementへ入り`かっとに来た`化する。
+- `こんさーと/とーすたー/なわとび/うめしゅろっく`などのcontext付きorthography reachabilityは残る。

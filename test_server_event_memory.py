@@ -68373,6 +68373,105 @@ def game2085zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
     return not bad
 
 
+def game2086zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    saved_index_2086 = dict(srv.experience_index)
+    saved_knowledge_2086 = dict(srv.knowledge_index)
+    saved_last_event_2086 = srv.DISCOURSE_LAST_EVENT
+    server2086 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2086.serve_forever, daemon=True).start()
+    port2086 = server2086.server_address[1]
+    def post2086(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2086}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    def reset2086():
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.DISCOURSE_LAST_EVENT = None
+    parse_cases = [
+        ('会費3000円かかった', ('会費', '会費が3000円かかった')),
+        ('会費が3000円かかった', ('会費', '会費が3000円かかった')),
+        ('昨日会費が3000円かかった', ('会費', '昨日会費が3000円かかった')),
+        ('交通費1000円かかった', ('交通費', '交通費が1000円かかった')),
+        ('交通費が1000円かかった', ('交通費', '交通費が1000円かかった')),
+        ('昨日交通費が1000円かかった', ('交通費', '昨日交通費が1000円かかった')),
+        ('昨日会費が3000円かからなかった', ('会費', '昨日会費が3000円かからなかった')),
+        ('昨日会費が3000円かかりませんでした', ('会費', '昨日会費が3000円かかりませんでした')),
+        ('1000円かかった', ('1000円', '1000円がかかった')),
+    ]
+    none_cases = [
+        '昨日会費が3000円終わった',
+    ]
+    retrieval_cases = [
+        (['会費3000円かかった'], '会費かかった？', '会費が3000円かかった。'),
+        (['会費3000円かかった'], '会費がかかった？', '会費が3000円かかった。'),
+        (['会費3000円かかった'], '会費が3000円かかった？', '会費が3000円かかった。'),
+        (['昨日会費が3000円かからなかった'], '会費が3000円かからなかった？', '昨日会費が3000円かからなかった。'),
+    ]
+    correction_cases = [
+        ('昨日会費が3000円かかった', 'いや、かからなかった', '昨日会費が3000円かからなかった。'),
+        ('昨日会費が3000円かからなかった', 'いや、かかった', '昨日会費が3000円かかった。'),
+        ('昨日交通費が1000円かかった', 'いや、かからなかった', '昨日交通費が1000円かからなかった。'),
+    ]
+    total = len(parse_cases) + len(none_cases) + len(retrieval_cases) + len(correction_cases) + 4
+    try:
+        for inp, want in parse_cases:
+            got = srv.parse_event_write(inp)
+            if got != want:
+                bad.append(('parse-' + inp, want, got))
+            elif srv.parse_event_write(got[1]) != want:
+                bad.append(('reparse-' + inp, want, srv.parse_event_write(got[1])))
+        for inp in none_cases:
+            got = srv.parse_event_write(inp)
+            if got is not None:
+                bad.append(('none-' + inp, None, got))
+        for writes, query, want_response in retrieval_cases:
+            reset2086()
+            for write in writes:
+                post2086(write)
+            got_response = post2086(query)
+            if got_response != want_response:
+                bad.append(('reach-' + writes[0] + '/' + query, want_response, got_response))
+        reset2086()
+        post2086('会費3000円かかった')
+        wrong_amount = post2086('会費が2000円かかった？')
+        if wrong_amount != 'すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。':
+            bad.append(('wrong-amount-conservative', 'honest-unknown', wrong_amount))
+        reset2086()
+        post2086('昨日会費が3000円かからなかった')
+        wrong_negative_amount = post2086('会費が2000円かからなかった？')
+        if wrong_negative_amount != 'すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。':
+            bad.append(('wrong-negative-amount-conservative', 'honest-unknown', wrong_negative_amount))
+        for bare_negative in ('会費かからなかった？', '会費がかからなかった？'):
+            bare_negative_response = post2086(bare_negative)
+            if bare_negative_response != 'すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。':
+                bad.append(('bare-negative-nonentailment-' + bare_negative, 'honest-unknown', bare_negative_response))
+        for first, correction, want_response in correction_cases:
+            reset2086()
+            post2086(first)
+            post2086(correction)
+            got_response = post2086('会費の経験は？' if '会費' in first else '交通費の経験は？')
+            if got_response != want_response:
+                bad.append(('correction-' + first + '/' + correction, want_response, got_response))
+    finally:
+        server2086.shutdown()
+        server2086.server_close()
+        srv.experience_index.clear(); srv.experience_index.update(saved_index_2086)
+        srv.knowledge_index.clear(); srv.knowledge_index.update(saved_knowledge_2086)
+        srv.DISCOURSE_LAST_EVENT = saved_last_event_2086
+    print('game2086_cost_amount_occurrence', total - len(bad), '/', total)
+    for row in bad:
+        print('game2086_bad', row)
+    return not bad
+
+
 result = {
     "expected": expected,
     "actual": actual,

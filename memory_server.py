@@ -3876,6 +3876,24 @@ def quantity_notation_prefix_match(query_prefix, event_prefix):
     )
 
 
+def cost_amountless_prefix_match(query_prefix, event_prefix):
+    # bare cost recall (`会費かかった？`) omits the amount, while the stored occurrence
+    # canonicalizes it pre-verb (`会費が3000円かかった`). amount omission is less precise,
+    # never contradictory; a query naming an amount still requires the exact prefix path.
+    if not query_prefix or not event_prefix or query_prefix == event_prefix:
+        return False
+    money = r"(?:[0-9]+|[一二三四五六七八九十])(?:万)?円"
+    if re.search(money, query_prefix):
+        return False
+    amount_match = re.search(money + r"$", event_prefix)
+    if amount_match:
+        digit_amount = re.match(r"([0-9]+)", amount_match.group(0))
+        if digit_amount and int(digit_amount.group(1)) == 0:
+            return False
+    stripped = re.sub(r"(?<=[がに])" + money + r"$", "", event_prefix)
+    return stripped == query_prefix
+
+
 def negative_prefix_quantity_scope_match(query_parts, event_parts):
     # a length/duration-quantity negative is narrow: `25メートル泳がなかった` does not deny
     # bare/50m swimming. degree/frequency words are not quantity scope here — they keep the existing
@@ -4433,6 +4451,7 @@ INTRANSITIVE_NEGATIVE_TO_POSITIVE = {
     "繋がらなかった": "繋がった", "繋がりませんでした": "繋がりました",
     "受からなかった": "受かった", "受かりませんでした": "受かりました",
     "間に合わなかった": "間に合った", "間に合いませんでした": "間に合いました",
+    "かからなかった": "かかった", "かかりませんでした": "かかりました",
     "壊れなかった": "壊れた", "壊れませんでした": "壊れました",
     "消えなかった": "消えた", "消えませんでした": "消えました",
     "固まらなかった": "固まった", "固まりませんでした": "固まりました",
@@ -5055,7 +5074,7 @@ def parse_negative_occurrence_write(normalized):
         if not surrogate:
             continue
         occurrence = re.fullmatch(
-            r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?" + re.escape(positive_action) + r"(?:の)?。?",
+            r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<amount>(?:[0-9]+|[一二三四五六七八九十])(?:万)?円)?" + re.escape(positive_action) + r"(?:の)?。?",
             surrogate,
         )
         if not occurrence:
@@ -5063,7 +5082,14 @@ def parse_negative_occurrence_write(normalized):
         time_word = negative_write_time(occurrence)
         if time_word is None:
             return None
-        topic = canonical_event_topic(occurrence.group("topic"))
+        raw_occurrence_topic = occurrence.group("topic")
+        raw_amount = occurrence.groupdict().get("amount") or ""
+        if raw_amount and positive_action not in ("かかった", "かかりました"):
+            if occurrence.groupdict().get("particle"):
+                continue
+            raw_occurrence_topic += raw_amount
+            raw_amount = ""
+        topic = canonical_event_topic(raw_occurrence_topic)
         if topic is None:
             continue
         # explicit input particles carry the role distinction (`資料が間に合わなかった`
@@ -5071,7 +5097,13 @@ def parse_negative_occurrence_write(normalized):
         # writer missed the deadline). positive occurrences already preserve them;
         # negative occurrences must not force the verb-class default and invert the role
         particle = occurrence.group("particle") or ("に" if positive_action in OCCURRENCE_ATTAINMENT_ACTIONS else "が")
-        return topic, time_word + topic + particle + negative_action
+        amount = raw_amount
+        if amount and not occurrence.groupdict().get("particle"):
+            combined_amount = topic + amount
+            if re.fullmatch(r"(?:[0-9]+|[一二三四五六七八九十])(?:万)?円", combined_amount):
+                topic = combined_amount
+                amount = ""
+        return topic, time_word + topic + particle + amount + negative_action
     return None
 
 
@@ -50486,9 +50518,23 @@ def _parse_event_write_impl(content):
     # excluded: falling-object reading takes が but exam-fail takes に and they cannot be
     # distinguished without semantics
     occurrence = re.fullmatch(
-        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<verb>咲いた|咲きました|終わった|終わりました|終わってない|終わっていない|治った|治りました|生まれた|生まれました|死んだ|死にました|亡くなった|亡くなりました|なくなった|なくなりました|壊れた|壊れました|壊れてた|壊れていた|固まった|固まりました|消えた|消えました|消えてた|消えていた|消えてない|消えていない|間に合ってない|間に合っていない|残ってない|残っていない|止まった|止まりました|止まってた|止まっていた|止まってない|止まっていない|止んだ|止みました|止んでない|止んでいない|片付いてない|片付いていない|売り切れた|売り切れました|売り切れてない|売り切れていない|切れた|切れました|腫れた|腫れました|枯れた|枯れました|乾いた|乾きました|乾いてない|乾いていない|沸いた|沸きました|沸いてない|沸いていない|治ってない|治っていない|効いてない|効いていない|遅れた|遅れました|遅れてた|遅れていた|落ちた|落ちました|詰まった|詰まりました|割れた|割れました|折れた|折れました|効いた|効きました|治まった|治まりました|治まってない|治まっていない|貯まってない|貯まっていない|見つかってない|見つかっていない|決まってない|決まっていない|立ち直ってない|立ち直っていない|立ち直った|立ち直りました|直った|直りました|直ってない|直っていない|届いた|届きました|届いてない|届いていない|発送された|発送されました|盗まれた|盗まれました|引き落とされた|引き落とされました|返金された|返金されました|見つかった|見つかりました|増えた|増えました|減った|減りました|かかった|かかりました|貯まった|貯まりました|始まった|始まりました|始まってない|始まっていない|鳴った|鳴りました|荒れた|荒れました|腐った|腐りました|腐ってた|腐っていた|余った|余りました|残った|残りました|残ってた|残っていた|散らかった|散らかりました|片付いた|片付きました|受かった|受かりました|間に合った|間に合いました|決まった|決まりました|釣れた|釣れました|繋がった|繋がりました|繋がってない|繋がっていない|できた|できました|できてない|できていない|パンクした|パンクしました|故障した|故障しました|迷った|迷いました|集まった|集まりました|来てない|来ていない|混んだ|混みました|混んでた|混んでいた|倒れた|倒れました|泊まった|泊まりました|焦げた|焦げました|炊けた|炊けました|はまった|はまりました|当たった|当たりました|吠えた|吠えました|吐いた|吐きました|鳴いた|鳴きました|漏れた|漏れました|溢れた|溢れました|こぼれた|こぼれました|逃げた|逃げました|勝った|勝ちました|負けた|負けました|下がった|下がりました|下がってない|下がっていない|立ち上がってない|立ち上がっていない|立ち上がった|立ち上がりました|浮き上がった|浮き上がりました|舞い上がった|舞い上がりました|持ち上がった|持ち上がりました|駆け上がった|駆け上がりました|這い上がった|這い上がりました|積み上がった|積み上がりました|組み上がった|組み上がりました|出来上がってない|出来上がっていない|出来上がった|出来上がりました|仕上がってない|仕上がっていない|仕上がった|仕上がりました|上がった|上がりました|上がってない|上がっていない|暮れた|暮れました|昇った|昇りました|解けた|解けました|凍った|凍りました|見えた|見えました)(?:の)?。?",
+        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<amount>(?:[0-9]+|[一二三四五六七八九十])(?:万)?円)?(?P<verb>咲いた|咲きました|終わった|終わりました|終わってない|終わっていない|治った|治りました|生まれた|生まれました|死んだ|死にました|亡くなった|亡くなりました|なくなった|なくなりました|壊れた|壊れました|壊れてた|壊れていた|固まった|固まりました|消えた|消えました|消えてた|消えていた|消えてない|消えていない|間に合ってない|間に合っていない|残ってない|残っていない|止まった|止まりました|止まってた|止まっていた|止まってない|止まっていない|止んだ|止みました|止んでない|止んでいない|片付いてない|片付いていない|売り切れた|売り切れました|売り切れてない|売り切れていない|切れた|切れました|腫れた|腫れました|枯れた|枯れました|乾いた|乾きました|乾いてない|乾いていない|沸いた|沸きました|沸いてない|沸いていない|治ってない|治っていない|効いてない|効いていない|遅れた|遅れました|遅れてた|遅れていた|落ちた|落ちました|詰まった|詰まりました|割れた|割れました|折れた|折れました|効いた|効きました|治まった|治まりました|治まってない|治まっていない|貯まってない|貯まっていない|見つかってない|見つかっていない|決まってない|決まっていない|立ち直ってない|立ち直っていない|立ち直った|立ち直りました|直った|直りました|直ってない|直っていない|届いた|届きました|届いてない|届いていない|発送された|発送されました|盗まれた|盗まれました|引き落とされた|引き落とされました|返金された|返金されました|見つかった|見つかりました|増えた|増えました|減った|減りました|かかった|かかりました|貯まった|貯まりました|始まった|始まりました|始まってない|始まっていない|鳴った|鳴りました|荒れた|荒れました|腐った|腐りました|腐ってた|腐っていた|余った|余りました|残った|残りました|残ってた|残っていた|散らかった|散らかりました|片付いた|片付きました|受かった|受かりました|間に合った|間に合いました|決まった|決まりました|釣れた|釣れました|繋がった|繋がりました|繋がってない|繋がっていない|できた|できました|できてない|できていない|パンクした|パンクしました|故障した|故障しました|迷った|迷いました|集まった|集まりました|来てない|来ていない|混んだ|混みました|混んでた|混んでいた|倒れた|倒れました|泊まった|泊まりました|焦げた|焦げました|炊けた|炊けました|はまった|はまりました|当たった|当たりました|吠えた|吠えました|吐いた|吐きました|鳴いた|鳴きました|漏れた|漏れました|溢れた|溢れました|こぼれた|こぼれました|逃げた|逃げました|勝った|勝ちました|負けた|負けました|下がった|下がりました|下がってない|下がっていない|立ち上がってない|立ち上がっていない|立ち上がった|立ち上がりました|浮き上がった|浮き上がりました|舞い上がった|舞い上がりました|持ち上がった|持ち上がりました|駆け上がった|駆け上がりました|這い上がった|這い上がりました|積み上がった|積み上がりました|組み上がった|組み上がりました|出来上がってない|出来上がっていない|出来上がった|出来上がりました|仕上がってない|仕上がっていない|仕上がった|仕上がりました|上がった|上がりました|上がってない|上がっていない|暮れた|暮れました|昇った|昇りました|解けた|解けました|凍った|凍りました|見えた|見えました)(?:の)?。?",
         normalized,
     )
+    occurrence_amount_reassemble = False
+    if occurrence and occurrence.groupdict().get("amount") and occurrence.group("verb") not in ("かかった", "かかりました"):
+        # the pre-verb amount slot is grammatical only for cost (`かかった`). with an
+        # explicit particle it cannot be topic text (`会費が3000円終わった` is malformed),
+        # but without one regex backtracking may split a larger unmarked noun phrase
+        # (`宝くじで一万円当たった`); reassemble that topic before the shared guards
+        if occurrence.groupdict().get("particle"):
+            occurrence = None
+        else:
+            occurrence_amount_reassemble = True
+    if occurrence:
+        occurrence_probe_topic = occurrence.group("topic") + ((occurrence.groupdict().get("amount") or "") if occurrence_amount_reassemble else "")
+    else:
+        occurrence_probe_topic = ""
     if occurrence:
         occurrence_time = occurrence.group("time")
         if occurrence_time and is_strictly_future_write_time(occurrence_time):
@@ -50498,17 +50544,17 @@ def _parse_event_write_impl(content):
         # rather than rejecting outright: later frames (intransitive verb-stem topics like
         # bare `負けた`) may still parse the input truthfully, and a hard return None here
         # would kill those pre-existing paths (#598 regression ent582)
-        if re.fullmatch(EVENT_TIME_PATTERN, occurrence.group("topic")):
+        if re.fullmatch(EVENT_TIME_PATTERN, occurrence_probe_topic):
             occurrence = None
         # `出来てない` kanji negative — same single-word split as the ni-drop guard: topic
         # 出+が+来てない concatenates the negative of できる, never "out-comes"
-        if occurrence and occurrence.group("topic") == "出" and occurrence.group("verb").startswith("来"):
+        if occurrence and occurrence_probe_topic == "出" and occurrence.group("verb").startswith("来"):
             occurrence = None
         # companion-fusion capture (`母と混んだ` → `母とが混んだ`): a topic ending in a bare
         # case particle is the companion/marked adjunct fused into the subject slot — the
         # canonical が-insertion is ungrammatical (`母とが`). nouns never end in bare と/で/も,
         # so skip the occurrence frame and let the intransitive/adjunct paths own the input
-        if occurrence and occurrence.group("topic").endswith(("と", "で", "も", "や")):
+        if occurrence and occurrence_probe_topic.endswith(("と", "で", "も", "や")):
             occurrence = None
         # i-adjective false split (`昨日暖かかった` -> topic `暖` + verb `かかった`): the
         # adjective lexicon owns these surface forms (adj_state lists 暖かかった/温かかった),
@@ -50516,7 +50562,7 @@ def _parse_event_write_impl(content):
         # under a non-word fragment, unreachable by any natural query. whenever topic+verb
         # concatenated is a lexicon i-adjective past, the adjective frame owns the input
         if occurrence and occurrence.group("verb") in ("かかった", "かかりました"):
-            occurrence_surface = occurrence.group("topic") + occurrence.group("verb")
+            occurrence_surface = occurrence_probe_topic + occurrence.group("verb")
             if occurrence_surface.endswith((
                 "暖かかった", "温かかった", "柔らかかった", "滑らかかった", "平らかかった", "穏やかかった", "赤かった",
                 "あたたかかった", "みじかかった", "たかかった", "ちかかった", "やわらかかった", "なめらかかった", "たいらかかった", "おだやかかった", "あかかった",
@@ -50528,12 +50574,12 @@ def _parse_event_write_impl(content):
         # occurrence verbs, so the masu-stem+verb compound backtracks into subject+が-insertion
         # with a particle the user never wrote — same exact concatenation test as the ni-drop
         # and drop-wo guards: a real `Xが止まった` input never concatenates into a registered verb
-        if occurrence and (occurrence.group("topic") + occurrence.group("verb")) in DROP_WO_COMPOUND_GUARD_SET:
+        if occurrence and (occurrence_probe_topic + occurrence.group("verb")) in DROP_WO_COMPOUND_GUARD_SET:
             occurrence = None
     if occurrence:
         # `昨日の試合勝った`: the の links the time word to the noun, it is not part of the
         # topic — keeping it would index under `の試合` and deny the natural `試合勝った？` query
-        occurrence_topic = occurrence.group("topic")
+        occurrence_topic = occurrence_probe_topic
         if occurrence.group("time") and occurrence_topic.startswith("の"):
             occurrence_topic = occurrence_topic[1:]
         # mid-position completion adverbs fuse into the topic (`風邪やっと治った` — the lead
@@ -50648,7 +50694,12 @@ def _parse_event_write_impl(content):
         # memory, write-ack lying): the amount is never part of the purpose noun. split it
         # into a pre-verb quantity infix — `交通費が1000円かかった` is grammatical and
         # meaning-preserving. bare `1000円かかった` keeps the legacy amount-as-topic shape
-        occurrence_amount = ""
+        occurrence_amount = "" if occurrence_amount_reassemble else (occurrence.groupdict().get("amount") or "")
+        if occurrence_amount and not occurrence.groupdict().get("particle"):
+            combined_amount = occurrence_topic + occurrence_amount
+            if re.fullmatch(r"(?:[0-9]+|[一二三四五六七八九十])(?:万)?円", combined_amount):
+                occurrence_topic = combined_amount
+                occurrence_amount = ""
         if occurrence.group("verb") in ("かかった", "かかりました"):
             amount_split = re.match(r"^(?P<purpose>[^0-9一二三四五六七八九十][^をはがにへ？\s、。]{1,}?)(?P<amount>(?:[0-9]+|[一二三四五六七八九十])(?:万)?円)$", occurrence_topic)
             if amount_split:
@@ -58482,7 +58533,7 @@ def object_event_action_parts(topic, event):
 # canonical occurrence surfaces (`桜が咲いた`/`試験に受かった`) — shared by the write frame
 # and the yes/no query derivation. keyed by surface verb, not by EVENT_INTRANSITIVE_ACTION_TOPICS:
 # those keys are verb-stem topics (`疲れ`), while occurrences index under the noun (`桜`)
-OCCURRENCE_SURFACE_ACTIONS = ("遅れてた", "遅れていた", "止まってた", "止まっていた", "壊れてた", "壊れていた", "消えてた", "消えていた", "降ってた", "降っていた", "やんでた", "積もってた", "鳴ってた", "吹いてた", "咲いた", "咲きました", "終わった", "終わりました", "治った", "治りました", "生まれた", "生まれました", "死んだ", "死にました", "亡くなった", "亡くなりました", "なくなった", "なくなりました", "壊れた", "壊れました", "固まった", "固まりました", "乾いた", "乾きました", "遅れた", "遅れました", "落ちた", "落ちました", "消えた", "消えました", "止まった", "止まりました", "切れた", "切れました", "受かった", "受かりました", "間に合った", "間に合いました", "繋がった", "繋がりました", "勝った", "勝ちました", "負けた", "負けました", "下がった", "下がりました", "暮れた", "暮れました", "昇った", "昇りました", "解けた", "解けました", "凍った", "凍りました", "見えた", "見えました")
+OCCURRENCE_SURFACE_ACTIONS = ("遅れてた", "遅れていた", "止まってた", "止まっていた", "壊れてた", "壊れていた", "消えてた", "消えていた", "降ってた", "降っていた", "やんでた", "積もってた", "鳴ってた", "吹いてた", "咲いた", "咲きました", "終わった", "終わりました", "治った", "治りました", "生まれた", "生まれました", "死んだ", "死にました", "亡くなった", "亡くなりました", "なくなった", "なくなりました", "壊れた", "壊れました", "固まった", "固まりました", "乾いた", "乾きました", "遅れた", "遅れました", "落ちた", "落ちました", "消えた", "消えました", "止まった", "止まりました", "切れた", "切れました", "かかった", "かかりました", "受かった", "受かりました", "間に合った", "間に合いました", "繋がった", "繋がりました", "勝った", "勝ちました", "負けた", "負けました", "下がった", "下がりました", "暮れた", "暮れました", "昇った", "昇りました", "解けた", "解けました", "凍った", "凍りました", "見えた", "見えました")
 OCCURRENCE_ATTAINMENT_ACTIONS = ("受かった", "受かりました", "間に合った", "間に合いました")
 
 
@@ -60600,6 +60651,8 @@ def negative_casual_query_event_match(topic, query_event, event, explicit_time=F
         if query_negative_completion and not negative_event and include_positive and negative_positive_correction_match(topic, query_event, event, allow_progressive=allow_progressive):
             return True
         return False
+    # no cost amountless leniency here: `3000円かからなかった` does not entail
+    # bare `かからなかった` — it may still have cost another amount
     if query_parts[0] and not quantity_notation_prefix_match(query_parts[0], event_parts[0]):
         return False
     if explicit_time:
@@ -61072,7 +61125,7 @@ def casual_positive_query_event_match(topic, query_event, event, explicit_time=F
         # intransitive quantity slot: a verification count in the query (`3回走った？`) must not
         # contradict the stored quantity — the surface answer shows the truth either way, while
         # a hard rejection denies experiences that exist (lying class)
-        if not re.fullmatch(EVENT_QUANTITY_CORE + r"?", query_parts[0] or ""):
+        if not re.fullmatch(EVENT_QUANTITY_CORE + r"?", query_parts[0] or "") and not cost_amountless_prefix_match(query_parts[0], event_parts[0]):
             return False
     if explicit_time:
         query_time = event_time_prefix(query_event)

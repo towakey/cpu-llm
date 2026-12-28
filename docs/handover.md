@@ -2771,3 +2771,5 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - wave-386: negative occurrenceはverb-stem fallbackより先にparseする。`Xに間に合わなかった`/`Xに勝たなかった`はnoun-topicがprimary。bare polarity correctionは`宿題が`/`締め切りに`のvalidated occurrence stemを保持し、polarity inversionをverb-change guardで誤排除しない。
 
 - wave-387: `Xの掃除をした`は単一eventのまま、closed owner lexicon限定でowner/placeとchoreをassociative keyへ載せる。`_event_compound_topics_core`へ入れるとcorrection semanticsがmulti-event化するので使わない。一般の`XのY`分解は時間/数量attributiveをfalse involvement化するため禁止。owner lexicon外とbare chore correction逆推論はconservative。
+
+- wave-388: cost amount occurrenceはpositive/negativeともpre-verb amountを保持してself-reparseさせる。positive amount付きeventはbare positive queryへentailmentで届くが、negative amount付きeventはbare negative queryへ届かない（別金額だった可能性がある）。wrong amount queryは常にconservative。cost以外のverbにamount captureさせず、particleなしcaptureはtopicへ再結合して`宝くじで一万円当たった`型を守る。

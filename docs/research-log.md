@@ -25664,3 +25664,28 @@ negative occurrenceはverb-stem fallbackより先にparseし、`締め切りに�
 
 残boundary:
 - bare `いや、掃除しなかった`はowner付きeventへattributive逆推論せず、underspecifiedな`掃除` eventとしてconservativeに扱う。owner lexicon外の`Xの掃除`と一般の`XのY` involvement indexingは未設計。
+
+
+### wave-388 — cost amount occurrence parse/query（2026-12-28）
+
+`交通費1000円かかった`は既存のcost fusion repairで`交通費が1000円かかった`へ寄るが、そのcanonical surface自体はreparseできず、explicitな`会費が3000円かかった`もhonest-Noneだった。negative cost formもmapping不足でparseしなかった。
+
+修正:
+- positive/negative occurrence parserにcost専用のpre-verb amount slotを追加し、`会費が3000円かかった`/`交通費が1000円かかった`/`…かからなかった`/`…かかりませんでした`をself-reparse可能にした。
+- bare amount-as-topic legacy（`1000円かかった`）はtopicをdigit-splitせず`1000円がかかった`を維持。
+- negative cost mapping（`かからなかった`/`かかりませんでした`）と`かかった`/`かかりました`のoccurrence surface action登録を追加。
+- amountはcost verb以外ではtopicへ再結合し、explicit particle付きの`会費が3000円終わった`はhonest-None。`宝くじで一万円当たった`のplace extraction pinを維持。
+- positive queryは`会費かかった？`/`会費がかかった？`からamount付きeventへtruthfulに辿れるようにした。positive entailmentは成立する（3000円かかったなら費用はかかった）。
+
+negative result / boundary:
+- negative queryには同じleniencyを採用しない。`会費が3000円かからなかった`は「無料だった」ではなく別金額だった可能性があるため、bare `会費かからなかった？`への肯定 entailment は成立しない。exact amount negative queryだけが辿り、wrong amount/bare negativeはhonest-Unknownを維持する。
+- `0円`はpositive bare entailmentを開けない（0円なら費用はかかっていない）。
+
+検証:
+- `game2086` 21/21。positive/negative parse、self-reparse、bare/exact positive query、exact negative query、wrong amount両方向、bare negative non-entailment、polarity correctionのamount保持を確認。
+- full validation 2,704 keysでfalse 4は同日controlと完全一致。standalone suites: correction 221 keys false 0、count correction 124 keys false 0、weekmonth 22 keys false 0。
+- fixture scan 62,190 inputs: scan diff 0、canon bad 0、parse diff 11は全てintended cost negative/canonical parse開放または`エンジンかからなかった`のtruthful negative symmetry。pin-audit violations 0、unchanged-parse compound diff 0。
+- battery891/wave-387はFULL GREEN（validation false 4 control一致、correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability pass）。
+
+残boundary:
+- duration cost（`通勤で2時間かかった`）とfused duration（`通勤2時間かかった`）は未設計。hh cost表現はamountが可変なのでexact conversionでは覆盖しない。

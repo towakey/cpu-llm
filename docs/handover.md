@@ -2766,3 +2766,4 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - wave-381: short exact conversionはverb stem内部へ発火する。`みすぎてしまった→見…`のような1文字stem conversionは、少なくとも観測された`飲み`系をnegative lookbehindで守る。object-action chain-order residualはlate partial-form repairでまとめて潰せる。
 - wave-382: object-action chain-order residualは、既存conversionが`XをYした`を明示しtargetがparse済みのものだけまとめてlate repairできる。自然なcompound activity（`サッカー練習した`等）までobject化しない。
 - wave-383: communication/game chain-orderでも、targetにlocation/instrument adjunctがあるconversion（図書館返却・ボス倒し）はadjunctを落とさず最終surfaceへ寄せる。自然なsuru-compoundまでobject化しない。
+- wave-384: negative occurrenceでもexplicit input particleはverb-class defaultへ潰さず保持する。`資料が間に合わなかった`（物が間に合わない）と`締め切りに間に合わなかった`（期限に遅れる）は別role。

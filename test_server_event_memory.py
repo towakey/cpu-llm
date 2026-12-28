@@ -33771,7 +33771,7 @@ game1854zc_cases = [
     ("きのう試験むずかしかった", "きのう試験が難しかった"),
     ("きのう試験がむずかしかった", "きのう試験が難しかった"),
     ("きのう試験まにあわなかった", "昨日試験に間に合わなかった"),
-    ("きのう試験がまにあわなかった", "昨日試験に間に合わなかった"),
+    ("きのう試験がまにあわなかった", "昨日試験が間に合わなかった"),
     ("きのう試験じかんあまった", "昨日試験の時間が余った"),
     ("きのう試験のじかんがあまった", "昨日試験の時間が余った"),
     ("きのう試験おわった", "昨日試験が終わった"),
@@ -34122,10 +34122,10 @@ game1854zc_cases = [
     ("きのうおおそうじがやっとおわった", "昨日大掃除が終わった"),
     ("きのうおおそうじはんぶんおわった", "昨日大掃除半分が終わった"),
     ("きのうおおそうじがはんぶんおわった", "昨日大掃除半分が終わった"),
-    ("きのうおおそうじまにあった", "昨日おおそうじに間に合った"),
-    ("きのうおおそうじがまにあった", "昨日おおそうじが間に合った"),
-    ("きのうおおそうじまにあわなかった", "昨日おおそうじに間に合わなかった"),
-    ("きのうおおそうじがまにあわなかった", "昨日おおそうじに間に合わなかった"),
+    ("きのうおおそうじまにあった", "昨日大掃除が間に合った"),
+    ("きのうおおそうじがまにあった", "昨日大掃除が間に合った"),
+    ("きのうおおそうじまにあわなかった", "昨日大掃除が間に合わなかった"),
+    ("きのうおおそうじがまにあわなかった", "昨日大掃除が間に合わなかった"),
     ("きのうおおそうじぎりぎりおわった", "昨日大掃除ぎりぎりが終わった"),
     ("きのうおおそうじがぎりぎりおわった", "昨日大掃除ぎりぎりが終わった"),
     ("きのうおおそうじ半分おわった", "昨日大掃除半分が終わった"),
@@ -39222,7 +39222,7 @@ game1854zk_cases = [
     ("きのうおおそうじした", "昨日大掃除した"),
     ("きのうおおそうじつかれた", "昨日大掃除で疲れた"),
     ("きのうおおそうじでつかれた", "昨日大掃除で疲れた"),
-    ("きのうおおそうじまにあわなかった", "昨日おおそうじに間に合わなかった"),
+    ("きのうおおそうじまにあわなかった", "昨日大掃除が間に合わなかった"),
     ("きのうおおそうじめんどくさかった", "きのう大掃除がめんどくさかった"),
     ("きのうおおそうじを2じかんした", "昨日大掃除を2時間した"),
     ("きのうおおそうじをした", "昨日大掃除をした"),
@@ -40255,10 +40255,10 @@ game1854zl_cases = [
     ("きのうしりょうをつくった", "昨日資料を作った"),
     ("きのうしりょうおわった", "昨日資料が終わった"),
     ("きのうしりょうがおわった", "昨日資料が終わった"),
-    ("きのうしりょうまにあった", "昨日しりょうに間に合った"),
-    ("きのうしりょうがまにあった", "昨日しりょうが間に合った"),
-    ("きのうしりょうまにあわなかった", "昨日しりょうに間に合わなかった"),
-    ("きのうしりょうがまにあわなかった", "昨日しりょうに間に合わなかった"),
+    ("きのうしりょうまにあった", "昨日資料が間に合った"),
+    ("きのうしりょうがまにあった", "昨日資料が間に合った"),
+    ("きのうしりょうまにあわなかった", "昨日資料が間に合わなかった"),
+    ("きのうしりょうがまにあわなかった", "昨日資料が間に合わなかった"),
     ("きのうしりょうつくりなおした", "昨日資料を作り直した"),
     ("きのうしりょうをつくりなおした", "昨日資料を作り直した"),
     ("きのうしりょうなおした", "昨日資料を直した"),
@@ -68081,6 +68081,75 @@ print("game1824_workplace_decision_ok:", game1824_ok)
 
 
 
+
+
+
+def game2082zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    saved_index_2082 = dict(srv.experience_index)
+    saved_knowledge_2082 = dict(srv.knowledge_index)
+    saved_last_event_2082 = srv.DISCOURSE_LAST_EVENT
+    server2082 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2082.serve_forever, daemon=True).start()
+    port2082 = server2082.server_address[1]
+    def post2082(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2082}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    def reset2082():
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.DISCOURSE_LAST_EVENT = None
+    cases = [
+        ('昨日資料が間に合わなかった', ('資料', '昨日資料が間に合わなかった')),
+        ('昨日資料が間に合いませんでした', ('資料', '昨日資料が間に合いませんでした')),
+        ('きのうしりょうまにあった', ('資料', '昨日資料が間に合った')),
+        ('きのうしりょうがまにあった', ('資料', '昨日資料が間に合った')),
+        ('きのうしりょうまにあわなかった', ('資料', '昨日資料が間に合わなかった')),
+        ('きのうしりょうがまにあわなかった', ('資料', '昨日資料が間に合わなかった')),
+        ('きのうおおそうじまにあった', ('大掃除', '昨日大掃除が間に合った')),
+        ('きのうおおそうじがまにあった', ('大掃除', '昨日大掃除が間に合った')),
+        ('きのうおおそうじまにあわなかった', ('大掃除', '昨日大掃除が間に合わなかった')),
+        ('きのうおおそうじがまにあわなかった', ('大掃除', '昨日大掃除が間に合わなかった')),
+        ('昨日セールに間に合わなかった', ('間に合い', '昨日セールに間に合わなかった')),
+        ('昨日締め切りに間に合わなかった', ('間に合い', '昨日締め切りに間に合わなかった')),
+    ]
+    try:
+        for inp, want in cases:
+            got = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+            if got != want:
+                bad.append(('parse-' + inp, want, got))
+        for inp, query, want_response in [
+            ('昨日資料が間に合わなかった', '資料の経験は？', '昨日資料が間に合わなかった。'),
+            ('きのうおおそうじまにあわなかった', '大掃除の経験は？', '昨日大掃除が間に合わなかった。'),
+        ]:
+            reset2082()
+            post2082(inp)
+            got_response = post2082(query)
+            if got_response != want_response:
+                bad.append(('reach-' + inp, want_response, got_response))
+        reset2082()
+        post2082('昨日資料が間に合った')
+        post2082('いや、資料が間に合わなかった')
+        corrected = post2082('資料の経験は？')
+        if corrected != '昨日資料が間に合わなかった。':
+            bad.append(('correction-particle', '昨日資料が間に合わなかった。', corrected))
+    finally:
+        server2082.shutdown()
+        server2082.server_close()
+        srv.experience_index.clear(); srv.experience_index.update(saved_index_2082)
+        srv.knowledge_index.clear(); srv.knowledge_index.update(saved_knowledge_2082)
+        srv.DISCOURSE_LAST_EVENT = saved_last_event_2082
+    print('game2082_attainment_negative_particle', len(cases) + 3 - len(bad), '/', len(cases) + 3)
+    for row in bad:
+        print('game2082_bad', row)
+    return not bad
 
 
 result = {

@@ -25590,3 +25590,21 @@ wave-382と同じchain-order residualのうち、通信・図書・game cluster�
 
 残boundary:
 - attainment negativeのparticle inversion（`資料が間に合わなかった`→`資料に…`）を次waveで扱う。compoundとして自然な`オンライン会議した`/`マリオカートした`類は対象外。
+
+### wave-384 — negative occurrence particle preservation（2026-12-28）
+
+`昨日資料が間に合わなかった`が`昨日資料に間に合わなかった`へ書き換わるrole inversionを確認した。positive occurrence parserはexplicit particleを意味の一部として保持するが、negative occurrence parserはverb class default（attainmentなら`に`）へ強制していた。`資料が間に合わなかった`（資料が用意できなかった）と`締め切りに間に合わなかった`（締切に遅れた）は別意味なので、negative側だけ particle を潰すのはwrite-ack lyingだった。
+
+修正:
+- negative occurrence parseでexplicit input particleを保持し、particle省略時だけverb class defaultを使うようにした。
+- hh chain-orderで死んでいた`しりょう…`/`おおそうじ…`のpositive/negative 8形をlate partial-form repairで`資料が…`/`大掃除が…`へ寄せた。
+- `いや、資料が間に合わなかった`のexplicit correctionでも`が`を保持することを固定した。
+
+検証:
+- `game2082` 15/15。direct/polite/hh positive/negative、deadline control（セール/締め切りは`に`維持）、reachability、explicit correctionを確認。
+- full validation 2,704 keysでfalse 4は同日controlと完全一致。standalone suites: correction 221 keys false 0、count correction 124 keys false 0、weekmonth 27 keys false 0。
+- fixture scan: scan diff 10は全てintended canonical repair、canon bad 0、scan-visible parse diff 6は全てintended。pin-audit violations 0。compound audit parse diff 15は全てintended particle preservation/conversion repair、unchanged-parse compound diff 0。
+- battery887/wave-383はFULL GREEN（validation false 4 control一致、correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability pass）。
+
+残boundary:
+- bare correction（`いや、間に合わなかった`）はnoun-topic occurrence全般で未対応。`試験が間に合わなかった`はexplicit particleとしてtruthfulに保持するが、deadline読みを推測repairはしない。

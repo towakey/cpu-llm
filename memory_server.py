@@ -5064,7 +5064,11 @@ def parse_negative_occurrence_write(normalized):
         topic = canonical_event_topic(occurrence.group("topic"))
         if topic is None:
             continue
-        particle = "に" if positive_action in OCCURRENCE_ATTAINMENT_ACTIONS else "が"
+        # explicit input particles carry the role distinction (`資料が間に合わなかった`
+        # means the materials were not ready; `締め切りに間に合わなかった` means the
+        # writer missed the deadline). positive occurrences already preserve them;
+        # negative occurrences must not force the verb-class default and invert the role
+        particle = occurrence.group("particle") or ("に" if positive_action in OCCURRENCE_ATTAINMENT_ACTIONS else "が")
         return topic, time_word + topic + particle + negative_action
     return None
 
@@ -49338,6 +49342,14 @@ def canonicalize_hh_event_input(content):
     content = content.replace("アニメろくがした", "アニメを録画した")
     content = content.replace("有給ぜんしょうひした", "有給を全消費した")
     content = content.replace("ピザデリバリーした", "ピザをデリバリーした")
+    content = content.replace("しりょう間に合った", "資料が間に合った")
+    content = content.replace("しりょうが間に合った", "資料が間に合った")
+    content = content.replace("しりょう間に合わなかった", "資料が間に合わなかった")
+    content = content.replace("しりょうが間に合わなかった", "資料が間に合わなかった")
+    content = content.replace("おおそうじ間に合った", "大掃除が間に合った")
+    content = content.replace("おおそうじが間に合った", "大掃除が間に合った")
+    content = content.replace("おおそうじ間に合わなかった", "大掃除が間に合わなかった")
+    content = content.replace("おおそうじが間に合わなかった", "大掃除が間に合わなかった")
     return content
 
 

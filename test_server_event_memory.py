@@ -65344,6 +65344,61 @@ def game2037zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 game2037zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
+def game2038zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    game2038_saved_index = dict(srv.experience_index)
+    game2038_saved_knowledge = dict(srv.knowledge_index)
+    server2038 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2038.serve_forever, daemon=True).start()
+    port2038 = server2038.server_address[1]
+    def post2038(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2038}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+
+    cases = [
+        ('object-to-intransitive', ['昨日映画を見た', '面白かった', 'いや、泳いだ'], ['昨日泳いだ', '映画は面白かった']),
+        ('movement-to-intransitive', ['昨日計測館に行った', '面白かった', 'いや、泳いだ'], ['昨日泳いだ', '計測館は面白かった']),
+        ('intransitive-to-movement', ['昨日泳いだ', '楽しかった', 'いや、計測館に行った'], ['昨日計測館に行った', '泳ぎは楽しかった']),
+        ('movement-destination-change', ['昨日計測館に行った', '面白かった', 'いや、学校に行った'], ['昨日学校に行った', '計測館は面白かった']),
+        ('explicit-eval-topic-target', ['昨日計測館に行った', '昨日学校に行った', '計測館は面白かった', 'いや、泳いだ'], ['昨日泳いだ', '昨日学校に行った', '計測館は面白かった']),
+        ('bare-eval-recency-target', ['昨日計測館に行った', '昨日学校に行った', '面白かった', 'いや、泳いだ'], ['昨日計測館に行った', '昨日泳いだ', '学校は面白かった']),
+        ('object-adjunct-fragment', ['昨日計測館で映画を見た', '面白かった', 'いや、学校で見た'], ['昨日映画を学校で見た', '映画は面白かった']),
+        ('negative-target-conservative', ['昨日計測館に行かなかった', '面白かった', 'いや、泳いだ'], ['昨日計測館に行かなかった', '計測館は面白かった', '泳いだ']),
+        ('quantity-target-conservative', ['昨日計測館に2回行った', '面白かった', 'いや、泳いだ'], ['昨日2回計測館に行った', '計測館は面白かった', '泳いだ']),
+        ('non-eval-gap-conservative', ['昨日計測館に行った', '今日は晴れだった', 'いや、泳いだ'], ['昨日計測館に行った', '今日晴れだった', '泳いだ']),
+        ('timed-bare-verb-conservative', ['昨日計測館に行った', '面白かった', 'いや、おととい泳いだ'], ['昨日計測館に行った', '計測館は面白かった', '2日前泳いだ']),
+    ]
+    try:
+        for label, writes, expected_order in cases:
+            srv.experience_index.clear()
+            srv.knowledge_index.clear()
+            acks = [post2038(write) for write in writes]
+            if acks != ['はい。'] * len(writes):
+                bad.append((label + '-ack', acks))
+                continue
+            if srv.experience_index.get('__order__', []) != expected_order:
+                bad.append((label + '-order', srv.experience_index.get('__order__', []), expected_order))
+    finally:
+        server2038.shutdown()
+        server2038.server_close()
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.experience_index.update(game2038_saved_index)
+        srv.knowledge_index.update(game2038_saved_knowledge)
+    total = len(cases)
+    print(f"game2038zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz eval objectless corrections: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2038zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

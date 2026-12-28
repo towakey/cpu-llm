@@ -24794,3 +24794,27 @@ wave-335/336 landing後のbattery853で`test_server_event_correction`にbadbool 
 
 残boundary:
 - negative candidateがmodifier objectや複合adjunctでobject parserから落ちる形はguard漏れし得る。scan自体はexactly-one positive scanのままなので、negative inverse競合がない従来caseは維持。
+
+### wave-338 — eval-intervened objectless / movement correction
+
+wave-336後も、objectless input側にはeval gapが残っていた。directでは正しく動く以下のcross-frame correctionが、eval writeが挟まるだけで原本・eval・timeless independent writeの3件併存になった。
+
+- `昨日映画を見た`→`面白かった`→`いや、泳いだ`（object→intransitive）
+- `昨日計測館に行った`→`面白かった`→`いや、泳いだ`（movement→intransitive）
+- `昨日泳いだ`→`楽しかった`→`いや、計測館に行った`（intransitive→movement）
+- `昨日計測館に行った`→`面白かった`→`いや、学校に行った`（movement destination fragment）
+- `昨日計測館で映画を見た`→`面白かった`→`いや、学校で見た`（object adjunct fragment）
+
+修正:
+- eval surfaceがwrite adjacencyを持つとき、eval topic配下のlatest verb-frame eventをcorrection targetとして返す`eval_intervened_correction_event`を追加。
+- objectless input blockとobjectless adjunct fragment blockの2箇所だけに適用。object correction blockはwave-336の既存resolverを維持し、desire/obligation/weather/habitualなど別frameには拡張しない。
+- explicit eval topicはwrite recencyへ優先し、bare evalはresolver topic経由でrecencyを継承する。negative/quantity/timed bare verb/non-eval gapはdownstream guardがそのままconservativeにする。
+
+probe:
+- 上記5形状でcorrected surfaceが元の位置に残り、evalが後続する。
+- negative target、quantity target、non-eval gap、timed bare verb inputはいずれもcoexistence/independent writeのまま。
+- object adjunct fragmentもeval越しに`昨日映画を学校で見た`へsubstituteできる。
+
+`game2038` isolated harness: 11/11 pass。`game2028`-`game2037`既存harnessも全pass。
+
+full validation: total 2704 / false 4。false setは同日HEAD controlと完全一致（`time_plan_query_exact`, `game729_bare_day_plan_ok`, `game797_bare_day_suru_plan_ok`, `game1605_date_hiragana_ok`）。`game1308`/`game1571`はTrue。pin-audit violations 0。fixture scan 61,712 inputsでscan/canon/parse diffすべて0。standalone `test_server_event_correction` badbool 0。

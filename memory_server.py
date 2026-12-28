@@ -55221,7 +55221,7 @@ def parse_event_correction(content):
             # this time the duplicate even shares the bucket). rest-string equality modulo the
             # time prefix is frame-independent, mirroring the object arm exactly
             it_topic, it_event = verb_object_write
-            it_adjacent = DISCOURSE_WRITE_ADJACENT_EVENT
+            it_adjacent = eval_intervened_correction_event(DISCOURSE_WRITE_ADJACENT_EVENT)
             it_vo_time = event_time_prefix(it_event)
             if it_vo_time:
                 it_adj_time = event_time_prefix(it_adjacent)
@@ -56039,7 +56039,7 @@ def parse_event_correction(content):
             # mangled objectless event keyed under a fake stem topic, and the correction
             # target would survive. the fragment is adjunct+action; when the action matches
             # the adjacent event's, the object (and time) is inherited from the target
-            adjacent = DISCOURSE_WRITE_ADJACENT_EVENT
+            adjacent = eval_intervened_correction_event(DISCOURSE_WRITE_ADJACENT_EVENT)
             # strip the time prefix BEFORE matching (#1424): time words like おととい contain
             # と, which the adjunct charset excludes — unmatched time-carrying fragments fell
             # through to fake-stem junk writes with the retracted original surviving
@@ -57758,6 +57758,38 @@ def excess_base_past_forms(action):
     if stem.endswith("り"):
         forms.append(stem[:-1] + "った")
     return tuple(dict.fromkeys(forms))
+
+
+def eval_intervened_correction_event(adjacent):
+    if not adjacent or not DISCOURSE_SM_PREV_VERB_WRITE or DISCOURSE_SM_PREV_VERB_WRITE == adjacent:
+        return adjacent
+    if not re.search(r"(?:" + EVAL_ADJ_WRITE_LEXICON + r")(?:の)?。?$", adjacent or ""):
+        return adjacent
+    eval_topic = topic_for_event(adjacent) or ""
+    if not eval_topic:
+        return adjacent
+
+    def event_verb_parts(event):
+        object_parts = object_event_action_parts(eval_topic, event)
+        if object_parts and object_parts[1]:
+            return object_parts
+        movement_parts = movement_event_action_parts(eval_topic, event)
+        if movement_parts and movement_parts[1]:
+            return movement_parts
+        intransitive_parts = intransitive_event_action_parts(eval_topic, event)
+        if intransitive_parts and intransitive_parts[1]:
+            return intransitive_parts
+        return None
+
+    chosen = ""
+    for eval_candidate in experience_index.get(eval_topic, []):
+        if eval_candidate == adjacent or not isinstance(eval_candidate, str):
+            continue
+        if event_verb_parts(eval_candidate):
+            chosen = eval_candidate
+    if not chosen and topic_for_event(DISCOURSE_SM_PREV_VERB_WRITE) == eval_topic and event_verb_parts(DISCOURSE_SM_PREV_VERB_WRITE):
+        chosen = DISCOURSE_SM_PREV_VERB_WRITE
+    return chosen or adjacent
 
 
 def positive_past_register_surface_match(action_a, action_b):

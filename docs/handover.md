@@ -2721,4 +2721,5 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - wave-336: eval-intervened object verb-changeは、write-adjacent evalにverb frameがないときだけeval topic配下のlatest single-`を` object eventをtargetにする。movement/intransitiveはfallback対象外。negative/quantity/chain/multi-date exclusionsは維持。eval以外のnon-event gapへは拡張しない。
  bare evalはresolver topic経由でrecencyを継承し、explicit eval topicが優先。
 - wave-337: object correction scanはsame-object negative inverse candidateを検出したらabstainする。negative candidateをskipしたまま無関係positive same-action memoryへ飛ぶと、positive inverse ownershipを奪い`記事→短歌/脚本`型のobject_replace regressionになる。battery853のcorrection badbool 2はこのguardで0化。
+- wave-338: eval-intervened objectless correctionはeval topic配下のlatest verb-frame eventをtargetにする。objectless input blockとobjectless adjunct fragment block限定。object/movement/intransitive cross-frameとmovement destination/object adjunct fragmentが開通。negative/quantity/timed bare verb/non-eval gapはconservative維持。
 

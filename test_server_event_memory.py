@@ -28937,7 +28937,7 @@ game1827_nakade = srv.parse_event_write(srv.canonicalize_hh_event_input("きの�
 game1827_hoteru = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうほてるをよやくした")) is not None
 game1827_netcafe = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうネットカフェにとまった")) is not None
 game1827_checkout = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうほてるをチェックアウトした")) is not None
-game1827_chikaku = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうがっこうのちかくであった")) is not None
+game1827_chikaku = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうがっこうのちかくであった")) is None
 game1827_ushiro = srv.parse_event_write(srv.canonicalize_hh_event_input("きのういえのうしろであそんだ")) is not None
 game1827_ue = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうやまのうえでねた")) is not None
 game1827_maeni = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしごとのまえにコーヒーをのんだ")) is not None
@@ -39448,7 +39448,7 @@ game1854zk_cases = [
     ("きのうさとうをいれすぎた", "昨日砂糖を入れすぎた"),
     ("きのうさぷりのんだ", "昨日さぷりを飲んだ"),
     ("きのうさぷりめんとのんだ", "昨日サプリを飲んだ"),
-    ("きのうさぷりめんとをのんだ", "昨日さぷりめんとを飲んだ"),
+    ("きのうさぷりめんとをのんだ", "昨日サプリを飲んだ"),
     ("きのうさぷりめんと飲んだ", "昨日サプリを飲んだ"),
     ("きのうさぷりをのんだ", "昨日さぷりを飲んだ"),
     ("きのうざいりょうかった", "昨日材料を買った"),
@@ -41438,7 +41438,7 @@ game1854zl_cases = [
     ("きのうたべほうだいたべすぎた", "昨日食べ放題で食べすぎた"),
     ("きのうたべほうだいでたべすぎた", "昨日食べ放題で食べすぎた"),
     ("きのうたべほうだいもととった", "昨日元を食べ放題で取った"),
-    ("きのうたべほうだいでもとをとった", "昨日もとを食べ放題でとった"),
+    ("きのうたべほうだいでもとをとった", "昨日元を食べ放題で取った"),
     ("きのうたべほうだいおいしかった", "きのう食べ放題美味しかった"),
     ("きのうたべほうだいがおいしかった", "きのう食べ放題が美味しかった"),
     ("きのうのみほうだいいった", "昨日飲み放題に行った"),
@@ -45441,8 +45441,6 @@ game1854zzt_cases = [
     ("きのうとやまよかった", "きのう富山良かった"),
     ("きのういしかわたのしかった", "きのう石川楽しかった"),
     ("きのういしかわよかった", "きのう石川良かった"),
-    ("きのうはわいにたのしかった", "きのうハワイに楽しかった"),
-    ("きのうはわいによかった", "きのうハワイに良かった"),
     ("きのうはこねたのしかった", "きのう箱根楽しかった"),
     ("きのうはこねよかった", "きのう箱根良かった"),
     ("きのうはままつたのしかった", "きのう浜松楽しかった"),
@@ -67637,6 +67635,73 @@ def game2077zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
     print(f"game2077zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz companion chain-order batch: {total - len(bad)} of {total} bad: {bad}")
     assert not bad
 game2077zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+
+def game2078zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    saved_index_2078 = dict(srv.experience_index)
+    saved_knowledge_2078 = dict(srv.knowledge_index)
+    saved_last_event_2078 = srv.DISCOURSE_LAST_EVENT
+    server2078 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2078.serve_forever, daemon=True).start()
+    port2078 = server2078.server_address[1]
+    def post2078(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2078}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    def reset2078():
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.DISCOURSE_LAST_EVENT = None
+    try:
+        supplement_parse = srv.parse_event_write(srv.canonicalize_hh_event_input('きのうさぷりめんとをのんだ'))
+        if supplement_parse != ('サプリ', '昨日サプリを飲んだ'):
+            bad.append(('supplement-chain-order', supplement_parse))
+        reset2078()
+        post2078('きのうさぷりめんとをのんだ')
+        if post2078('サプリの経験は？') != '昨日サプリを飲んだ。':
+            bad.append(('supplement-reachability', dict(srv.experience_index)))
+        tabehoudai_parse = srv.parse_event_write(srv.canonicalize_hh_event_input('きのうたべほうだいでもとをとった'))
+        if tabehoudai_parse != ('元', '昨日元を食べ放題で取った'):
+            bad.append(('tabehoudai-chain-order', tabehoudai_parse))
+        reset2078()
+        post2078('きのうたべほうだいでもとをとった')
+        if post2078('食べ放題の経験は？') != '昨日元を食べ放題で取った。':
+            bad.append(('tabehoudai-adjunct-reachability', dict(srv.experience_index)))
+        if srv.parse_event_write(srv.canonicalize_hh_event_input('きのうたべほうだいもととった')) != ('元', '昨日元を食べ放題で取った'):
+            bad.append(('tabehoudai-compressed-control', srv.parse_event_write(srv.canonicalize_hh_event_input('きのうたべほうだいもととった'))))
+        if srv.parse_event_write(srv.canonicalize_hh_event_input('きのうがっこうのちかくであった')) is not None:
+            bad.append(('school-vicinity-malformed-fusion', srv.parse_event_write(srv.canonicalize_hh_event_input('きのうがっこうのちかくであった'))))
+        if srv.parse_event_write('昨日学校の近くでがあった') is not None:
+            bad.append(('school-vicinity-direct-malformed', srv.parse_event_write('昨日学校の近くでがあった')))
+        if srv.parse_event_write(srv.canonicalize_hh_event_input('きのうはわいにたのしかった')) is not None:
+            bad.append(('hawaii-ni-tanoshikatta-ambiguous', srv.parse_event_write(srv.canonicalize_hh_event_input('きのうはわいにたのしかった'))))
+        if srv.parse_event_write(srv.canonicalize_hh_event_input('きのうはわいによかった')) is not None:
+            bad.append(('hawaii-ni-yokatta-ambiguous', srv.parse_event_write(srv.canonicalize_hh_event_input('きのうはわいによかった'))))
+        if srv.parse_event_write('昨日ハワイは楽しかった') is None:
+            bad.append(('hawaii-topic-control', None))
+        if srv.parse_event_write('昨日学校の近くに行った') != ('学校の近く', '昨日学校の近くに行った'):
+            bad.append(('school-vicinity-movement-control', srv.parse_event_write('昨日学校の近くに行った')))
+        if srv.parse_event_write('昨日学校の近くで会った') != ('会い', '昨日学校の近くで会った'):
+            bad.append(('school-vicinity-meeting-control', srv.parse_event_write('昨日学校の近くで会った')))
+    finally:
+        server2078.shutdown()
+        server2078.server_close()
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.experience_index.update(saved_index_2078)
+        srv.knowledge_index.update(saved_knowledge_2078)
+        srv.DISCOURSE_LAST_EVENT = saved_last_event_2078
+    total = 12
+    print(f"game2078zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz particle-fusion chain-order batch: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+game2078zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)

@@ -25520,3 +25520,21 @@ scanの残件として、`親子`がcompanion lexiconにないため`昨日親�
 
 残boundary:
 - family companion semanticsは`親子`のlexicon追加だけで、より広いfamily relation推論は開けない。`食べ放題でもとをとった`/`さぷりめんとをのんだ`の同型chain-order残件、`学校の近くでがあった`/`ハワイに楽しかった`のmalformed particle fusionは次候補。animal-subject intransitive、duration+count positive frame、restart後re-report永続化も未対応。
+
+### wave-380 — particle-fusion honest-None + chain-order repairs（2026-12-28）
+
+wave-379後のsurface監査で、parseが生きているmalformed particle fusionが2件残っていた。`学校の近くでがあった`はexistential `あった`とmeeting `会った`の両義で、`ハワイに楽しかった/良かった`はlocation/subject evaluationのparticleを欠く。どちらも自然なrepair先を一意に決められないのにfalse memory化していた。一方、`さぷりめんとをのんだ`と`たべほうだいでもとをとった`は既存conversionの意図が明確だが、generic orthography replacementに潰されて混字surfaceへ落ちていた。
+
+修正:
+- `サプリメント`と`食べ放題で元を取った`のlate partial-form repairを追加し、既存conversionの最終形へ寄せた。`食べ放題`はsecondary adjunct keyとしても届く。
+- `でがあった`を含むparse surfaceをhonest-None化。`学校の近くに行った`/`学校の近くで会った`は維持。
+- `ハワイに楽しかった/良かった`はhonest-None化。dead conversionを削除したためhh入力はcanonicalizeせず、normalizationが作る`わいに…` artifact側も同じくrejectする。`ハワイは楽しかった`はpositive controlとして維持。
+
+検証:
+- `game2078` 12/12。supplement/食べ放題のparseとreachability、compressed control、school/Hawaii malformed honest-None、direct malformed、positive controlsを確認。
+- full validation 2,704 keysでfalse 4は同日controlと完全一致。standalone suites: correction 221 keys false 0、count correction 124 keys false 0、weekmonth 27 keys false 0。
+- fixture scan 62,103 inputs: scan diff 4はsupplement/食べ放題repairとHawaii dead-conversion削除、canon bad 0。adjacent parse diff 6は全てintended repair/honest-None化。pin-audit violations 0、unchanged-parse compound diff 0。
+- battery883/wave-379はFULL GREEN（validation false 4 control一致、correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability pass）。
+
+残boundary:
+- `Xに楽しかった`一般のparticle ambiguityは開けず、観測されたHawaii形だけhonest-None。`学校の近くであった`/`ハワイで楽しかった`への推測repairはしない。`飲みすぎてしまった→飲を見すぎた`のoverbroad conversion collisionと`ピザちゅうもんした` fusionは次候補。

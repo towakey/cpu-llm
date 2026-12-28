@@ -6099,6 +6099,14 @@ def parse_event_write_impl(content):
     # noun and remains valid coverage
     if parsed and EVENT_ADJACENT_DURATION_COUNT_RE.search(parsed[1]):
         return None
+    # malformed particle fusion has no truthful frame: `学校の近くでがあった` is
+    # ambiguous between existential `あった` and meeting `会った`, while
+    # `ハワイに楽しかった` confuses location/subject evaluation. reject rather
+    # than inventing the missing particle; the dead hh conversion is removed
+    if parsed and re.search(r"でがあった", parsed[1]):
+        return None
+    if parsed and re.search(r"(?:ハワイ|わい)に(?:楽し|たのし|良|よ)かった", parsed[1]):
+        return None
     if parsed:
         # explicit animal-agent object events (`犬が餌を食べた`): the person-only subject
         # slot deliberately does not open animal subjects globally, but leaving the object
@@ -32922,8 +32930,6 @@ def canonicalize_hh_event_input(content):
     content = content.replace("とやまよかった", "富山良かった")
     content = content.replace("いしかわたのしかった", "石川楽しかった")
     content = content.replace("いしかわよかった", "石川良かった")
-    content = content.replace("はわいにたのしかった", "ハワイに楽しかった")
-    content = content.replace("はわいによかった", "ハワイに良かった")
     content = content.replace("はこねたのしかった", "箱根楽しかった")
     content = content.replace("はこねよかった", "箱根良かった")
     content = content.replace("はままつたのしかった", "浜松楽しかった")
@@ -49298,6 +49304,11 @@ def canonicalize_hh_event_input(content):
         replace_daypart_collocate,
         content,
     )
+    # late partial-form chain-order repairs: broad orthography replacements can
+    # fire before these exact phrases, so match the remaining mixed-script shape
+    content = content.replace("さぷりめんとを飲んだ", "サプリを飲んだ")
+    content = content.replace("食べ放題でもとをとった", "食べ放題で元を取った")
+    content = content.replace("食べ放題でもとを取った", "食べ放題で元を取った")
     return content
 
 

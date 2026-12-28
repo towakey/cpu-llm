@@ -2769,3 +2769,5 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - wave-384: negative occurrenceでもexplicit input particleはverb-class defaultへ潰さず保持する。`資料が間に合わなかった`（物が間に合わない）と`締め切りに間に合わなかった`（期限に遅れる）は別role。
 - wave-385: `ベランダ掃除`等のtask-compoundはobject actionへ寄せられるが、`オンライン会議`/`マリオカート`/`テスト勉強`/`ガーデニング`級の lexicalized suru-compoundはobject化しない。`Xの掃除をした`のattributive retrievalは別問題。
 - wave-386: negative occurrenceはverb-stem fallbackより先にparseする。`Xに間に合わなかった`/`Xに勝たなかった`はnoun-topicがprimary。bare polarity correctionは`宿題が`/`締め切りに`のvalidated occurrence stemを保持し、polarity inversionをverb-change guardで誤排除しない。
+
+- wave-387: `Xの掃除をした`は単一eventのまま、closed owner lexicon限定でowner/placeとchoreをassociative keyへ載せる。`_event_compound_topics_core`へ入れるとcorrection semanticsがmulti-event化するので使わない。一般の`XのY`分解は時間/数量attributiveをfalse involvement化するため禁止。owner lexicon外とbare chore correction逆推論はconservative。

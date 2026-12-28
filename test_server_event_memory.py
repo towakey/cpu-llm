@@ -35812,7 +35812,7 @@ game1854zf_cases = [
     ("きのうお風呂ためた", "昨日お風呂を溜めた"),
     ("きのうおふろあらった", "昨日お風呂を洗った"),
     ("きのうおふろをあらった", "昨日お風呂を洗った"),
-    ("きのうおふろそうじした", "昨日お風呂掃除した"),
+    ("きのうおふろそうじした", "昨日お風呂の掃除をした"),
     ("きのうおふろのそうじをした", "昨日お風呂の掃除をした"),
     ("きのうおふろあつかった", "昨日お風呂が熱かった"),
     ("きのうおふろがあつかった", "きのうお風呂が暑かった"),
@@ -35973,7 +35973,7 @@ game1854zf_cases = [
     ("きのうれんじでちんした", "昨日レンジでチンした"),
     ("きのうれんじうるさかった", "きのうレンジがうるさかった"),
     ("きのうれんじがうるさかった", "きのうレンジがうるさかった"),
-    ("きのうれんじそうじした", "昨日れんじ掃除した"),
+    ("きのうれんじそうじした", "昨日レンジの掃除をした"),
     ("きのうれんじのそうじをした", "昨日れんじの掃除をした"),
     ("きのうれんじふいた", "昨日レンジを拭いた"),
     ("きのうれんじをふいた", "昨日レンジを拭いた"),
@@ -35990,7 +35990,7 @@ game1854zf_cases = [
     ("きのうオーブンがこわれた", "昨日オーブンが壊れた"),
     ("きのうおーぶんかった", "昨日オーブンを買った"),
     ("きのうおーぶんをかった", "昨日オーブンを買った"),
-    ("きのうおーぶんそうじした", "昨日おーぶん掃除した"),
+    ("きのうおーぶんそうじした", "昨日オーブンの掃除をした"),
     ("きのうおーぶんのそうじをした", "昨日おーぶんの掃除をした"),
     ("きのうとーすたーつかった", "昨日トースターを使った"),
     ("きのうとーすたーをつかった", "昨日トースターを使った"),
@@ -68302,6 +68302,74 @@ def game2084zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
     print('game2084_occurrence_polarity_correction', total - len(bad), '/', total)
     for row in bad:
         print('game2084_bad', row)
+    return not bad
+
+
+def game2085zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    saved_index_2085 = dict(srv.experience_index)
+    saved_knowledge_2085 = dict(srv.knowledge_index)
+    saved_last_event_2085 = srv.DISCOURSE_LAST_EVENT
+    server2085 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2085.serve_forever, daemon=True).start()
+    port2085 = server2085.server_address[1]
+    def post2085(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2085}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    def reset2085():
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.DISCOURSE_LAST_EVENT = None
+    parse_cases = [
+        ('昨日お風呂の掃除をした', ('お風呂の掃除', '昨日お風呂の掃除をした')),
+        ('昨日レンジの掃除をした', ('レンジの掃除', '昨日レンジの掃除をした')),
+        ('昨日オーブンの掃除をした', ('オーブンの掃除', '昨日オーブンの掃除をした')),
+        ('昨日お風呂掃除した', ('お風呂の掃除', '昨日お風呂の掃除をした')),
+        ('昨日レンジ掃除した', ('レンジの掃除', '昨日レンジの掃除をした')),
+        ('昨日オーブン掃除した', ('オーブンの掃除', '昨日オーブンの掃除をした')),
+        ('昨日お風呂の掃除した', ('お風呂の掃除', '昨日お風呂の掃除をした')),
+        ('昨日レンジの掃除した', ('レンジの掃除', '昨日レンジの掃除をした')),
+        ('昨日オーブンの掃除した', ('オーブンの掃除', '昨日オーブンの掃除をした')),
+        ('きのうおふろそうじした', ('お風呂の掃除', '昨日お風呂の掃除をした')),
+        ('きのうれんじそうじした', ('レンジの掃除', '昨日レンジの掃除をした')),
+        ('きのうおーぶんそうじした', ('オーブンの掃除', '昨日オーブンの掃除をした')),
+        ('きのうれんじのそうじした', ('レンジの掃除', '昨日レンジの掃除をした')),
+    ]
+    retrieval_cases = [
+        ('昨日お風呂の掃除をした', 'お風呂の経験は？', '昨日お風呂の掃除をした。'),
+        ('昨日お風呂の掃除をした', '掃除の経験は？', '昨日お風呂の掃除をした。'),
+        ('昨日お風呂の掃除をした', 'お風呂の掃除の経験は？', '昨日お風呂の掃除をした。'),
+        ('昨日レンジの掃除をした', 'レンジの経験は？', '昨日レンジの掃除をした。'),
+        ('昨日オーブンの掃除をした', '掃除の経験は？', '昨日オーブンの掃除をした。'),
+    ]
+    total = len(parse_cases) + len(retrieval_cases)
+    try:
+        for inp, want in parse_cases:
+            got = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+            if got != want:
+                bad.append(('parse-' + inp, want, got))
+        for write, query, want_response in retrieval_cases:
+            reset2085()
+            post2085(write)
+            got_response = post2085(query)
+            if got_response != want_response:
+                bad.append(('reach-' + write + '/' + query, want_response, got_response))
+    finally:
+        server2085.shutdown()
+        server2085.server_close()
+        srv.experience_index.clear(); srv.experience_index.update(saved_index_2085)
+        srv.knowledge_index.clear(); srv.knowledge_index.update(saved_knowledge_2085)
+        srv.DISCOURSE_LAST_EVENT = saved_last_event_2085
+    print('game2085_attributive_chore_indexing', total - len(bad), '/', total)
+    for row in bad:
+        print('game2085_bad', row)
     return not bad
 
 

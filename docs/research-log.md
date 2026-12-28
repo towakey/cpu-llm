@@ -25645,3 +25645,22 @@ negative occurrenceはverb-stem fallbackより先にparseし、`締め切りに�
 残boundary:
 - `会費が3000円かかった/かからなかった`自体は現状parseしない。bare correction側のamount-infix leniencyは将来のcost parse開放に備えた構造保持で、現状coverageは変えていない。
 - bare correctionはcanonical noun-topic occurrenceに限定し、複合clauseやattribute objectのgeneral polarity inferenceには広げていない。
+
+
+### wave-387 — attributive chore associative indexing（2026-12-28）
+
+`昨日お風呂の掃除をした`はsurfaceとして自然にparseするが、primary keyが`お風呂の掃除`だけで、`お風呂の経験は？`/`掃除の経験は？`から辿れなかった。owner/placeとchoreはどちらもsurface上のtruthfulな involvement だが、`_event_compound_topics_core`へ入れるとmulti-event structure扱いになり単一eventのcorrection semanticsを壊す。
+
+修正:
+- `お風呂掃除した`/`レンジ掃除した`/`オーブン掃除した`と`Xの掃除した`系（hh intermediate含む）を、既にparse可能な`Xの掃除をした`へlate partial-form repairで寄せた。
+- `event_purpose_location_topics`にclosed owner lexicon（お風呂/レンジ/オーブン）限定のassociative extractionを追加し、primary keyは`Xの掃除`のまま`お風呂`/`レンジ`/`オーブン`と`掃除`をsecondary retrieval keyへ載せた。
+- 一般の`XのY`分解は採用しなかった。数量・時間modifierはinvolvement keyではなく、attributive noun phraseを無条件分解するとfalse recallになる。
+
+検証:
+- `game2085` 18/18。direct/compressed/`の掃除した`/hh parseと、`お風呂`/`掃除`/`お風呂の掃除`からのreachabilityを確認。`_event_compound_topics_core`は空のまま。
+- full validation 2,704 keysでfalse 4は同日controlと完全一致。standalone suites: correction 221 keys false 0、count correction 124 keys false 0、weekmonth 22 keys false 0。
+- fixture scan 62,171 inputs: scan diff 12は全てintended canonical repair、canon bad 0。compound audit parse diff 12は全てintended rekey/repair、unchanged-parse compound diff 7は全て`owner/chore` associative key追加。pin-audit violations 0。
+- battery890/wave-386はFULL GREEN（validation false 4 control一致、correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability pass）。
+
+残boundary:
+- bare `いや、掃除しなかった`はowner付きeventへattributive逆推論せず、underspecifiedな`掃除` eventとしてconservativeに扱う。owner lexicon外の`Xの掃除`と一般の`XのY` involvement indexingは未設計。

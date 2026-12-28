@@ -49384,6 +49384,16 @@ def canonicalize_hh_event_input(content):
     content = content.replace("たいむセールに間に合った", "タイムセールに間に合った")
     content = content.replace("たいむセール間に合わなかった", "タイムセールに間に合わなかった")
     content = content.replace("たいむセールに間に合わなかった", "タイムセールに間に合わなかった")
+    content = content.replace("お風呂掃除した", "お風呂の掃除をした")
+    content = content.replace("お風呂の掃除した", "お風呂の掃除をした")
+    content = content.replace("れんじ掃除した", "レンジの掃除をした")
+    content = content.replace("レンジ掃除した", "レンジの掃除をした")
+    content = content.replace("れんじの掃除した", "レンジの掃除をした")
+    content = content.replace("レンジの掃除した", "レンジの掃除をした")
+    content = content.replace("おーぶん掃除した", "オーブンの掃除をした")
+    content = content.replace("オーブン掃除した", "オーブンの掃除をした")
+    content = content.replace("おーぶんの掃除した", "オーブンの掃除をした")
+    content = content.replace("オーブンの掃除した", "オーブンの掃除をした")
     return content
 
 
@@ -58897,6 +58907,19 @@ def event_purpose_location_topics(event):
             continue
         if goal and goal not in topics:
             topics.append(goal)
+    # attributive chore objects (`お風呂の掃除をした`): the primary key is the whole task
+    # noun, but the surface truthfully involves both the cleaned appliance/place and the
+    # chore. keep this as associative extraction (not core multi-event structure) so
+    # correction semantics stay single-event while `お風呂の経験は？`/`掃除の経験は？` can
+    # reach the write. closed owner lexicon: quantities/time modifiers in `XのY` are not
+    # generally involvement keys
+    attributive_rest = event[len(event_time_prefix(event)):]
+    attributive_rest = re.sub(r"^(?:毎日|毎朝|毎晩|毎週|毎月)", "", attributive_rest)
+    attributive_chore = re.match(r"(?P<owner>お風呂|レンジ|オーブン)の掃除を", attributive_rest)
+    if attributive_chore:
+        for chore_key in (attributive_chore.group("owner"), "掃除"):
+            if chore_key not in topics:
+                topics.append(chore_key)
     return topics
 
 

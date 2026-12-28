@@ -18168,14 +18168,15 @@ assert isinstance(game1712_ok, bool) and isinstance(game1713_ok, bool)
 print("game1712_lifeevent_ok:", game1712_ok)
 print("game1713_household_ok:", game1713_ok)
 
-# #1714: hh te-chain fusion guard — conjoined inputs must honestly reject, not junk-write
-# migrated #1764 (pin migration 13): hh te-chains now convert truthfully — the chain
-# surface preserves user meaning verbatim and matches the equivalent mixed-input parse
-# exactly. quality note: なべ stays hh when を-dropped (pre-existing boundary)
-game1714_chain_reject = srv.parse_event_write("きのうなべたべてふろはいった") == ("なべ食べて風呂", "昨日なべ食べて風呂に入った")
-game1714_fragment_reject = srv.parse_event_write("たべてふろはいった") == ("食べて風呂", "食べて風呂に入った")
+# #1714: hh te-chain fusion guard — conjoined inputs must not junk-write
+# migrated #1764 (pin migration 13): hh te-chains convert truthfully with the surface verbatim
+# wave-348 migration: closed sequential `食べて/起きて`+movement chains now key the movement
+# argument as primary instead of the fused chain fragment; the leading activity is indexed
+# associatively. quality note: なべ stays hh when を-dropped (pre-existing surface boundary)
+game1714_chain_parse = srv.parse_event_write("きのうなべたべてふろはいった") == ("風呂", "昨日なべ食べて風呂に入った")
+game1714_fragment_parse = srv.parse_event_write("たべてふろはいった") == ("風呂", "食べて風呂に入った")
 game1714_normal_intact = srv.parse_event_write("きのうなべたべた") == ("鍋", "昨日鍋を食べた")
-game1714_ok = all((game1714_chain_reject, game1714_fragment_reject, game1714_normal_intact))
+game1714_ok = all((game1714_chain_parse, game1714_fragment_parse, game1714_normal_intact))
 assert isinstance(game1714_ok, bool)
 print("game1714 techain_guard_ok:", game1714_ok)
 
@@ -66051,6 +66052,157 @@ def game2047zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 
 game2047zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+def game2048zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    parse_cases = [
+        ('eat-objectless', '昨日食べて風呂に入った', '風呂', '昨日食べて風呂に入った', '食べ'),
+        ('eat-object', '昨日なべ食べて風呂に入った', '風呂', '昨日なべ食べて風呂に入った', '鍋'),
+        ('wake', '昨日起きて新幹線に乗った', '新幹線', '昨日起きて新幹線に乗った', '起き'),
+        ('wake-manner', '昨日早く起きて新幹線に乗った', '新幹線', '昨日早く起きて新幹線に乗った', '起き'),
+        ('hh-eat-object', 'きのうなべたべてふろはいった', '風呂', '昨日なべ食べて風呂に入った', '鍋'),
+        ('hh-eat-fragment', 'たべてふろはいった', '風呂', '食べて風呂に入った', '食べ'),
+        ('hh-wake-manner', 'きのうあさはやくおきてしんかんせんのった', '新幹線', '昨日早く起きて新幹線に乗った', '起き'),
+    ]
+    for label, inp, expected_topic, expected_event, required_key in parse_cases:
+        parsed = srv.parse_event_write(inp)
+        topics = srv.event_compound_topics(parsed[1]) if parsed else []
+        if parsed != (expected_topic, expected_event) or required_key not in topics:
+            bad.append((label, inp, parsed, topics, (expected_topic, expected_event), required_key))
+    manner_controls = [
+        ('manner-walk-control', '昨日歩いて学校に行った', '学校', '歩き'),
+        ('manner-run-control', '昨日走って計測館に行った', '計測館', '走り'),
+    ]
+    for label, inp, expected_topic, forbidden_key in manner_controls:
+        parsed = srv.parse_event_write(inp)
+        topics = srv.event_compound_topics(parsed[1]) if parsed else []
+        if not parsed or parsed[0] != expected_topic or forbidden_key in topics:
+            bad.append((label, inp, parsed, topics, expected_topic, forbidden_key))
+    saved_index = dict(srv.experience_index)
+    saved_knowledge = dict(srv.knowledge_index)
+    server2048 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2048.serve_forever, daemon=True).start()
+    port2048 = server2048.server_address[1]
+    def post2048(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2048}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    e2e_cases = [
+        ('e2e-eat-key', '昨日食べて風呂に入った', '食べの経験は？'),
+        ('e2e-bath-primary', '昨日食べて風呂に入った', '風呂の経験は？'),
+        ('e2e-pot-key', '昨日なべ食べて風呂に入った', '鍋の経験は？'),
+        ('e2e-wake-key', '昨日早く起きて新幹線に乗った', '起きの経験は？'),
+        ('e2e-shinkansen-primary', '昨日早く起きて新幹線に乗った', '新幹線の経験は？'),
+    ]
+    try:
+        for label, write, query in e2e_cases:
+            srv.experience_index.clear()
+            srv.knowledge_index.clear()
+            write_ack = post2048(write)
+            answer = post2048(query)
+            if write_ack != 'はい。' or answer != write + '。':
+                bad.append((label, write_ack, answer, write + '。', dict(srv.experience_index)))
+        correction_cases = [
+            ('correction-eat-objectless', '昨日食べて風呂に入った', 'いや、昨日風呂に入らなかった', '風呂', '昨日風呂に入らなかった', '食べ', '昨日食べた'),
+            ('correction-eat-object', '昨日なべ食べて風呂に入った', 'いや、昨日風呂に入らなかった', '風呂', '昨日風呂に入らなかった', '鍋', '昨日なべ食べた'),
+            ('correction-wake-manner', '昨日早く起きて新幹線に乗った', 'いや、昨日新幹線に乗らなかった', '新幹線', '昨日新幹線に乗らなかった', '起き', '昨日早く起きた'),
+        ]
+        for label, positive, correction, negative_topic, negative_event, kept_topic, kept_event in correction_cases:
+            srv.experience_index.clear()
+            srv.knowledge_index.clear()
+            write_ack = post2048(positive)
+            correction_ack = post2048(correction)
+            negative_events = srv.experience_index.get(negative_topic, [])
+            positive_left = [event for events in srv.experience_index.values() if isinstance(events, list) for event in events if event == positive]
+            kept_ok = kept_event in srv.experience_index.get(kept_topic, [])
+            if write_ack != 'はい。' or correction_ack != 'はい。' or negative_event not in negative_events or positive_left or not kept_ok:
+                bad.append((label, write_ack, correction_ack, dict(srv.experience_index), negative_event, positive, kept_event))
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        lead_write = post2048('昨日早く起きて新幹線に乗った')
+        lead_correction = post2048('いや、昨日早く起きなかった')
+        lead_left = srv.experience_index.get('新幹線', [])
+        if lead_write != 'はい。' or lead_correction == 'はい。' or '昨日早く起きて新幹線に乗った' not in lead_left:
+            bad.append(('correction-leading-activity-conservative', lead_write, lead_correction, dict(srv.experience_index)))
+    finally:
+        server2048.shutdown()
+        server2048.server_close()
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.experience_index.update(saved_index)
+        srv.knowledge_index.update(saved_knowledge)
+    total = len(parse_cases) + len(manner_controls) + len(e2e_cases) + 4
+    print(f"game2048zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz sequential movement chains: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2048zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+def game2049zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    saved_index = dict(srv.experience_index)
+    saved_knowledge = dict(srv.knowledge_index)
+    server2049 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2049.serve_forever, daemon=True).start()
+    port2049 = server2049.server_address[1]
+    def post2049(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2049}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    correction_cases = [
+        ('lead-correction-eat-objectless', '昨日食べて風呂に入った', 'いや、昨日食べなかった', '食べ', '昨日食べなかった', '風呂', '昨日風呂に入った'),
+        ('lead-correction-eat-object', '昨日なべ食べて風呂に入った', 'いや、昨日なべ食べなかった', '鍋', '昨日鍋を食べなかった', '風呂', '昨日風呂に入った'),
+        ('lead-correction-wake-bare-negative', '昨日早く起きて新幹線に乗った', 'いや、昨日起きなかった', '起き', '昨日起きなかった', '新幹線', '昨日新幹線に乗った'),
+    ]
+    try:
+        for label, positive, correction, negative_topic, negative_event, kept_topic, kept_event in correction_cases:
+            srv.experience_index.clear()
+            srv.knowledge_index.clear()
+            write_ack = post2049(positive)
+            correction_ack = post2049(correction)
+            negative_events = srv.experience_index.get(negative_topic, [])
+            positive_left = [event for events in srv.experience_index.values() if isinstance(events, list) for event in events if event == positive]
+            kept_ok = kept_event in srv.experience_index.get(kept_topic, [])
+            if write_ack != 'はい。' or correction_ack != 'はい。' or negative_event not in negative_events or positive_left or not kept_ok:
+                bad.append((label, write_ack, correction_ack, dict(srv.experience_index), negative_event, positive, kept_event))
+        conservative_cases = [
+            ('lead-manner-negative-conservative', '昨日早く起きて新幹線に乗った', 'いや、昨日早く起きなかった', '新幹線'),
+            ('lead-adjunct-conservative', '昨日母と起きて新幹線に乗った', 'いや、昨日起きなかった', '新幹線'),
+        ]
+        for label, positive, correction, positive_topic in conservative_cases:
+            srv.experience_index.clear()
+            srv.knowledge_index.clear()
+            write_ack = post2049(positive)
+            correction_ack = post2049(correction)
+            positive_left = positive in srv.experience_index.get(positive_topic, [])
+            if write_ack != 'はい。' or correction_ack == 'はい。' or not positive_left:
+                bad.append((label, write_ack, correction_ack, dict(srv.experience_index), positive))
+    finally:
+        server2049.shutdown()
+        server2049.server_close()
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.experience_index.update(saved_index)
+        srv.knowledge_index.update(saved_knowledge)
+    total = len(correction_cases) + 2
+    print(f"game2049zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz sequential lead correction: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2049zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None

@@ -24993,3 +24993,22 @@ wave-345/346後のprobeで、object chain後の`乗った/会った/出た`がse
 - leading activity+movement chain (`食べて風呂に入った`, `起きて新幹線に乗った`) は別arc。初期prototypeで`ACTIVITY_TE_ACTIONS`を広くindexする案を試したが、`歩いて学校に行った`/`走って計測館に行った`はgame1211がpinするmanner/means readingであり、全activity te-formをevent化するのは不正確なので採用しなかった。sequential activityとmannerの分類が先に必要。
 - `出なかった`はappearance/exit ambiguityのためnegative correctionを開けない。quantity-bearing movement cancellation、複数movement clause、mixed intransitive chainは対象外。
 - extractionはassociative keyであり、`乗`を交通手段確定、`会`を対面確定、`出`を出演/退出確定として推論しない。memory surfaceはverbatim。
+
+### wave-348 — sequential activity→movement chain coverage/correction（2026-12-28）
+
+wave-347のnegative resultとして残したleading activity+movement chainを、fixture scanで実際にcorruptionが出ているclosed shapeだけへ限定して検証した。`昨日なべ食べて風呂に入った`/`食べて風呂に入った`はprimary keyが`なべ食べて風呂`/`食べて風呂`にfuseし、`昨日早く起きて新幹線に乗った`も`起きて新幹線`へfuseしていた。surfaceは食事/起床と移動の両方をassertするのに、どちらの自然queryからも届かないwrite-ack lyingだった。一方で`歩いて学校に行った`/`走って計測館に行った`はgame1211がpinするmanner/means readingであり、全activity te-formをevent化する案は前waveどおり不採用とした。
+
+修正:
+- closed sequential lead `食べて/起きて`+positive past movementだけをparseする。objectless `食べて`、drop-wo object `なべ食べて`、leading manner/quantity `早く起きて`を扱い、surfaceはverbatim、movement argument（`風呂/新幹線`）をprimary keyとする。leading activityはcompound retrieval keyとし、drop-wo food objectは`なべ`→`鍋`の通常canonical keyへ寄せる。hh/particle-drop入力はdirect movementと同じく`に` insertionで正規化する。
+- final movement cancellation（`いや、風呂に入らなかった`/`いや、新幹線に乗らなかった`）は既存chain recompositionを拡張し、leading clauseだけを残してte→past closeする（`食べて`→`食べた`、`なべ食べて`→`なべ食べた`、`早く起きて`→`早く起きた`）。
+- leading activity cancellation（`いや、食べなかった`/`いや、なべ食べなかった`/`いや、起きなかった`）はunadorned chain限定で開通し、movement clauseだけを残す。subject/companion/place付きchainはadjunct scopeを移動節へ移すとstrengtheningになり得るためhonest inabilityへ留める。`早く起きなかった`のようなmanner/degree negativeは既存negative-scope doctrineどおり開けない。
+
+検証:
+- `game2048` isolated/full: 18/18（parse/extraction/e2e/final movement correction/manner control）。`game2049` isolated/full: 5/5（objectless/objectful/ bare negative lead correctionと、manner negative・adjunctful chainのconservative control）。
+- full validation: total 2704 / false 4で、false setは同日controlと完全一致（`time_plan_query_exact`, `game729_bare_day_plan_ok`, `game797_bare_day_suru_plan_ok`, `game1605_date_hiragana_ok`）。`game1211`/`game1213`はtrue。standalone suites: correction keys 221 / false 0、count correction 124 / false 0、weekmonth 27 / false 0。pin-audit violations 0（hh conversion tupleはtopicを表現できないため、intended primary rekey 1件だけはgame2048のexact tuple pinで監査）。
+- fixture scan 61,871 inputs: scan diff 0、canon bad 0、parse diff 9件はすべて今回のintended primary rekey（fused chain fragment→movement argument）だった。compound topic diff 0。
+
+残boundary:
+- leading activityは`食べて/起きて`のclosed setだけ。`歩いて/走って`はmanner/means、他のactivity te-form、future/mixed polarity、explicit `てから` chainは対象外。
+- subject/companion/place付きchainのleading cancellation、manner/degree negative input、複数leading clause、quantity-bearing movement cancellationはunsupported。`なべ食べた` remainderはdrop-wo surfaceをverbatim保持するが、keyはcanonical `鍋`。
+

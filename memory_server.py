@@ -4701,6 +4701,70 @@ def parse_movement_intransitive_chain_write(normalized):
     return topic, event
 
 
+# sequential activity→movement chains (`食べて風呂に入った`/`早く起きて新幹線に乗った`):
+# unlike `歩いて/走って` before movement (manner/means, game1211), eating and waking are
+# self-contained preceding events. keep the surface verbatim, key the movement argument as
+# primary, and expose the leading activity as a compound retrieval key
+SEQUENTIAL_MOVEMENT_LEAD_RE = re.compile(
+    r"^(?P<first_quantity>" + EVENT_QUANTITY_CORE + r")?(?:(?P<eat_object>[^をはがにへでとて、。]{1,10})?食べて|起きて)$"
+)
+EVENT_SEQUENTIAL_MOVEMENT_CHAIN_RE = re.compile(
+    r"^(?:(?P<time>" + EVENT_TIME_PATTERN + r")[、は]?)?"
+    + EVENT_SUBJECT_PATTERN
+    + EVENT_COMPANION_PATTERN
+    + EVENT_PLACE_PATTERN
+    + EVENT_COMPANION_AFTER_PATTERN
+    + r"(?P<first_quantity>" + EVENT_QUANTITY_CORE + r")?(?P<activity>(?:(?P<eat_object>[^をはがにへでとて、。]{1,10})?食べて|起きて))(?P<topic>[^をはにへ？\s、。]{1,15})(?P<particle>に|へ)?(?P<movement_action>" + MOVEMENT_VERB_PAST + r")(?:よね|よ|ね|の)?。?$"
+)
+
+
+def sequential_movement_lead_parts(text):
+    match = SEQUENTIAL_MOVEMENT_LEAD_RE.fullmatch(text)
+    if not match:
+        return None
+    if text.endswith("起きて"):
+        return "起き", "起きた"
+    eat_object = match.group("eat_object")
+    if eat_object:
+        topic = canonical_event_topic(eat_object)
+        return (topic, topic + "食べた") if topic else None
+    return "食べ", "食べた"
+
+
+def sequential_movement_chain_event_parts(event):
+    match = EVENT_SEQUENTIAL_MOVEMENT_CHAIN_RE.fullmatch(event)
+    if not match:
+        return None
+    lead = sequential_movement_lead_parts((match.group("first_quantity") or "") + match.group("activity"))
+    if not lead:
+        return None
+    adjunct = event_adjunct_from_match(match) + (match.group("first_quantity") or "")
+    lead_te = "起きて" if match.group("activity").endswith("起きて") else "食べて"
+    return lead[0], adjunct, lead_te, match.group("topic"), match.group("particle") or "に", match.group("movement_action"), match
+
+
+def parse_sequential_movement_chain_write(normalized):
+    match = EVENT_SEQUENTIAL_MOVEMENT_CHAIN_RE.fullmatch(normalized)
+    if not match:
+        return None
+    time_word = match.group("time") or ""
+    if time_word and is_future_time_word(time_word):
+        return None
+    topic = strip_movement_chain_topic_prefix(match.group("topic"))
+    if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
+        return None
+    event = (
+        canonical_time_word(time_word)
+        + event_adjunct_from_match(match)
+        + (match.group("first_quantity") or "")
+        + match.group("activity")
+        + match.group("topic")
+        + (match.group("particle") or "に")
+        + match.group("movement_action")
+    )
+    return topic, event
+
+
 ACTIVITY_TE_ACTIONS = {
     # intransitive activity te-forms chain into intransitive finals (`泳いで寝た`): without
     # these the first-clause activity is silently unindexed — `泳ぎの経験は？` denying the
@@ -51102,6 +51166,9 @@ def _parse_event_write_impl(content):
     movement_object_chain = parse_movement_object_chain_write(normalized)
     if movement_object_chain:
         return movement_object_chain
+    sequential_movement_chain = parse_sequential_movement_chain_write(normalized)
+    if sequential_movement_chain:
+        return sequential_movement_chain
     negative = parse_negative_event_write(normalized, content)
     if negative:
         return negative
@@ -52846,6 +52913,14 @@ def negative_positive_correction_match(topic, negative_event, positive_event, st
         # comparison entirely and let the clause-fragment machinery below do the pairing
         positive_chain_rest = positive_event[len(event_time_prefix(positive_event)):]
         positive_object = None if positive_chain_rest.count("を") >= 2 else object_event_action_parts(topic, positive_event)
+        sequential_positive = sequential_movement_chain_event_parts(positive_event)
+        if sequential_positive and sequential_positive[0] == topic:
+            sequential_match = sequential_positive[6]
+            if sequential_match.group("subject") or sequential_match.group("companion") or sequential_match.group("place") or sequential_match.group("companion_after"):
+                return False
+            if not negative_positive_adjunct_match(negative_object[0], sequential_positive[1], strict_adjunct, inverse_positive, ignore_subject):
+                return False
+            return correction_action_matches(negative_object[1], sequential_positive[2])
         if positive_object:
             if not negative_positive_adjunct_match(negative_object[0], positive_object[0], strict_adjunct, inverse_positive, ignore_subject):
                 return False
@@ -52900,7 +52975,17 @@ def negative_positive_correction_match(topic, negative_event, positive_event, st
     negative_intransitive = intransitive_event_action_parts(topic, negative_event)
     if negative_intransitive:
         positive_intransitive = intransitive_event_action_parts(topic, positive_event)
-        if not positive_intransitive or not negative_positive_adjunct_match(negative_intransitive[0], positive_intransitive[0], strict_adjunct, inverse_positive, ignore_subject):
+        if not positive_intransitive:
+            sequential_positive = sequential_movement_chain_event_parts(positive_event)
+            if sequential_positive and sequential_positive[0] == topic:
+                sequential_match = sequential_positive[6]
+                if sequential_match.group("subject") or sequential_match.group("companion") or sequential_match.group("place") or sequential_match.group("companion_after"):
+                    return False
+                if not negative_positive_adjunct_match(negative_intransitive[0], sequential_positive[1], strict_adjunct, inverse_positive, ignore_subject):
+                    return False
+                return correction_action_matches(negative_intransitive[1], sequential_positive[2])
+            return False
+        if not negative_positive_adjunct_match(negative_intransitive[0], positive_intransitive[0], strict_adjunct, inverse_positive, ignore_subject):
             return False
         negative_action, positive_action = negative_intransitive[1], positive_intransitive[1]
         if allow_progressive:
@@ -53159,7 +53244,7 @@ def chained_movement_clause_parts(topic, event):
     # neighbours are object clauses; removing it must leave a parseable chain surface
     prefix = event_time_prefix(event)
     rest = event[len(prefix):] if prefix else event
-    if not topic or "を" not in rest:
+    if not topic:
         return None
     movement_te = "|".join(sorted(MOVEMENT_TE_ACTIONS, key=len, reverse=True))
     movement_clause_re = re.compile(
@@ -53181,13 +53266,18 @@ def chained_movement_clause_parts(topic, event):
     movement_adjunct_re = re.compile(r"^(?:" + companion_adjunct + r"|" + de_adjunct + r"|" + source_adjunct + r")+$")
     movement_adjunct_text = ""
     span_start = match.start()
+    sequential_lead_cancel = False
     if before:
         last_object = before.rfind("を")
         if last_object < 0:
-            if not movement_adjunct_re.fullmatch(before):
+            if SEQUENTIAL_MOVEMENT_LEAD_RE.fullmatch(before):
+                sequential_lead_cancel = True
+                span_start = len(before)
+            elif not movement_adjunct_re.fullmatch(before):
                 return None
-            movement_adjunct_text = before
-            span_start = 0
+            else:
+                movement_adjunct_text = before
+                span_start = 0
         else:
             connector = before[last_object + 1:]
             connector_parts = None
@@ -53216,7 +53306,7 @@ def chained_movement_clause_parts(topic, event):
     elif match.end() != len(rest):
         return None
     remaining = rest[:span_start] + rest[match.end():]
-    if not remaining or "を" not in remaining:
+    if not remaining or ("を" not in remaining and not sequential_lead_cancel):
         return None
     if match.end() == len(rest) and remaining and remaining[-1] in "てで":
         remaining = remaining[:-1] + ("た" if remaining[-1] == "て" else "だ")
@@ -53301,6 +53391,13 @@ def chain_cancel_remaining_surface(topic, event):
         return prefix + "".join(tari_pieces) + "した"
     if "ずに" in rest or "ないで" in rest:
         return None
+    sequential_cancel = EVENT_SEQUENTIAL_MOVEMENT_CHAIN_RE.fullmatch(rest)
+    if sequential_cancel:
+        sequential_lead = sequential_movement_lead_parts((sequential_cancel.group("first_quantity") or "") + sequential_cancel.group("activity"))
+        if sequential_lead and sequential_lead[0] == topic:
+            if sequential_cancel.group("subject") or sequential_cancel.group("companion") or sequential_cancel.group("place") or sequential_cancel.group("companion_after"):
+                return None
+            return prefix + sequential_cancel.group("topic") + (sequential_cancel.group("particle") or "に") + sequential_cancel.group("movement_action")
     # starts carry (clause_start, object_start, object_end): a clause opening with an
     # adjunct (`母と本を読んだ`) scans its object after the adjunct-final particle, so the
     # bare object position is neither detected as a clause start (preceded by と/に/へ, not
@@ -58466,6 +58563,10 @@ def _event_compound_topics_core(event):
         return mv_topics
     boundary = event.find("を")
     if boundary < 0:
+        sequential_chain = EVENT_SEQUENTIAL_MOVEMENT_CHAIN_RE.fullmatch(event)
+        if sequential_chain:
+            lead = sequential_movement_lead_parts((sequential_chain.group("first_quantity") or "") + sequential_chain.group("activity"))
+            return [lead[0]] if lead else []
         # 3+-clause intransitive chains (`泳いで走って寝た`): the fullmatch regexes below capture
         # only two-clause shapes — the tail pair wins while earlier clauses (泳ぎ) stay
         # unindexed behind the write ack (write-ack lying). scan every te-form clause first:

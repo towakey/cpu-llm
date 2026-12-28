@@ -25028,3 +25028,21 @@ wave-348後のissue #16 extraction-trust auditで、honorific companion extracti
 残boundary:
 - `昨日おくさん`がhiraganaのまま残るfixtureはcompanion key自体のstrip後もhh orthographyで、漢字`奥さん`との表記統一は別arc。
 - noun-list coordinationの`と`誤分割（`せとか`→`せ/か`、`ほっとけーき`→`ほっ/けーき`）は別のextraction corruptionとして残る。今回はcompanion time prefixだけを扱った。
+
+### wave-350 — lexical `と` coordination guard（2026-12-28）
+
+wave-349後のextraction-trust auditで、noun-list coordination extractionが語彙内部の`と`を協調particleと誤認し、`せとか`→`せ/か`、`ほっとけーき`→`ほっ/けーき`、`引き落とし`→`引き落/し`、`落とし物`→`落/し物`のようなunreachable garbage keyを大量に作っていることを確認した。fixture scanでは`卵と牛乳`/`りんごとみかん`/`蒟蒻と豆苗と柿`だけがtrue coordinationで、これらは既にgame996/game1078がpinしている。
+
+修正:
+- `と`を含むclosed lexical noun/noun phraseを登録し、coordination split前にadjacent fragmentを最大長で再結合する。`せとか`単独はsplitしない一方、`せとかとりんご`は`せとか`+`りんご`、`卵とせとか`は`卵`+`せとか`へ正しく分ける。`とんかつ`/`かぶと`のようなedge fragmentは従来どおりcoordination evidenceにしない。
+- companion-first guardは維持し、`母と映画`型はlist化しない。`すきなひととご飯`は`すきなひと`+`ご飯`へ分け、accidental fragment `すきなひ`を消す。
+
+検証:
+- `game2051` isolated/full: 20/20。12 lexical nounでfragment keyが出ないこと、4既存true coordinationが維持されること、3 mixed coordinationでlexical nounが再結合されることを確認した。
+- full validation false 4は同日controlと完全一致（`time_plan_query_exact`, `game729_bare_day_plan_ok`, `game797_bare_day_suru_plan_ok`, `game1605_date_hiragana_ok`）。standalone suites: correction keys 202 / false 0、count correction 115 / false 0、weekmonth 22 / false 0。pin-audit violations 0。
+- fixture scan 61,907 inputs: scan diff 0、canon bad 0、parse diff 0。compound topic diffは120件で、ほぼgarbage fragment削除、mixed coordinationでは`せとか`/`ほっとけーき`/`すきなひと`の再結合のみだった。true coordination既存caseにdiffはなかった。
+
+残boundary:
+- lexical listに無い未知の`と`含有nounは、true coordinationとの区別が形態素解析なしでは付かないため従来どおりsplit sideに残る。false memoryを避けるには語彙登録が必要。
+- `ほんと映画`のようなdiscourse adverb+object fusion、`すきなひとご飯`のparticle-less companion fusion、`じいじと将棋`のcompanion lexicon欠損は別arc。
+- secondary keyのhh/漢字表記統一（`こんさーと`/`コンサート`など）は今回の対象外。

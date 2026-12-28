@@ -869,6 +869,48 @@ EVENT_HH_PARENT_SUBJECT_KANJI = {"はは": "母", "ちち": "父", "まま": "�
 EVENT_HH_PARENT_COMPANION_RE = re.compile(
     r"^(?P<prefix>.{0,20}?)(?P<subject>まま|ぱぱ)(?P<particle>と|に)(?!も)"
 )
+EVENT_NON_COORDINATING_TO_NOUNS = frozenset((
+    "あやとり", "くりきんとん", "栗きんとん", "ことよろ", "こんぺいとう",
+    "しょーとパンツ", "すいとん", "せとか", "ちりとり", "とちおとめ",
+    "とーとばっぐ", "どとーる", "どらっぐすとあシャンプー", "ふぁーすとふーど",
+    "ふきのとう", "ふるさと納税", "ほっとけーき", "ほっとみるく", "ほっとワイン",
+    "まとめ買い", "れすとらん", "れすとらんの予約", "れすとらんバイキング",
+    "インスタすとーりー", "すとーりー", "メイク落とし", "喫茶店ほっとけーき",
+    "引き落とし", "自動引き落とし", "落とし物", "すきなひと", "好きな人",
+))
+def coordination_topic_elements(topic):
+    # split object-list coordination, but first rejoin adjacent fragments that form a
+    # registered lexical noun containing と (`せとかとりんご` -> `せとか` + `りんご`).
+    # empty edge fragments (`とんかつ`, `かぶと`) are not coordination evidence
+    if "と" not in topic:
+        return []
+    parts = topic.split("と")
+    elements = []
+    index = 0
+    while index < len(parts):
+        lexical = None
+        lexical_end = None
+        for end in range(min(len(parts), index + 4), index, -1):
+            candidate = "と".join(parts[index:end])
+            if candidate in EVENT_NON_COORDINATING_TO_NOUNS:
+                lexical = candidate
+                lexical_end = end
+                break
+        if lexical is not None:
+            elements.append(lexical)
+            index = lexical_end
+            continue
+        if not parts[index]:
+            return []
+        elements.append(parts[index])
+        index += 1
+    if len(elements) < 2:
+        return []
+    if any(re.search(r"[でにへをがは、。]", element) for element in elements):
+        return []
+    return elements
+
+
 EVENT_COMPANION_PATTERN = r"(?:(?P<companion>" + EVENT_COMPANION_CORE + r")と(?!か(?!な)))?"
 EVENT_COMPANION_AFTER_PATTERN = r"(?:(?P<companion_after>" + EVENT_COMPANION_CORE + r")と(?!か(?!な)))?"
 EVAL_ADJ_LEXICON = r"気持ちよかった|気持ち良かった|気持ち悪かった|大変だった|すごかった|めんどくさかった|めんどかった|面白かった|楽しかった|つまらなかった|おいしかった|美味しかった|うまかった|旨かった|まずかった|疲れた|難しかった|簡単だった|やさしかった|優しかった|よくなかった|良くなかった|よかった|良かった|無事だった|無事ではなかった|微妙だった|最高だった|最悪だった|ひどかった|やばかった|寒かった|冷たかった|暑かった|熱かった|ぬるかった|暖かった|温かった|涼しかった|重かった|軽かった|きつかった|緩かった|痛かった|かゆかった|苦かった|辛かった|甘かった|酸っぱかった|塩辛かった|うるさかった|静かだった|暗かった|明るかった|長かった|短かった|安かった|高かった|多かった|少なかった|近かった|遠かった|早かった|遅かった|広かった|狭かった|汚かった|綺麗だった|きれいだった"
@@ -58628,12 +58670,9 @@ def _event_compound_topics_core(event):
     # companion-first guard below is the disambiguation — `友達と映画` never splits because
     # 友達 is companion-like, while `卵と牛乳` has no companion reading and both elements are
     # objects of the same verb
-    list_elements = []
-    if main_topic.count("と") >= 1:
-        elements = [element for element in main_topic.split("と") if element]
-        if len(elements) >= 2 and all(not re.search(r"[でにへをがは、。]", element) for element in elements):
-            if not re.match(r"^(?:" + EVENT_COMPANION_CORE + r")$", elements[0]):
-                list_elements = elements
+    list_elements = coordination_topic_elements(main_topic)
+    if list_elements and re.match(r"^(?:" + EVENT_COMPANION_CORE + r")$", list_elements[0]):
+        list_elements = []
     # たり-listing chains (`映画を見たり本を読んだりした`): the たり/だり auxiliary is the same
     # clause connective as て/で — without it the second-listing object is never indexed and
     # `本の経験は？` denies a memory the surface states (write-ack lying). single-listing

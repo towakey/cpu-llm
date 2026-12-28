@@ -66260,6 +66260,48 @@ def game2050zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 game2050zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
+def game2051zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    lexical_cases = [
+        ('setoka', '昨日せとかを食べた'),
+        ('kurikinton', '昨日栗きんとんを買った'),
+        ('fukinotou', '昨日ふきのとうを煮た'),
+        ('hotcake', '昨日ほっとけーきを食べた'),
+        ('hotmilk', '昨日ほっとみるくを飲んだ'),
+        ('fastfood', '昨日ふぁーすとふーどを食べた'),
+        ('furusato-tax', '昨日ふるさと納税をした'),
+        ('withdrawal', '昨日引き落としを確認した'),
+        ('lost-item', '昨日落とし物を拾った'),
+        ('totebag', '昨日とーとばっぐを持った'),
+        ('doutor', '昨日どとーるを飲んだ'),
+        ('restaurant', '昨日れすとらんを予約した'),
+    ]
+    forbidden_fragments = {'う', 'り', 'ん', 'ー', 'せ', 'か', 'ほっ', 'けーき', 'みるく', 'ふるさ', '納税', '引き落', 'し', '落', 'し物', 'ど', 'ーる', 'れす', 'らん'}
+    for label, event in lexical_cases:
+        topics = srv.event_compound_topics(event)
+        if any(topic in forbidden_fragments for topic in topics):
+            bad.append((label, event, topics))
+    coordination_cases = [
+        ('list-two-kanji', '昨日卵と牛乳を買った', ['卵', '牛乳']),
+        ('list-three-kanji', '昨日卵と牛乳とパンを買った', ['卵', '牛乳', 'パン']),
+        ('list-hiragana', '昨日りんごとみかんを食べた', ['りんご', 'みかん']),
+        ('list-konnyaku', '昨日蒟蒻と豆苗と柿を買った', ['蒟蒻', '豆苗', '柿']),
+        ('list-lexical-first', '昨日せとかとりんごを食べた', ['せとか', 'りんご']),
+        ('list-lexical-second', '昨日卵とせとかを買った', ['卵', 'せとか']),
+        ('list-lexical-katakana', '昨日ほっとけーきと牛乳を買った', ['ほっとけーき', '牛乳']),
+        ('list-person-phrase', '昨日すきなひととご飯を食べた', ['すきなひと', 'ご飯']),
+    ]
+    for label, event, expected in coordination_cases:
+        topics = srv.event_compound_topics(event)
+        if topics != expected:
+            bad.append((label, event, topics, expected))
+    total = len(lexical_cases) + len(coordination_cases)
+    print(f"game2051zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz lexical-to coordination guard: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2051zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None

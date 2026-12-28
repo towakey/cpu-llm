@@ -24939,3 +24939,21 @@ wave-343の残件probeで、chain先頭のquantity/mannerが後続object action�
 - quantity-bearing movement cancellation (`いや、計測館に行かなかった`) は、quantityがmovement/eventのどこに掛かるかを単純照合できないためunsupportedのまま。honest inabilityであって false cancel はしない。
 - `3回母と計測館に行って…`のquantity-before-companion語順はframe非対応でhonest-None。`母と3回…`は対応済み。count aggregationはchain内quantityを数値解釈せず、queryはverbatim surfaceを返すに留まる。
 - chain final movement verbのうち`着いた/寄った/戻った/通った/登った`等はdestination extraction未拡張。複数movement clauseと複数object chain跨ぎのadjunct ownershipも対象外。
+
+### wave-345 — chain final movement destination coverage（2026-12-28）
+
+wave-344後のprobeで、object chain後のmovement final verbが`入った/行った`系にしかsecondary extractionされず、surfaceが明確にassertするdestinationへ届かないwrite-ack lyingを確認した。例:`昨日映画を見て駅に着いた`は`駅` keyを作らず、`実家に戻った`/`コンビニに寄った`/`山に登った`/`学校に通った`も同じだった。polite `向かいました`、漢字`出掛け`、casual future `行く/帰る/入る/着く/戻る/寄る/通う/登る/向かう/出掛ける`も欠けていた。
+
+修正:
+- chained movement destination extractionのverb alternationを、既存movement lexiconのdestination-compatibleなsafe subsetへ拡張した。`着/戻/寄/通/登`、polite `向かい`、漢字`出掛け`、各verbのcasual dictionary future stemを追加する。parse/canonicalize/correction machineryには触れず、secondary retrieval keyだけを開通する。
+
+検証:
+- `game2045` isolated/full: 26/26。casual/polite/future/midchain matrixでdestination keyを確認し、`昨日映画を見て駅に着いた`→`駅の経験は？`がverbatim surfaceを返すことをend-to-endで確認した。
+- full validation: total 2704 / false 4で、false setは同日controlと完全一致（`time_plan_query_exact`, `game729_bare_day_plan_ok`, `game797_bare_day_suru_plan_ok`, `game1605_date_hiragana_ok`）。standalone correction suite: keys 221 / false 0。pin-audit violations 0。fixture scan 61,836 inputsでscan/canon/parse diffすべて0。
+- 既存fixtureのchain movement候補138 inputsについてHEAD/candidateのcompound topicを比較し、diff 0。既存keyを落とさず、新規fixtureの不足keyだけを追加することを確認した。
+- manual probeでは、secondary key開通により既存chain cancellation machineryがそのまま効き、`昨日映画を見て駅に着いた`→`いや、駅に着かなかった`で`昨日映画を見た`を保持しつつ`昨日駅に着かなかった`を書けることを確認した（`寄った`も同様）。
+
+残boundary:
+- `戻らなかった/通わなかった/登らなかった`自体はnegative movement lexiconに無く、対応correctionはhonest inabilityのまま。`出なかった`はappearance/exit ambiguityがあるため開けていない。
+- `乗った/会った`はdestinationではなくvehicle/person participantなので今回のdestination extractionには入れていない。複数movement clause、quantity-bearing movement cancellation、potential form全般は対象外。
+- extractionはstem regexであり形態素解析ではないため、稀なcompound verbではassociative keyが広めに出る可能性は残る。memory surface自体はverbatimで、keyによる推論ラベルは持たない。

@@ -65838,6 +65838,76 @@ def game2044zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 game2044zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
+def game2045zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    cases = [
+        ('arrival-casual', '昨日映画を見て駅に着いた', '昨日映画を見て駅に着いた', '駅'),
+        ('arrival-polite', '昨日映画を見て駅に着きました', '昨日映画を見て駅に着きました', '駅'),
+        ('arrival-future', '明日映画を見て駅に着く', '明日映画を見て駅に着く予定', '駅'),
+        ('arrival-future-polite', '明日映画を見て駅に着きます', '明日映画を見て駅に着きます', '駅'),
+        ('return-casual', '昨日映画を見て実家に戻った', '昨日映画を見て実家に戻った', '実家'),
+        ('return-future', '明日映画を見て実家に戻る', '明日映画を見て実家に戻る予定', '実家'),
+        ('stopby-casual', '昨日映画を見てコンビニに寄った', '昨日映画を見てコンビニに寄った', 'コンビニ'),
+        ('climb-casual', '昨日映画を見て山に登った', '昨日映画を見て山に登った', '山'),
+        ('commute-casual', '昨日映画を見て学校に通った', '昨日映画を見て学校に通った', '学校'),
+        ('heading-polite', '昨日映画を見て計測館に向かいました', '昨日映画を見て計測館に向かいました', '計測館'),
+        ('heading-future', '明日映画を見て計測館に向かう', '明日映画を見て計測館に向かう予定', '計測館'),
+        ('kanji-dekake-casual', '昨日映画を見て計測館に出掛けた', '昨日映画を見て計測館に出掛けた', '計測館'),
+        ('kanji-dekake-future', '明日映画を見て計測館に出掛ける', '明日映画を見て計測館に出掛ける予定', '計測館'),
+        ('arrival-midchain', '昨日映画を見て駅に着いて本を読んだ', '昨日映画を見て駅に着いて本を読んだ', '駅'),
+        ('go-future', '明日映画を見て計測館に行く', '明日映画を見て計測館に行く予定', '計測館'),
+        ('return-home-future', '明日映画を見て実家に帰る', '明日映画を見て実家に帰る予定', '実家'),
+        ('enter-future', '明日映画を見てお風呂に入る', '明日映画を見てお風呂に入る予定', 'お風呂'),
+        ('stopby-future', '明日映画を見てコンビニに寄る', '明日映画を見てコンビニに寄る予定', 'コンビニ'),
+        ('commute-future', '明日映画を見て学校に通う', '明日映画を見て学校に通う予定', '学校'),
+        ('climb-future', '明日映画を見て山に登る', '明日映画を見て山に登る予定', '山'),
+        ('come-future', '明日映画を見て学校に来る', '明日映画を見て学校に来る予定', '学校'),
+        ('stopby-polite', '昨日映画を見てコンビニに寄りました', '昨日映画を見てコンビニに寄りました', 'コンビニ'),
+        ('commute-polite', '昨日映画を見て学校に通いました', '昨日映画を見て学校に通いました', '学校'),
+        ('climb-polite', '昨日映画を見て山に登りました', '昨日映画を見て山に登りました', '山'),
+        ('return-polite', '昨日映画を見て実家に戻りました', '昨日映画を見て実家に戻りました', '実家'),
+    ]
+    for label, inp, surface, destination in cases:
+        got = srv.parse_event_write(inp)
+        compounds = srv.event_compound_topics(got[1]) if got else []
+        if not got or got[1] != surface or destination not in compounds:
+            bad.append((label, inp, got, surface, compounds, destination))
+    saved_index = dict(srv.experience_index)
+    saved_knowledge = dict(srv.knowledge_index)
+    server2045 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2045.serve_forever, daemon=True).start()
+    port2045 = server2045.server_address[1]
+    def post2045(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2045}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    try:
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        write_ack = post2045('昨日映画を見て駅に着いた')
+        station_query = post2045('駅の経験は？')
+        if write_ack != 'はい。' or station_query != '昨日映画を見て駅に着いた。':
+            bad.append(('end-to-end-arrival', write_ack, station_query, dict(srv.experience_index)))
+    finally:
+        server2045.shutdown()
+        server2045.server_close()
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.experience_index.update(saved_index)
+        srv.knowledge_index.update(saved_knowledge)
+    total = len(cases) + 1
+    print(f"game2045zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz chain final movement destination coverage: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2045zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

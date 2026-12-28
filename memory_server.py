@@ -58603,7 +58603,7 @@ def _event_compound_topics_core(event):
     # on a second を, which movement clauses never carry — the destination was completely
     # unindexed and `計測館の経験は？` denied a memory the surface asserts (write-ack lying).
     # the に/へ head before a movement verb inside a chain segment is always the destination
-    for chain_dest in re.findall(r"(?:て|で|たり|だり)、?([^をはがにへでと、。]{1,10})(?:に|へ)(?:行っ|行き|帰っ|帰り|入っ|入り|出かけ|向かっ|来)", action):
+    for chain_dest in re.findall(r"(?:て|で|たり|だり)、?([^をはがにへでと、。]{1,10})(?:に|へ)(?:行っ|行き|行く|帰っ|帰り|帰る|入っ|入り|入る|出かけ|出掛け|向かっ|向かい|向かう|来|着い|着き|着く|戻っ|戻り|戻る|寄っ|寄り|寄る|通っ|通い|通う|登っ|登り|登る)", action):
         chain_dest = re.sub(r"^(?:" + EVENT_COMPANION_CORE + r")と", "", chain_dest)
         # `してから買い物に行った`: the regex starts at the previous clause's te and the
         # capture spans the temporal から. strip that connective; the movement clause's own

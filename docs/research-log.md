@@ -24899,3 +24899,22 @@ wave-341のchain cancellationには、`行ってきて…`のcompound continuati
 残boundary:
 - 複数object clauseを挟むchain (`映画を見て本を読んで電車で…`) では、instrumentがどのclauseに掛かるかambiguousなため従来どおりextractしない。`入った`以外のchain final movement verb（`着いた/寄った/戻った`等）は未拡張。
 - `から`で始まる未知のhiragana destinationはtemporal connective側へ倒れる。既知語はcanonicalizeがカタカナ/漢字へ寄せるため影響は限定的。
+
+### wave-343 — adjunct付きchain movement cancellationとsource key分離（2026-12-28）
+
+wave-342後のprobeで、chain内movementにinstrument/source/companion adjunctがある場合の2つの残破綻を確認した。
+
+1. correction側: `昨日映画を見て電車で計測館に行った`→`いや、計測館に行かなかった`はunsupportedで、surfaceがassertする移動否定をmemoryへ反映できなかった。単にmatch spanを広げると`電車で`がrecomposed object chainへ化石化する。
+2. extraction側: `昨日映画を見て家から計測館に行った`は`見て家`/`家から計測館`という未到達keyを作り、truthfulな`家`/`計測館`へ届かなかった。middle chain (`…行って本を読んだ`) ではmovement-object early returnが同じfuseを作った。
+
+修正:
+- `chained_movement_clause_parts`をsource-awareにし、`家から計測館に行った`のoptional sourceをdestinationと分離する。instrument/companion/source adjunctはmovement clauseの除去spanに含め、前節object clauseのsurfaceだけを残す。negative inputがadjunctを明示する場合は`negative_positive_adjunct_match`で照合し、`バスで…行かなかった`が`電車で…行った`をcancelしないようにする。bare negativeは従来どおりellipsisとして許す。quantityは前節activityに掛かる可能性があるためconservative unsupportedのまま。
+- goal/source extractionでもleading activity te-formをstripし、`見て家`→`家`とする。chain destination extractionとmovement-object early returnでは`XからY`をsource `X` + destination `Y`へ分離する。movement-object early returnの`XからZで` captureもsource `X` + instrument/place `Z`へ分離し、`家から電車`を残さない。
+- `行ってきて` compound continuativeとtemporal `してから…`は引き続き対象外。
+
+検証:
+- `game2043` isolated harness: 12/12 pass。final/middle/first instrument、final/middle source、first source+instrument、object companion remainder、movement companion、movement companion+instrumentでpositive object clauseを保持しつつnegative movement化できる。quantity-led movementはunsupported conservative。
+- `game2041` 10/10、`game2042` 17/17、`game2040` 16/16。standalone correction suite false-count 0。full validation: total 2704 / false 4で、false setは同日HEAD controlと完全一致（`time_plan_query_exact`, `game729_bare_day_plan_ok`, `game797_bare_day_suru_plan_ok`, `game1605_date_hiragana_ok`）。pin-audit violations 0。fixture scan 61,779 inputsでscan/canon/parse diffすべて0。compound topic diffは4 inputsに限定され、すべて`見て家`/`家から計測館`/`家から電車`のfused keyが`家`/`計測館`/`電車`へ分離されるrepairだった。最終key scanでも`から/まで/で`含有keyは0、quantity先頭は既知残件`3回計測館`のみ。
+
+残boundary:
+- movement adjunct内のquantity (`3回計測館に行った`) は前節objectのquantityとの切り分けができないためunsupported。chain先頭に置かれたquantityはcanonicalizeが後続object actionへ移す既存歪みがあり、extractionも`3回計測館`を残す。これはcancellationとは別の残件。`入った`以外に追加していないchain final movement verb、複数movement clause、intransitive混在も対象外。movement companion削除はcompanionの独立行動を新たに断言しないだけで、joint eventのretractとしてはtruthful。

@@ -52895,6 +52895,9 @@ def negative_positive_correction_match(topic, negative_event, positive_event, st
         if chain_movement:
             if not negative_particle or negative_particle != chain_movement[2]:
                 return False
+            positive_chain_adjunct = chain_movement[5] if len(chain_movement) > 5 else ""
+            if not negative_positive_adjunct_match(negative_movement[0], positive_chain_adjunct, strict_adjunct, inverse_positive, ignore_subject):
+                return False
             return correction_action_matches(negative_action, chain_movement[3])
         positive_movement = movement_event_action_parts(topic, positive_event)
         if not positive_movement:
@@ -53119,20 +53122,46 @@ def chained_movement_clause_parts(topic, event):
         return None
     movement_te = "|".join(sorted(MOVEMENT_TE_ACTIONS, key=len, reverse=True))
     movement_clause_re = re.compile(
-        r"(?P<dest>[^をはがにへでとて、。]{1,15})(?P<particle>に|へ)(?P<action>" + MOVEMENT_VERB_PAST + "|" + movement_te + r")"
+        r"(?:(?P<source>[^をはがにへでとて、。]{1,10}から))?(?P<dest>[^をはがにへでとて、。]{1,15})(?P<particle>に|へ)(?P<action>" + MOVEMENT_VERB_PAST + "|" + movement_te + r")"
     )
     matches = [match for match in movement_clause_re.finditer(rest) if match.group("dest") == topic]
     if len(matches) != 1:
         return None
     match = matches[0]
     before = rest[:match.start()]
+    # movement adjuncts (`電車で計測館に行った`) sit between the preceding object clause's
+    # connective and the destination. cancellation must remove them with the movement clause;
+    # otherwise `電車で` fossilizes inside the recomposed object chain. support companion,
+    # で-adjuncts, and source segments; quantities are still ambiguous with the preceding
+    # activity clause
+    companion_adjunct = r"(?:" + EVENT_COMPANION_CORE + r")と"
+    de_adjunct = r"[^をはがにへでとて、。]{1,10}で"
+    source_adjunct = r"[^をはがにへでとて、。]{1,10}から"
+    movement_adjunct_re = re.compile(r"^(?:" + companion_adjunct + r"|" + de_adjunct + r"|" + source_adjunct + r")+$")
+    movement_adjunct_text = ""
+    span_start = match.start()
     if before:
         last_object = before.rfind("を")
         if last_object < 0:
-            return None
-        connector = before[last_object + 1:]
-        if not any(connector.endswith(te_action) for te_action in ACTIVITY_TE_ACTIONS):
-            return None
+            if not movement_adjunct_re.fullmatch(before):
+                return None
+            movement_adjunct_text = before
+            span_start = 0
+        else:
+            connector = before[last_object + 1:]
+            connector_parts = None
+            for te_action in sorted(ACTIVITY_TE_ACTIONS, key=len, reverse=True):
+                te_at = connector.rfind(te_action)
+                if te_at < 0:
+                    continue
+                movement_adjuncts = connector[te_at + len(te_action):]
+                if not movement_adjuncts or movement_adjunct_re.fullmatch(movement_adjuncts):
+                    connector_parts = (te_at, te_action, movement_adjuncts)
+                    break
+            if not connector_parts:
+                return None
+            movement_adjunct_text = connector_parts[2]
+            span_start = match.start() - len(connector_parts[2])
     action = match.group("action")
     movement_is_te = action in MOVEMENT_TE_ACTIONS
     if movement_is_te:
@@ -53145,7 +53174,7 @@ def chained_movement_clause_parts(topic, event):
             return None
     elif match.end() != len(rest):
         return None
-    remaining = rest[:match.start()] + rest[match.end():]
+    remaining = rest[:span_start] + rest[match.end():]
     if not remaining or "を" not in remaining:
         return None
     if match.end() == len(rest) and remaining and remaining[-1] in "てで":
@@ -53153,7 +53182,9 @@ def chained_movement_clause_parts(topic, event):
     recomposed = prefix + remaining
     if not re.search(r"(?:た|だ|ました)$", remaining) or not parse_event_write(recomposed):
         return None
-    return match.start(), match.end(), match.group("particle"), action, recomposed
+    if match.group("source"):
+        movement_adjunct_text += match.group("source")
+    return match.start(), match.end(), match.group("particle"), action, recomposed, movement_adjunct_text
 
 
 def chain_cancel_remaining_surface(topic, event):
@@ -58262,6 +58293,13 @@ def event_purpose_location_topics(event):
     for goal in re.findall(r"(?:(?:おととい|ことし|ちょっとまえ|ちょっと前))?([^をはがにへでと、。]{1,15}?)(?:まで|から)", event):
         goal = re.sub(r"^(?:" + EVENT_TIME_PATTERN + r")", "", goal)
         goal = strip_event_adjunct_quantity_prefix(goal)
+        # object-chain boundary + movement source (`映画を見て家から計測館に行った`):
+        # the から-capture starts at the previous clause's te-form action (`見て家`).
+        # strip that leading activity te-form; the source noun itself remains truthful
+        for te_action in sorted(ACTIVITY_TE_ACTIONS, key=len, reverse=True):
+            if goal.startswith(te_action) and len(goal) > len(te_action):
+                goal = goal[len(te_action):]
+                break
         if goal.endswith(("後", "あと", "これ", "それ", "あれ")) or re.fullmatch(r"(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃)?", goal):
             continue
         # temporal chain markers (`宿題をしてから遊んだ`): the から is a clause connective,
@@ -58355,6 +58393,14 @@ def _event_compound_topics_core(event):
             if mv_companion not in mv_topics:
                 mv_topics.append(mv_companion)
         for mv_place in re.findall(r"([^をはがにへでとて、。]{1,10})で", pre_segment):
+            # `家から電車で計測館に行って本を読んだ`: the で-capture spans the source
+            # segment. source and instrument are separate truthful keys; the fused compound
+            # is unreachable by natural queries
+            source_instrument = re.match(r"^([^をはがにへでとて、。]{1,10})(?:から|まで)(.+)$", mv_place)
+            if source_instrument:
+                if source_instrument.group(1) not in mv_topics:
+                    mv_topics.append(source_instrument.group(1))
+                mv_place = source_instrument.group(2)
             if mv_place and mv_place + "で" not in ACTIVITY_TE_ACTIONS and mv_place not in mv_topics:
                 mv_topics.append(mv_place)
         # mid-chain movement destination (`映画を見て計測館に行って本を読んだ`): the に/へ head
@@ -58366,6 +58412,13 @@ def _event_compound_topics_core(event):
         if mv_dest:
             mv_dest_head = re.sub(r"^(?:" + EVENT_COMPANION_CORE + r")と", "", mv_dest.group(1))
             mv_dest_head = re.sub(r"^(" + EVENT_TIME_PATTERN + r")", "", mv_dest_head)
+            # `家から計測館に行って本を読んだ`: the pre-movement tail spans the source and
+            # destination. both are truthful keys, but the fused compound is not
+            source_destination = re.match(r"^([^をはがにへでとて、。]{1,10})から(.+)$", mv_dest_head)
+            if source_destination:
+                if source_destination.group(1) not in mv_topics:
+                    mv_topics.append(source_destination.group(1))
+                mv_dest_head = source_destination.group(2)
             if mv_dest_head and mv_dest_head not in mv_topics:
                 mv_topics.append(mv_dest_head)
         return mv_topics
@@ -58531,6 +58584,13 @@ def _event_compound_topics_core(event):
         # capture spans the temporal から. strip that connective; the movement clause's own
         # destination/activity noun is the truthful key
         chain_dest = re.sub(r"^から", "", chain_dest)
+        # `家から計測館に行った`: the chain regex cannot see the source/destination boundary.
+        # the noun before から is indexed separately by goal/source extraction; the truthful
+        # destination key is the noun after it. temporal te-heads cannot match because the
+        # head charset excludes て
+        source_destination = re.match(r"^[^をはがにへでとて、。]{1,10}から(.+)$", chain_dest)
+        if source_destination:
+            chain_dest = source_destination.group(1)
         if chain_dest and chain_dest != main_topic and chain_dest not in topics:
             topics.append(chain_dest)
     chain_parts = chained_intransitive_action_parts(action)

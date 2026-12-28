@@ -54995,7 +54995,7 @@ def parse_event_correction(content):
                 if len(tv_hits) == 1 and len(stored_event_dates(tv_hits[0])) <= 1:
                     tv_dates = sorted(event_date_counts(tv_hits[0]))
                     return "redate", topic_for_event(tv_hits[0]) or "", tv_hits[0], scan_time, tv_dates[-1] if tv_dates else None
-        if not scan_time and "を" in scan_input_event:
+        if "を" in scan_input_event:
             # object correction candidate scan (`いや、雑誌を見た` after a cancellation sequence):
             # object substitution is adjacency-gated like the redate was, so corrections on a
             # surviving remainder fell to independent writes — the retracted event alive beside
@@ -55042,14 +55042,16 @@ def parse_event_correction(content):
                         if not cand_parts or not cand_parts[1] or cand_obj == scan_topic:
                             continue
                         _cq, _ca, cand_bare = split_event_action_quantity(cand_parts[1])
-                        if cand_bare and scan_bare and cand_bare == scan_bare:
+                        if cand_bare and scan_bare and positive_past_register_surface_match(cand_bare, scan_bare):
                             scan_obj_hits.append((scan_candidate, cand_obj))
                 if not scan_obj_input_ok:
                     scan_obj_hits = []
-                # bare inputs only: a quantified or adjuncted input is never a pure restatement —
-                # the quantity/adjunct correction machinery owns those, and the stem-prefix match
-                # otherwise noop-steals their corrections (game1132/1133/1113/1054 regression)
-                if not scan_obj_hits and scan_bare and not scan_input_parts[0] and not split_event_action_quantity(scan_input_parts[1])[0]:
+                # bare timeless inputs only: a quantified or adjuncted input is never a pure
+                # restatement — the quantity/adjunct correction machinery owns those, and the
+                # stem-prefix match otherwise noop-steals their corrections (game1132/1133/1113/1054
+                # regression). explicit time is correction/redate evidence, not restatement evidence;
+                # letting this block see timed input noop-steals game1308/game1571 redating
+                if not scan_time and not scan_obj_hits and scan_bare and not scan_input_parts[0] and not split_event_action_quantity(scan_input_parts[1])[0]:
                     # positive clause restatement (`いや、映画を見た` when memory already asserts
                     # the event — bare or embedded in a chain): the independent-write fallthrough
                     # stores a timeless duplicate of something memory already knows (scan 35-C
@@ -55072,7 +55074,7 @@ def parse_event_correction(content):
                 if len(scan_obj_hits) == 1:
                     scan_obj_event, scan_obj_topic = scan_obj_hits[0]
                     scan_obj_dates = sorted(event_date_counts(scan_obj_event))
-                    return "object_replace", scan_obj_topic, scan_obj_event, scan_topic, scan_obj_dates[-1] if scan_obj_dates else None
+                    return "object_replace", scan_obj_topic, scan_obj_event, scan_topic, scan_obj_dates[-1] if scan_obj_dates else None, scan_time, scan_input_parts[1]
                 scan_input_qty = split_event_action_quantity(scan_input_parts[1])[0]
                 if not scan_obj_hits and not scan_input_parts[0] and scan_input_qty and "回" not in scan_input_qty:
                     # quantity correction candidate scan (`いや、2時間映画を見た` after a
@@ -57699,6 +57701,23 @@ def excess_base_past_forms(action):
     if stem.endswith("り"):
         forms.append(stem[:-1] + "った")
     return tuple(dict.fromkeys(forms))
+
+
+def positive_past_register_surface_match(action_a, action_b):
+    if action_a == action_b:
+        return True
+
+    def polite_matches(polite, casual):
+        if not polite.endswith("ました"):
+            return False
+        stem = polite[:-3]
+        if casual == stem + "た":
+            return True
+        if casual in polite_godan_past_forms(stem):
+            return True
+        return bool(stem.endswith("り") and casual == stem[:-1] + "った")
+
+    return polite_matches(action_a, action_b) or polite_matches(action_b, action_a)
 
 
 def past_action_surface_match(action_a, action_b):
@@ -61308,6 +61327,11 @@ def latest_user_memory_text(messages):
                     prefix = event_time_prefix(event)
                     rest_surface = event[len(prefix):] if prefix else event
                     _object_part, action_part = rest_surface.split("を", 1)
+                    replacement_action = event_correction[6] if len(event_correction) > 6 else ""
+                    if replacement_action:
+                        _action_quantity, _action_adjunct, action_bare = split_event_action_quantity(action_part)
+                        if action_bare and action_part.endswith(action_bare):
+                            action_part = action_part[:-len(action_bare)] + replacement_action
                     new_event = (replacement_time or prefix) + new_object + "を" + action_part
                     old_dates = dict(event_date_counts(event))
                     delete_experience_event(topic, event)

@@ -24713,3 +24713,39 @@ negative result / fix:
 残boundary:
 - object replacement collision時のcountは現行exact-write semanticsでincrementされる。re-report/idempotencyで止めるべきかはissue #14の未解決設計。
 - multi-date object replacementの分割 semantics、quantity-carrying timed correction、negative/chain targetへの一般化は対象外。objectless/intransitive timed verb-change（`昨日泳いだ`→`いや、おととい走った`）も同型だが本waveでは未対応。eval intervened scan fallback（`…見た`→`面白かった`→`いや、おととい本を見た`）も未対応。
+
+### wave-334 negative result — timed objectless/intransitive verb correctionは不採用（2026-12-27）
+
+wave-333後、`いや、おととい走った`のようなobjectless/intransitive timed verb-changeも同型の二重記憶に見えたため、object→intransitive、movement↔intransitive、intransitive→intransitiveの4 armからtimed-input exclusionを外すprototypeを作った。prototype自体は意図どおり動き、`昨日母と泳いだ`→`いや、おととい走った`を`2日前母と走った`へ置換できた。
+
+しかしfull validationで`game1308_time_verb_correction_ok`がfalseとなり、この一般化はpinned semantics違反と判明した。game1308は`昨日映画を見た`→`いや、先週読んだ`で原本`昨日映画を見た`が残ることを明示pinしている。つまりbare verb-only inputでexplicit timeとdifferent activityを同時に与える形は、correctionではなく別時点のnew event readingを残す意図的なconservative boundaryである。timeless inputのreplacement licenseをtimed inputへ拡張してはいけない。
+
+したがってwave-334のproduction codeへの採用は取りやめた。objectless/intransitive timed verb-changeは引き続きindependent write/coexistence側のboundaryとする。pure redate（同じverbでtimeだけ変える入力）は従来どおりredate armが処理する。
+
+検証済み negative evidence:
+- `game1308_d`: `昨日映画を見た`→`いや、先週読んだ`で原本生存がpin。prototypeは`先週読んだ`へreplaceしてしまい失敗。
+- pure redate control（`昨日映画を見た`→`いや、先週見た`）は従来どおり`先週映画を見た`になるべきで、これはwave-334なしでも通る。
+
+### wave-335 — eval-intervened scanのtimed object correction（2026-12-27）
+
+wave-333の後続probeで、eval writeが挟まるとtimed object correctionが別経路で残ることを確認した。
+
+`昨日映画を母と見た`→`面白かった`→`いや、おととい本を見た`では、timeless inputならobject correction candidate scanがfireするが、scan自体が`not scan_time`でtimed inputを排除していたため、原本とevalを残したまま`2日前本を見た`のindependent writeが作られた。evalが`映画`topicを残すため、stale queryはmissing topicではなくhonest unknownになる点も確認した。
+
+修正:
+- scanのtimed-input exclusionを外し、exactly-one same-bare-action different-object candidateに限りobject_replaceへ`scan_time`を渡す。
+- polite/casual register差はverb-changeではなく同じactionのregister variantとして扱うため、strictな`positive_past_register_surface_match`を追加した。`past_action_surface_match`はprogressive/potential/shimau/negativeまで正規化するためscanには使わない。
+- register差でscanがfireするときはinput actionをoptional fieldでobject_replaceへ渡し、target側のquantity/adjunct位置を保ったまま末尾bare actionだけを置き換える。`3回計測館で`や`計測館で3回`の順序をcanonical化しない。
+- exactly-one候補条件は維持し、複数候補では従来どおり独立writeへfallbackするconservative controlを`game2035`に追加した。
+
+negative result / fix:
+- 初回full validationではfalse 20となり、`game1308_time_verb_correction_ok`と`game1571_explicit_yotei_correction_redating_ok`が regressした。原因はscan sectionをtimed inputへ開けたことで、従来`not scan_time`で到達しなかったpositive restatement noop blockがtimed redateをnoop化していたこと。restate blockはtimeless input限定へ戻し、object replacement scanだけtimed inputへ開ける形に修正した。
+
+検証:
+- probe: eval-intervened timed casual/politeで`2日前本を母と見た/見ました`へ移動し、旧object eventが残らない。count+adjunctでも`2日前本を母と3回計測館で見ました`を保持。
+- `game2035` isolated harness: 5/5 pass。`game2028`-`game2033`既存harnessも全pass。
+- full validation: total 2704 / false 4。false setは同日HEAD controlと完全一致（`time_plan_query_exact`, `game729_bare_day_plan_ok`, `game797_bare_day_suru_plan_ok`, `game1605_date_hiragana_ok`）。game797は週明け実行時の既知environment artifact。`game1308`/`game1571`はTrue。
+- pin-audit violations 0。fixture scan 61,702 inputsでscan/canon/parse diffすべて0。
+
+残boundary:
+- timed quantity-carrying input、negative/chain target、multi-date分割は未対応。eval-intervened cross-object verb-change（`…見た`→eval→`いや、本を読んだ`）はtimelessでも未対応で、object same-action scanとは別設計。

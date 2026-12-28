@@ -24749,3 +24749,23 @@ negative result / fix:
 
 残boundary:
 - timed quantity-carrying input、negative/chain target、multi-date分割は未対応。eval-intervened cross-object verb-change（`…見た`→eval→`いや、本を読んだ`）はtimelessでも未対応で、object same-action scanとは別設計。
+
+### wave-336 — eval-intervened object verb-change correction（2026-12-27）
+
+wave-335後のprobeで、eval writeが挟まるとobject event同士のverb-changeがtimelessでも correction-ack without effect になることを確認した。
+
+`昨日映画を母と見た`→`面白かった`→`いや、本を読んだ`では、object same-action scanだけがeval gapを跨ぐため、object/verb両方が違うinputは原本・eval・timeless independent writeの3件併存になった。same-object verb-change（`いや、映画を読んだ`）も同じ破綻だった。
+
+修正:
+- intransitive armのeval-intervened doctrineをobject correctionへ限定適用し、write-adjacentがeval surfaceでverb frameを持たず、eval topic配下のlatest object eventをcorrection targetとして使う。explicit eval topicはwrite recencyへ優先し、bare evalはresolverがcanonicalizeしたtopicでrecencyを継承する。
+- movement/intransitive targetはcross-frame armのownershipを奪わないようfallback対象から外す。eval以外のnon-event gapへは拡張しない。
+- target差し替え後は既存のsame-object/object_replace/cross-object armがそのまま動くため、wave-333のexplicit input timeも適用される。negative/quantity/chain/multi-date exclusionsは維持。
+- evalがない複数candidate scanはexactly-one conservativeのままだが、eval intervened sequenceではeval resolver自体が直前eventをreferentとしてcanonicalizeしている。したがってcorrectionも同じ直前verb writeへalignさせる。`game2035`のmultiple-candidate controlは、このeval recency semanticsを明示するfixtureへ更新した。
+
+検証:
+- probe: eval-intervened same-object/cross-object/timed cross-objectで、corrected surfaceが元の位置に残りevalが後続する。negative targetは従来どおりcoexist。
+- `game2036` isolated harness: 6/6 pass（explicit eval topic disambiguation含む）。`game2028`-`game2035`既存harnessも全pass。
+- full validation: total 2704 / false 4。false setは同日HEAD controlと完全一致（`time_plan_query_exact`, `game729_bare_day_plan_ok`, `game797_bare_day_suru_plan_ok`, `game1605_date_hiragana_ok`）。`game1308`/`game1571`はTrue。
+
+残boundary:
+- eval-intervened movement/intransitive targetへのobject-input correction、quantity-carrying input、複数eval chainのreferent selectionは未対応。

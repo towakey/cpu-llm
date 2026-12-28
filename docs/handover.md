@@ -2718,3 +2718,5 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - wave-334 negative: objectless/intransitive timed verb-changeへのtimeless replacement license拡張は不採用。game1308が`昨日映画を見た`→`いや、先週読んだ`の原本生存をpinしており、explicit time+different bare verbはnew event readingを残すboundary。pure redateは同verb限定で従来どおり。
 - wave-335: eval-intervened object correction scanでもexplicit timeを適用。scanの`not scan_time`を外し、strict register-only matcherでpolite/casual差を同一actionとして扱う。register差時はtarget quantity/adjunct位置を保って末尾bare actionだけ差し替える。exactly-one候補条件は維持。evalがobject topicを残すのでstale queryはmissingではなくunknown。
  eval-intervened cross-object verb-changeは別設計の残件。 timed inputをpositive restatement noop blockへ通すとgame1308/game1571 redateを奪うため、noopはtimeless限定。
+- wave-336: eval-intervened object verb-changeは、write-adjacent evalにverb frameがないときだけeval topic配下のlatest single-`を` object eventをtargetにする。movement/intransitiveはfallback対象外。negative/quantity/chain/multi-date exclusionsは維持。eval以外のnon-event gapへは拡張しない。
+ bare evalはresolver topic経由でrecencyを継承し、explicit eval topicが優先。

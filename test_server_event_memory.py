@@ -65198,12 +65198,12 @@ def game2035zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
         srv.experience_index.clear()
         srv.knowledge_index.clear()
-        if post2035('昨日映画を見た') != 'はい。' or post2035('先週ドラマを見た') != 'はい。' or post2035('面白かった') != 'はい。' or post2035('いや、おととい本を見た') != 'はい。':
-            bad.append(('ambiguous-scan-conservative-ack',))
+        if post2035('昨日映画を見た') != 'はい。' or post2035('昨日ドラマを見た') != 'はい。' or post2035('面白かった') != 'はい。' or post2035('いや、おととい本を見た') != 'はい。':
+            bad.append(('eval-latest-target-ack',))
         else:
             order = srv.experience_index.get('__order__', [])
-            if '昨日映画を見た' not in order or '先週ドラマを見た' not in order or '2日前本を見た' not in order:
-                bad.append(('ambiguous-scan-conservative-order', order))
+            if order != ['昨日映画を見た', 'ドラマは面白かった', '2日前本を見た']:
+                bad.append(('eval-latest-target-order', order))
     finally:
         server2035.shutdown()
         server2035.server_close()
@@ -65217,6 +65217,83 @@ def game2035zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 
 game2035zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+def game2036zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    game2036_saved_index = dict(srv.experience_index)
+    game2036_saved_knowledge = dict(srv.knowledge_index)
+    server2036 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2036.serve_forever, daemon=True).start()
+    port2036 = server2036.server_address[1]
+    def post2036(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2036}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+
+    unknown = 'すみません、それにはまだ上手く答えられません。Factを教えてもらえれば覚えます。'
+    cases = [
+        ('eval-same-object-verb-change', '昨日映画を母と見た', 'いや、映画を読んだ', '映画', '昨日映画を母と読んだ', '昨日映画を読んだ？', '昨日映画を母と読んだ。', '昨日映画を見た？', unknown),
+        ('eval-cross-object-verb-change', '昨日映画を母と見た', 'いや、本を読んだ', '本', '昨日本を母と読んだ', '昨日本を読んだ？', '昨日本を母と読んだ。', '昨日映画を見た？', unknown),
+        ('eval-timed-cross-object-verb-change', '昨日映画を母と見た', 'いや、おととい本を読んだ', '本', '2日前本を母と読んだ', 'おととい本を読んだ？', '2日前本を母と読んだ。', '昨日映画を見た？', unknown),
+    ]
+    try:
+        for label, write, correction, topic, corrected, query, expected_answer, stale_query, stale_answer in cases:
+            srv.experience_index.clear()
+            srv.knowledge_index.clear()
+            if post2036(write) != 'はい。' or post2036('面白かった') != 'はい。' or post2036(correction) != 'はい。':
+                bad.append((label + '-ack', write, correction))
+                continue
+            if srv.experience_index.get('__order__', []) != [corrected, '映画は面白かった']:
+                bad.append((label + '-order', srv.experience_index.get('__order__', []), corrected))
+            expected_bucket = [corrected, '映画は面白かった'] if topic == '映画' else [corrected]
+            if srv.experience_index.get(topic, []) != expected_bucket:
+                bad.append((label + '-topic', topic, srv.experience_index.get(topic, []), expected_bucket))
+            answer = post2036(query)
+            if answer != expected_answer:
+                bad.append((label + '-answer', answer, expected_answer))
+            stale = post2036(stale_query)
+            if stale != stale_answer:
+                bad.append((label + '-stale-answer', stale, stale_answer))
+
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        if post2036('昨日映画を見た') != 'はい。' or post2036('昨日雑誌を読んだ') != 'はい。' or post2036('面白かった') != 'はい。' or post2036('いや、本を読んだ') != 'はい。':
+            bad.append(('latest-verb-target-ack',))
+        elif '昨日本を読んだ' not in srv.experience_index.get('__order__', []) or '昨日映画を見た' not in srv.experience_index.get('__order__', []):
+            bad.append(('latest-verb-target-order', srv.experience_index.get('__order__', [])))
+
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        if post2036('昨日映画を見た') != 'はい。' or post2036('昨日ドラマを見た') != 'はい。' or post2036('映画は面白かった') != 'はい。' or post2036('いや、本を読んだ') != 'はい。':
+            bad.append(('explicit-eval-topic-ack',))
+        elif srv.experience_index.get('__order__', []) != ['昨日本を読んだ', '昨日ドラマを見た', '映画は面白かった']:
+            bad.append(('explicit-eval-topic-order', srv.experience_index.get('__order__', [])))
+
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        if post2036('昨日映画を見なかった') != 'はい。' or post2036('面白かった') != 'はい。' or post2036('いや、本を読んだ') != 'はい。':
+            bad.append(('negative-target-conservative-ack',))
+        elif srv.experience_index.get('__order__', []) != ['昨日映画を見なかった', '映画は面白かった', '本を読んだ']:
+            bad.append(('negative-target-conservative-order', srv.experience_index.get('__order__', [])))
+    finally:
+        server2036.shutdown()
+        server2036.server_close()
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.experience_index.update(game2036_saved_index)
+        srv.knowledge_index.update(game2036_saved_knowledge)
+    total = len(cases) + 3
+    print(f"game2036zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz eval object verb corrections: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2036zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None

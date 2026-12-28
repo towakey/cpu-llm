@@ -25068,3 +25068,27 @@ negative result:
 - `けとる`/`こんさーと`等のhh/katakana表記不一致はextractionではなくcanonicalization/query側の問題。
 - `卵とせとかを買った`はsecondary keyでは`卵`+`せとか`に届くが、primary topicはtrailing`とか` stripで`卵とせ`に短縮される。lexical suffix guardが必要。
 - `ほんと映画`のようなdiscourse adverb+object fusionは引き続き`ほん` fragmentを出す。
+
+
+### wave-352 — grandparent companion/subject lexicon（2026-12-28）
+
+wave-351後のcompound diff/fixture scanで、ひらがな祖父母語`じいじ`/`ばあば`がcompanion lexiconにもsubject lexiconにもなく、`じいじと将棋をした`がfused object `じいじと将棋`化、`じいじと行った`がfalse destination `じいじとに行った`化、`ばあばが飴をくれた`がsubject/object fused topic化することを確認した。`ママ/パパ`や`はは/ちち`と同じ頻度のfamily casual formであり、scanでは祖父/祖母のkanji別系統は既に認識されていた。
+
+修正:
+- `じいじ`/`ばあば`をcompanion lexiconへ追加した（subject lexiconはcompanion wordsから派生）。
+- これにより`昨日じいじと将棋をした`→object `将棋`+companion `じいじ`、`昨日ばあばが飴をくれた`→object `飴`+subject `ばあば`化した。memory surfaceはverbatimを保ち、`じいじと行った`のfalse destinationも消えた。
+- 既存の`じいじおもしろかった→じいじが面白かった` conversionはdead化したため削った。person-evaluative topicは既存のcompanion-experiencer guardでhonest-Noneであり、conversion-parity doctrineに反する中間生成を残さない。
+
+negative result / casualty:
+- 以前`じいじが面白かった`がparseできたのは`じいじ`を単なる未知object-like topicとして誤認していただけで、person evaluationとして正しくparseしていたわけではない。lexicon追加後は既存guardによりhonest-Noneへ落ちる。これはcoverage casualtyでありfalse memoryではない。selective評価語（`面白かった`）のperson-subject開放は別設計。
+- `祖父` queryと`じいじ` keyの表記不一致は既存のorthography reachability問題で、このwaveでは扱わない。
+
+検証:
+- `game2053` isolated/full: 11/11。7 parse cases、2 conservative controls、evaluative dead-conversion pin、E2E `じいじの経験は？`を確認。
+- full validation false 4は同日controlと完全一致（`time_plan_query_exact`, `game729_bare_day_plan_ok`, `game797_bare_day_suru_plan_ok`, `game1605_date_hiragana_ok`）。standalone suites: correction false 0、count correction false 0、weekmonth false 0。pin-audit violations 0。
+- fixture scan 61,938 inputs: scan diff 0、canon bad 0、parse diff 17。compound topic diffは4件で、全て`じいじ`/`ばあば` companion key追加。parse diffはsubject/object/companionのtruthful rekeyとfalse destination除去が中心で、退行はなかった。
+- game1854 wave-109 fixtureはcanonicalizeの意図surfaceに合わせて5件をmigrateし、dead evaluative conversion 2件を削除した。
+
+残boundary:
+- `すきなひと/好きな人`はobject-list coordinationでは救えても、explicit companion/subject lexiconではないため`すきなひとと映画を見た`のprimary object fusionが残る。
+- `ほんと映画` discourse fusion、`卵とせとか` primary truncationは別wave。

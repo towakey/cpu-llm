@@ -40980,12 +40980,10 @@ game1854zl_cases = [
     ("きのういもうとほめた", "昨日妹を褒めた"),
     ("きのういもうとをほめた", "昨日妹をほめた"),
     ("きのういもうとにまけた", "昨日妹に負けた"),
-    ("きのうじいじとしょうぎした", "昨日じいじと将棋をした"),
-    ("きのうじいじとしょうぎをした", "昨日じいじと将棋をした"),
+    ("きのうじいじとしょうぎした", "昨日将棋をじいじとした"),
+    ("きのうじいじとしょうぎをした", "昨日将棋をじいじとした"),
     ("きのうじいじにまけた", "昨日じいじに負けた"),
     ("きのうじいじにかった", "昨日じいじに勝った"),
-    ("きのうじいじおもしろかった", "きのうじいじが面白かった"),
-    ("きのうじいじがおもしろかった", "きのうじいじが面白かった"),
     ("きのうじいじびょういんいった", "昨日じいじが病院に行った"),
     ("きのうじいじがびょういんにいった", "昨日じいじが病院に行った"),
     ("きのうばあばとはなした", "昨日祖母と話した"),
@@ -40993,8 +40991,8 @@ game1854zl_cases = [
     ("きのうばあばのりょうりがおいしかった", "昨日ばあばの料理が美味しかった"),
     ("きのうばあばびょういんいった", "昨日ばあばが病院に行った"),
     ("きのうばあばがびょういんにいった", "昨日ばあばが病院に行った"),
-    ("きのうばあばあめくれた", "昨日ばあばが飴をくれた"),
-    ("きのうばあばがあめをくれた", "昨日ばあばが飴をくれた"),
+    ("きのうばあばあめくれた", "昨日飴をばあばがくれた"),
+    ("きのうばあばがあめをくれた", "昨日飴をばあばがくれた"),
     ("きのうばあばおかしもらった", "昨日ばあばにお菓子をもらった"),
     ("きのうばあばにおかしをもらった", "昨日ばあばにお菓子をもらった"),
     ("きのうそふとあそんだ", "昨日祖父と遊んだ"),
@@ -41007,7 +41005,7 @@ game1854zl_cases = [
     ("きのうちち太った", "昨日父が太った"),
     ("きのうはは料理が美味しかった", "きのう母の料理が美味しかった"),
     ("きのうはは帰りが遅かった", "きのう母の帰りが遅かった"),
-    ("きのうじいじと将棋した", "昨日じいじと将棋をした"),
+    ("きのうじいじと将棋した", "昨日将棋をじいじとした"),
     ("きのういぬとぼーるあそびした", "昨日ボール遊びを犬とした"),
     ("きのういぬとぼーるあそびをした", "昨日ボール遊びを犬とした"),
     ("きのういぬにおてをおしえた", "昨日お手を犬に教えた"),
@@ -66394,6 +66392,69 @@ def game2052zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 
 game2052zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+def game2053zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    parse_cases = [
+        ('jiiji-shogi-hh', 'きのうじいじとしょうぎした', '将棋', '昨日将棋をじいじとした', 'じいじ'),
+        ('jiiji-shogi-kanji', '昨日じいじと将棋をした', '将棋', '昨日将棋をじいじとした', 'じいじ'),
+        ('baaba-shogi', 'きのうばあばとしょうぎをした', '将棋', '昨日将棋をばあばとした', 'ばあば'),
+        ('jiiji-movie', 'きのうじいじとえいがみた', '映画', '昨日映画をじいじと見た', 'じいじ'),
+        ('jiiji-hospital-subject', 'きのうじいじがびょういんにいった', '病院', '昨日じいじが病院に行った', None),
+        ('baaba-candy-subject', 'きのうばあばがあめをくれた', '飴', '昨日飴をばあばがくれた', None),
+        ('jiiji-movement-companion', 'きのうじいじといった', '行き', '昨日じいじと行った', 'じいじ'),
+    ]
+    for label, inp, topic, surface, compound_key in parse_cases:
+        parsed = srv.parse_event_write(inp)
+        topics = srv.event_compound_topics(parsed[1]) if parsed else []
+        if parsed != (topic, surface) or (compound_key and compound_key not in topics):
+            bad.append((label, inp, parsed, topics, (topic, surface, compound_key)))
+    conservative_cases = [
+        ('jiiji-win-unchanged', 'きのうじいじにかった', ('じいじ', '昨日じいじに勝った')),
+        ('baaba-home-unchanged', 'きのうばあばんちいった', ('ばあばのうち', '昨日ばあばのうちに行った')),
+    ]
+    for label, inp, expected in conservative_cases:
+        parsed = srv.parse_event_write(inp)
+        if parsed != expected:
+            bad.append((label, inp, parsed, expected))
+    evaluative_input = 'きのうじいじおもしろかった'
+    if srv.parse_event_write(evaluative_input) is not None or 'じいじが面白かった' in srv.canonicalize_hh_event_input(evaluative_input):
+        bad.append(('jiiji-evaluative-conservative', evaluative_input, srv.canonicalize_hh_event_input(evaluative_input), srv.parse_event_write(evaluative_input)))
+    saved_index = dict(srv.experience_index)
+    saved_knowledge = dict(srv.knowledge_index)
+    server2053 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2053.serve_forever, daemon=True).start()
+    port2053 = server2053.server_address[1]
+    def post2053(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2053}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    try:
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        write_ack = post2053('きのうじいじとしょうぎした')
+        answer = post2053('じいじの経験は？')
+        if write_ack != 'はい。' or answer != '昨日将棋をじいじとした。':
+            bad.append(('e2e-jiiji-shogi', write_ack, answer, dict(srv.experience_index)))
+    finally:
+        server2053.shutdown()
+        server2053.server_close()
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.experience_index.update(saved_index)
+        srv.knowledge_index.update(saved_knowledge)
+    total = len(parse_cases) + len(conservative_cases) + 2
+    print(f"game2053zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz grandparent companion subject lexicon: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2053zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)

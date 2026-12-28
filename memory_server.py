@@ -839,6 +839,7 @@ EVENT_COMPANION_WORDS = (
     # (`ははとえいがをみた`); without recognition the companion fuses into a garbage
     # `とえいが` topic (write-ack lying). おじ/おば are 叔父/伯父-ambiguous and stay out
     "はは", "ちち", "あに", "あね", "おとうと", "いもうと", "そふ", "そぼ",
+    "じいじ", "ばあば",
     "ともだち", "かぞく", "せんせい", "こども", "かのじょ", "かれし",
     # kanji-form relatives — いとこ was present but the kanji series was not, and
     # leading-companion strips key off this list: `従兄と映画を見た` fused the whole
@@ -28913,8 +28914,6 @@ def canonicalize_hh_event_input(content):
     content = content.replace("じいじとしょうぎをした", "じいじと将棋をした")
     content = content.replace("じいじにまけた", "じいじに負けた")
     content = content.replace("じいじにかった", "じいじに勝った")
-    content = content.replace("じいじおもしろかった", "じいじが面白かった")
-    content = content.replace("じいじがおもしろかった", "じいじが面白かった")
     content = content.replace("じいじびょういんいった", "じいじが病院に行った")
     content = content.replace("じいじがびょういんにいった", "じいじが病院に行った")
     content = content.replace("ばあばとはなした", "ばあばと話した")

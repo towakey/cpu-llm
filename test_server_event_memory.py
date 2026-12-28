@@ -65667,6 +65667,12 @@ def game2042zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
         ('chain-movement-source-middle', '昨日映画を見て家から計測館に行って本を読んだ', '昨日映画を見て家から計測館に行って本を読んだ', ('家', '計測館', '本'), ('見て家', '家から計測館')),
         ('chain-movement-source-instrument-middle', '昨日映画を見て家から電車で計測館に行って本を読んだ', '昨日映画を見て家から電車で計測館に行って本を読んだ', ('家', '電車', '計測館', '本'), ('家から電車', '見て家')),
         ('chain-movement-source-instrument-first', '昨日家から電車で計測館に行って映画を見た', '昨日家から電車で計測館に行って映画を見た', ('家', '電車', '計測館', '映画'), ('家から電車',)),
+        ('chain-movement-count-destination', '昨日映画を見て3回計測館に行った', '昨日映画を見て3回計測館に行った', ('計測館',), ('3回計測館',)),
+        ('chain-movement-duration-destination-middle', '昨日映画を見て2時間計測館に行って本を読んだ', '昨日映画を見て2時間計測館に行って本を読んだ', ('計測館', '本'), ('2時間計測館',)),
+        ('chain-movement-manner-destination', '昨日映画を見て急いで計測館に行った', '昨日映画を見て急いで計測館に行った', ('計測館',), ('急いで計測館',)),
+        ('movement-first-manner-destination', '昨日急いで計測館に行って映画を見た', '昨日急いで計測館に行って映画を見た', ('計測館', '映画'), ('急い', '急いで計測館')),
+        ('movement-first-attributive-shop', '昨日100円ショップに行って映画を見た', '昨日100円のショップに行って映画を見た', ('100円のショップ', '映画'), ('のショップ',)),
+        ('chain-movement-attributive-shop', '昨日映画を見て100円ショップに行った', '昨日映画を見て100円のショップに行った', ('100円のショップ',), ('のショップ',)),
     ]
     for label, inp, surface, expected_extra, forbidden in cases:
         got = srv.parse_event_write(inp)
@@ -65803,6 +65809,34 @@ def game2043zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 
 game2043zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+def game2044zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    accepted = [
+        ('count-object-chain', '昨日3回計測館に行って映画を見た', ('計測館', '昨日3回計測館に行って映画を見た')),
+        ('duration-object-chain', '昨日2時間計測館に行って映画を見た', ('計測館', '昨日2時間計測館に行って映画を見た')),
+        ('count-intransitive-chain', '昨日3回計測館に行って寝た', ('計測館', '昨日3回計測館に行って寝た')),
+        ('future-count-chain', '明日3回計測館に行って映画を見る', ('計測館', '明日3回計測館に行って映画を見る予定')),
+        ('manner-chain', '昨日急いで計測館に行って映画を見た', ('計測館', '昨日急いで計測館に行って映画を見た')),
+        ('companion-count-chain', '昨日母と3回計測館に行って映画を見た', ('計測館', '昨日母と3回計測館に行って映画を見た')),
+        ('instrument-count-chain', '昨日電車で3回計測館に行って映画を見た', ('計測館', '昨日電車で3回計測館に行って映画を見た')),
+        ('simple-count-movement', '昨日3回計測館に行った', ('計測館', '昨日3回計測館に行った')),
+        ('lexical-shop-chain', '昨日100円ショップに行って映画を見た', ('100円のショップ', '昨日100円のショップに行って映画を見た')),
+    ]
+    for label, inp, expected in accepted:
+        got = srv.parse_event_write(inp)
+        if got != expected:
+            bad.append((label, inp, got, expected))
+    rejected = [
+        ('quantity-before-companion-chain', '昨日3回母と計測館に行って映画を見た'),
+    ]
+    for label, inp in rejected:
+        if srv.parse_event_write(inp) is not None:
+            bad.append((label, inp, srv.parse_event_write(inp)))
+    print(f"game2044zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz quantity-led movement chain truthful keys: {len(rejected) + len(accepted) - len(bad)} of {len(rejected) + len(accepted)} bad: {bad}")
+    assert not bad
+
+game2044zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None

@@ -2029,6 +2029,13 @@ def normalize_event_lead_adverb(text):
     # quantity+cause is one constituent, never a free quantity
     if quantity.endswith("く") and rest.startswith("て"):
         return text
+    # movement te-chains already have their own write frame. the first `を` after the
+    # movement clause belongs to the second event (`3回計測館に行って映画を見た`), so the
+    # generic pre-object move would transfer the leading quantity/manner from the visit to
+    # the object action (`映画を3回見た`). preserve the original order verbatim; chain parsing
+    # keys the stripped destination while leaving the exact surface intact
+    if EVENT_MOVEMENT_OBJECT_CHAIN_RE.fullmatch(rest) or EVENT_MOVEMENT_INTRANSITIVE_CHAIN_RE.fullmatch(rest):
+        return text
     object_index = rest.find("を")
     # pre-object quantity is grammatical, but the trained event schema is object-first;
     # keep the meaning by moving it into the action only when the object boundary is explicit
@@ -4600,6 +4607,21 @@ def parse_zuni_chain_write(normalized):
     return topic, event
 
 
+def strip_movement_chain_topic_prefix(text):
+    # the chain surface keeps quantity/manner in the user's original position, but the
+    # primary retrieval key must be the destination noun. numeric+の is attributive object
+    # content (`100円のショップ`), not an event quantity. `急いで` is pure manner despite
+    # looking like a で-adjunct; split_event_action_quantity deliberately keeps it in the
+    # adjunct slot, so handle that single closed exception after the generic strip
+    quantity, adjunct, bare = split_event_action_quantity(text)
+    if quantity and not adjunct and bare.startswith("の"):
+        return text
+    stripped = strip_event_adjunct_quantity_prefix(text)
+    if stripped.startswith("急いで") and len(stripped) > len("急いで"):
+        return stripped[len("急いで"):]
+    return stripped
+
+
 def parse_movement_object_chain_write(normalized):
     # movement-first object chains (`計測館に行って映画を見た`): two events in one surface —
     # the visit is asserted as strongly as the object action. mirror the movement-intransitive
@@ -4614,7 +4636,8 @@ def parse_movement_object_chain_write(normalized):
     # chains canonicalize with the 予定 suffix exactly like object future chains (#1381); the
     # visit half of the plan is keyed under the destination either way (#1390)
     future_chain = bool(time_word and is_future_time_word(time_word))
-    topic = match.group("topic")
+    surface_topic = match.group("topic")
+    topic = strip_movement_chain_topic_prefix(surface_topic)
     if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic):
         return None
     # a quantity leading the second-clause object (`行って3回切符を買った`) is the action's
@@ -4625,7 +4648,7 @@ def parse_movement_object_chain_write(normalized):
     event = (
         time_word
         + event_adjunct_from_match(match)
-        + topic
+        + surface_topic
         + match.group("particle")
         + match.group("movement_action")
         + match.group("object")
@@ -4645,13 +4668,14 @@ def parse_movement_intransitive_chain_write(normalized):
     time_word = match.group("time") or ""
     if time_word and is_future_time_word(time_word):
         return None
-    topic = match.group("topic")
+    surface_topic = match.group("topic")
+    topic = strip_movement_chain_topic_prefix(surface_topic)
     if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
         return None
     event = (
         time_word
         + event_adjunct_from_match(match)
-        + topic
+        + surface_topic
         + match.group("particle")
         + match.group("movement_action")
         + (match.group("quantity") or "")
@@ -58401,7 +58425,7 @@ def _event_compound_topics_core(event):
                 if source_instrument.group(1) not in mv_topics:
                     mv_topics.append(source_instrument.group(1))
                 mv_place = source_instrument.group(2)
-            if mv_place and mv_place + "で" not in ACTIVITY_TE_ACTIONS and mv_place not in mv_topics:
+            if mv_place and mv_place != "急い" and mv_place + "で" not in ACTIVITY_TE_ACTIONS and mv_place not in mv_topics:
                 mv_topics.append(mv_place)
         # mid-chain movement destination (`映画を見て計測館に行って本を読んだ`): the に/へ head
         # immediately before the movement verb is the destination — when the movement sits in
@@ -58419,6 +58443,7 @@ def _event_compound_topics_core(event):
                 if source_destination.group(1) not in mv_topics:
                     mv_topics.append(source_destination.group(1))
                 mv_dest_head = source_destination.group(2)
+            mv_dest_head = strip_movement_chain_topic_prefix(mv_dest_head)
             if mv_dest_head and mv_dest_head not in mv_topics:
                 mv_topics.append(mv_dest_head)
         return mv_topics
@@ -58570,7 +58595,7 @@ def _event_compound_topics_core(event):
             first_place = re.sub(r"^から", "", first_place)
             # the clause-final connective で/て is a verb form, not a place particle — heads
             # forming a known activity te-form (`飲んで`/`見て`) are the chain connective itself
-            if not first_place or first_place + "で" in ACTIVITY_TE_ACTIONS or first_place + "て" in ACTIVITY_TE_ACTIONS:
+            if not first_place or first_place == "急い" or first_place + "で" in ACTIVITY_TE_ACTIONS or first_place + "て" in ACTIVITY_TE_ACTIONS:
                 continue
             if first_place != main_topic and first_place not in topics:
                 topics.append(first_place)
@@ -58591,6 +58616,7 @@ def _event_compound_topics_core(event):
         source_destination = re.match(r"^[^をはがにへでとて、。]{1,10}から(.+)$", chain_dest)
         if source_destination:
             chain_dest = source_destination.group(1)
+        chain_dest = strip_movement_chain_topic_prefix(chain_dest)
         if chain_dest and chain_dest != main_topic and chain_dest not in topics:
             topics.append(chain_dest)
     chain_parts = chained_intransitive_action_parts(action)

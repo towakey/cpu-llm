@@ -24918,3 +24918,24 @@ wave-342後のprobeで、chain内movementにinstrument/source/companion adjunct�
 
 残boundary:
 - movement adjunct内のquantity (`3回計測館に行った`) は前節objectのquantityとの切り分けができないためunsupported。chain先頭に置かれたquantityはcanonicalizeが後続object actionへ移す既存歪みがあり、extractionも`3回計測館`を残す。これはcancellationとは別の残件。`入った`以外に追加していないchain final movement verb、複数movement clause、intransitive混在も対象外。movement companion削除はcompanionの独立行動を新たに断言しないだけで、joint eventのretractとしてはtruthful。
+
+### wave-344 — quantity/manner付きmovement chainのverbatim保持とtruthful key（2026-12-28）
+
+wave-343の残件probeで、chain先頭のquantity/mannerが後続object actionへ移る意味破壊を確認した。例:`昨日3回計測館に行って映画を見た`は`昨日計測館に行って映画を3回見た`となり、ユーザーが言っていない「映画を3回見た」をassertしていた。`急いで`も同じく`映画を急いで見た`へ移った。intransitive chainやcompanion/instrument付きchainではsurfaceは保たれてもprimary keyが`3回計測館`にfuseし、truthfulなdestination keyへ届かなかった。
+
+修正:
+- `normalize_event_text`のpre-object quantity移動で、restがmovement te-chainなら最初の`を`を後続object clauseの境界とみなしてquantity/mannerを移さない。surfaceは原順のまま保持する。
+- movement chain parserで`surface_topic`とretrieval `topic`を分離する。surfaceはquantity/mannerを含む原文どおりに保ち、primary keyだけ`3回計測館`→`計測館`、`急いで計測館`→`計測館`へstripする。`100円のショップ`のようなnumeric+`の` attributive nounはquantityではないのでstripしない。`急いで`はinstrumentではなくpure mannerなので、secondary extractionでも`急い`をinstrument key化しない。
+- embedded/mid-chain destination extractionでも同じstripを行い、`映画を見て3回計測館に行った`を`計測館`へ届ける。`100円のショップ`は`のショップ`に壊さずcompound全体を保つ。
+
+検証:
+- `game2044` isolated/full: 10/10。count/duration/manner/future/intransitive/companion/instrument chainがexact surfaceとstripped destination keyを持つ。`100円ショップ` controlは`100円のショップ`を保つ。`昨日3回母と計測館に行って映画を見た`だけはquantity-before-companion語順がframeに入らずhonest-Noneを維持する（HEADでは`映画を3回見た`化していた）。
+- `game2042` 23/23、`game2043` 12/12、`game2041` 10/10、`game2040` 16/16。standalone correction suite: keys 221 / false 0。full validation: total 2704 / false 4で、false setは同日controlと完全一致（`time_plan_query_exact`, `game729_bare_day_plan_ok`, `game797_bare_day_suru_plan_ok`, `game1605_date_hiragana_ok`）。pin-audit violations 0。
+- fixture scan 61,799 inputs: scan diff 0、canon bad 0、parse diff 8。8件はすべて今回のintended diffで、4件がquantity/mannerのobject action移転をexact surfaceへ直すrepair、3件がsurface不变のprimary-key repair、1件がcorruptionからhonest-Noneへのdowngrade。既存fixtureのcompound topic diffは1件だけで、`3回計測館`→`計測館`のrepairだった。
+- key scanではsuspicious 8 rows / unique 5 keysだったが、すべて`一万円札`と既知lexical compoundの`一番乗り/一番搾り/一番線/一番風呂`で、未説明のquantity先頭keyやparticle含有keyは残っていない。
+- manual probeでは、`昨日3回計測館に行って映画を見た`→`いや、映画を見なかった`でobject clauseだけをcancelし、`昨日3回計測館に行った`を保持できた。`計測館の経験は？`/`映画の経験は？`はどちらも元のverbatim chain surfaceを返す。
+
+残boundary:
+- quantity-bearing movement cancellation (`いや、計測館に行かなかった`) は、quantityがmovement/eventのどこに掛かるかを単純照合できないためunsupportedのまま。honest inabilityであって false cancel はしない。
+- `3回母と計測館に行って…`のquantity-before-companion語順はframe非対応でhonest-None。`母と3回…`は対応済み。count aggregationはchain内quantityを数値解釈せず、queryはverbatim surfaceを返すに留まる。
+- chain final movement verbのうち`着いた/寄った/戻った/通った/登った`等はdestination extraction未拡張。複数movement clauseと複数object chain跨ぎのadjunct ownershipも対象外。

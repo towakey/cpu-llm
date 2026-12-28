@@ -69045,12 +69045,96 @@ def game2093_placement_target_boundary():
         print('game2093_bad', row)
     return not bad
 
+
+def game2094_negative_watering_target_boundary():
+    bad = []
+    saved_index_2094 = dict(srv.experience_index)
+    saved_knowledge_2094 = dict(srv.knowledge_index)
+    saved_last_event_2094 = srv.DISCOURSE_LAST_EVENT
+    server2094 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2094.serve_forever, daemon=True).start()
+    port2094 = server2094.server_address[1]
+    def post2094(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2094}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    def reset2094():
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.DISCOURSE_LAST_EVENT = None
+    parse_cases = [
+        ('昨日水を花にやらなかった', ('水', '昨日水を花にやらなかった')),
+        ('昨日餌を犬にやらなかった', ('餌', '昨日餌を犬にやらなかった')),
+        ('昨日水を花にやりました', ('水', '昨日水を花にやりました')),
+        ('昨日アイロンをシャツにかけた', ('アイロン', '昨日アイロンをシャツにかけた')),
+    ]
+    topic_cases = [
+        ('昨日水を花にやらなかった', '花'),
+        ('昨日餌を犬にやらなかった', '犬'),
+        ('昨日水を花にやりました', '花'),
+        ('昨日アイロンをシャツにかけた', 'シャツ'),
+    ]
+    assoc_controls = [
+        ('昨日水を年末にやった', '年末'),
+        ('昨日水を朝にやった', '朝'),
+        ('昨日水を真面目にやった', '真面目'),
+        ('昨日電話を夜にかけた', '夜'),
+        ('昨日写真を年末にのせた', '年末'),
+    ]
+    retrieval_cases = [
+        ('昨日水を花にやらなかった', '花の経験は？', '昨日水を花にやらなかった。'),
+        ('昨日水を花にやらなかった', '水の経験は？', '昨日水を花にやらなかった。'),
+        ('昨日餌を犬にやらなかった', '犬の経験は？', '昨日餌を犬にやらなかった。'),
+        ('昨日餌を犬にやらなかった', '餌の経験は？', '昨日餌を犬にやらなかった。'),
+    ]
+    total = len(parse_cases) + len(topic_cases) + len(assoc_controls) + len(retrieval_cases)
+    try:
+        for inp, want in parse_cases:
+            got = srv.parse_event_write(inp)
+            if got != want:
+                bad.append(('parse-' + inp, want, got))
+            elif srv.parse_event_write(got[1]) != want:
+                bad.append(('reparse-' + inp, want, srv.parse_event_write(got[1])))
+        for inp, want_topic in topic_cases:
+            parsed = srv.parse_event_write(inp)
+            topics = srv.event_compound_topics(parsed[1]) if parsed else []
+            if want_topic not in topics:
+                bad.append(('target-' + inp, want_topic, topics))
+        for inp, absent in assoc_controls:
+            parsed = srv.parse_event_write(inp)
+            topics = srv.event_compound_topics(parsed[1]) if parsed else []
+            if absent in topics:
+                bad.append(('assoc-control-' + inp, 'no-' + absent, topics))
+        for write, query, want_response in retrieval_cases:
+            reset2094()
+            post2094(write)
+            got_response = post2094(query)
+            if got_response != want_response:
+                bad.append(('reach-' + write + '/' + query, want_response, got_response))
+    finally:
+        server2094.shutdown()
+        server2094.server_close()
+        srv.experience_index.clear(); srv.experience_index.update(saved_index_2094)
+        srv.knowledge_index.clear(); srv.knowledge_index.update(saved_knowledge_2094)
+        srv.DISCOURSE_LAST_EVENT = saved_last_event_2094
+    print('game2094_negative_watering_target_boundary', total - len(bad), '/', total)
+    for row in bad:
+        print('game2094_bad', row)
+    return not bad
+
 game2088zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 game2089_ni_adjunct_subject_boundary()
 game2090_source_fall_surface_boundary()
 game2091_object_action_target_boundary()
 game2092_sleep_tuning_chain_order_boundary()
 game2093_placement_target_boundary()
+game2094_negative_watering_target_boundary()
 
 result = {
     "expected": expected,

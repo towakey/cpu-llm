@@ -25856,3 +25856,28 @@ negative result / boundary:
 - `起きる前に`等他intransitive temporal adjunctはwave-394の`寝る` guard外でobject喪失し得る。
 - `ギター` owner associative key、`うどん/パン`等の他food placement targetは未解決。
 
+### wave-396 — negative watering target + ni-target noise guard（2026-12-28）
+
+wave-393のobject-action target extractionには非対称が残っていた。`水を花にやりませんでした`や`やってない`では`花`へ届くのに、plain negative `水を花にやらなかった`だけはgodan negative stem `やら`がlookaheadへ入らずtarget keyを作らなかった。同時にprobeでは、object-anchored化だけでは`水を年末にやった`/`水を朝にやった`/`水を真面目にやった`/`電話を夜にかけた`のtime/manner adjunctをtarget key化することが分かった。wave-395でplacement target用に入れたclosed time/manner guardを、wave-393側にも共通化する必要があった。
+
+修正:
+- `水/餌をXにやった` extractionのverb lookaheadへ`やら`を追加し、plain negativeでもtarget `X`をsecondary key化した。
+- closed time/manner noun集合を`EVENT_NI_TARGET_ADJUNCT_NOISE`として共有化し、object-action targetとplacement targetの両方で`朝/夜/年末/真面目`等をtarget key化しないようにした。
+- `game2094`でnegative watering/feeding target reachability、positive control、time/manner negative controlを固定した。
+
+negative result / boundary:
+- `年末`等を「イベントに関係するからassociative keyでよい」とする案は、target extractionの役割precisionを下げ、wave-393で不採用にしたmanner/time noiseを再導入するため不採用。temporal metadataとは分離する。
+- negative target correction（`昨日水を花にやらなかった`→`いや、庭にやらなかった`）はまだ未対応。positive target correctionはold targetがdenial・new targetがhitになることをprobe確認済みだが、same-negative adjunct correctionは別のcorrection machinery問題として残す。
+- closed list外の時間名詞と、`走る/泳ぐ`のようなpath objectを取り得るverbのtemporal clauseは未解決。
+
+検証:
+- `game2094` 17/17。negative watering/feedingでtarget/object両側reachability、positive watering/ironing control、`年末/朝/真面目/夜` non-target controlを確認。
+- full validation 2,704 keysでfalse 4は同日controlと完全一致。standalone suites: correction 221 keys false 0、count correction 124 keys false 0、weekmonth 27 keys false 0。
+- fixture scan 62,347 inputs: scan diff 0、canon bad 0、parse diff 0。
+- pin-audit violations 0。compound auditはparse diff 0・compound diff 8で、`花/犬` negative target追加4件と`年末/朝/真面目/夜` noise除去4件のみ。
+- battery899/wave-395はFULL GREEN（validation false 4 control一致、correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability pass）。
+
+残boundary:
+- negative same-polarity adjunct correction（negative targetの訂正）は未対応。
+- `起きる/来る/帰る/着く`等非object intransitive temporal adjunctはwave-394の`寝る`と同じobject喪失を起こす。probeではclosed list追加で修復できるが、`走る/泳ぐ/歩く`はpath object ambiguityがあるため対象外。
+

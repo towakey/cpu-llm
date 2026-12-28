@@ -58885,6 +58885,12 @@ def count_correction_adjunct_match(input_adjunct, target_adjunct, destination_ad
     return input_slot in target_slots
 
 
+EVENT_NI_TARGET_ADJUNCT_NOISE = frozenset((
+    "朝", "昼", "夜", "晩", "夕方", "深夜", "早朝", "年末", "年始", "週末", "月末", "最後の日", "節分",
+    "真面目", "丁寧", "一生懸命", "適当", "雑", "真剣",
+))
+
+
 def event_purpose_location_topics(event):
     event = re.sub(r"^(" + EVENT_TIME_PATTERN + r")?(?:毎日|毎朝|毎晩|毎週|毎月)", lambda m: m.group(1) or "", event)
     # purpose-form movement (`映画を見に計測館に行った`) is indexed under the object (`映画`),
@@ -58928,10 +58934,12 @@ def event_purpose_location_topics(event):
     # object-action target adjuncts (`水を花にやった`/`アイロンをシャツにかけた`):
     # に is the target of the action only for these object-anchored frames. open やる/かける
     # extraction would mistake manner/time adjuncts (`仕事を真面目にやった`) for recipients.
-    for object_re, verb_re in ((r"(?:アイロン|電話)", r"(?:かけ)"), (r"(?:水|餌)", r"(?:やり|やっ)")):
+    for object_re, verb_re in ((r"(?:アイロン|電話)", r"(?:かけ)"), (r"(?:水|餌)", r"(?:やり|やっ|やら)")):
         for target in re.findall(object_re + r"を([^をはがにへでと、。]{1,15})に(?=" + verb_re + r")", event):
             target = re.sub(r"^(?:" + EVENT_TIME_PATTERN + r")", "", target)
             target = strip_event_adjunct_quantity_prefix(target)
+            if target in EVENT_NI_TARGET_ADJUNCT_NOISE:
+                continue
             if "て" in target or "で" in target:
                 continue
             if target and target not in topics:
@@ -58947,7 +58955,7 @@ def event_purpose_location_topics(event):
     for target in re.findall(r"[^をはがにへでと、。]{1,15}を([^をはがにへでと、。]{1,15})に(?=(?:のせ|乗せ|載せ))", event):
         target = re.sub(r"^(?:" + EVENT_TIME_PATTERN + r")", "", target)
         target = strip_event_adjunct_quantity_prefix(target)
-        if target in ("朝", "昼", "夜", "晩", "夕方", "深夜", "早朝", "年末", "年始", "週末", "月末", "最後の日", "節分", "真面目", "丁寧", "一生懸命", "適当", "雑", "真剣"):
+        if target in EVENT_NI_TARGET_ADJUNCT_NOISE:
             continue
         if "て" in target or "で" in target:
             continue

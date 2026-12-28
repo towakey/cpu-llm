@@ -25556,3 +25556,20 @@ chain-order residual scanで2件の高確度 corruptionを確認した。direct 
 
 残boundary:
 - `みすぎてしまった` collisionは観測された`飲み`系だけguardしており、他の`Xみ` verb stemの一般解決ではない。object-action chain-order residual（`目覚ましすぬーずした`/`LINEむしした`/`お風呂わかした`等）は次候補。
+
+### wave-382 — object-action chain-order batch（2026-12-28）
+
+chain-order residual scanのobject-action clusterとして、compressed入力がobject nounだけkanji化され、`目覚ましすぬーず`/`LINEむし`/`お風呂わか`型のfused topicへ落ちる形をまとめて検証した。いずれも既存conversionが`XをYした`形を明示しており、正しいtargetは既にparse可能だった。
+
+修正:
+- compressed/object付きの16形をlate partial-form repairで最終形へ寄せた: 目覚ましスヌーズ/セット、LINE無視、洗濯物干し直し、お風呂沸かし、ノート写し、カレー作り置き、ドラマ/アニメ一気見。
+- 意味の曖昧なcompound activity一般化はせず、exact conversionのtargetがある形だけに限定した。
+
+検証:
+- `game2080` 19/19。16 parseとLINE/お風呂/ドラマのreachabilityを確認。
+- full validation 2,704 keysでfalse 4は同日controlと完全一致。standalone suites: correction 221 keys false 0、count correction 124 keys false 0、weekmonth 27 keys false 0。
+- fixture scan 62,109 inputs: scan diff 16は全てintended canonical repair、canon bad 0、parse diff 16は全てintended rekey/repair。pin-audit violations 0、unchanged-parse compound diff 0。
+- battery885/wave-381はFULL GREEN（validation false 4 control一致、correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability pass）。
+
+残boundary:
+- communication/game cluster（`LINEかえした`/`メールちぇっくした`/`ゲームせーぶした`等）とattainment negativeのparticle inversion（`資料が間に合わなかった`→`資料に…`）は次候補。compoundとして自然な`サッカー練習した`/`バーベキューした`類はrepair対象外。

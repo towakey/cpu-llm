@@ -2768,3 +2768,4 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - wave-383: communication/game chain-orderでも、targetにlocation/instrument adjunctがあるconversion（図書館返却・ボス倒し）はadjunctを落とさず最終surfaceへ寄せる。自然なsuru-compoundまでobject化しない。
 - wave-384: negative occurrenceでもexplicit input particleはverb-class defaultへ潰さず保持する。`資料が間に合わなかった`（物が間に合わない）と`締め切りに間に合わなかった`（期限に遅れる）は別role。
 - wave-385: `ベランダ掃除`等のtask-compoundはobject actionへ寄せられるが、`オンライン会議`/`マリオカート`/`テスト勉強`/`ガーデニング`級の lexicalized suru-compoundはobject化しない。`Xの掃除をした`のattributive retrievalは別問題。
+- wave-386: negative occurrenceはverb-stem fallbackより先にparseする。`Xに間に合わなかった`/`Xに勝たなかった`はnoun-topicがprimary。bare polarity correctionは`宿題が`/`締め切りに`のvalidated occurrence stemを保持し、polarity inversionをverb-change guardで誤排除しない。

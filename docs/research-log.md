@@ -25625,3 +25625,23 @@ object-action residual scanのうち、自然なsuru-compoundではなく「obje
 
 残boundary:
 - `お風呂の掃除をした`型はsurfaceは自然だが`お風呂`/`掃除` queryへ分解できないattributive-object indexing問題が残る。negative occurrenceのbare correctionと`締め切りに間に合わなかった`のtopic inversionは次waveで扱う。
+
+### wave-386 — negative occurrence topic/polarity correction（2026-12-28）
+
+negative occurrenceはverb-stem fallbackより先にparseし、`締め切りに間に合わなかった`/`セールに間に合わなかった`/`オリンピックに勝たなかった`を動詞stem keyではなくnoun-topic keyへ寄せた。positive occurrenceと同じく、explicit particleは役割情報として保持する。
+
+修正:
+- negative parse順を`parse_negative_occurrence_write`→`parse_negative_intransitive_write`へ変更し、`間に合い`/`勝ち`/`受かり`への誤primary化を解消。
+- bare polarity correctionはvalidated occurrence stem（`宿題が`/`締め切りに`等）を保持し、`昨日宿題が終わった`↔`いや、終わらなかった`、`昨日締め切りに間に合わなかった`↔`いや、間に合った`を両方向で再構成。
+- intransitive verb-change guardはpolarity inversionをverb-change扱いしないようにした（`泳いだ`→`いや、走った`のcross-action controlは維持）。
+- hh attainment残件として`しめきり`/`せーる`/`たいむせーる`±`に`・positive/negativeを最終形へlate repairし、`たいむセール`中間形も閉じた。
+
+検証:
+- `game2084` 24/24。宿題/桜/資料/締め切りの両方向correction、verb-change control、泳ぎpolarity control、試験受かる、direct negative deadline reachabilityを確認。
+- full validation 2,704 keysでfalse 4は同日controlと完全一致。standalone suites: correction 221 keys false 0、count correction 124 keys false 0、weekmonth 22 keys false 0。
+- fixture scan 62,171 inputs: scan diff 15は全てintended hh orthography repair、canon bad 0。parse diff 22（scan側7含む）は全てnoun-topicへのintended rekeyまたはhh repair、pin-audit violations 0、unchanged-parse compound diff 0。
+- battery889/wave-385はFULL GREEN（validation false 4 control一致、correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability pass）。
+
+残boundary:
+- `会費が3000円かかった/かからなかった`自体は現状parseしない。bare correction側のamount-infix leniencyは将来のcost parse開放に備えた構造保持で、現状coverageは変えていない。
+- bare correctionはcanonical noun-topic occurrenceに限定し、複合clauseやattribute objectのgeneral polarity inferenceには広げていない。

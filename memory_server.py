@@ -5045,7 +5045,9 @@ def parse_negative_occurrence_write(normalized):
     # negative occurrence (`昨日宿題終わらなかった`/`終電間に合わなかった`): the surrogate
     # mechanism in parse_negative_intransitive_write only knows verb-stem intransitives —
     # noun-topic occurrences canonicalize with a particle like the positive frame so
-    # retrieval and yes/no matching stay uniform (`宿題が終わらなかった`)
+    # retrieval and yes/no matching stay uniform (`宿題が終わらなかった`). this frame must
+    # run before the verb-stem fallback: attainment `締め切りに間に合わなかった` otherwise
+    # keys under `間に合い` and becomes unreachable from the deadline topic
     for negative_action, positive_action in sorted(INTRANSITIVE_NEGATIVE_TO_POSITIVE.items(), key=lambda item: len(item[0]), reverse=True):
         if positive_action not in OCCURRENCE_SURFACE_ACTIONS:
             continue
@@ -5478,8 +5480,8 @@ def parse_negative_event_write(content, raw_content=None):
     return (
         parse_negative_object_event_write(normalized)
         or parse_negative_movement_write(normalized)
-        or parse_negative_intransitive_write(normalized)
         or parse_negative_occurrence_write(normalized)
+        or parse_negative_intransitive_write(normalized)
         or parse_negative_drop_wo_write(normalized)
         or parse_negative_suru_write(normalized)
     )
@@ -49366,6 +49368,22 @@ def canonicalize_hh_event_input(content):
     content = content.replace("ゲーム1にちじゅうしてた", "ゲームを1日中してた")
     content = content.replace("ゲーム1日中してた", "ゲームを1日中してた")
     content = content.replace("コンタクト外した", "コンタクトをはずした")
+    content = content.replace("しめきり間に合った", "締め切りに間に合った")
+    content = content.replace("しめきりに間に合った", "締め切りに間に合った")
+    content = content.replace("しめきり間に合わなかった", "締め切りに間に合わなかった")
+    content = content.replace("しめきりに間に合わなかった", "締め切りに間に合わなかった")
+    content = content.replace("せーる間に合った", "セールに間に合った")
+    content = content.replace("せーるに間に合った", "セールに間に合った")
+    content = content.replace("せーる間に合わなかった", "セールに間に合わなかった")
+    content = content.replace("せーるに間に合わなかった", "セールに間に合わなかった")
+    content = content.replace("たいむせーる間に合った", "タイムセールに間に合った")
+    content = content.replace("たいむせーるに間に合った", "タイムセールに間に合った")
+    content = content.replace("たいむせーる間に合わなかった", "タイムセールに間に合わなかった")
+    content = content.replace("たいむせーるに間に合わなかった", "タイムセールに間に合わなかった")
+    content = content.replace("たいむセール間に合った", "タイムセールに間に合った")
+    content = content.replace("たいむセールに間に合った", "タイムセールに間に合った")
+    content = content.replace("たいむセール間に合わなかった", "タイムセールに間に合わなかった")
+    content = content.replace("たいむセールに間に合わなかった", "タイムセールに間に合わなかった")
     return content
 
 
@@ -53406,7 +53424,11 @@ def timeless_negative_correction(rest):
 def bare_negative_correction(rest, correction_target=None):
     bare_suru = rest in ("しなかった", "しませんでした")
     bare_existence = rest in ("なかった", "ありませんでした")
-    if not bare_suru and not bare_existence and not purpose_movement_negative_input(rest) and not re.fullmatch(r"[^をはがにへで？\s、。]{1,20}(?:なかった|ませんでした)", rest):
+    # verb-internal particles (`間に合う`) are single lexical verbs, not clause particles;
+    # mirror the positive correction side's closed exception or attainment corrections
+    # are rejected before the occurrence pair can match
+    particle_internal_negative = rest in ("間に合わなかった", "間に合いませんでした")
+    if not bare_suru and not bare_existence and not particle_internal_negative and not purpose_movement_negative_input(rest) and not re.fullmatch(r"[^をはがにへで？\s、。]{1,20}(?:なかった|ませんでした)", rest):
         return None
     topic, positive_event, target_date = correction_target or bare_correction_target()
     if positive_event and not target_date and rest in ("なかった", "ありませんでした") and not event_is_future(positive_event):
@@ -53438,7 +53460,14 @@ def bare_negative_correction(rest, correction_target=None):
             candidates.append(frame + inherited_subject(movement_parts[0]) + topic + particle + rest)
     intransitive_parts = intransitive_event_action_parts(topic, positive_event)
     if intransitive_parts and rest in INTRANSITIVE_NEGATIVE_TO_POSITIVE and correction_action_matches(rest, intransitive_parts[1]):
-        candidates.append(frame + inherited_subject(intransitive_parts[0]) + rest)
+        # noun-topic occurrences carry the subject/particle in the stem (`宿題が`,
+        # `締め切りに`, `会費が3000円`). dropping it would produce a bare verb clause
+        # keyed under the verb stem, so preserve the validated occurrence stem wholesale;
+        # verb-stem intransitives still use only their inherited adjunct subject
+        if intransitive_parts[1] in OCCURRENCE_SURFACE_ACTIONS and intransitive_parts[0].startswith(topic):
+            candidates.append(frame + intransitive_parts[0] + rest)
+        else:
+            candidates.append(frame + inherited_subject(intransitive_parts[0]) + rest)
     suru_parts = suru_frame_action_parts(topic, positive_event)
     if bare_suru and suru_parts and suru_parts[1] in ("した", "しました"):
         subject = inherited_subject(suru_parts[0])
@@ -53841,8 +53870,12 @@ def bare_positive_correction(rest, correction_target=None):
         if particle and rest in MOVEMENT_PAST_ACTIONS and correction_action_matches(rest, negative_action):
             candidates.append(frame + inherited_subject(movement_parts[0]) + topic + particle + rest)
     intransitive_parts = intransitive_event_action_parts(topic, negative_event)
-    if intransitive_parts and rest in EVENT_INTRANSITIVE_ACTION_TOPICS and correction_action_matches(rest, intransitive_parts[1]):
-        candidates.append(frame + inherited_subject(intransitive_parts[0]) + rest)
+    if intransitive_parts and (rest in EVENT_INTRANSITIVE_ACTION_TOPICS or rest in OCCURRENCE_SURFACE_ACTIONS) and correction_action_matches(rest, intransitive_parts[1]):
+        positive_form = INTRANSITIVE_NEGATIVE_TO_POSITIVE.get(intransitive_parts[1], intransitive_parts[1])
+        if positive_form in OCCURRENCE_SURFACE_ACTIONS and intransitive_parts[0].startswith(topic):
+            candidates.append(frame + intransitive_parts[0] + rest)
+        else:
+            candidates.append(frame + inherited_subject(intransitive_parts[0]) + rest)
     # bare existence inverse (`在庫なかった` → `いや、あった`): the positive write frame accepts
     # the casual wo-drop form and canonicalizes the particle itself
     negative_existence_rest = negative_event[len(event_time_prefix(negative_event)):]
@@ -55883,7 +55916,7 @@ def parse_event_correction(content):
                     # register variants of the same verb are the same verb: `いや、笑いました`
                     # after `2時間笑った` is a quantity/register correction owned by the
                     # quantity machinery, not a verb change — compare stems, not surfaces
-                    if it_bare_input and it_bare_adj and not it_input_quantity and it_input_rest != it_adj_rest and not past_action_surface_match(it_input_rest, it_adj_stem_action) and len(stored_event_dates(it_adjacent)) <= 1:
+                    if it_bare_input and it_bare_adj and not it_input_quantity and it_input_rest != it_adj_rest and not past_action_surface_match(it_input_rest, it_adj_stem_action) and not correction_action_matches(it_input_rest, it_adj_stem_action) and len(stored_event_dates(it_adjacent)) <= 1:
                         it_vc_dates = sorted(event_date_counts(it_adjacent))
                         it_vc_new = it_adj_time2 + it_adjunct_prefix + it_input_rest
                         return "event_rewrite", topic_for_event(it_adjacent) or it_topic, it_adjacent, it_vc_new, it_vc_dates[-1] if it_vc_dates else None, it_topic

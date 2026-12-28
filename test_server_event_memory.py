@@ -39597,10 +39597,10 @@ game1854zk_cases = [
     ("きのうせーるすごかった", "きのうセールがすごかった"),
     ("きのうせーるでかった", "昨日セールで買った"),
     ("きのうせーるにいった", "昨日セールに行った"),
-    ("きのうせーるにまにあった", "昨日せーるに間に合った"),
-    ("きのうせーるにまにあわなかった", "昨日せーるに間に合わなかった"),
-    ("きのうせーるまにあった", "昨日せーるに間に合った"),
-    ("きのうせーるまにあわなかった", "昨日せーるに間に合わなかった"),
+    ("きのうせーるにまにあった", "昨日セールに間に合った"),
+    ("きのうせーるにまにあわなかった", "昨日セールに間に合わなかった"),
+    ("きのうせーるまにあった", "昨日セールに間に合った"),
+    ("きのうせーるまにあわなかった", "昨日セールに間に合わなかった"),
     ("きのうせーるやすかった", "きのうセールが安かった"),
     ("きのうせーるやってた", "昨日セールをやってた"),
     ("きのうせーるをやってた", "昨日セールをやってた"),
@@ -39643,9 +39643,9 @@ game1854zk_cases = [
     ("きのうたいむせーるかった", "昨日タイムセールで買った"),
     ("きのうたいむせーるでかった", "昨日タイムセールで買った"),
     ("きのうたいむせーるにまにあった", "昨日タイムセールに間に合った"),
-    ("きのうたいむせーるにまにあわなかった", "昨日たいむせーるに間に合わなかった"),
+    ("きのうたいむせーるにまにあわなかった", "昨日タイムセールに間に合わなかった"),
     ("きのうたいむせーるまにあった", "昨日タイムセールに間に合った"),
-    ("きのうたいむせーるまにあわなかった", "昨日たいむせーるに間に合わなかった"),
+    ("きのうたいむせーるまにあわなかった", "昨日タイムセールに間に合わなかった"),
     ("きのうたいむせーるやってた", "昨日タイムセールをやってた"),
     ("きのうたいむせーるをやってた", "昨日タイムセールをやってた"),
     ("きのうたいやきおいしかった", "きのうたい焼き美味しかった"),
@@ -40283,10 +40283,10 @@ game1854zl_cases = [
     ("きのうしりょうがむずかしかった", "きのう資料が難しかった"),
     ("きのうしりょうかんたんだった", "昨日しりょう簡単だった"),
     ("きのうしりょうがかんたんだった", "きのうしりょうが簡単だった"),
-    ("きのうしめきりまにあった", "昨日しめきりに間に合った"),
-    ("きのうしめきりにまにあった", "昨日しめきりに間に合った"),
-    ("きのうしめきりまにあわなかった", "昨日しめきりに間に合わなかった"),
-    ("きのうしめきりにまにあわなかった", "昨日しめきりに間に合わなかった"),
+    ("きのうしめきりまにあった", "昨日締め切りに間に合った"),
+    ("きのうしめきりにまにあった", "昨日締め切りに間に合った"),
+    ("きのうしめきりまにあわなかった", "昨日締め切りに間に合わなかった"),
+    ("きのうしめきりにまにあわなかった", "昨日締め切りに間に合わなかった"),
     ("きのうしめきりちかかった", "きのう締め切りが近かった"),
     ("きのうしめきりがちかかった", "きのう締め切りが近かった"),
     ("きのうしめきりやばかった", "きのう締め切りがやばかった"),
@@ -68117,8 +68117,8 @@ def game2082zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
         ('きのうおおそうじがまにあった', ('大掃除', '昨日大掃除が間に合った')),
         ('きのうおおそうじまにあわなかった', ('大掃除', '昨日大掃除が間に合わなかった')),
         ('きのうおおそうじがまにあわなかった', ('大掃除', '昨日大掃除が間に合わなかった')),
-        ('昨日セールに間に合わなかった', ('間に合い', '昨日セールに間に合わなかった')),
-        ('昨日締め切りに間に合わなかった', ('間に合い', '昨日締め切りに間に合わなかった')),
+        ('昨日セールに間に合わなかった', ('セール', '昨日セールに間に合わなかった')),
+        ('昨日締め切りに間に合わなかった', ('締め切り', '昨日締め切りに間に合わなかった')),
     ]
     try:
         for inp, want in cases:
@@ -68223,6 +68223,85 @@ def game2083zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
     print('game2083_household_hobby_chain_order', len(cases) + 5 - len(bad), '/', len(cases) + 5)
     for row in bad:
         print('game2083_bad', row)
+    return not bad
+
+
+def game2084zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    saved_index_2084 = dict(srv.experience_index)
+    saved_knowledge_2084 = dict(srv.knowledge_index)
+    saved_last_event_2084 = srv.DISCOURSE_LAST_EVENT
+    server2084 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2084.serve_forever, daemon=True).start()
+    port2084 = server2084.server_address[1]
+    def post2084(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2084}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    def reset2084():
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.DISCOURSE_LAST_EVENT = None
+    parse_cases = [
+        ('昨日締め切りに間に合わなかった', ('締め切り', '昨日締め切りに間に合わなかった')),
+        ('昨日セールに間に合わなかった', ('セール', '昨日セールに間に合わなかった')),
+        ('昨日資料が間に合わなかった', ('資料', '昨日資料が間に合わなかった')),
+        ('昨日泳がなかった', ('泳ぎ', '昨日泳がなかった')),
+        ('昨日試験に受からなかった', ('試験', '昨日試験に受からなかった')),
+        ('昨日オリンピックに勝たなかった', ('オリンピック', '昨日オリンピックに勝たなかった')),
+        ('きのうしめきりにまにあわなかった', ('締め切り', '昨日締め切りに間に合わなかった')),
+        ('きのうしめきりまにあった', ('締め切り', '昨日締め切りに間に合った')),
+        ('きのうせーるにまにあわなかった', ('セール', '昨日セールに間に合わなかった')),
+        ('きのうたいむせーるにまにあわなかった', ('タイムセール', '昨日タイムセールに間に合わなかった')),
+    ]
+    correction_cases = [
+        ('昨日宿題が終わった', 'いや、終わらなかった', '宿題の経験は？', '昨日宿題が終わらなかった。'),
+        ('昨日桜が咲いた', 'いや、咲かなかった', '桜の経験は？', '昨日桜が咲かなかった。'),
+        ('昨日資料が間に合った', 'いや、間に合わなかった', '資料の経験は？', '昨日資料が間に合わなかった。'),
+        ('昨日締め切りに間に合った', 'いや、間に合わなかった', '締め切りの経験は？', '昨日締め切りに間に合わなかった。'),
+        ('昨日宿題が終わらなかった', 'いや、終わった', '宿題の経験は？', '昨日宿題が終わった。'),
+        ('昨日桜が咲かなかった', 'いや、咲いた', '桜の経験は？', '昨日桜が咲いた。'),
+        ('昨日資料が間に合わなかった', 'いや、間に合った', '資料の経験は？', '昨日資料が間に合った。'),
+        ('昨日締め切りに間に合わなかった', 'いや、間に合った', '締め切りの経験は？', '昨日締め切りに間に合った。'),
+        ('昨日泳いだ', 'いや、走った', '走りの経験は？', '昨日走った。'),
+        ('昨日泳いだ', 'いや、泳がなかった', '泳ぎの経験は？', '昨日泳がなかった。'),
+        ('昨日泳がなかった', 'いや、泳いだ', '泳ぎの経験は？', '昨日泳いだ。'),
+        ('昨日試験に受かった', 'いや、受からなかった', '試験の経験は？', '昨日試験に受からなかった。'),
+        ('昨日試験に受からなかった', 'いや、受かった', '試験の経験は？', '昨日試験に受かった。'),
+    ]
+    total = len(parse_cases) + len(correction_cases) + 1
+    try:
+        for inp, want in parse_cases:
+            got = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+            if got != want:
+                bad.append(('parse-' + inp, want, got))
+        for first, correction, query, want_response in correction_cases:
+            reset2084()
+            post2084(first)
+            post2084(correction)
+            got_response = post2084(query)
+            if got_response != want_response:
+                bad.append(('correction-' + first + '/' + correction, want_response, got_response))
+        reset2084()
+        post2084('昨日締め切りに間に合わなかった')
+        direct_negative = post2084('締め切りの経験は？')
+        if direct_negative != '昨日締め切りに間に合わなかった。':
+            bad.append(('direct-negative-reach', '昨日締め切りに間に合わなかった。', direct_negative))
+    finally:
+        server2084.shutdown()
+        server2084.server_close()
+        srv.experience_index.clear(); srv.experience_index.update(saved_index_2084)
+        srv.knowledge_index.clear(); srv.knowledge_index.update(saved_knowledge_2084)
+        srv.DISCOURSE_LAST_EVENT = saved_last_event_2084
+    print('game2084_occurrence_polarity_correction', total - len(bad), '/', total)
+    for row in bad:
+        print('game2084_bad', row)
     return not bad
 
 

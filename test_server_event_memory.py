@@ -65399,6 +65399,56 @@ def game2038zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 game2038zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
+def game2039zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    game2039_saved_index = dict(srv.experience_index)
+    game2039_saved_knowledge = dict(srv.knowledge_index)
+    server2039 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2039.serve_forever, daemon=True).start()
+    port2039 = server2039.server_address[1]
+    def post2039(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2039}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+
+    cases = [
+        ('movement-target-object-input', ['昨日計測館に行った', '面白かった', 'いや、映画を見た'], ['昨日映画を見た', '計測館は面白かった']),
+        ('explicit-eval-topic-target', ['昨日計測館に行った', '昨日学校に行った', '計測館は面白かった', 'いや、映画を見た'], ['昨日映画を見た', '昨日学校に行った', '計測館は面白かった']),
+        ('negative-target-conservative', ['昨日計測館に行かなかった', '面白かった', 'いや、映画を見た'], ['昨日計測館に行かなかった', '計測館は面白かった', '映画を見た']),
+        ('quantity-target-conservative', ['昨日計測館に2回行った', '面白かった', 'いや、映画を見た'], ['昨日2回計測館に行った', '計測館は面白かった', '映画を見た']),
+        ('intransitive-target-conservative', ['昨日泳いだ', '楽しかった', 'いや、映画を見た'], ['昨日泳いだ', '泳ぎは楽しかった', '映画を見た']),
+        ('non-eval-gap-conservative', ['昨日計測館に行った', '今日は晴れだった', 'いや、映画を見た'], ['昨日計測館に行った', '今日晴れだった', '映画を見た']),
+    ]
+    try:
+        for label, writes, expected_order in cases:
+            srv.experience_index.clear()
+            srv.knowledge_index.clear()
+            acks = [post2039(write) for write in writes]
+            if acks != ['はい。'] * len(writes):
+                bad.append((label + '-ack', acks))
+                continue
+            if srv.experience_index.get('__order__', []) != expected_order:
+                bad.append((label + '-order', srv.experience_index.get('__order__', []), expected_order))
+    finally:
+        server2039.shutdown()
+        server2039.server_close()
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.experience_index.update(game2039_saved_index)
+        srv.knowledge_index.update(game2039_saved_knowledge)
+    total = len(cases)
+    print(f"game2039zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz eval movement object corrections: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2039zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

@@ -24818,3 +24818,21 @@ probe:
 `game2038` isolated harness: 11/11 pass。`game2028`-`game2037`既存harnessも全pass。
 
 full validation: total 2704 / false 4。false setは同日HEAD controlと完全一致（`time_plan_query_exact`, `game729_bare_day_plan_ok`, `game797_bare_day_suru_plan_ok`, `game1605_date_hiragana_ok`）。`game1308`/`game1571`はTrue。pin-audit violations 0。fixture scan 61,712 inputsでscan/canon/parse diffすべて0。standalone `test_server_event_correction` badbool 0。
+
+### wave-339 — eval-intervened movement targetへのobject-input correction
+
+wave-338まででobjectless input側のeval gapは閉じたが、逆方向のobject input×movement targetだけが残った。directでは`昨日計測館に行った`→`いや、映画を見た`が既存cross-frame armで正しく`昨日映画を見た`へ置換されるのに、evalが挟まると原本・eval・timeless independent writeの3件併存になった。
+
+修正:
+- wave-336のobject correction eval resolverがobject eventだけを探していたのを、object or movement eventへ拡張する。eval topic配下ではbucket順のlatest object/movement eventをtargetにする。
+- intransitive eventは対象にしない。object input×intransitive targetはeval以前のdirectでもconservative coexistenceであり、eval gapだけの問題ではないため。
+- negative/quantity/chain/multi-date exclusionsはdownstreamの既存guardに任せる。explicit eval topicはwrite recencyへ優先する。
+
+probe:
+- `昨日計測館に行った`→`面白かった`→`いや、映画を見た`で`昨日映画を見た`が元の位置に残り、evalが後続する。
+- explicit eval topic（`計測館は面白かった`）は新しい`学校に行った`ではなく計測館eventをtargetにする。
+- negative/quantity target、intransitive target、non-eval gapは従来どおりindependent write/coexistence。
+
+`game2039` isolated harness: 6/6 pass。`game2028`-`game2038`既存harnessも全pass。
+
+full validation: total 2704 / false 4。false setは同日HEAD controlと完全一致（`time_plan_query_exact`, `game729_bare_day_plan_ok`, `game797_bare_day_suru_plan_ok`, `game1605_date_hiragana_ok`）。`game1308`/`game1571`はTrue。pin-audit violations 0。fixture scan 61,712 inputsでscan/canon/parse diffすべて0。standalone correction suite false-count 0。

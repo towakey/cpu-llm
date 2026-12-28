@@ -55373,10 +55373,10 @@ def parse_event_correction(content):
             if DISCOURSE_SM_PREV_VERB_WRITE and DISCOURSE_SM_PREV_VERB_WRITE != adjacent:
                 # eval-intervened object correction (`昨日映画を見た` → `面白かった` →
                 # `いや、本を読んだ`): the eval owns write adjacency but has no object/action
-                # pair. use the eval topic's latest object event as the referent; an explicit
+                # pair. use the eval topic's latest object/movement event as the referent; an explicit
                 # eval topic (`映画は面白かった`) therefore beats write recency, while the
                 # resolved anaphoric eval topic preserves the intransitive arm's recency
-                # doctrine. do not steal movement/intransitive targets — those frames have
+                # doctrine. do not steal intransitive targets — those frames have
                 # their own cross-frame correction arms
                 adjacent_topic = topic_for_event(adjacent) or ""
                 adjacent_object_parts = object_event_action_parts(adjacent_topic, adjacent) if adjacent_topic else None
@@ -55388,25 +55388,26 @@ def parse_event_correction(content):
                     or (adjacent_intransitive_parts and adjacent_intransitive_parts[1])
                 )
                 adjacent_is_eval = bool(re.search(r"(?:" + EVAL_ADJ_WRITE_LEXICON + r")(?:の)?。?$", adjacent or ""))
-                eval_object_event = ""
+                eval_target_event = ""
                 if adjacent_is_eval and adjacent_topic:
                     for eval_candidate in experience_index.get(adjacent_topic, []):
-                        if eval_candidate == adjacent or eval_candidate.count("を") != 1:
+                        if eval_candidate == adjacent or not isinstance(eval_candidate, str):
                             continue
-                        eval_candidate_parts = object_event_action_parts(adjacent_topic, eval_candidate)
-                        if eval_candidate_parts and eval_candidate_parts[1]:
-                            eval_object_event = eval_candidate
+                        eval_candidate_object_parts = object_event_action_parts(adjacent_topic, eval_candidate) if eval_candidate.count("を") == 1 else None
+                        eval_candidate_movement_parts = movement_event_action_parts(adjacent_topic, eval_candidate)
+                        if (eval_candidate_object_parts and eval_candidate_object_parts[1]) or (eval_candidate_movement_parts and eval_candidate_movement_parts[1]):
+                            eval_target_event = eval_candidate
                 previous_topic = topic_for_event(DISCOURSE_SM_PREV_VERB_WRITE) or ""
-                previous_object_parts = object_event_action_parts(previous_topic, DISCOURSE_SM_PREV_VERB_WRITE) if previous_topic else None
+                previous_object_parts = object_event_action_parts(previous_topic, DISCOURSE_SM_PREV_VERB_WRITE) if previous_topic and DISCOURSE_SM_PREV_VERB_WRITE.count("を") == 1 else None
+                previous_movement_parts = movement_event_action_parts(previous_topic, DISCOURSE_SM_PREV_VERB_WRITE) if previous_topic else None
                 if (
-                    not eval_object_event
+                    not eval_target_event
                     and previous_topic == adjacent_topic
-                    and previous_object_parts and previous_object_parts[1]
-                    and DISCOURSE_SM_PREV_VERB_WRITE.count("を") == 1
+                    and ((previous_object_parts and previous_object_parts[1]) or (previous_movement_parts and previous_movement_parts[1]))
                 ):
-                    eval_object_event = DISCOURSE_SM_PREV_VERB_WRITE
-                if adjacent_is_eval and not adjacent_has_verb_frame and eval_object_event:
-                    adjacent = eval_object_event
+                    eval_target_event = DISCOURSE_SM_PREV_VERB_WRITE
+                if adjacent_is_eval and not adjacent_has_verb_frame and eval_target_event:
+                    adjacent = eval_target_event
             # object desire corrections (`映画を見たい` → `いや、雑誌を見たい` / adjunct-led
             # `いや、映画館で映画を見たい`): the wish frame stores surfaces verbatim under the
             # object topic, so uncorrected desires coexist — correction-ack without effect.
@@ -57761,6 +57762,8 @@ def excess_base_past_forms(action):
 
 
 def eval_intervened_correction_event(adjacent):
+    # eval writes own adjacency but carry no episodic verb frame. resolve them back to the
+    # latest verb-frame event in the eval topic; explicit eval topics therefore beat recency
     if not adjacent or not DISCOURSE_SM_PREV_VERB_WRITE or DISCOURSE_SM_PREV_VERB_WRITE == adjacent:
         return adjacent
     if not re.search(r"(?:" + EVAL_ADJ_WRITE_LEXICON + r")(?:の)?。?$", adjacent or ""):

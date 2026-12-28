@@ -49327,6 +49327,17 @@ def canonicalize_hh_event_input(content):
     content = content.replace("ドラマをいっきみした", "ドラマを一気見した")
     content = content.replace("アニメいっきみした", "アニメを一気見した")
     content = content.replace("アニメをいっきみした", "アニメを一気見した")
+    content = content.replace("LINEかえした", "LINEを返した")
+    content = content.replace("メールかえした", "メールを返した")
+    content = content.replace("メールちぇっくした", "メールをチェックした")
+    content = content.replace("図書館ほんかえした", "図書館に本を返した")
+    content = content.replace("ゲームぜんくりした", "ゲームを全クリした")
+    content = content.replace("ゲームせーぶした", "ゲームをセーブした")
+    content = content.replace("ゲームぼすたおした", "ゲームでボスを倒した")
+    content = content.replace("ドラマろくがした", "ドラマを録画した")
+    content = content.replace("アニメろくがした", "アニメを録画した")
+    content = content.replace("有給ぜんしょうひした", "有給を全消費した")
+    content = content.replace("ピザデリバリーした", "ピザをデリバリーした")
     return content
 
 

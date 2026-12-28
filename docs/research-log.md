@@ -25573,3 +25573,20 @@ chain-order residual scanのobject-action clusterとして、compressed入力が
 
 残boundary:
 - communication/game cluster（`LINEかえした`/`メールちぇっくした`/`ゲームせーぶした`等）とattainment negativeのparticle inversion（`資料が間に合わなかった`→`資料に…`）は次候補。compoundとして自然な`サッカー練習した`/`バーベキューした`類はrepair対象外。
+
+### wave-383 — communication/game chain-order batch（2026-12-28）
+
+wave-382と同じchain-order residualのうち、通信・図書・game clusterをまとめて検証した。`LINEかえした`/`メールちぇっくした`/`ゲームせーぶした`などはobject nounだけ先にkanji化され、残りのverb stemとfuseしてunreachable topicになっていた。既存conversionは`XをYした`形を明示し、target自体はparse可能だった。
+
+修正:
+- LINE返信、メール返信/チェック、図書館返却、game全クリ/セーブ/ボス倒し、ドラマ/アニメ録画、有給全消費、ピザデリバリーの11系統をlate partial-form repairで最終形へ寄せた。
+- 図書館返却とボス倒しは既存conversionどおり location/instrument adjunctを保持したsurfaceへ寄せ、自然なcompound activity全般には拡張しなかった。
+
+検証:
+- `game2081` 14/14。11 parseとLINE/メール/ゲームのreachabilityを確認。
+- full validation 2,704 keysでfalse 4は同日controlと完全一致。standalone suites: correction 221 keys false 0、count correction 124 keys false 0、weekmonth 27 keys false 0。
+- fixture scan 62,113 inputs: scan diff 11は全てintended canonical repair、canon bad 0、parse diff 11は全てintended rekey/repair。pin-audit violations 0、unchanged-parse compound diff 0。
+- battery886/wave-382はFULL GREEN（validation false 4 control一致、correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability pass）。
+
+残boundary:
+- attainment negativeのparticle inversion（`資料が間に合わなかった`→`資料に…`）を次waveで扱う。compoundとして自然な`オンライン会議した`/`マリオカートした`類は対象外。

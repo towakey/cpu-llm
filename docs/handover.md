@@ -2747,3 +2747,6 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - wave-360: canonicalize chain-orderでは、generic orthography replacementがspecific frame replacementを潰す。`けとるでお湯わかした`型はlate partial-form repairが必要。bare `ばかにされた`はfixed expressionでagent `ばか`ではない。`はつデート` chain-orderと`かっと/むかっと` ni-dropは残件。
 - wave-361: `かっと来た/むかっと来た`はsudden-anger idiomでありmovement destinationではない。emotion frameがないのでhonest-Noneがfalse `かっとに来た`より正しい。`ほっともっと`のような語尾`と` destinationは維持。`はつデート`はlate chain-order repairで`初デート`へ届ける。
 - wave-362: orthography chain-order repairはcontext-safe partial formまで必要。direct legacy extraction pinは既存memory surfaceが残り得るため維持する。`うめしゅロック`/`コンサート`/`トースター`/`縄跳び`はこの方式で修復済み。work-state corruption（`会社早くが上がった`/`仕事落ちに着いた`/`仕事暇`）は残件。
+- wave-365: `暇だった`はbare first-person stateがowner。topic-eval lexiconへ入れるときはbare-eval adjacency machineryから除外しないとstandalone `暇だった`がNone化する。`X落ち着いた`のinanimate state frameを開けずにni-drop guardだけ入れるとcoverageはhonest-None側へ落ちる。
+- wave-366: specific conversionがdeadでも、late partial-form repairで最終mixed-script形を直せる。`洗濯機の音`/`小説を一気読み`はcontext collocation限定で修復済み。
+- wave-367: place+`へとへと/ヘトヘト`はfirst-person exhaustion state。surfaceにplaceを保持しつつprimary keyはstateへ剥がす。placeはextractionがassociative-index済み。place+state一般化はしていない。`すたば/どとーる/てんと/ていじ/てつや`のchain-order orthographyは残件。

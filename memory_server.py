@@ -919,7 +919,7 @@ def coordination_topic_elements(topic):
 
 EVENT_COMPANION_PATTERN = r"(?:(?P<companion>" + EVENT_COMPANION_CORE + r")と(?!か(?!な)))?"
 EVENT_COMPANION_AFTER_PATTERN = r"(?:(?P<companion_after>" + EVENT_COMPANION_CORE + r")と(?!か(?!な)))?"
-EVAL_ADJ_LEXICON = r"気持ちよかった|気持ち良かった|気持ち悪かった|大変だった|すごかった|めんどくさかった|めんどかった|面白かった|楽しかった|つまらなかった|おいしかった|美味しかった|うまかった|旨かった|まずかった|疲れた|難しかった|簡単だった|やさしかった|優しかった|よくなかった|良くなかった|よかった|良かった|無事だった|無事ではなかった|微妙だった|最高だった|最悪だった|ひどかった|やばかった|寒かった|冷たかった|暑かった|熱かった|ぬるかった|暖かった|温かった|涼しかった|重かった|軽かった|きつかった|緩かった|痛かった|かゆかった|苦かった|辛かった|甘かった|酸っぱかった|塩辛かった|うるさかった|静かだった|暗かった|明るかった|長かった|短かった|安かった|高かった|多かった|少なかった|近かった|遠かった|早かった|遅かった|広かった|狭かった|汚かった|綺麗だった|きれいだった"
+EVAL_ADJ_LEXICON = r"気持ちよかった|気持ち良かった|気持ち悪かった|大変だった|すごかった|めんどくさかった|めんどかった|面白かった|暇だった|楽しかった|つまらなかった|おいしかった|美味しかった|うまかった|旨かった|まずかった|疲れた|難しかった|簡単だった|やさしかった|優しかった|よくなかった|良くなかった|よかった|良かった|無事だった|無事ではなかった|微妙だった|最高だった|最悪だった|ひどかった|やばかった|寒かった|冷たかった|暑かった|熱かった|ぬるかった|暖かった|温かった|涼しかった|重かった|軽かった|きつかった|緩かった|痛かった|かゆかった|苦かった|辛かった|甘かった|酸っぱかった|塩辛かった|うるさかった|静かだった|暗かった|明るかった|長かった|短かった|安かった|高かった|多かった|少なかった|近かった|遠かった|早かった|遅かった|広かった|狭かった|汚かった|綺麗だった|きれいだった"
 EVAL_SENSATION_ADJS = ("疲れた", "痛かった", "かゆかった", "寒かった", "暑かった", "熱かった", "ぬるかった", "暖かった", "温かった", "涼しかった", "重かった", "軽かった", "きつかった", "緩かった", "早かった", "遅かった", "忙しかった")
 EVAL_ADJ_EXCESS_LEXICON = "|".join(sorted({a[:-3] + "すぎた" for a in EVAL_ADJ_LEXICON.split("|") if a.endswith("かった") and "なかった" not in a}, key=len, reverse=True))
 EVAL_ADJ_WRITE_LEXICON = EVAL_ADJ_LEXICON + ("|" + EVAL_ADJ_EXCESS_LEXICON if EVAL_ADJ_EXCESS_LEXICON else "")
@@ -20853,8 +20853,8 @@ def canonicalize_hh_event_input(content):
     content = content.replace("かいしゃよった", "会社に寄った")
     content = content.replace("会社でた", "会社を出た")
     content = content.replace("かいしゃでた", "会社を出た")
-    content = content.replace("会社はやくあがった", "会社早く上がった")
-    content = content.replace("かいしゃはやくあがった", "会社早く上がった")
+    content = content.replace("会社はやくあがった", "会社を早く上がった")
+    content = content.replace("かいしゃはやくあがった", "会社を早く上がった")
     content = content.replace("しごとつづけた", "仕事を続けた")
     content = content.replace("しごとへった", "仕事が減った")
     content = content.replace("しごと増えた", "仕事が増えた")
@@ -20864,8 +20864,8 @@ def canonicalize_hh_event_input(content):
     content = content.replace("しごとばたばたした", "仕事バタバタした")
     content = content.replace("しごと忙しかった", "仕事が忙しかった")
     content = content.replace("しごといそがしかった", "仕事が忙しかった")
-    content = content.replace("しごとが暇だった", "仕事暇だった")
-    content = content.replace("しごとひまだった", "仕事暇だった")
+    content = content.replace("しごとが暇だった", "仕事が暇だった")
+    content = content.replace("しごとひまだった", "仕事が暇だった")
     content = content.replace("しごとがらくだった", "仕事楽だった")
     content = content.replace("しごとらくだった", "仕事楽だった")
     content = content.replace("ざんぎょうぬけた", "残業をぬけた")
@@ -49054,6 +49054,13 @@ def canonicalize_hh_event_input(content):
     content = content.replace("こんさーとで泣いた", "コンサートで泣いた")
     content = content.replace("とーすたーで焼いた", "トースターで焼いた")
     content = content.replace("なわとびで遊んだ", "縄跳びで遊んだ")
+    content = content.replace("洗濯機おとうるさかった", "洗濯機の音がうるさかった")
+    content = content.replace("洗濯機のおとがうるさかった", "洗濯機の音がうるさかった")
+    content = content.replace("小説いっきよみした", "小説を一気読みした")
+    content = content.replace("小説をいっきよみした", "小説を一気読みした")
+    content = content.replace("会社早く上がった", "会社を早く上がった")
+    content = content.replace("しごと暇だった", "仕事が暇だった")
+    content = content.replace("仕事暇だった", "仕事が暇だった")
     content = content.replace("かぜで仕事を休んだ", "風邪で仕事を休んだ")
     content = content.replace("かぜで学校を休んだ", "風邪で学校を休んだ")
     content = content.replace("ゆきで仕事を休んだ", "雪で仕事を休んだ")
@@ -49669,7 +49676,7 @@ def _parse_event_write_impl(content):
         "よかった", "良かった", "よくなかった", "良くなかった", "微妙だった", "最高だった",
         "最悪だった", "やばかった", "ひどかった", "無事だった", "無事ではなかった",
     )
-    if bare_eval_write and bare_eval_write.group("adj") != "疲れた" and bare_eval_write.group("adj") not in bare_eval_exclamations:
+    if bare_eval_write and bare_eval_write.group("adj") not in ("疲れた", "暇だった") and bare_eval_write.group("adj") not in bare_eval_exclamations:
         if DISCOURSE_WRITE_ADJACENT_EVENT:
             be_topic = topic_for_event(DISCOURSE_WRITE_ADJACENT_EVENT)
             if be_topic:
@@ -50482,13 +50489,20 @@ def _parse_event_write_impl(content):
         if becoming and becoming.group("topic").endswith("よう"):
             becoming = None
     if becoming and canonical_event_topic(becoming.group("topic")) is not None:
+        becoming_topic = becoming.group("topic")
+        # place-adjunct exhaustion (`フェスでヘトヘトになった`): strip only the leading
+        # locative adjunct from the key, never the surface. bare suffix exhaustion is the
+        # truthful first-person state; extraction already indexes the place associatively
+        hetoheto_place = re.match(r"^[^を、。が]{1,12}?で(?P<state>へとへと|ヘトヘト)$", becoming_topic)
+        if hetoheto_place:
+            becoming_topic = hetoheto_place.group("state")
         # く-final topics already carry the adverbial complement form (`寒くなった` is
         # complete as-is) — inserting に would corrupt to nonsense `寒くになった`
-        becoming_comp = becoming.group("ni") or ("" if becoming.group("topic").endswith("く") else "に")
+        becoming_comp = becoming.group("ni") or ("" if becoming_topic.endswith("く") else "に")
         becoming_surface = becoming.group("topic") + becoming_comp + becoming.group("verb")
         if becoming_time:
             becoming_surface = canonical_time_word(becoming_time) + becoming_surface
-        return becoming.group("topic"), becoming_surface
+        return becoming_topic, becoming_surface
     # negative-polarity indefinite object (`昨日何も食べなかった`): the topic is the FIXED
     # string 何も/なにも, so the action boundary is unambiguous and open capture is safe.
     # stored verbatim — no particle insertion, no semantic rewriting
@@ -50663,6 +50677,13 @@ def _parse_event_write_impl(content):
         if is_strictly_future_write_time(copula_state.group("time")):
             return None
         copula_topic = copula_state.group("topic")
+        # place-adjunct exhaustion (`遊園地でへとへとだった`): へとへと/ヘトヘト is a
+        # first-person exhaustion state, never a noun compound headed by the place. the
+        # surface stays verbatim and extraction already associative-indexes the place;
+        # fusing the place into the primary key makes the natural `へとへと` query miss
+        hetoheto_place = re.match(r"^[^を、。が]{1,12}?で(?P<state>へとへと|ヘトヘト)$", copula_topic)
+        if hetoheto_place:
+            copula_topic = hetoheto_place.group("state")
         # left-on continuative (`テレビつけっぱなしだった`): the state noun is the appliance/
         # thing, but the verb stem+っぱなし fuses into the copula topic making a non-word
         # index key. strip the continuative suffix so the memory indexes under the real noun;
@@ -51667,6 +51688,12 @@ def _parse_event_write_impl(content):
             # keep them honest-None until an emotion frame owns them. longer lexical
             # destinations ending in と (ほっともっと) are unaffected
             if ni_topic_raw in ("かっと", "むかっと"):
+                topic = None
+            elif ni_drop.group("action") in ("着いた", "着きました") and ni_topic_raw.endswith("落ち"):
+                # `仕事落ち着いた`/`部屋落ち着いた` compress `Xが落ち着いた`; the tail
+                # 落ち is the verb stem of the state compound, never part of a destination.
+                # without an inanimate-subject state frame these stay honest-None rather
+                # than inventing `仕事落ちに着いた`
                 topic = None
             else:
                 topic = canonical_event_topic(ni_topic_raw)

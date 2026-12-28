@@ -32362,7 +32362,6 @@ game1854x_cases = [
     ("きのうへやあかるかった", "きのう部屋明るかった"),
     ("きのうへやひろかった", "きのう部屋広かった"),
     ("きのうへやせまかった", "きのう部屋狭かった"),
-    ("きのうへやおちついた", "昨日部屋落ちに着いた"),
     ("きのうへやムシムシした", "昨日部屋蒸し蒸しした"),
     ("きのうめざましかけわすれた", "昨日目覚ましをかけ忘れた"),
     ("きのうこどもあやした", "昨日子供をあやした"),
@@ -32655,19 +32654,18 @@ game1854y_cases = [
     ("きのうかいしゃよった", "昨日会社に寄った"),
     ("きのう会社でた", "昨日会社を出た"),
     ("きのうかいしゃでた", "昨日会社を出た"),
-    ("きのう会社はやくあがった", "昨日会社早くが上がった"),
-    ("きのうかいしゃはやくあがった", "昨日会社早くが上がった"),
+    ("きのう会社はやくあがった", "昨日会社を早く上がった"),
+    ("きのうかいしゃはやくあがった", "昨日会社を早く上がった"),
     ("きのうしごとつづけた", "昨日仕事を続けた"),
     ("きのうしごとへった", "昨日仕事が減った"),
     ("きのうしごと増えた", "昨日仕事が増えた"),
     ("きのうしごとふえた", "昨日仕事が増えた"),
-    ("きのうしごとおちついた", "昨日仕事落ちに着いた"),
     ("きのうしごとバタバタした", "昨日仕事バタバタした"),
     ("きのうしごとばたばたした", "昨日仕事バタバタした"),
     ("きのうしごと忙しかった", "昨日仕事が忙しかった"),
     ("きのうしごといそがしかった", "昨日仕事が忙しかった"),
-    ("きのうしごとが暇だった", "昨日仕事暇だった"),
-    ("きのうしごとひまだった", "昨日しごと暇だった"),
+    ("きのうしごとが暇だった", "きのう仕事が暇だった"),
+    ("きのうしごとひまだった", "きのう仕事が暇だった"),
     ("きのうしごとがらくだった", "昨日仕事楽だった"),
     ("きのうしごとらくだった", "昨日仕事楽だった"),
     ("きのうざんぎょうぬけた", "昨日残業をぬけた"),
@@ -39540,11 +39538,11 @@ game1854zk_cases = [
     ("きのうせんたくおわった", "昨日洗濯が終わった"),
     ("きのうせんたくがあめでぬれた", "昨日洗濯が雨で濡れた"),
     ("きのうせんたくがめんどくさかった", "きのう洗濯がめんどくさかった"),
-    ("きのうせんたくきおとうるさかった", "きのう洗濯機おとうるさかった"),
+    ("きのうせんたくきおとうるさかった", "きのう洗濯機の音がうるさかった"),
     ("きのうせんたくきかけた", "昨日洗濯機をかけた"),
     ("きのうせんたくきがこわれた", "昨日洗濯機が壊れた"),
     ("きのうせんたくきこわれた", "昨日洗濯機が壊れた"),
-    ("きのうせんたくきのおとがうるさかった", "きのう洗濯機のおとがうるさかった"),
+    ("きのうせんたくきのおとがうるさかった", "きのう洗濯機の音がうるさかった"),
     ("きのうせんたくきまわした", "昨日洗濯機を回した"),
     ("きのうせんたくきをかけた", "昨日洗濯機をかけた"),
     ("きのうせんたくきをまわした", "昨日洗濯機を回した"),
@@ -41209,8 +41207,8 @@ game1854zl_cases = [
     ("きのうしょうせつにかんどうした", "昨日小説に感動した"),
     ("きのうしょうせつないた", "昨日小説で泣いた"),
     ("きのうしょうせつでないた", "昨日小説で泣いた"),
-    ("きのうしょうせついっきよみした", "昨日小説いっきよみした"),
-    ("きのうしょうせつをいっきよみした", "昨日小説をいっきよみした"),
+    ("きのうしょうせついっきよみした", "昨日小説を一気読みした"),
+    ("きのうしょうせつをいっきよみした", "昨日小説を一気読みした"),
     ("きのうえほんよんだ", "昨日絵本を読んだ"),
     ("きのうえほんをよんだ", "昨日絵本を読んだ"),
     ("きのうえほんおもしろかった", "昨日絵本が面白かった"),
@@ -66811,6 +66809,113 @@ def game2063zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 
 game2063zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+
+
+def game2064zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    parse_cases = [
+        ('company-early-kanji-hh', 'きのう会社はやくあがった', ('会社', '昨日会社を早く上がった')),
+        ('company-early-hh', 'きのうかいしゃはやくあがった', ('会社', '昨日会社を早く上がった')),
+        ('company-early-control', '昨日会社を早く上がった', ('会社', '昨日会社を早く上がった')),
+        ('work-hima-explicit-ga', 'きのうしごとが暇だった', ('仕事', 'きのう仕事が暇だった')),
+        ('work-hima-hh', 'きのうしごとひまだった', ('仕事', 'きのう仕事が暇だった')),
+        ('work-hima-particleless-kanji', 'きのう仕事暇だった', ('仕事', 'きのう仕事が暇だった')),
+    ]
+    for label, inp, expected_parse in parse_cases:
+        canonical = srv.canonicalize_hh_event_input(inp)
+        parsed = srv.parse_event_write(canonical)
+        if parsed != expected_parse:
+            bad.append((label, inp, canonical, parsed, expected_parse))
+    conservative_cases = [
+        ('work-ochitsuita-no-false-destination', '昨日仕事落ち着いた'),
+        ('room-ochitsuita-no-false-destination', '昨日部屋落ち着いた'),
+    ]
+    for label, inp in conservative_cases:
+        parsed = srv.parse_event_write(inp)
+        if parsed is not None:
+            bad.append((label, inp, parsed))
+    control_cases = [
+        ('bare-hima-control', '昨日暇だった', ('暇', '昨日暇だった')),
+        ('bare-ochitsuita-control', '昨日落ち着いた', ('落ち着き', '昨日落ち着いた')),
+        ('person-ochitsuita-control', '昨日母が落ち着いた', ('落ち着き', '昨日母が落ち着いた')),
+    ]
+    for label, inp, expected in control_cases:
+        parsed = srv.parse_event_write(inp)
+        if parsed != expected:
+            bad.append((label, inp, parsed, expected))
+    total = len(parse_cases) + len(conservative_cases) + len(control_cases)
+    print(f"game2064zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz work-state canonical boundary: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2064zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+
+
+def game2065zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    parse_cases = [
+        ('washing-machine-sound-hh', 'きのうせんたくきおとうるさかった', ('洗濯機の音', 'きのう洗濯機の音がうるさかった')),
+        ('washing-machine-sound-explicit', 'きのうせんたくきのおとがうるさかった', ('洗濯機の音', 'きのう洗濯機の音がうるさかった')),
+        ('washing-machine-sound-kanji-control', '昨日洗濯機の音がうるさかった', ('洗濯機の音', '昨日洗濯機の音がうるさかった')),
+        ('novel-binge-no-wo', 'きのうしょうせついっきよみした', ('小説', '昨日小説を一気読みした')),
+        ('novel-binge-explicit-wo', 'きのうしょうせつをいっきよみした', ('小説', '昨日小説を一気読みした')),
+        ('novel-binge-kanji-control', '昨日小説を一気読みした', ('小説', '昨日小説を一気読みした')),
+    ]
+    for label, inp, expected_parse in parse_cases:
+        canonical = srv.canonicalize_hh_event_input(inp)
+        parsed = srv.parse_event_write(canonical)
+        if parsed != expected_parse:
+            bad.append((label, inp, canonical, parsed, expected_parse))
+    control_cases = [
+        ('washing-machine-loud-control', '昨日洗濯機がうるさかった', ('洗濯機', '昨日洗濯機がうるさかった')),
+        ('manga-binge-control', 'きのうまんがいっきよみした', ('漫画', '昨日漫画を一気読みした')),
+    ]
+    for label, inp, expected in control_cases:
+        canonical = srv.canonicalize_hh_event_input(inp)
+        parsed = srv.parse_event_write(canonical)
+        if parsed != expected:
+            bad.append((label, inp, canonical, parsed, expected))
+    total = len(parse_cases) + len(control_cases)
+    print(f"game2065zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz dead context repair chain-order: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2065zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+
+
+def game2066zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    parse_cases = [
+        ('amusement-hetoheto-hh', 'きのうゆうえんちへとへとだった', ('へとへと', '昨日遊園地でへとへとだった'), '遊園地'),
+        ('amusement-hetoheto-kanji', '昨日遊園地でへとへとだった', ('へとへと', '昨日遊園地でへとへとだった'), '遊園地'),
+        ('fes-hetoheto-hh', 'きのうふぇすへとへとだった', ('へとへと', '昨日フェスでへとへとだった'), 'フェス'),
+        ('fes-hetoheto-becoming', '昨日フェスでヘトヘトになった', ('ヘトヘト', '昨日フェスでヘトヘトになった'), 'フェス'),
+        ('fes-hetoheto-contracted-becoming', '昨日フェスでヘトヘトなった', ('ヘトヘト', '昨日フェスでヘトヘトになった'), 'フェス'),
+    ]
+    for label, inp, expected_parse, required_key in parse_cases:
+        canonical = srv.canonicalize_hh_event_input(inp)
+        parsed = srv.parse_event_write(canonical)
+        topics = srv.event_compound_topics(parsed[1]) if parsed else []
+        if parsed != expected_parse or required_key not in topics:
+            bad.append((label, inp, canonical, parsed, topics, expected_parse, required_key))
+    control_cases = [
+        ('bare-hetoheto-control', '昨日へとへとだった', ('へとへと', '昨日へとへとだった')),
+        ('bare-becoming-control', '昨日ヘトヘトになった', ('ヘトヘト', '昨日ヘトヘトになった')),
+        ('amusement-eval-control', '昨日遊園地が楽しかった', ('遊園地', '昨日遊園地が楽しかった')),
+    ]
+    for label, inp, expected in control_cases:
+        parsed = srv.parse_event_write(inp)
+        if parsed != expected:
+            bad.append((label, inp, parsed, expected))
+    total = len(parse_cases) + len(control_cases)
+    print(f"game2066zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz place-adjunct exhaustion key: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2066zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)

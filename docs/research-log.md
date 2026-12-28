@@ -25255,3 +25255,51 @@ wave-361/362 combined validation:
 - `会社はやくあがった`は`会社早くが上がった`というinversionを作る。`しごとおちついた`は`仕事落ちに着いた`、`しごとひまだった`は`仕事暇`というfused topicを作る。
 - `洗濯機おとうるさかった`、`遊園地でへとへとだった`、`小説いっきよみした`など、particle省略/lexical compoundを含むstate/activity fusionは未解決。
 
+### wave-365 — work-state canonical boundary（2026-12-28）
+
+wave-362後のsemantic auditで、work-state入力が3種類のfalse memoryを作っていた。`会社はやくあがった`はquantity `早く`をtopicへ畳み込んで`会社早くが上がった`化し、`しごとおちついた`は`仕事落ちに着いた`というfalse destination化し、`しごとひまだった`は`仕事暇`という未到達fused topic化していた。
+
+修正:
+- `会社早く上がった`のlate partial-form repairを`会社を早く上がった`へ寄せ、hh/kanji混在の両入力でobject frameへ届ける。
+- `暇だった`をtopic-evaluation lexiconへ追加し、`仕事が暇だった`をexplicit topic evalとして開通。`しごとが/ひま/仕事暇`のchain-order形は`仕事が暇だった`へ寄せる。bare `暇だった`はfirst-person state frameがownerなので、bare-eval adjacency machineryからは除外する。
+- ni-drop guardで`X落ち+着いた`をdestination化しない。`仕事落ち着いた`/`部屋落ち着いた`は`Xが落ち着いた`のparticle省略だが、inanimate-subject state frameがないためhonest-Noneへ落とす。
+
+negative result / casualty:
+- `仕事が落ち着いた`のinanimate-subject state frameは開放しなかった。false `仕事落ちに着いた`を消す代わりにcoverageはNone側へ落ちる。
+- `昨日暇だった`は従来どおりbare first-person state、`暇だった` standaloneも従来挙動を維持する。
+
+検証:
+- `game2064` isolated/full: 11/11。company早期退出、work-hima、conservative ochitsuita、bare/person controlを確認。
+- pin-audit violations 0。fixture scan 62,000 inputs: scan diff 5・parse diff 3は全てintended repair/opening/honest-None化、canon bad 0。adjacent compound diff 0。
+
+### wave-366 — dead context repair chain-order（2026-12-28）
+
+`せんたくきおとうるさかった`と`しょうせついっきよみした`には既にspecific conversion ruleがあったが、generic `せんたくき→洗濯機` / `しょうせつ→小説` replacementが先に走り、ruleがdead化していた。結果として`洗濯機おと`/`小説いっきよみ`という未到達fused topicがprimary keyになっていた。
+
+修正:
+- late partial-form repairで`洗濯機おとうるさかった`/`洗濯機のおとがうるさかった`→`洗濯機の音がうるさかった`、`小説いっきよみした`/`小説をいっきよみした`→`小説を一気読みした`を追加した。
+- いずれもcontext collocation限定で、generalなparticle省略repairへは広げない。
+
+検証:
+- `game2065` isolated/full: 8/8。washing-machine sound、novel binge、explicit/missing particle、machine loudness/manga controlを確認。
+- pin-audit violations 0。fixture scan 62,003 inputs: scan diff 5は全てintended canonicalization、canon bad 0、parse diff 0。adjacent compound diff 0。
+
+### wave-367 — place-adjunct exhaustion key（2026-12-28）
+
+`遊園地でへとへとだった`/`フェスでヘトヘトになった`はsurface自体は正しいが、copula/becoming frameが`遊園地でへとへと`/`フェスでヘトヘト`というfused primary keyを作っていた。placeはsecondary extractionに既に届く一方、natural query `へとへとだった？`には答えられないwrite-ack lyingだった。
+
+修正:
+- copula-stateで`Xでへとへと/ヘトヘトだった`のleading placeをprimary keyからだけ剥がす。surfaceはverbatim。
+- becoming-stateでも同じkey stripを行い、surface recomposeには元topicを使ってplaceを保持する。`フェスでヘトヘトなった`は既存frameどおり`になった`へnormalizeする。
+
+検証:
+- `game2066` isolated/full: 8/8。遊園地/フェス、`だった/になった/なった`、bare control、place associative keyを確認。
+- pin-audit violations 0（place込みsurfaceが変わらないintended rekeyのみgame2066 pinとして除外）。fixture scan 62,010 inputs: scan diff 0、canon bad 0、parse diff 7は全てintended rekey。adjacent compound diff 0。
+
+wave-365〜367 combined validation:
+- full validation false 4は同日controlと完全一致（`time_plan_query_exact`, `game729_bare_day_plan_ok`, `game797_bare_day_suru_plan_ok`, `game1605_date_hiragana_ok`）。standalone suites: correction false 0、count correction false 0、weekmonth false 0。
+
+残boundary:
+- `すたばのんだ`/`どとーるのんだ`はgeneric `のんだ→飲んだ`が先に走り、`すたばを飲んだ`/`どとーるを飲んだ`というfalse object memoryを作る。`てんと/ていじ/てつや`でも同じchain-orderでorthographyが届かない。
+- `遊園地でへとへと`以外のplace+state一般化はしていない。
+

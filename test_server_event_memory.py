@@ -65614,6 +65614,7 @@ def game2041zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
     conservative_cases = [
         ('adjunctful-movement', '昨日映画を見て電車で計測館に行った', 'いや、計測館に行かなかった'),
         ('no-movement-control', '昨日映画を見て本を読んだ', 'いや、計測館に行かなかった'),
+        ('compound-movement-chain', '昨日映画を見て計測館に行ってきて本を読んだ', 'いや、計測館に行かなかった'),
     ]
     bad = []
     try:
@@ -65646,6 +65647,73 @@ def game2041zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 
 game2041zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+def game2042zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    cases = [
+        ('object-chain-instrument', '昨日映画を見て電車で計測館に行った', '昨日映画を見て電車で計測館に行った', ('電車', '計測館'), ('見て電車',)),
+        ('object-chain-instrument-polite', '昨日映画を見て電車で計測館に行きました', '昨日映画を見て電車で計測館に行きました', ('電車', '計測館'), ('見て電車',)),
+        ('object-chain-place-control', '昨日映画を計測館で見た', '昨日映画を計測館で見た', ('計測館',), ('見て計測館',)),
+        ('lexical-line-control', '昨日電車を一番線で待った', '昨日電車を一番線で待った', ('一番線',), ('線',)),
+        ('temporal-suru-chain', '昨日宿題をしてから遊んだ', '昨日宿題をしてから遊んだ', ('遊び',), ('して',)),
+        ('temporal-object-chain', '昨日ご飯を食べてから寝た', '昨日ご飯を食べてから寝た', ('寝',), ('食べて',)),
+        ('temporal-movement-purpose', '昨日掃除をしてから買い物に行った', '昨日掃除をしてから買い物に行った', ('買い物',), ('して', 'から買い物')),
+        ('temporal-movement-destination', '昨日朝ご飯を食べてから学校に行った', '昨日朝ご飯を食べてから学校に行った', ('学校',), ('食べて', 'から学校')),
+        ('temporal-movement-entry', '昨日晩ご飯を食べてからお風呂に入った', '昨日晩ご飯を食べてからお風呂に入った', ('お風呂',), ('食べて', 'からお風呂')),
+        ('temporal-unregistered-te-chain', '昨日シャワーを浴びてから寝た', '昨日シャワーを浴びてから寝た', ('寝',), ('浴びて',)),
+        ('compound-movement-chain-object', '昨日映画を見て計測館に行ってきて本を読んだ', '昨日映画を見て計測館に行ってきて本を読んだ', ('計測館', '本'), ('きて本', '行ってきて本', '計測館に行ってきて本')),
+    ]
+    for label, inp, surface, expected_extra, forbidden in cases:
+        got = srv.parse_event_write(inp)
+        compounds = srv.event_compound_topics(surface)
+        missing = [key for key in expected_extra if key not in compounds]
+        fused = [key for key in forbidden if key in compounds]
+        if not got or got[1] != surface or missing or fused:
+            bad.append((label, inp, got, surface, compounds, missing, fused))
+
+    saved_index = dict(srv.experience_index)
+    saved_knowledge = dict(srv.knowledge_index)
+    server2042 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2042.serve_forever, daemon=True).start()
+    port2042 = server2042.server_address[1]
+    def post2042(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2042}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    try:
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        write_ack = post2042('昨日映画を見て電車で計測館に行った')
+        train_query = post2042('電車の経験は？')
+        garbage_events = srv.experience_index.get('見て電車', [])
+        if write_ack != 'はい。' or train_query != '昨日映画を見て電車で計測館に行った。' or garbage_events:
+            bad.append(('end-to-end-instrument', write_ack, train_query, garbage_events, dict(srv.experience_index)))
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        shopping_ack = post2042('昨日掃除をしてから買い物に行った')
+        shopping_query = post2042('買い物の経験は？')
+        shopping_garbage = srv.experience_index.get('から買い物', [])
+        if shopping_ack != 'はい。' or shopping_query != '昨日掃除をしてから買い物に行った。' or shopping_garbage:
+            bad.append(('end-to-end-temporal-movement', shopping_ack, shopping_query, shopping_garbage, dict(srv.experience_index)))
+    finally:
+        server2042.shutdown()
+        server2042.server_close()
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.experience_index.update(saved_index)
+        srv.knowledge_index.update(saved_knowledge)
+    total = len(cases) + 2
+    print(f"game2042zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz chain movement instrument keys: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2042zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None

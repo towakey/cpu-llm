@@ -53136,6 +53136,11 @@ def chained_movement_clause_parts(topic, event):
     action = match.group("action")
     movement_is_te = action in MOVEMENT_TE_ACTIONS
     if movement_is_te:
+        # `行ってきて…` is a compound movement continuative, not the plain connective
+        # `行って` + next object clause. the simple matcher otherwise cuts the prefix and
+        # strands `きて` inside the recomposed object chain
+        if rest[match.end():].startswith("きて"):
+            return None
         if "を" not in rest[match.end():]:
             return None
     elif match.end() != len(rest):
@@ -58199,6 +58204,14 @@ def event_purpose_location_topics(event):
         # (埼玉) are the rare casualty, the particle is systematic corruption
         loc = re.sub(r"^(?:" + EVENT_TIME_PATTERN + r")", "", loc)
         loc = strip_event_adjunct_quantity_prefix(loc)
+        # object-chain boundary + movement instrument (`映画を見て電車で計測館に行った`):
+        # the で-capture starts at the previous clause's te-form action because the charset
+        # cannot see the clause boundary, producing the unreachable key `見て電車`. strip a
+        # leading activity te-form; the instrument itself remains a truthful retrieval key
+        for te_action in sorted(ACTIVITY_TE_ACTIONS, key=len, reverse=True):
+            if loc.startswith(te_action) and len(loc) > len(te_action):
+                loc = loc[len(te_action):]
+                break
         # source/goal + instrument composites (`家から電車で駅に行った`) otherwise fuse the
         # source into the instrument key (`家から電車`) — a non-word bucket no query can use.
         # the source is indexed separately by the goal/source branch below; the で key is the
@@ -58250,6 +58263,11 @@ def event_purpose_location_topics(event):
         goal = re.sub(r"^(?:" + EVENT_TIME_PATTERN + r")", "", goal)
         goal = strip_event_adjunct_quantity_prefix(goal)
         if goal.endswith(("後", "あと", "これ", "それ", "あれ")) or re.fullmatch(r"(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半|ごろ|頃)?", goal):
+            continue
+        # temporal chain markers (`宿題をしてから遊んだ`): the から is a clause connective,
+        # not a source place. the capture is the preceding te-form action (`して`/`食べて`),
+        # never a truthful retrieval noun
+        if goal in ("して", "浴びて") or any(goal.endswith(te_action) for te_action in ACTIVITY_TE_ACTIONS):
             continue
         if goal and goal not in topics:
             topics.append(goal)
@@ -58326,7 +58344,11 @@ def _event_compound_topics_core(event):
         # indexed: `母と計測館に行って映画を見た` denied `母の経験は？` — write-ack lying. scan the
         # pre-movement segment for companion/place heads; the destination itself ends in に/へ
         # so it never matches these patterns
-        mv_topics = [movement_object.group("object")]
+        # compound movement continuatives (`行ってきて本を読んだ`) put `きて` between the
+        # matched movement te-form and the next object. it is part of the movement predicate,
+        # never of the object noun
+        mv_object = re.sub(r"^きて", "", movement_object.group("object"))
+        mv_topics = [mv_object] if mv_object else []
         pre_segment = event[:movement_object.start()]
         pre_segment = re.sub(r"^(" + EVENT_TIME_PATTERN + r")", "", pre_segment)
         for mv_companion in re.findall(r"(" + EVENT_COMPANION_CORE + r")と", pre_segment):
@@ -58461,6 +58483,14 @@ def _event_compound_topics_core(event):
             # canonical object-first order, chains put the recipient first)
             if particle in ("で", "に") and head and head not in topics and topic:
                 topics.append(head)
+        # adjunct stripping can expose another clause-boundary te-form (`計測館に行ってきて本`
+        # -> `行ってきて本`). objects still never contain て, so repeat the same strip after
+        # the adjunct pass; this recovers `本` rather than indexing `きて本`
+        while True:
+            te_prefix = re.match(r"^[^をはがにへでと、。]{1,10}て(?=[^をはがにへでと、。])", topic)
+            if not te_prefix:
+                break
+            topic = topic[te_prefix.end():]
         # chained-object extraction is not a full adjunct parser. keep simple compound objects,
         # but skip residual place/coordination fragments rather than indexing `駅で切符` or
         # `友達や家族と本` as if they were object nouns
@@ -58495,8 +58525,12 @@ def _event_compound_topics_core(event):
     # on a second を, which movement clauses never carry — the destination was completely
     # unindexed and `計測館の経験は？` denied a memory the surface asserts (write-ack lying).
     # the に/へ head before a movement verb inside a chain segment is always the destination
-    for chain_dest in re.findall(r"(?:て|で|たり|だり)、?([^をはがにへでと、。]{1,10})(?:に|へ)(?:行っ|行き|帰っ|帰り|出かけ|向かっ|来)", action):
+    for chain_dest in re.findall(r"(?:て|で|たり|だり)、?([^をはがにへでと、。]{1,10})(?:に|へ)(?:行っ|行き|帰っ|帰り|入っ|入り|出かけ|向かっ|来)", action):
         chain_dest = re.sub(r"^(?:" + EVENT_COMPANION_CORE + r")と", "", chain_dest)
+        # `してから買い物に行った`: the regex starts at the previous clause's te and the
+        # capture spans the temporal から. strip that connective; the movement clause's own
+        # destination/activity noun is the truthful key
+        chain_dest = re.sub(r"^から", "", chain_dest)
         if chain_dest and chain_dest != main_topic and chain_dest not in topics:
             topics.append(chain_dest)
     chain_parts = chained_intransitive_action_parts(action)

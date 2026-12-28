@@ -24880,3 +24880,22 @@ wave-340のprobeで、movement clauseを含むte-chainのcancellationが2つの�
 残boundary:
 - movement clause自身にinstrument/source/companion adjunctがあるchainはunsupported。`行ってきて`型のcompound te-chain、intransitive clause混在、複数movement clauseは対象外。
 - adjunctful movement chain write時の`見て電車` garbage keyはextraction側の別問題（wave-342候補）。
+
+### wave-342 — chain境界由来のsecondary-key noise repair（2026-12-28）
+
+wave-340/341 probeのcompound-key auditで、correction伝播ではなくextraction側が未到達/誤formed keyを作っていることを確認した。61,000+ fixture inputsのkey scanでは大きく3類だった。
+
+1. object-chain + movement instrument (`昨日映画を見て電車で計測館に行った`) で、前節te-formとinstrumentがfuseして`見て電車`というkeyになる。surfaceは電車移動をassertしているのに`電車の経験は？`へ届かず、代わりに自然言語queryが存在しない`見て電車`へindexされる。
+2. temporal chain marker (`宿題をしてから遊んだ`) の`から`をsource placeと誤認し、`して`/`食べて`/`見て`をplace key化する。activity lexicon外の`浴びて`も同じnoiseだった。
+3. temporal chain後のmovement (`掃除をしてから買い物に行った`) で、chain destination captureが`から買い物`/`から学校`へfuseする。正しいkeyはmovement clauseの`買い物`/`学校`である。同じauditで、chain finalの`お風呂に入った`がdestination extractionのverb listに無く、truthful key自体も欠けていることを確認した。
+
+修正:
+- location/instrument extractionで、capture先頭がknown activity te-formならその1語だけをstripする。`見て電車`→`電車`。te-form単体や一般の`て`含有nounには触れず、`おもてなし`/`ていじ`/`てつや`のようなlexical nounは維持する。
+- goal/source extractionで、captureが`して`またはknown activity te-formで終わる場合はtemporal chain markerとしてrejectする。`計測館から`等の通常sourceは維持。
+- chained movement destination extractionで、capture先頭の`から`をtemporal connectiveとしてstripする。`から買い物`→`買い物`、`から学校`→`学校`。明示`映画を見てからカラオケに行った`も同じrepairになる。あわせてchain finalの`入った/入ります`系だけをdestination extractionへ追加し、`お風呂に入った`をtruthful key化する。他のmovement verbは証拠がないため広げない。
+
+wave-341のchain cancellationには、`行ってきて…`のcompound continuativeをplain `行って`と誤切断する余地があったため、same waveで`きて` continuation guardも入れる。同じcompound continuativeはmovement-object extractionでも`きて本`というobject noiseを作っていたため、capture先頭の`きて`をmovement predicate側へ戻して`本`をindexする。fixture corpusでのcompound topic diffはwave-341 HEADとの比較で24 inputsに限定されることを確認した。diffは`見て電車→電車`、`から買い物→買い物`、`きて本→本`等のrepairと、temporal connective由来のfalse key削除に限られる。最終scanでは`で/から/まで`含有key・quantity先頭key・particle末尾keyが0件、`て`含有keyはlegitimate lexical nounの`おもてなし`/`ていじ`/`てつや`のみだった。`game2042` isolated harness: 13/13 pass。`game2041`はcompound movement continuative controlを含めて9/9 pass。standalone correction suite false-count 0。full validation: total 2704 / false 4で、false setは同日HEAD controlと完全一致（`time_plan_query_exact`, `game729_bare_day_plan_ok`, `game797_bare_day_suru_plan_ok`, `game1605_date_hiragana_ok`）。pin-audit violations 0。fixture scan 61,760 inputsでscan/canon/parse diffすべて0。
+
+残boundary:
+- 複数object clauseを挟むchain (`映画を見て本を読んで電車で…`) では、instrumentがどのclauseに掛かるかambiguousなため従来どおりextractしない。`入った`以外のchain final movement verb（`着いた/寄った/戻った`等）は未拡張。
+- `から`で始まる未知のhiragana destinationはtemporal connective側へ倒れる。既知語はcanonicalizeがカタカナ/漢字へ寄せるため影響は限定的。

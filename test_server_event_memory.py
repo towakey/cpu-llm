@@ -18992,8 +18992,8 @@ print("game1210_relative_inversion_guard_ok:", game1210_ok)
 
 #1209 duration+count double quantity guard。`2時間3回泳いだ`→fake count key`3回`+
 # nonsense insertion`3回を2時間泳いだ`、`2時間3回確認した`→junk key`3回確認`のwrite-ack
-# lying corruption——両量詞を保持するframe不在のためuniform honest-None化(count-first orderは
-# 元来honest-None)。object surface reorder`3回2時間見た`もcount correction機構不整合のため拒否。
+# lying corruption——両量詞を保持するframe不在のためuniform honest-None化(count-first orderも
+# 同じくreject)。object surface reorder`3回2時間見た`もcount correction機構不整合のため拒否。
 import copy as _copy1209
 game1209_saved_index = _copy1209.deepcopy(dict(srv.experience_index))
 game1209_saved_knowledge = _copy1209.deepcopy(dict(srv.knowledge_index))
@@ -19003,8 +19003,16 @@ for game1209_w in (
     "昨日1時間2回走った",
     "昨日2時間3回確認した",
     "昨日2時間3回映画を見た",
+    "昨日2回3時間泳いだ",
+    "昨日1回2時間走った",
+    "昨日2回3時間確認した",
+    "昨日2回3時間映画を見た",
+    "昨日映画を2回3時間見た",
+    "昨日2回映画を3時間見た",
+    "昨日3時間映画を2回見た",
     "昨日2時間泳いだ",
     "昨日3回泳いだ",
+    "昨日3時間の映画を2回見た",
 ):
     srv.experience_index.clear()
     srv.knowledge_index.clear()
@@ -19019,8 +19027,16 @@ game1209_ok = all((
     game1209_results[1] == {},
     game1209_results[2] == {},
     game1209_results[3] == {},
-    game1209_results[4] == {"泳ぎ": ["昨日2時間泳いだ"]},
-    game1209_results[5] == {"泳ぎ": ["昨日3回泳いだ"]},
+    game1209_results[4] == {},
+    game1209_results[5] == {},
+    game1209_results[6] == {},
+    game1209_results[7] == {},
+    game1209_results[8] == {},
+    game1209_results[9] == {},
+    game1209_results[10] == {},
+    game1209_results[11] == {"泳ぎ": ["昨日2時間泳いだ"]},
+    game1209_results[12] == {"泳ぎ": ["昨日3回泳いだ"]},
+    game1209_results[13] == {"映画": ["昨日3時間の映画を2回見た"]},
 ))
 print("game1209_duration_count_double_ok:", game1209_ok)
 

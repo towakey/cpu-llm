@@ -25483,3 +25483,22 @@ issue #14の残件として、同一canonical writeを逐語の新規occurrence�
 
 残boundary:
 - re-report判定のadjacency evidenceはin-memory discourseのみで、server restart後のrepeatはevidence欠如としてconservative count側へ落ちる。non-adjacent repeatも同じくcountする。`3時間2回`のduration+count fusionは未解決。post-object `また`は単純な`をまた+action`だけで、adjunctを挟む語順や`またもう一度`重複markerは未対応。複数回のoccurrenceを日付またぎで区別する設計もまだない。
+
+### wave-378 — duration+count double-quantity closure（2026-12-28）
+
+issue #14の残件である`3時間2回`型を検証した。duration+countを両方持つframeはなく、duration-first（`2時間3回泳いだ`）はwave-1209でhonest-None化済みだったが、count-first（`2回3時間泳いだ`）はintransitiveでsurface verbatimのまま通り、objectではquantity normalizationが`映画を2回3時間見た`へfuseしていた。`2回映画を3時間見た`のようにraw inputで量詞が離れていても、normalization後に同じadjacent fusionへ収束していた。
+
+修正:
+- adjacent duration+count/count+durationを両方向でentry guardし、count-firstもduration-firstと同じくhonest-None化。`分半`を含むunit coverageを揃えた。
+- raw inputだけでなくcanonicalized surfaceにも同じguardを掛け、pre-object/post-object normalization経由のdouble-quantity fusionを閉じた。
+- attributive object durationはevent quantityではないため残す。`3時間の映画を2回見た`は従来どおりparse/writeできる。
+- game1209にcount-first、pre-object separated、post-object adjacent、attributive positive controlを追加した。
+
+検証:
+- direct probe: count-first/duration-first/pre-object separated/post-object adjacentのdouble quantityは全てNone。単独duration`2時間泳いだ`、単独count`3回泳いだ`、attributive`3時間の映画を2回見た`は維持。
+- full validation 2,704 keysでfalse 4は同日controlと完全一致。standalone suites: correction 221 keys false 0、count correction 124 keys false 0、weekmonth 27 keys false 0。
+- fixture scan 62,082 inputs: scan diff 0、canon bad 0、parse diff 6は全てintended honest-None化。pin-audit violations 0、unchanged-parse compound diff 0。
+- battery881/wave-377はFULL GREEN（correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability pass）。
+
+残boundary:
+- duration+countを意味的に表現するframeはまだないため、validに読める文もuniform honest-None側へ落ちる。`2時間ぐらい3回`やapproximator付き、`3時間2回目`のようなordinal/count読み分けは未対応。re-reportのlast-mentioned timestamp永続化も別件。

@@ -2039,6 +2039,10 @@ EVENT_THIRD_SUBJECT_RE = re.compile(r"^(?P<subject>" + EVENT_COMPANION_CORE + r"
 # additive/frequency adverbs like `も`/`また` are ambiguous with real nouns such as `もも`/`またたび`
 EVENT_LEAD_ADVERB_RE = re.compile(r"^(?:(?:もう一度|もう|初めて|はじめて|とりあえず|一応|ちょっと|ちゃんと|やっと|ようやく|無事に?|偶然|たまたま|ちょうど|ついに|遂に|とうとう|いよいよ|なかなか|一日中|1日中|ずっと|結局|マジで|まじで|ガチで|がちで|まじ(?=[一-龥ァ-ン])|マジ(?=[一-龥ァ-ン])|うっかり|なんとなく|せっかく|わざわざ|確か|まさか|無理やり|無理矢理|急に|突然|いやー|いやぁ|あー|あぁ|てか|ていうか|思わず|なんか|なんだか|いきなり|だんだん|ついつい|思いっきり|しっかり|がっつり|たっぷり|ばっちり|少しずつ|どんどん|超絶|ちょー|一生懸命|精一杯|目一杯|ガンガン|死ぬほど|半端なく|ふらふら|うろうろ|のそのそ|まったり|てくてく|ふらっと|ふらり|久しぶりに|久々に|ひさしぶりに|帰り道に|帰りに|ついでに|つい(?!さっき|に|で)|たった|わずか|また(?!たび|ぎ)|何度も)(?!の|した)|(?:たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ)(?:の)?)[、]?")
 EVENT_QUANTITY_LEAD_RE = re.compile(r"^(?P<quantity>" + EVENT_QUANTITY_CORE + r")(?P<attributive_no>の)?[、]?")
+EVENT_ADJACENT_DURATION_COUNT_RE = re.compile(
+    r"(?:[0-9０-９]+|[一二三四五六七八九十]{1,3})(?:時間半|時間|分間|分半|分)(?:[0-9０-９]+|[一二三四五六七八九十]{1,3})(?:回|度)"
+    r"|(?:[0-9０-９]+|[一二三四五六七八九十]{1,3})(?:回|度)(?:[0-9０-９]+|[一二三四五六七八九十]{1,3})(?:時間半|時間|分間|分半|分)"
+)
 EVENT_COUNTER_COMPOUND_RE = re.compile(r"(?:[0-9０-９]+|[一二三四五六七八九十百千万]+)(?:回(?:戦|目|生)|時間目)")
 # 杯 is absent: it joined the quantity core (`コーヒー3杯飲んだ`), whose positions segment
 # correctly — the compound-ambiguity rejection stays for the noun-compounding counters
@@ -5885,9 +5889,9 @@ def parse_event_write_impl(content):
     # duration+count double quantity (`2時間3回泳いだ`): no frame can host both quantities —
     # intransitive corrupts into a fake count topic key with nonsense を-insertion
     # (`3回を2時間泳いだ`), suru fuses count+stem into junk keys (`3回勉強`), and the object
-    # surface reorder loses count-correction machinery. count-first order already rejects
-    # honestly — uniform honest-None beats inconsistent marginal coverage
-    if re.search(r"(?:[0-9０-９]+|[一二三四五六七八九十]{1,3})(?:時間半|時間|分間|分)(?:[0-9０-９]+|[一二三四五六七八九十]{1,3})(?:回|度)", content.strip()):
+    # surface reorder loses count-correction machinery. count-first order must reject
+    # symmetrically — uniform honest-None beats inconsistent marginal coverage
+    if EVENT_ADJACENT_DURATION_COUNT_RE.search(content.strip()):
         return None
     # counterfactual/past-plan forms (`泳ぐべきだった`/`泳ぐ予定だった`/`映画を見るべきだった`):
     # these assert the event did NOT happen as stated (regret/unrealized plan) — storing them
@@ -6088,6 +6092,13 @@ def parse_event_write_impl(content):
         if causal_parsed:
             return causal_parsed
     parsed = _parse_event_write_impl(content)
+    # quantity normalization can create the same adjacent duration+count fusion even when
+    # the raw input separated the quantities (`2回映画を3時間見た` → `映画を2回3時間見た`).
+    # the frame still cannot host both slots, so reject the canonicalized shape too.
+    # attributive object duration (`3時間の映画を2回見た`) stays separated by the object
+    # noun and remains valid coverage
+    if parsed and EVENT_ADJACENT_DURATION_COUNT_RE.search(parsed[1]):
+        return None
     if parsed:
         # explicit animal-agent object events (`犬が餌を食べた`): the person-only subject
         # slot deliberately does not open animal subjects globally, but leaving the object

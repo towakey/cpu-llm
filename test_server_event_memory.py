@@ -33552,12 +33552,10 @@ game1854zb_cases = [
     ("きのういかりをこらえた", "昨日怒りを堪えた"),
     ("きのうかんしゃくおこした", "昨日かんしゃくを起こした"),
     ("きのうかんしゃくをおこした", "昨日かんしゃくを起こした"),
-    ("きのうかっときた", "昨日かっとに来た"),
     ("きのうげきおこだった", "昨日激おこだった"),
     ("きのうげきおこになった", "昨日激おこになった"),
     ("きのうあたまきた", "昨日頭に来た"),
     ("きのうあたまにきた", "昨日頭に来た"),
-    ("きのうむかっときた", "昨日むかっとに来た"),
     ("きのうじょぐいった", "昨日ジョギングに行った"),
     ("きのうじょぎんぐいった", "昨日ジョギングに行った"),
     ("きのうジョグいった", "昨日ジョギングに行った"),
@@ -34489,8 +34487,8 @@ game1854zd_cases = [
     ("きのうあかわいんのんだ", "昨日あかワインを飲んだ"),
     ("きのうしろわいんをのんだ", "昨日しろワインを飲んだ"),
     ("きのうしろわいんのんだ", "昨日しろワインを飲んだ"),
-    ("きのううめしゅろっくでのんだ", "昨日うめしゅろっくで飲んだ"),
-    ("きのううめしゅをろっくでのんだ", "昨日うめしゅをろっくで飲んだ"),
+    ("きのううめしゅろっくでのんだ", "昨日梅酒をロックで飲んだ"),
+    ("きのううめしゅをろっくでのんだ", "昨日梅酒をロックで飲んだ"),
     ("きのうはいぼーるつくった", "昨日ハイボールを作った"),
     ("きのうはいぼーるをつくった", "昨日ハイボールを作った"),
     ("きのうねとふりおもしろかった", "きのうネトフリが面白かった"),
@@ -35403,7 +35401,7 @@ game1854zf_cases = [
     ("きのうこんさーとかんどうした", "昨日コンサートで感動した"),
     ("きのうこんさーとでかんどうした", "昨日コンサートで感動した"),
     ("きのうこんさーとないた", "昨日コンサートで泣いた"),
-    ("きのうこんさーとでないた", "昨日こんさーとで泣いた"),
+    ("きのうこんさーとでないた", "昨日コンサートで泣いた"),
     ("きのうこんさーと泣いた", "昨日コンサートで泣いた"),
     ("きのうこんさーとみじかかった", "きのうコンサートが短かった"),
     ("きのうこんさーとがみじかかった", "きのうコンサートが短かった"),
@@ -35986,7 +35984,7 @@ game1854zf_cases = [
     ("きのうとーすたーがこわれた", "昨日トースターが壊れた"),
     ("きのうとーすたーかった", "昨日トースターを買った"),
     ("きのうとーすたーをかった", "昨日トースターを買った"),
-    ("きのうとーすたーでやいた", "昨日とーすたーで焼いた"),
+    ("きのうとーすたーでやいた", "昨日トースターで焼いた"),
     ("きのうとーすたーべんりだった", "昨日トースター便利だった"),
     ("きのうとーすたーがべんりだった", "昨日トースター便利だった"),
     ("きのうトースターがべんりだった", "昨日トースター便利だった"),
@@ -38760,9 +38758,9 @@ game1854zj_cases = [
     ("きのうはつでーとがたのしかった", "昨日初デートが楽しかった"),
     ("きのうはつでーときんちょうした", "昨日初デートで緊張した"),
     ("きのうはつでーとたのしかった", "昨日初デートが楽しかった"),
-    ("きのうはつでーとだった", "昨日つデートだった"),
+    ("きのうはつでーとだった", "昨日初デートだった"),
     ("きのうはつでーとできんちょうした", "昨日初デートで緊張した"),
-    ("きのうはつでーとでした", "昨日つデートでした"),
+    ("きのうはつでーとでした", "昨日初デートだった"),
     ("きのうはなみいった", "昨日花見に行った"),
     ("きのうはなみがこんでた", "昨日花見が混んでた"),
     ("きのうはなみがたのしかった", "昨日花見が楽しかった"),
@@ -55670,7 +55668,7 @@ def game1904zzzzf():
     ("きのう除夜の鐘いった","昨日除夜の鐘に行った"),
     ("きのう二年参りいった","昨日二年参りに行った"),
     ("きのうラジオ体操遊んだ","昨日ラジオ体操で遊んだ"),
-    ("きのうなわとび遊んだ","昨日なわとびで遊んだ"),
+    ("きのうなわとび遊んだ","昨日縄跳びで遊んだ"),
     ("きのう年越しいった","昨日年越しに行った"),
     ("きのう縄跳び遊んだ","昨日縄跳びで遊んだ"),
     ("きのう縄跳びかった","昨日縄跳びを買った"),
@@ -66742,6 +66740,77 @@ def game2061zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 
 game2061zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+
+
+def game2062zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    parse_cases = [
+        ('first-date-hh-casual', 'きのうはつでーとだった', ('初デート', '昨日初デートだった')),
+        ('first-date-hh-polite', 'きのうはつでーとでした', ('初デート', '昨日初デートだった')),
+        ('first-date-kanji-control', '昨日初デートだった', ('初デート', '昨日初デートだった')),
+    ]
+    for label, inp, expected_parse in parse_cases:
+        canonical = srv.canonicalize_hh_event_input(inp)
+        parsed = srv.parse_event_write(canonical)
+        if parsed != expected_parse:
+            bad.append((label, inp, canonical, parsed, expected_parse))
+    conservative_cases = [
+        ('katto-anger-not-destination', '昨日かっと来た'),
+        ('mukatto-anger-not-destination', '昨日むかっと来た'),
+    ]
+    for label, inp in conservative_cases:
+        parsed = srv.parse_event_write(inp)
+        if parsed is not None:
+            bad.append((label, inp, parsed))
+    control_cases = [
+        ('hotto-motto-destination-control', '昨日ほっともっと行った', ('ほっともっと', '昨日ほっともっとに行った')),
+        ('person-arrival-control', '昨日母来た', ('母', '昨日母が来た')),
+    ]
+    for label, inp, expected in control_cases:
+        parsed = srv.parse_event_write(inp)
+        if parsed != expected:
+            bad.append((label, inp, parsed, expected))
+    total = len(parse_cases) + len(conservative_cases) + len(control_cases)
+    print(f"game2062zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz first-date chain-order anger ni-drop guard: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2062zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+
+
+def game2063zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    parse_cases = [
+        ('umeshu-rock-no-wo', 'きのううめしゅろっくでのんだ', ('梅酒', '昨日梅酒をロックで飲んだ'), ['ロック']),
+        ('umeshu-rock-explicit-wo', 'きのううめしゅをろっくでのんだ', ('梅酒', '昨日梅酒をロックで飲んだ'), ['ロック']),
+        ('concert-cry', 'きのうこんさーとでないた', ('泣き', '昨日コンサートで泣いた'), ['コンサート']),
+        ('toaster-instrument', 'きのうとーすたーでやいた', ('焼き', '昨日トースターで焼いた'), ['トースター']),
+        ('nawatobi-play', 'きのうなわとび遊んだ', ('遊び', '昨日縄跳びで遊んだ'), ['縄跳び']),
+    ]
+    for label, inp, expected_parse, required_keys in parse_cases:
+        canonical = srv.canonicalize_hh_event_input(inp)
+        parsed = srv.parse_event_write(canonical)
+        topics = srv.event_compound_topics(parsed[1]) if parsed else []
+        if parsed != expected_parse or any(key not in topics for key in required_keys):
+            bad.append((label, inp, canonical, parsed, topics, expected_parse, required_keys))
+    control_cases = [
+        ('normalized-umeshu-control', '昨日梅酒をロックで飲んだ', ('梅酒', '昨日梅酒をロックで飲んだ'), ['ロック']),
+        ('normalized-concert-control', '昨日コンサートで泣いた', ('泣き', '昨日コンサートで泣いた'), ['コンサート']),
+        ('legacy-nawatobi-extraction-control', '昨日なわとびで遊んだ', None, ['なわとび']),
+    ]
+    for label, event, expected_parse, required_keys in control_cases:
+        parsed = srv.parse_event_write(event)
+        topics = srv.event_compound_topics(event)
+        if (expected_parse is not None and parsed != expected_parse) or any(key not in topics for key in required_keys):
+            bad.append((label, event, parsed, topics, expected_parse, required_keys))
+    total = len(parse_cases) + len(control_cases)
+    print(f"game2063zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz orthography chain-order repairs: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2063zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)

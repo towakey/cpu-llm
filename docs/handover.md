@@ -2745,3 +2745,5 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - wave-358: objectless everyday verbとして`取った`はintransitive frameで扱う。`棚から取った`のsource adjunctをobject化しない。surface verbatim、primary `取り`、sourceはsecondary key。
 - wave-359: `好きな人が…`はlexical person subjectなのでadjective-stripしない。object `好きな人を…`は従来どおり`人`へstrip。`かに刺された`はexact collocation限定で`蚊` orthography。
 - wave-360: canonicalize chain-orderでは、generic orthography replacementがspecific frame replacementを潰す。`けとるでお湯わかした`型はlate partial-form repairが必要。bare `ばかにされた`はfixed expressionでagent `ばか`ではない。`はつデート` chain-orderと`かっと/むかっと` ni-dropは残件。
+- wave-361: `かっと来た/むかっと来た`はsudden-anger idiomでありmovement destinationではない。emotion frameがないのでhonest-Noneがfalse `かっとに来た`より正しい。`ほっともっと`のような語尾`と` destinationは維持。`はつデート`はlate chain-order repairで`初デート`へ届ける。
+- wave-362: orthography chain-order repairはcontext-safe partial formまで必要。direct legacy extraction pinは既存memory surfaceが残り得るため維持する。`うめしゅロック`/`コンサート`/`トースター`/`縄跳び`はこの方式で修復済み。work-state corruption（`会社早くが上がった`/`仕事落ちに着いた`/`仕事暇`）は残件。

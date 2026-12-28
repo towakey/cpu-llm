@@ -47770,6 +47770,8 @@ def canonicalize_hh_event_input(content):
     content = content.replace("はーふマラソンに出た", "ハーフマラソンに出た")
     content = content.replace("はーふマラソンかんそうした", "ハーフマラソンを完走した")
     content = content.replace("はーふマラソンをかんそうした", "ハーフマラソンを完走した")
+    content = content.replace("はつデートだった", "初デートだった")
+    content = content.replace("はつデートでした", "初デートだった")
     content = content.replace("はつデートきんちょうした", "初デートで緊張した")
     content = content.replace("はつデートできんちょうした", "初デートで緊張した")
     content = content.replace("はつデートたのしかった", "初デートが楽しかった")
@@ -49047,6 +49049,11 @@ def canonicalize_hh_event_input(content):
     content = content.replace("お風呂みじかかった", "お風呂が短かった")
     content = content.replace("けとるでお湯わかした", "ケトルでお湯を沸かした")
     content = content.replace("ぽっとでお湯わかした", "ポットでお湯を沸かした")
+    content = content.replace("うめしゅろっくで飲んだ", "梅酒をロックで飲んだ")
+    content = content.replace("うめしゅをろっくで飲んだ", "梅酒をロックで飲んだ")
+    content = content.replace("こんさーとで泣いた", "コンサートで泣いた")
+    content = content.replace("とーすたーで焼いた", "トースターで焼いた")
+    content = content.replace("なわとびで遊んだ", "縄跳びで遊んだ")
     content = content.replace("かぜで仕事を休んだ", "風邪で仕事を休んだ")
     content = content.replace("かぜで学校を休んだ", "風邪で学校を休んだ")
     content = content.replace("ゆきで仕事を休んだ", "雪で仕事を休んだ")
@@ -51655,7 +51662,14 @@ def _parse_event_write_impl(content):
             # class as the に-marked movement frame: the canonical inserts に, so the
             # particles must drop or the canonical is ungrammatical and query scans miss
             ni_topic_raw = re.sub(r"(?:とか|だけ)$", "", ni_topic_raw)
-            topic = canonical_event_topic(ni_topic_raw)
+            # `かっと来た`/`むかっと来た` are sudden-anger idioms, not arrival at a
+            # destination named かっと/むかっと. に-insertion is false movement memory;
+            # keep them honest-None until an emotion frame owns them. longer lexical
+            # destinations ending in と (ほっともっと) are unaffected
+            if ni_topic_raw in ("かっと", "むかっと"):
+                topic = None
+            else:
+                topic = canonical_event_topic(ni_topic_raw)
             if topic is not None and ni_drop.group("action") in ("入った", "入りました"):
                 if topic in ENTRY_SPECIAL_MOVEMENT:
                     index_topic, entered_surface = ENTRY_SPECIAL_MOVEMENT[topic]

@@ -25222,3 +25222,36 @@ wave-358〜360 combined validation:
 残boundary:
 - `はつでーとだった`はmixed-script chain-orderingで`初デート`へ届かず`つデート`化する。`かっと来た`/`むかっと来た`はsudden-anger idiomなのにni-drop movementへ入り`かっとに来た`化する。
 - `こんさーと/とーすたー/なわとび/うめしゅろっく`などのcontext付きorthography reachabilityは残る。
+
+### wave-361 — first-date chain-order / sudden-anger ni-drop guard（2026-12-28）
+
+wave-360後の残件として、`きのうはつでーとだった`はgeneric `は→初` conversionが先に走り`はつデート`のspecific repairを潰し、`つデート`という未到達topicを作っていた。また、`かっと来た`/`むかっと来た`はsudden-anger idiomなのにni-drop movementと誤認され、`かっとに来た`/`むかっとに来た`というfalse movement memoryを作っていた。
+
+修正:
+- `はつデートだった/でした`と`はつデートきんちょうした`のlate repairを追加し、`初デート`/`初デートで緊張した`へ届ける。
+- ni-drop frameで`かっと`/`むかっと`をdestination化しない。emotion frameがないためhonest-Noneへ落とす。`ほっともっと`のような語尾`と`を持つ実destinationは維持する。
+- 旧fixtureの`かっとに来た`/`むかっとに来た` pin 2件はfalse memoryを要求するdead pinだったため削除した。
+
+検証:
+- `game2062` isolated/full: 7/7。first-date casual/polite、anger conservative、`ほっともっと`/`母来た` controlを確認。
+- pin-audit violations 0。fixture scan 61,997 inputs: scan diff 2はfirst-date intended canonicalization、canon bad 0、parse diff 2はanger idiomのhonest-None化のみ。adjacent compound diff 0。
+
+### wave-362 — context orthography late chain-order repairs（2026-12-28）
+
+wave-360で`けとる`を直した後も、同じchain-order boundaryに`うめしゅろっくで飲んだ`/`こんさーとで泣いた`/`とーすたーで焼いた`/`なわとびで遊んだ`が残っていた。generic replacementが先に部分変換するため、specific full-form ruleへ届かず、hh入力が未到達orthography surfaceのまま保存されていた。
+
+修正:
+- late partial-form repairに`うめしゅろっくで飲んだ`/`うめしゅをろっくで飲んだ`→`梅酒をロックで飲んだ`、`こんさーとで泣いた`→`コンサートで泣いた`、`とーすたーで焼いた`→`トースターで焼いた`、`なわとびで遊んだ`→`縄跳びで遊んだ`を追加した。
+- 既存のdirect legacy extraction pin（例:`昨日なわとびで遊んだ`の`なわとび` secondary key）は、既存memory surfaceがlegacy orthographyのまま残り得るため維持した。
+
+検証:
+- `game2063` isolated/full: 8/8。梅酒`を`有無、concert/toaster/nawatobi normalized parse、normalized control、legacy extraction controlを確認。
+- pin-audit violations 0。fixture scan 62,000 inputs: scan diff 8は全てintended orthography repair、canon bad 0、parse diff 0。adjacent compound diff 0。
+
+wave-361/362 combined validation:
+- full validation false 4は同日controlと完全一致（`time_plan_query_exact`, `game729_bare_day_plan_ok`, `game797_bare_day_suru_plan_ok`, `game1605_date_hiragana_ok`）。standalone suites: correction false 0、count correction false 0、weekmonth false 0。
+
+残boundary:
+- `会社はやくあがった`は`会社早くが上がった`というinversionを作る。`しごとおちついた`は`仕事落ちに着いた`、`しごとひまだった`は`仕事暇`というfused topicを作る。
+- `洗濯機おとうるさかった`、`遊園地でへとへとだった`、`小説いっきよみした`など、particle省略/lexical compoundを含むstate/activity fusionは未解決。
+

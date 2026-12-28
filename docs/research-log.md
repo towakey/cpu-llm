@@ -25110,3 +25110,21 @@ wave-352後のcompound diffで、`牛乳とか`の不確定/列挙particleがcoo
 残boundary:
 - `ほんと映画` discourse emphasisはprimary topicこそ既存prefix stripで`映画`になるが、extraction側は`ほん`+`映画`へ誤splitする。`ほんとう`/`本当`はprimary topic自体が`う映画`/`本当映画`化する。
 - `カラオケひとりで行った`のようなparticle省略surfaceは`カラオケひとり` keyを出す。standalone participant-count anchorと混同しないsuffix normalizationが必要。
+
+
+### wave-354 — discourse `ほんと` object boundary（2026-12-28）
+
+wave-353後の残件として、`ほんと映画を見た`はpostprocessのprefix stripでprimary topicこそ`映画`になる一方、extraction側のcoordination splitがraw topic `ほんと映画`を`ほん`+`映画`へ誤分割していた。また`ほんとう`はprefix listになく`う映画`、`本当`は`本当に`だけのpartial matchで`本当映画`というfalse object topicを作っていた。いずれもnatural query（`映画の経験は？`）から見るとwrite ackが示す内容とindexがずれるwrite-ack lyingである。
+
+修正:
+- discourse prefix stripへ`ほんとう`とbare `本当`を追加し、longest-first順にした（`ほんとう`が`ほんと`へpartial matchして`う映画`を残さない）。
+- `event_compound_topics`でもobject先頭のdiscourse emphasis（`ほんとうに/ほんとう/ほんとに/ほんと/本当に/本当`）をkey extraction限定でstripする。memory surfaceはverbatimを保つ。
+
+検証:
+- `game2055` isolated/full: 5/5。`ほんと/ほんとう/本当/ほんとに`でprimary `映画`と`ほん`/`う映画`/`本当映画` key消去を確認し、true coordination `卵と牛乳`は維持。
+- full validation false 4は同日controlと完全一致（`time_plan_query_exact`, `game729_bare_day_plan_ok`, `game797_bare_day_suru_plan_ok`, `game1605_date_hiragana_ok`）。standalone suites: correction keys 221 / false 0、count correction keys 124 / false 0、weekmonth keys 22 / false 0。pin-audit violations 0。
+- fixture scan 61,950 inputs: scan diff 0、canon bad 0、parse diff 2（`ほんとう`/`本当`のintended repairのみ）。compound topic diffは2件で、どちらも`ほん`+`映画`のfalse coordination split消去。
+
+残boundary:
+- `すきなひと/好きな人` explicit companion lexicon欠損は次wave。`昨日すきなひとと映画を見た`はobject fused topic化する。
+- `カラオケひとりで行った`のparticle省略participant-count fusionは別wave。standalone participant-count anchorを壊さないようsuffix限定が必要。

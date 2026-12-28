@@ -66481,6 +66481,31 @@ def game2054zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 game2054zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
 
+def game2055zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    cases = [
+        ('honto', '昨日ほんと映画を見た', 'ほん'),
+        ('hontou', '昨日ほんとう映画を見た', 'う映画'),
+        ('hontou-kanji', '昨日本当映画を見た', '本当映画'),
+        ('honto-ni', '昨日ほんとに映画を見た', 'ほん'),
+    ]
+    for label, inp, forbidden_key in cases:
+        parsed = srv.parse_event_write(inp)
+        topics = srv.event_compound_topics(parsed[1]) if parsed else []
+        if parsed != ('映画', inp) or forbidden_key in topics or (parsed and parsed[0] != '映画'):
+            bad.append((label, inp, parsed, topics, forbidden_key))
+    coordination = srv.parse_event_write('昨日卵と牛乳を買った')
+    coordination_topics = srv.event_compound_topics(coordination[1]) if coordination else []
+    if coordination != ('卵と牛乳', '昨日卵と牛乳を買った') or coordination_topics != ['卵', '牛乳']:
+        bad.append(('coordination-control', coordination, coordination_topics))
+    total = len(cases) + 1
+    print(f"game2055zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz discourse honto object boundary: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2055zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

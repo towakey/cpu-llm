@@ -6192,7 +6192,7 @@ def parse_event_write_impl(content):
     if parsed:
         # bare やば deliberately absent (#1691): it prefix-matches the inflected adjective
         # やばかった, junking the topic key to かった
-        for adv in ("めちゃくちゃ", "めちゃめちゃ", "めちゃ", "すっごい", "すごく", "ぜひ", "是非", "なんとしても", "ほんとうに", "ほんとに", "ほんと", "本当に", "絶対に", "絶対", "マジで", "マジ", "死ぬほど", "あとで", "今度", "ヤバい", "やばい", "そういえば", "そういや", "そうだ", "思い出した", "時間あるとき", "暇なとき", "休みの日", "有給で", "有給", "落ち着いたら", "いつかは", "いつか", "年内", "年内に"):
+        for adv in ("めちゃくちゃ", "めちゃめちゃ", "めちゃ", "すっごい", "すごく", "ぜひ", "是非", "なんとしても", "ほんとうに", "ほんとう", "ほんとに", "ほんと", "本当に", "本当", "絶対に", "絶対", "マジで", "マジ", "死ぬほど", "あとで", "今度", "ヤバい", "やばい", "そういえば", "そういや", "そうだ", "思い出した", "時間あるとき", "暇なとき", "休みの日", "有給で", "有給", "落ち着いたら", "いつかは", "いつか", "年内", "年内に"):
             if parsed[0].startswith(adv) and len(parsed[0]) > len(adv) and parsed[0][len(adv):] in parsed[1]:
                 parsed = (parsed[0][len(adv):], parsed[1])
                 break
@@ -58698,6 +58698,13 @@ def _event_compound_topics_core(event):
     action = event[boundary + 1:]
     main_topic = event[:boundary]
     main_topic = re.sub(r"^(" + EVENT_TIME_PATTERN + r")", "", main_topic)
+    # discourse emphasis before the object (`ほんと映画を見た`) is not a coordination
+    # element. strip it for key extraction only; the memory surface stays verbatim.
+    # longest-first so ほんとう never degrades into the fragment う
+    for discourse_prefix in ("ほんとうに", "ほんとう", "ほんとに", "ほんと", "本当に", "本当"):
+        if main_topic.startswith(discourse_prefix) and len(main_topic) > len(discourse_prefix):
+            main_topic = main_topic[len(discourse_prefix):]
+            break
     # noun-list coordination (`卵と牛乳とパンを買った`): the event is one shopping surface but
     # every element is a truthful retrieval key — without this the list fuses into a single
     # index key and `卵買った？` dead-ends (write-ack lying). a single と splits too: the

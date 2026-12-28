@@ -49426,6 +49426,14 @@ def canonicalize_hh_event_input(content):
     content = content.replace("オーブン掃除した", "オーブンの掃除をした")
     content = content.replace("おーぶんの掃除した", "オーブンの掃除をした")
     content = content.replace("オーブンの掃除した", "オーブンの掃除をした")
+    content = content.replace("おーぶんの掃除をした", "オーブンの掃除をした")
+    content = content.replace("れんじの掃除をした", "レンジの掃除をした")
+    content = content.replace("換気扇掃除した", "換気扇を掃除した")
+    content = content.replace("煙突掃除した", "煙突を掃除した")
+    content = content.replace("フィルター掃除した", "フィルターを掃除した")
+    content = content.replace("トレイ掃除した", "トレイを掃除した")
+    content = content.replace("にわ掃除した", "庭を掃除した")
+    content = content.replace("庭掃除した", "庭を掃除した")
     return content
 
 

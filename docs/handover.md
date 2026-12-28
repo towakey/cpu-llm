@@ -2773,3 +2773,5 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - wave-387: `Xの掃除をした`は単一eventのまま、closed owner lexicon限定でowner/placeとchoreをassociative keyへ載せる。`_event_compound_topics_core`へ入れるとcorrection semanticsがmulti-event化するので使わない。一般の`XのY`分解は時間/数量attributiveをfalse involvement化するため禁止。owner lexicon外とbare chore correction逆推論はconservative。
 
 - wave-388: cost amount occurrenceはpositive/negativeともpre-verb amountを保持してself-reparseさせる。positive amount付きeventはbare positive queryへentailmentで届くが、negative amount付きeventはbare negative queryへ届かない（別金額だった可能性がある）。wrong amount queryは常にconservative。cost以外のverbにamount captureさせず、particleなしcaptureはtopicへ再結合して`宝くじで一万円当たった`型を守る。
+
+- wave-389: compressed chore chain-orderは、targetがdirect kanjiでもparseする`Xを掃除した`か既存attributive chore形に限定してlate repairする。`おーぶんの掃除をした`型はgeneric `そうじ→掃除`でexact conversionがdead化するためownerもlate repairする。`Xを変えた`はreplacement/alteration ambiguityがあるのでexplicit formを一律開放しない。

@@ -25689,3 +25689,24 @@ negative result / boundary:
 
 残boundary:
 - duration cost（`通勤で2時間かかった`）とfused duration（`通勤2時間かかった`）は未設計。hh cost表現はamountが可変なのでexact conversionでは覆盖しない。
+
+
+### wave-389 — household chore chain-order residual（2026-12-28）
+
+wave-387/388のscan残件として、`換気扇掃除した`/`フィルター掃除した`/`庭掃除した`が`換気扇掃除`や`わ掃除`のようなunreachable fused topicになり、canonical conversionも`おーぶんのそうじをした`がgeneric `そうじ→掃除` replacementに先倒しで潰されてdead化していた。これらは自然なsuru-compoundではなく、明示的なobject choreか既存attributive chore targetへ一意に寄せられる形だった。
+
+修正:
+- `換気扇/煙突/フィルター/トレイ/庭`のcompressed choreを、direct kanji入力でもparse可能な`Xを掃除した`へlate repairで寄せた。hh `かんきせん/えんとつ/ふぃるたー/とれい/にわ`は既存orthography conversionの最終形を拾う。
+- `おーぶんの掃除をした`/`れんじの掃除をした`をcanonical owner表記（オーブン/レンジ）へlate repairし、wave-387のowner/chore associative extractionに乗るようにした。
+- stale tuple pin 7件をintended canonical targetへmigrateした。hh conversion tupleはsurface pinなので、新しいtopic/surface behaviorは`game2087`でexactに固定する。
+- `game2082`〜`game2087`がdefinitionだけでfull validationから呼ばれていなかった integration gapを修正し、全てfull validation経路へ追加した。
+
+検証:
+- `game2087` 21/21。compressed/direct/hh parse、self-reparse、owner query、attributive chore queryを確認。`game2082`〜`game2086`もfull validation内で15/15・25/25・24/24・18/18・21/21。
+- full validation 2,704 keysでfalse 4は同日controlと完全一致。standalone suites: correction 221 keys false 0、count correction 124 keys false 0、weekmonth 27 keys false 0。
+- fixture scan 62,210 inputs: scan diff 17は全てintended canonical repair、canon bad 0。compound audit parse diff 17は全てintended rekey/repair、unchanged-parse compound diff 0。pin-audit violations 0。
+- battery892/wave-388はFULL GREEN（validation false 4 control一致、correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability pass）。
+
+残boundary:
+- `Xを変えた`はreplacement/alteration ambiguityがあるため、explicit object formの一律開放はしない。compressed `Xかえた`の既存conversionはそのまま。
+- `大掃除でゴミが出た`のようなadjunct+causal occurrenceと、`掃除の経験は？`からobject chore一般（`換気扇を掃除した`）への逆推論は未設計。

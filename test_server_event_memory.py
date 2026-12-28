@@ -30942,7 +30942,7 @@ for _inp, _expect in [
     ("きのうちぇきとった", "昨日チェキを撮った"),
     ("きのうくりーにんぐとりいった", "昨日クリーニングを取りに行った"),
     ("きのうせんたくやいった", "昨日洗濯屋に行った"),
-    ("きのうかんきせんそうじした", "昨日換気扇掃除した"),
+    ("きのうかんきせんそうじした", "昨日換気扇を掃除した"),
     ("きのうともだちあった", "昨日友達に会った"),
     ("きのうかのじょあった", "昨日彼女に会った"),
     ("きのうかれしあった", "昨日彼氏に会った"),
@@ -31492,7 +31492,7 @@ for _inp, _expect in [
     ("きのうまーじゃんかった", "昨日麻雀を買った"),
     ("きのうぱちすろいった", "昨日パチスロに行った"),
     ("きのうぼうえんきょうかった", "昨日望遠鏡を買った"),
-    ("きのうえんとつそうじした", "昨日煙突掃除した"),
+    ("きのうえんとつそうじした", "昨日煙突を掃除した"),
     ("きのうせんたくものかわいた", "昨日洗濯物が乾いた"),
     ("きのうせんたくものしまった", "昨日洗濯物をしまった"),
     ("きのうふゆものしまった", "昨日冬物をしまった"),
@@ -33126,7 +33126,7 @@ game1854za_cases = [
     ("きのうくさがかれた", "昨日草が枯れた"),
     ("きのうくさむしりした", "昨日草むしりした"),
     ("きのうくさかりした", "昨日草刈りをした"),
-    ("きのうにわそうじした", "きのうにわ掃除した"),
+    ("きのうにわそうじした", "昨日庭を掃除した"),
     ("きのうにわあらった", "昨日庭を洗った"),
     ("きのうにわにみずまいた", "昨日水を庭にまいた"),
     ("きのうにわみずをまいた", "昨日水を庭にまいた"),
@@ -35974,7 +35974,7 @@ game1854zf_cases = [
     ("きのうれんじうるさかった", "きのうレンジがうるさかった"),
     ("きのうれんじがうるさかった", "きのうレンジがうるさかった"),
     ("きのうれんじそうじした", "昨日レンジの掃除をした"),
-    ("きのうれんじのそうじをした", "昨日れんじの掃除をした"),
+    ("きのうれんじのそうじをした", "昨日レンジの掃除をした"),
     ("きのうれんじふいた", "昨日レンジを拭いた"),
     ("きのうれんじをふいた", "昨日レンジを拭いた"),
     ("きのうでんしれんじつかった", "昨日電子レンジを使った"),
@@ -35991,7 +35991,7 @@ game1854zf_cases = [
     ("きのうおーぶんかった", "昨日オーブンを買った"),
     ("きのうおーぶんをかった", "昨日オーブンを買った"),
     ("きのうおーぶんそうじした", "昨日オーブンの掃除をした"),
-    ("きのうおーぶんのそうじをした", "昨日おーぶんの掃除をした"),
+    ("きのうおーぶんのそうじをした", "昨日オーブンの掃除をした"),
     ("きのうとーすたーつかった", "昨日トースターを使った"),
     ("きのうとーすたーをつかった", "昨日トースターを使った"),
     ("きのうとーすたーこわれた", "昨日トースターが壊れた"),
@@ -43850,8 +43850,8 @@ game1854zzf_cases = [
     ("きのうせんめんだいみがいた", "昨日洗面台を磨いた"),
     ("きのうフィルターかえた", "昨日フィルターを変えた"),
     ("きのうふぃるたーかえた", "昨日フィルターを変えた"),
-    ("きのうふぃるたーそうじした", "昨日フィルター掃除した"),
-    ("きのうとれいそうじした", "昨日トレイ掃除した"),
+    ("きのうふぃるたーそうじした", "昨日フィルターを掃除した"),
+    ("きのうとれいそうじした", "昨日トレイを掃除した"),
     ("きのうへああいろんした", "昨日ヘアアイロンした"),
     ("きのうぽにーてーるした", "昨日ポニーテールした"),
     ("きのうくしとおした", "昨日櫛通した"),
@@ -68470,6 +68470,87 @@ def game2086zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
     for row in bad:
         print('game2086_bad', row)
     return not bad
+
+
+def game2087zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    saved_index_2087 = dict(srv.experience_index)
+    saved_knowledge_2087 = dict(srv.knowledge_index)
+    saved_last_event_2087 = srv.DISCOURSE_LAST_EVENT
+    server2087 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2087.serve_forever, daemon=True).start()
+    port2087 = server2087.server_address[1]
+    def post2087(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2087}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    def reset2087():
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.DISCOURSE_LAST_EVENT = None
+    parse_cases = [
+        ('昨日換気扇掃除した', ('換気扇', '昨日換気扇を掃除した')),
+        ('きのうかんきせんそうじした', ('換気扇', '昨日換気扇を掃除した')),
+        ('昨日煙突掃除した', ('煙突', '昨日煙突を掃除した')),
+        ('きのうえんとつそうじした', ('煙突', '昨日煙突を掃除した')),
+        ('昨日フィルター掃除した', ('フィルター', '昨日フィルターを掃除した')),
+        ('きのうふぃるたーそうじした', ('フィルター', '昨日フィルターを掃除した')),
+        ('昨日トレイ掃除した', ('トレイ', '昨日トレイを掃除した')),
+        ('きのうとれいそうじした', ('トレイ', '昨日トレイを掃除した')),
+        ('昨日庭掃除した', ('庭', '昨日庭を掃除した')),
+        ('きのうにわ掃除した', ('庭', '昨日庭を掃除した')),
+        ('きのうにわそうじした', ('庭', '昨日庭を掃除した')),
+        ('昨日おーぶんの掃除をした', ('オーブンの掃除', '昨日オーブンの掃除をした')),
+        ('昨日おーぶんのそうじをした', ('オーブンの掃除', '昨日オーブンの掃除をした')),
+        ('昨日れんじの掃除をした', ('レンジの掃除', '昨日レンジの掃除をした')),
+        ('昨日れんじのそうじをした', ('レンジの掃除', '昨日レンジの掃除をした')),
+    ]
+    retrieval_cases = [
+        ('昨日換気扇掃除した', '換気扇の経験は？', '昨日換気扇を掃除した。'),
+        ('昨日フィルター掃除した', 'フィルターの経験は？', '昨日フィルターを掃除した。'),
+        ('きのうにわ掃除した', '庭の経験は？', '昨日庭を掃除した。'),
+        ('昨日おーぶんの掃除をした', 'オーブンの経験は？', '昨日オーブンの掃除をした。'),
+        ('昨日おーぶんの掃除をした', '掃除の経験は？', '昨日オーブンの掃除をした。'),
+        ('昨日れんじの掃除をした', 'レンジの経験は？', '昨日レンジの掃除をした。'),
+    ]
+    total = len(parse_cases) + len(retrieval_cases)
+    try:
+        for inp, want in parse_cases:
+            got = srv.parse_event_write(inp)
+            if got != want:
+                bad.append(('parse-' + inp, want, got))
+            elif srv.parse_event_write(got[1]) != want:
+                bad.append(('reparse-' + inp, want, srv.parse_event_write(got[1])))
+        for write, query, want_response in retrieval_cases:
+            reset2087()
+            post2087(write)
+            got_response = post2087(query)
+            if got_response != want_response:
+                bad.append(('reach-' + write + '/' + query, want_response, got_response))
+    finally:
+        server2087.shutdown()
+        server2087.server_close()
+        srv.experience_index.clear(); srv.experience_index.update(saved_index_2087)
+        srv.knowledge_index.clear(); srv.knowledge_index.update(saved_knowledge_2087)
+        srv.DISCOURSE_LAST_EVENT = saved_last_event_2087
+    print('game2087_household_chore_chain_order', total - len(bad), '/', total)
+    for row in bad:
+        print('game2087_bad', row)
+    return not bad
+
+
+game2082zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+game2083zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+game2084zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+game2085zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+game2086zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+game2087zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
 
 result = {

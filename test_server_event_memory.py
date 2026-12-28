@@ -34797,20 +34797,20 @@ game1854ze_cases = [
     ("きのういぬさんぽみじかかった", "きのう犬の散歩が短かった"),
     ("きのういぬさんぽながかった", "きのう犬の散歩が長かった"),
     ("きのういぬえさぺろりとたべた", "昨日犬が餌をぺろりと食べた"),
-    ("きのういぬがえさをぺろりとたべた", "昨日いぬがえさをぺろりと食べた"),
+    ("きのういぬがえさをぺろりとたべた", "昨日犬が餌をぺろりと食べた"),
     ("きのういぬえさぺろりと食べた", "昨日犬が餌をぺろりと食べた"),
-    ("きのういぬえさたべなかった", "昨日いぬえさを食べなかった"),
-    ("きのういぬがえさをたべなかった", "昨日いぬがえさを食べなかった"),
-    ("きのういぬえさたべすぎた", "昨日いぬえさを食べすぎた"),
+    ("きのういぬえさたべなかった", "昨日犬が餌を食べなかった"),
+    ("きのういぬがえさをたべなかった", "昨日犬が餌を食べなかった"),
+    ("きのういぬえさたべすぎた", "昨日犬が餌を食べすぎた"),
     ("きのういぬがえさをたべすぎた", "昨日犬が餌を食べすぎた"),
     ("きのういぬえさのこした", "昨日犬が餌を残した"),
     ("きのういぬがえさをのこした", "昨日犬が餌を残した"),
-    ("きのういぬみずのんだ", "昨日いぬ水を飲んだ"),
-    ("きのういぬがみずをのんだ", "昨日いぬが水を飲んだ"),
-    ("きのういぬみずのまなかった", "昨日いぬ水を飲まなかった"),
-    ("きのういぬがみずをのまなかった", "昨日いぬが水を飲まなかった"),
+    ("きのういぬみずのんだ", "昨日犬が水を飲んだ"),
+    ("きのういぬがみずをのんだ", "昨日犬が水を飲んだ"),
+    ("きのういぬみずのまなかった", "昨日犬が水を飲まなかった"),
+    ("きのういぬがみずをのまなかった", "昨日犬が水を飲まなかった"),
     ("きのういぬしゃんぷーいやがった", "昨日犬がシャンプーを嫌がった"),
-    ("きのういぬがしゃんぷーをいやがった", "昨日いぬがシャンプーをいやがった"),
+    ("きのういぬがしゃんぷーをいやがった", "昨日犬がシャンプーを嫌がった"),
     ("きのういぬシャンプーいやがった", "昨日犬がシャンプーを嫌がった"),
     ("きのういぬふいた", "昨日犬を拭いた"),
     ("きのういぬをふいた", "昨日犬を拭いた"),
@@ -34818,14 +34818,14 @@ game1854ze_cases = [
     ("きのういぬのとりみんぐがたかかった", "きのう犬のトリミングが高かった"),
     ("きのういぬくすりのませた", "昨日薬を犬に飲ませた"),
     ("きのういぬにくすりをのませた", "昨日薬を犬に飲ませた"),
-    ("きのういぬくすりのまなかった", "昨日いぬくすりを飲まなかった"),
-    ("きのういぬがくすりをのまなかった", "昨日いぬがくすりを飲まなかった"),
+    ("きのういぬくすりのまなかった", "昨日犬が薬を飲まなかった"),
+    ("きのういぬがくすりをのまなかった", "昨日犬が薬を飲まなかった"),
     ("きのういぬくすりのんだ", "昨日犬が薬を飲んだ"),
-    ("きのういぬがくすりをのんだ", "昨日いぬがくすりを飲んだ"),
+    ("きのういぬがくすりをのんだ", "昨日犬が薬を飲んだ"),
     ("きのういぬなおった", "昨日犬が治った"),
     ("きのういぬがなおった", "昨日犬が治った"),
     ("きのういぬあしひきずってた", "昨日犬が足をひきずってた"),
-    ("きのういぬがあしをひきずってた", "昨日いぬが足をひきずってた"),
+    ("きのういぬがあしをひきずってた", "昨日犬が足をひきずってた"),
     ("きのういぬとしとった", "昨日犬が歳をとった"),
     ("きのういぬがとしをとった", "昨日犬が歳をとった"),
     ("きのういぬしんだ", "昨日犬が死んだ"),
@@ -34872,7 +34872,7 @@ game1854ze_cases = [
     ("きのういぬをしつけした", "昨日犬をしつけした"),
     ("きのういぬ遊んだ", "昨日犬と遊んだ"),
     ("きのうねこしゃんぷーいやがった", "昨日猫がシャンプーを嫌がった"),
-    ("きのうねこがしゃんぷーをいやがった", "昨日ねこがシャンプーをいやがった"),
+    ("きのうねこがしゃんぷーをいやがった", "昨日猫がシャンプーを嫌がった"),
     ("きのうねこシャンプーいやがった", "昨日猫がシャンプーを嫌がった"),
     ("きのうねこくすりのませた", "昨日薬を猫に飲ませた"),
     ("きのうねこにくすりをのませた", "昨日薬を猫に飲ませた"),
@@ -34909,9 +34909,9 @@ game1854ze_cases = [
     ("きのうねこといれしつけした", "昨日猫のトイレのしつけをした"),
     ("きのうねこのといれをしつけした", "昨日猫のトイレのしつけをした"),
     ("きのうねこといれおぼえた", "昨日猫がトイレを覚えた"),
-    ("きのうねこがといれをおぼえた", "昨日ねこがトイレをおぼえた"),
+    ("きのうねこがといれをおぼえた", "昨日猫がトイレを覚えた"),
     ("きのうねこといれはずした", "昨日猫がトイレを外した"),
-    ("きのうねこがといれをはずした", "昨日ねこがトイレをはずした"),
+    ("きのうねこがといれをはずした", "昨日猫がトイレを外した"),
     ("きのうねこすなかたづけた", "昨日猫の砂を片付けた"),
     ("きのうねこのすなをかたづけた", "昨日猫の砂を片付けた"),
     ("きのうねこつめきった", "昨日猫の爪を切った"),  # mig42: wave-179 爪を切った chain key — fuller conversion supersedes wave-109 partial echo
@@ -67001,7 +67001,7 @@ def game2069zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
     parse_cases = [
         ('dog-food-positive', '昨日犬が餌を食べた', ('餌', '昨日犬が餌を食べた')),
         ('dog-medicine-negative', '昨日犬が薬を飲まなかった', ('薬', '昨日犬が薬を飲まなかった')),
-        ('dog-food-hh-mixed', 'きのういぬがえさをたべた', ('えさ', '昨日いぬがえさを食べた')),
+        ('dog-food-hh-mixed', 'きのういぬがえさをたべた', ('餌', '昨日犬が餌を食べた')),
         ('cat-toy-positive', '昨日猫がおもちゃを壊した', ('おもちゃ', '昨日猫がおもちゃを壊した')),
         ('dog-shampoo-progressive', '昨日犬がシャンプーを嫌がった', ('シャンプー', '昨日犬がシャンプーを嫌がった')),
     ]
@@ -67009,7 +67009,7 @@ def game2069zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
         canonical = srv.canonicalize_hh_event_input(inp)
         parsed = srv.parse_event_write(canonical)
         topics = srv.event_compound_topics(parsed[1]) if parsed else []
-        expected_animal = 'いぬ' if 'いぬ' in inp else ('犬' if '犬' in inp else '猫')
+        expected_animal = '犬' if ('いぬ' in inp or '犬' in inp) else '猫'
         if parsed != expected_parse or expected_animal not in topics or (parsed and srv.event_subject(parsed[1]) != expected_animal):
             bad.append((label, inp, canonical, parsed, topics, srv.event_subject(parsed[1]) if parsed else None, expected_parse, expected_animal))
     conservative_cases = [
@@ -67075,6 +67075,44 @@ def game2069zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 
 game2069zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+
+
+def game2070zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    parse_cases = [
+        ('dog-food-plain', 'きのういぬがえさをたべた', ('餌', '昨日犬が餌を食べた')),
+        ('dog-food-manner', 'きのういぬがえさをぺろりとたべた', ('餌', '昨日犬が餌をぺろりと食べた')),
+        ('dog-food-compressed-negative', 'きのういぬえさたべなかった', ('餌', '昨日犬が餌を食べなかった')),
+        ('dog-food-compressed-excess', 'きのういぬえさたべすぎた', ('餌', '昨日犬が餌を食べすぎた')),
+        ('dog-water-positive', 'きのういぬみずのんだ', ('水', '昨日犬が水を飲んだ')),
+        ('dog-medicine-negative', 'きのういぬくすりのまなかった', ('薬', '昨日犬が薬を飲まなかった')),
+        ('dog-shampoo-explicit', 'きのういぬがしゃんぷーをいやがった', ('シャンプー', '昨日犬がシャンプーを嫌がった')),
+        ('cat-shampoo-explicit', 'きのうねこがしゃんぷーをいやがった', ('シャンプー', '昨日猫がシャンプーを嫌がった')),
+        ('cat-toilet-learned', 'きのうねこがといれをおぼえた', ('トイレ', '昨日猫がトイレを覚えた')),
+        ('cat-toilet-missed', 'きのうねこがといれをはずした', ('トイレ', '昨日猫がトイレを外した')),
+    ]
+    for label, inp, expected_parse in parse_cases:
+        canonical = srv.canonicalize_hh_event_input(inp)
+        parsed = srv.parse_event_write(canonical)
+        topics = srv.event_compound_topics(parsed[1]) if parsed else []
+        expected_animal = '犬' if 'いぬ' in inp else '猫'
+        if parsed != expected_parse or expected_animal not in topics:
+            bad.append((label, inp, canonical, parsed, topics, expected_parse, expected_animal))
+    control_cases = [
+        ('kanji-dog-control', '昨日犬が餌を食べた', ('餌', '昨日犬が餌を食べた')),
+        ('kanji-cat-control', '昨日猫がおもちゃを壊した', ('おもちゃ', '昨日猫がおもちゃを壊した')),
+    ]
+    for label, inp, expected in control_cases:
+        parsed = srv.parse_event_write(inp)
+        if parsed != expected:
+            bad.append((label, inp, parsed, expected))
+    total = len(parse_cases) + len(control_cases)
+    print(f"game2070zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz animal orthography chain-order repairs: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2070zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)

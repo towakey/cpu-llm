@@ -25350,3 +25350,20 @@ wave-369後のparser trust probeで、`昨日犬が餌を食べた`はsurfaceこ
 残boundary:
 - animal-subject intransitive全般（`犬が走った`）は開放していない。nested clause（`犬が食べた餌`）は形態素解析なしでは厳密区別できないが、echoは常にverbatim surfaceなのでassociative involvement keyとしてはfalse paraphraseを作らない。
 - hh混在form（`いぬがえさをたべた`）のorthography統一は残件。
+
+### wave-371 — animal orthography chain-order repairs（2026-12-28）
+
+wave-370でanimal-agent object eventのre-keyは開通したが、hh入力ではgeneric verb orthographyが先に走り、`いぬがえさをたべた`→`いぬがえさを食べた`のようにanimal/object orthographyへ届かないdead conversionが残っていた。surfaceがmixed-scriptのままだとwave-370のkanji animal-agent recognitionが効かず、object key・animal key・subject queryの3経路が再び閉じる。
+
+修正:
+- exact context限定のlate partial-form repairを追加し、`いぬがえさを…`、`いぬえさ…`、`いぬ(が)みずを…`、`いぬ(が)くすりを…`、`いぬがしゃんぷーを…`、`いぬがあしを…`、`ねこがしゃんぷーを…`、`ねこがといれを…`のfixture確認済みformを`犬が餌を…`/`猫がトイレを…`側へ寄せた。
+- 既存のanimal conversion表で意図されていたconversionのchain-order repairが中心で、animal-subject intransitiveやgeneral missing-particle repairへは広げない。plain positive `いぬがえさをたべた`はconversion表の欠けていたminimal positive completionとして追加した。
+
+検証:
+- `game2070` isolated/full: 12/12。food/manner/compressed negative/excess/water/medicine/shampoo/toiletとkanji controlを確認。
+- full validation 2,704 keysでfalse 4は同日controlと完全一致（`time_plan_query_exact`, `game729_bare_day_plan_ok`, `game797_bare_day_suru_plan_ok`, `game1605_date_hiragana_ok`）。standalone suites: correction 221 keys false 0、count correction 124 keys false 0、weekmonth 27 keys false 0。
+- fixture scan 62,021 inputs: scan diff 17は全てintended canonicalization、canon bad 0、parse diff 0。adjacent parse diff 17は全てintended rekey/orthography completion、unchanged-parse compound diff 0。
+- pin-auditはwave-370のintended animal rekeyを含む母集団でviolations 71→60へ減少し、新規violation 0。残りはwave-370で意図的にre-keyしたsurface-identical pinが中心。
+
+残boundary:
+- `いぬえさをたべた`/`いぬがえさたべた`、`いぬくすりをのんだ`など近接variantはまだmixed-scriptのまま。animal care/transport（`いぬしゃんぷーした`/`いぬびょういんいった`）とanimal-subject intransitiveは未開放。

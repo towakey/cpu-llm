@@ -69587,6 +69587,82 @@ def game2100_composite_target_extraction_boundary():
 
 game2100_composite_target_extraction_boundary()
 
+
+def game2101_movement_lexical_selfreparse_boundary():
+    bad = []
+    saved_index_2101 = dict(srv.experience_index)
+    saved_knowledge_2101 = dict(srv.knowledge_index)
+    saved_last_event_2101 = srv.DISCOURSE_LAST_EVENT
+    server2101 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2101.serve_forever, daemon=True).start()
+    port2101 = server2101.server_address[1]
+    def post2101(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2101}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    def reset2101():
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.DISCOURSE_LAST_EVENT = None
+    parse_cases = [
+        ('昨日ふるさとに帰った', ('ふるさと', '昨日ふるさとに帰った')),
+        ('昨日ほっともっとに行った', ('ほっともっと', '昨日ほっともっとに行った')),
+        ('昨日やよい軒に行った', ('やよい軒', '昨日やよい軒に行った')),
+        ('昨日帰り道に寄った', ('帰り道', '昨日帰り道に寄った')),
+    ]
+    adjacency_controls = [
+        ('帰り道にコンビニ寄った', ('コンビニ', 'コンビニに寄った')),
+    ]
+    none_controls = [
+        '昨日あやまりに行った',
+        '昨日母や父に行った',
+    ]
+    retrieval_cases = [
+        ('昨日ふるさとに帰った', 'ふるさとの経験は？', '昨日ふるさとに帰った。'),
+        ('昨日ほっともっとに行った', 'ほっともっとの経験は？', '昨日ほっともっとに行った。'),
+        ('昨日やよい軒に行った', 'やよい軒の経験は？', '昨日やよい軒に行った。'),
+        ('昨日帰り道に寄った', '帰り道の経験は？', '昨日帰り道に寄った。'),
+    ]
+    total = len(parse_cases) + len(adjacency_controls) + len(none_controls) + len(retrieval_cases)
+    try:
+        for inp, want in parse_cases:
+            parsed = srv.parse_event_write(inp)
+            reparsed = srv.parse_event_write(parsed[1]) if parsed else None
+            if parsed != want or reparsed != parsed:
+                bad.append(('parse-' + inp, want, parsed, reparsed))
+        for inp, want in adjacency_controls:
+            parsed = srv.parse_event_write(inp)
+            if parsed != want:
+                bad.append(('adjunct-control-' + inp, want, parsed))
+        for inp in none_controls:
+            if srv.parse_event_write(inp) is not None:
+                bad.append(('none-control-' + inp, None, srv.parse_event_write(inp)))
+        for write, query, want_response in retrieval_cases:
+            reset2101()
+            post2101(write)
+            got_response = post2101(query)
+            if got_response != want_response:
+                bad.append(('reach-' + write + '/' + query, want_response, got_response))
+    finally:
+        server2101.shutdown()
+        server2101.server_close()
+        srv.experience_index.clear(); srv.experience_index.update(saved_index_2101)
+        srv.knowledge_index.clear(); srv.knowledge_index.update(saved_knowledge_2101)
+        srv.DISCOURSE_LAST_EVENT = saved_last_event_2101
+    print('game2101_movement_lexical_selfreparse_boundary', total - len(bad), '/', total)
+    for row in bad:
+        print('game2101_bad', row)
+    return not bad
+
+
+game2101_movement_lexical_selfreparse_boundary()
+
 result = {
     "expected": expected,
     "actual": actual,

@@ -2062,6 +2062,11 @@ def strip_event_lead_adverb(text):
 
 
 def normalize_event_lead_adverb(text):
+    # `帰り道に` is a lead adjunct when a real destination follows (`帰り道にコンビニ寄った`),
+    # but in the pinned canonical `帰り道に寄った` it is the movement destination itself.
+    # stripping it there deletes the only argument and makes the canonical non-reparseable.
+    if re.match(r"^帰り道に(?:" + MOVEMENT_VERB_PAST + r")(?:よね|よ|ね|の)?。?$", text):
+        return text
     # companion + hurried manner + instrument (`母と急いで電車で駅に行った`) cannot fit the
     # movement frame directly: the place slot precedes the quantity slot, while japanese
     # commonly puts 急いで before the instrument. commute manner and instrument — both are
@@ -51813,7 +51818,11 @@ def _parse_event_write_impl(content):
         # (に insertion, time canonicalization), so dropping them matches the emphasis-adverb
         # contract; とか/だけ never end legitimate place nouns. も excluded (くも/もも are real)
         topic = re.sub(r"(?:とか|だけ)$", "", movement.group("topic"))
-        if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
+        # broad と/や rejection exists for listing/companion leakage, but a small set of
+        # observed destination nouns contains those characters lexically (`ふるさと`,
+        # `ほっともっと`, `やよい軒`). purpose nouns such as `あやまり` stay closed here.
+        lexical_particle_destination = topic in ("ふるさと", "ほっともっと", "やよい軒")
+        if (("と" in topic or "や" in topic) and not lexical_particle_destination) or invalid_ni_initial_topic(topic) or re.fullmatch(r"(?:(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?|(?:午前中|午前|午後|昼休み|朝|昼|夜|夕方|晩|深夜|夜中|正午|未明|真夜中|夜更け|早朝|明け方)(?:過ぎ|すぎ|ごろ|頃)?)", topic):
             return None
         quantity = movement.groupdict().get("quantity") or ""
         if movement.group("action") in ("入った", "入りました"):

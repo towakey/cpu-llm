@@ -26015,3 +26015,22 @@ wave-393/395/396で`水を花にやった`や`写真をインスタにのせた`
 - movement lexical/purpose self-reparse（`ふるさとに帰った`/`買い出しに行った`等）。
 - occurrence canonical self-reparse（timeless explicit `Xがあった`、explicit `地震が起きた`等）。
 
+### wave-403 — movement lexical particle destination self-reparse（2026-12-28）
+
+positive movement frameはlisting/companion leakage防止のためtopicに`と/や`を含むdestinationを一律rejectしていたが、観測済みの語彙内部に`と/や`を含むdestination（`ふるさと`/`ほっともっと`/`やよい軒`）までhonest-None化していた。また`帰り道に寄った`はlead adjunct stripが`帰り道に`を削り、唯一のmovement argumentを失ってcanonical self-reparse不能だった。
+
+修正:
+- positive movement frameの`と/や` rejectionにclosed lexical exception（`ふるさと`/`ほっともっと`/`やよい軒`）を追加。`あやまり`等のpurpose nounや`母や父`等のlistingは閉じたまま。
+- `normalize_event_lead_adverb`で`帰り道に<movement verb>`のみの入力はstripしない。`帰り道にコンビニ寄った`のように真のdestinationが後続する場合は従来どおりlead adjunctとしてstripする。
+
+検証:
+- `game2101` 11/11。
+- fixture scan 62,412 inputs: scan diff 0、canon bad 0。parse diff 8はすべてintended lexical destination開通（`ふるさとに帰った`/`ほっともっとに行った`/`やよい軒に行った`/`帰り道に寄った`±`。`）。
+- pin-audit violations 0。compound audit compound diff 0。
+- full validation false 4は同日controlと完全一致。standalone correction 221 keys false 0、count correction 124 keys false 0、weekmonth 27 keys false 0。
+- battery906/wave-402はFULL GREEN（validation false 4 control一致、correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability pass）。
+
+残boundary:
+- movement purpose frame（`買い出しに行った`/`あやまりに行った`/`コンビニにもつとりに行った`）。
+- occurrence canonical self-reparse（timeless explicit `Xがあった`、explicit `地震が起きた`等）。
+- objectful/polite negative correction。

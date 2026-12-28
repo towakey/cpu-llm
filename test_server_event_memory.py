@@ -34930,10 +34930,10 @@ game1854ze_cases = [
     ("きのうねこがのどをならしてた", "昨日猫がのどを鳴らしてた"),
     ("きのうねこひざのった", "昨日猫が膝に乗った"),
     ("きのうねこがひざにのった", "昨日猫が膝に乗った"),
-    ("きのうねこふとんはいってきた", "昨日ねこ布団に入った"),
-    ("きのうねこがふとんにはいってきた", "昨日ねこが布団に入った"),
-    ("きのうねこそばでねた", "昨日ねこそばで寝た"),
-    ("きのうねこがそばでねた", "昨日ねこがそばで寝た"),
+    ("きのうねこふとんはいってきた", "昨日猫が布団に入った"),
+    ("きのうねこがふとんにはいってきた", "昨日猫が布団に入った"),
+    ("きのうねこそばでねた", "昨日猫がそばで寝た"),
+    ("きのうねこがそばでねた", "昨日猫がそばで寝た"),
     ("きのうねこけだまはいた", "昨日猫が毛玉を吐いた"),
     ("きのうねこがけだまをはいた", "昨日猫が毛玉を吐いた"),
     ("きのうねこげろはいた", "昨日猫がげろを吐いた"),
@@ -67309,6 +67309,79 @@ def game2073zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 
 game2073zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+
+def game2074zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    parse_cases = [
+        ('cat-knee-compressed', 'きのうねこひざのった', ('膝', '昨日猫が膝に乗った')),
+        ('cat-knee-explicit', 'きのうねこがひざにのった', ('膝', '昨日猫が膝に乗った')),
+        ('cat-knee-kanji-control', '昨日猫が膝に乗った', ('膝', '昨日猫が膝に乗った')),
+        ('dog-futon-kanji-control', '昨日犬が布団に入った', ('布団', '昨日犬が布団に入った')),
+        ('cat-futon-compressed', 'きのうねこふとんはいってきた', ('布団', '昨日猫が布団に入った')),
+        ('cat-futon-explicit', 'きのうねこがふとんにはいってきた', ('布団', '昨日猫が布団に入った')),
+        ('cat-soba-compressed', 'きのうねこそばでねた', ('寝', '昨日猫がそばで寝た')),
+        ('cat-soba-explicit', 'きのうねこがそばでねた', ('寝', '昨日猫がそばで寝た')),
+        ('cat-knee-negative', '昨日猫が膝に乗らなかった', ('膝', '昨日猫が膝に乗らなかった')),
+        ('cat-futon-negative', '昨日猫が布団に入らなかった', ('布団', '昨日猫が布団に入らなかった')),
+    ]
+    for label, inp, expected in parse_cases:
+        canonical = srv.canonicalize_hh_event_input(inp)
+        parsed = srv.parse_event_write(canonical)
+        if parsed != expected:
+            bad.append((label, inp, canonical, parsed, expected))
+    if srv.parse_event_write('昨日犬が走った') is not None:
+        bad.append(('animal-intransitive-control', srv.parse_event_write('昨日犬が走った')))
+    saved_index_2074 = dict(srv.experience_index)
+    saved_knowledge_2074 = dict(srv.knowledge_index)
+    server2074 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2074.serve_forever, daemon=True).start()
+    port2074 = server2074.server_address[1]
+    def post2074(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2074}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    try:
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        post2074('きのうねこがひざにのった')
+        if post2074('膝の経験は？') != '昨日猫が膝に乗った。':
+            bad.append(('cat-knee-reachability', dict(srv.experience_index)))
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        post2074('きのうねこがふとんにはいってきた')
+        if post2074('布団の経験は？') != '昨日猫が布団に入った。':
+            bad.append(('cat-futon-reachability', dict(srv.experience_index)))
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        post2074('きのうねこがそばでねた')
+        if post2074('そばの経験は？') != '昨日猫がそばで寝た。':
+            bad.append(('cat-soba-reachability', dict(srv.experience_index)))
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        post2074('きのうねこがひざにのった')
+        post2074('いや、布団に乗った')
+        if post2074('布団の経験は？') != '昨日猫が布団に乗った。' or post2074('膝の経験は？') != '膝の経験はまだ覚えていません。':
+            bad.append(('animal-destination-correction', dict(srv.experience_index)))
+    finally:
+        server2074.shutdown()
+        server2074.server_close()
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.experience_index.update(saved_index_2074)
+        srv.knowledge_index.update(saved_knowledge_2074)
+    total = len(parse_cases) + 1 + 4
+    print(f"game2074zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz animal locative movement rekeys: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2074zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)

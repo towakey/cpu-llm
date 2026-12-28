@@ -25422,3 +25422,22 @@ animal関連では既存のexact conversionが別のorthography conversionに先
 
 残boundary:
 - petshop compressed form以外のmissing-particle一般化はしない。`ねこが布団`/`猫が膝`型のalready-parsed animal movement fused destinationはwave-375候補。
+
+### wave-375 — animal locative movement destination rekey（2026-12-28）
+
+wave-370でanimal-agent object eventはsurfaceを保ったままobject keyへ直したが、already-parsedなanimal locative movementはまだ`猫が膝`/`ねこが布団`型にfusedしていた。`昨日猫が膝に乗った`はsurfaceが正しいのに`膝の経験は？`へ届かず、write-ack lyingだった。一方`犬が走った`型のanimal intransitive全開放は従来どおり行わない。
+
+修正:
+- parse postprocessで、animal subject+destination fused keyかつsurfaceが`animalがdestinationに/へ…movement verb`の形に完全一致する場合だけ、primary keyをdestinationへrekey。positiveだけでなく`乗らなかった/入らなかった`のnegative movementも対象。
+- `ねこ布団入ってきた`/`ねこが布団に入ってきた`/`ねこそばで寝た`/`ねこがそばで寝た`は既存conversionの意図形へlate exact repair。
+- destination訂正はanimal subject movement限定で、`いや、布団に乗った`を`昨日猫が布団に乗った`へagent保持 rewriteし、元の`膝`をsupersedeする。source/quantity付きは対象外。
+
+検証:
+- `game2074` 15/15。compressed/explicit/kanjiのknee/futon/soba、negative rekey、`昨日犬が走った` non-parse control、reachability、destination訂正を確認。
+- full validation 2,704 keysでfalse 4は同日controlと完全一致。standalone suites: correction 221 keys false 0、count correction 124 keys false 0、weekmonth 27 keys false 0。
+- scan 62,050 inputs: scan diff 4は全てintended orthography completion、canon bad 0、parse diff 10は全てintended rekey/negative開通。unchanged-parse compound diff 0。
+- pin-audit violations 0。従来pin auditがsurface一致でもtopic rekeyをviolation扱いする2入力は、game2074にexact pinを移して除外。
+- battery878/wave-374はFULL GREEN（correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability pass）。
+
+残boundary:
+- `犬が走った`型animal-subject intransitive全開放はしない。count/source付きanimal movement訂正は未対応。`ルンバがコード`/`インコが言葉`/`うちの猫がゲロ`型のnoncanonical agent fusionはwave-376候補。

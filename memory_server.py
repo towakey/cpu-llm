@@ -6092,6 +6092,13 @@ def parse_event_write_impl(content):
             agent_object = animal_fusion.group("animal") + "が" + animal_fusion.group("object") + "を"
             if rest.startswith(agent_object):
                 parsed = (animal_fusion.group("object"), parsed[1])
+        animal_movement_fusion = re.fullmatch(r"(?P<animal>犬|猫|愛犬|愛猫|ペット|わんこ|いぬ|ねこ)が(?P<destination>[^をはがにへ？\s、。]{1,15})", parsed[0])
+        if animal_movement_fusion:
+            rest = parsed[1][len(event_time_prefix(parsed[1])):]
+            animal_destination = animal_movement_fusion.group("animal") + "が" + animal_movement_fusion.group("destination")
+            animal_movement_terminal = "|".join(sorted((re.escape(action) for action in MOVEMENT_PAST_ACTIONS + tuple(MOVEMENT_NEGATIVE_TO_POSITIVE)), key=len, reverse=True))
+            if re.match(re.escape(animal_destination) + r"(?:に|へ).*(?:" + animal_movement_terminal + r")$", rest):
+                parsed = (animal_movement_fusion.group("destination"), parsed[1])
     if parsed and re.match(r"^[てで][一-龥々]", parsed[0]):
         return None
     # objectless duration+する (`3時間した`) has no retrievable activity topic; the duration
@@ -49125,6 +49132,10 @@ def canonicalize_hh_event_input(content):
     content = content.replace("ペットショップこいぬみた", "ペットショップで子犬を見た")
     content = content.replace("ペットショップでこいぬをみた", "ペットショップで子犬を見た")
     content = content.replace("のらねこに会った", "野良猫に会った")
+    content = content.replace("ねこ布団入ってきた", "猫が布団に入ってきた")
+    content = content.replace("ねこが布団に入ってきた", "猫が布団に入ってきた")
+    content = content.replace("ねこそばで寝た", "猫がそばで寝た")
+    content = content.replace("ねこがそばで寝た", "猫がそばで寝た")
     content = content.replace("会社早く上がった", "会社を早く上がった")
     content = content.replace("しごと暇だった", "仕事が暇だった")
     content = content.replace("仕事暇だった", "仕事が暇だった")
@@ -56580,6 +56591,25 @@ def parse_event_correction(content):
                         intr_target_action = intr_counted_action.group(1)
                     if intr_rest.endswith(intr_target_action) and intr_rest != intr_target_action:
                         intr_old_adjunct = intr_rest[:-len(intr_target_action)]
+                        animal_mv_terminal = "|".join(sorted((re.escape(action) for action in MOVEMENT_PAST_ACTIONS), key=len, reverse=True))
+                        animal_subject_movement = re.fullmatch(
+                            r"(?P<subject>犬|猫|愛犬|愛猫|ペット|わんこ|いぬ|ねこ)が(?P<adjunct>[^をはがにへでと、。]{1,15}(?:に|へ))(?P<action>" + animal_mv_terminal + r")",
+                            intr_rest,
+                        )
+                        if (
+                            animal_subject_movement
+                            and intr_action == animal_subject_movement.group("action")
+                            and not intr_frag_count
+                            and re.fullmatch(r"[^をはがにへでと、。]{1,15}(?:に|へ)", frag_adjunct)
+                            and not re.search(r"(?:から|まで)", frag_adjunct)
+                            and frag_adjunct != animal_subject_movement.group("adjunct")
+                        ):
+                            dates = sorted(event_date_counts(adjacent))
+                            target_date = dates[-1] if dates else None
+                            animal_dest_match = re.fullmatch(r"([^をはがにへでと、。]{1,15})(?:に|へ)", frag_adjunct)
+                            animal_rekey = animal_dest_match.group(1) if animal_dest_match else None
+                            animal_new = (frag_time or intr_prefix) + animal_subject_movement.group("subject") + "が" + frag_adjunct + intr_action
+                            return "event_rewrite", topic_for_event(adjacent) or "", adjacent, animal_new, target_date, animal_rekey, None
                         adjunct_shape = r"(?:[^をはがにへ、。]{1,10}(?:に|で|と|へ))+"
                         quantity_re = r"[0-9０-９一二三四五六七八九十]+(?:時間|分|メートル|m|cm|センチ|個|本|枚|人)"
                         solo_strip = lambda s: re.sub(r"一人っきりで|一人で|独りで|ひとりで|ぼっちで|単独で", "", s)

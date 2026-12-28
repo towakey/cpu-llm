@@ -50300,30 +50300,36 @@ def _parse_event_write_impl(content):
     # existence statements (`来週検診がある`/`昨日検診があった`): the surface is stored verbatim
     # and indexed by the time word like any other event. ある-forms require future time
     # (timeless/past ある is a habit or ambiguous); あった-forms require past time
-    existence = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r"|[月火水木金土日]曜(?:日)?)(?P<clock>(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?(?:に|から))?(?P<topic>[^を、。が]{1,15}?)が(?:[0-9０-９一二三四五六七八九十]+(?:つ|件|回|個)も?)?(?P<aru>あった|ありました|ある|あります)(?:の)?。?", normalized)
-    if not existence:
-        # bare day-of-month existence (`28日は発表がある`): the ある/あった anchor makes the
-        # date reading unambiguous here — a duration never takes が+ある. future-directed
-        # month inference mirrors the copula-plan frame
-        existence_bare = re.fullmatch(r"(?P<day>[0-9]{1,2}|[一二三四五六七八九十]{1,3})日(?:は)?(?P<topic>[^を、。が]{1,15}?)が(?P<aru>ある|あります)(?:の)?。?", normalized)
-        if existence_bare:
-            day_number = parse_count_text(existence_bare.group("day"))
-            if day_number is None or not 1 <= day_number <= 31:
-                return None
-            today = current_date()
-            month = today.month + (1 if day_number < today.day else 0)
-            if month > 12:
-                month = 1
-            inferred = str(month) + "月" + str(day_number) + "日"
-            existence_topic_bare = existence_bare.group("topic")
-            if existence_topic_bare.endswith("の予約") and len(existence_topic_bare) > 3:
-                existence_topic_bare = existence_topic_bare[:-3]
-            return existence_topic_bare, inferred + existence_bare.group("topic") + "が" + existence_bare.group("aru")
+    existence = re.fullmatch(r"(?P<time>" + EVENT_TIME_PATTERN + r"|[月火水木金土日]曜(?:日)?)?(?P<clock>(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?(?:に|から))?(?P<topic>[^を、。が]{1,15}?)が(?:[0-9０-９一二三四五六七八九十]+(?:つ|件|回|個)も?)?(?P<aru>あった|ありました|ある|あります)(?:の)?。?", normalized)
+    # bare day-of-month existence (`28日は発表がある`): the ある/あった anchor makes the
+    # date reading unambiguous here — a duration never takes が+ある. future-directed
+    # month inference mirrors the copula-plan frame. checked before the general frame
+    # because the optional-time existence regex would otherwise swallow the date into
+    # the topic and reject the present tense as timeless
+    existence_bare = re.fullmatch(r"(?P<day>[0-9]{1,2}|[一二三四五六七八九十]{1,3})日(?:は)?(?P<topic>[^を、。が]{1,15}?)が(?P<aru>ある|あります)(?:の)?。?", normalized)
+    if existence_bare:
+        day_number = parse_count_text(existence_bare.group("day"))
+        if day_number is None or not 1 <= day_number <= 31:
+            return None
+        today = current_date()
+        month = today.month + (1 if day_number < today.day else 0)
+        if month > 12:
+            month = 1
+        inferred = str(month) + "月" + str(day_number) + "日"
+        existence_topic_bare = existence_bare.group("topic")
+        if existence_topic_bare.endswith("の予約") and len(existence_topic_bare) > 3:
+            existence_topic_bare = existence_topic_bare[:-3]
+        return existence_topic_bare, inferred + existence_bare.group("topic") + "が" + existence_bare.group("aru")
     if existence:
-        future = is_future_write_time(existence.group("time"))
+        existence_time = existence.group("time")
+        # casual past あった is episodic even without a date; the が-drop frame already
+        # accepts that shape, so the identical explicit-が canonical must reparse. present
+        # ある still requires a future time because timeless/past present is habitual or
+        # ambiguous.
+        future = bool(existence_time) and is_future_write_time(existence_time)
         # bare weekdays are tense-directed: the verb form carries the direction
         # (`金曜飲み会ある` = coming friday, `金曜飲み会あった` = last friday)
-        if re.fullmatch(r"[月火水木金土日]曜(?:日)?(?:に)?", existence.group("time")):
+        if existence_time and re.fullmatch(r"[月火水木金土日]曜(?:日)?(?:に)?", existence_time):
             future = existence.group("aru") in ("ある", "あります")
         if existence.group("aru") in ("ある", "あります") and not future:
             return None
@@ -50347,10 +50353,12 @@ def _parse_event_write_impl(content):
             existence_topic = full_adjunct_lead.group("rest")
         if existence_adjunct:
             existence_surface = existence_adjunct + existence_topic + "が" + existence.group("aru")
-            if existence.group("time"):
-                existence_surface = canonical_time_word(existence.group("time"), future=future) + existence_surface
+            if existence_time:
+                existence_surface = canonical_time_word(existence_time, future=future) + existence_surface
             return existence_topic, existence_surface
-        return existence_topic, canonicalize_surface_time(normalized, existence.group("time"), future)
+        if not existence_time:
+            return existence_topic, existence_topic + "が" + existence.group("aru")
+        return existence_topic, canonicalize_surface_time(normalized, existence_time, future)
     # positive existence が-drop (`昨日会議あった`/`ミーティングあった`): casual drops が the same
     # way as the contraction frames. canonicalize to the identical が-full surface — the
     # existence matcher/query machinery (including the negative-memory echo on positive
@@ -50476,7 +50484,7 @@ def _parse_event_write_impl(content):
     # weather nouns constantly. the noun lexicon keeps this unambiguous (these nouns are never
     # verb stems), and it must run before the ni-drop shortcut or `台風来た` misfiles as
     # movement INTO the typhoon. canonicalized with が so retrieval matches the が-marked writes
-    weather_drop = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>雨|雪|雷|霧|嵐|雹|霜|台風|地震|虹|初雪)(?P<verb>降った|降りました|降りた|降ってきた|降ってきました|降ってた|降っていた|やんだ|やみました|やんでた|積もった|積もりました|積もってた|鳴った|鳴りました|鳴ってた|吹いた|吹きました|吹いてた|出た|出ました|来た|来ました|あった|ありました|起きた|起きました)(?:の)?。?", normalized)
+    weather_drop = re.fullmatch(r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>雨|雪|雷|霧|嵐|雹|霜|台風|地震|虹|初雪)(?P<particle>が)?(?P<verb>降った|降りました|降りた|降ってきた|降ってきました|降ってた|降っていた|やんだ|やみました|やんでた|積もった|積もりました|積もってた|鳴った|鳴りました|鳴ってた|吹いた|吹きました|吹いてた|出た|出ました|来た|来ました|あった|ありました|起きた|起きました)(?:の)?。?", normalized)
     if weather_drop:
         weather_time = weather_drop.group("time")
         if weather_time and is_strictly_future_write_time(weather_time):

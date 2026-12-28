@@ -26034,3 +26034,24 @@ positive movement frameはlisting/companion leakage防止のためtopicに`と/�
 - movement purpose frame（`買い出しに行った`/`あやまりに行った`/`コンビニにもつとりに行った`）。
 - occurrence canonical self-reparse（timeless explicit `Xがあった`、explicit `地震が起きた`等）。
 - objectful/polite negative correction。
+
+### wave-404 — occurrence canonical self-reparse（2026-12-28）
+
+timeless episodic pastのexplicit `Xがあった`（`パンがあった`/`飲み会があった`）と、explicit `が`付きpositive weather（`地震が起きた`/`霧が降ってた`）は、が-drop frameが既に受け付ける形と同じ意味なのにparseできず、conversion target（`エアコンの稼働があった`/`テストがあった`/`友達があった`/`家族があった`等）がdead化していた。
+
+修正:
+- existence frameのtime groupをoptional化し、timeless `Xがあった/ありました`をepisodic pastとしてparse。present `ある/あります`は従来どおりfuture time必須（timeless presentはhabitual/ambiguous）。
+- bare day-of-month fallback（`29日は吹奏楽の発表会がある`）をgeneral frameより先に判定。optional-time化でexistence regexがdateをtopicへ飲み込みpresent tenseをrejectするregressionを監査で検出し、順序入替で修復した。
+- positive weather frameにoptional `(?P<particle>が)?`を追加し、`地震が起きた`等をが-drop入力と同じcanonical surfaceでself-reparse可能化。
+
+検証:
+- `game2102` 11/11。
+- fixture scan 62,423 inputs: scan diff 0、canon bad 0。parse diff 18はすべてconversion-parity開通（`パンがあった`/`ミーティングがあった`/`エアコンがついてた`→`エアコンの稼働があった`/`テスト会った`→`テストがあった`等）と`昨日雨が降った。`のtrailing-period正規化。
+- pin-audit violations 0（fix後再実行でも0）。compound audit compound diff 0。
+- full validation false 4は同日controlと完全一致。standalone correction 221 keys false 0、count correction 124 keys false 0、weekmonth 27 keys false 0。
+- battery907/wave-403はFULL GREEN（validation false 4 control一致、correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability pass）。
+
+残boundary:
+- negative occurrence（`画面にヒビが入らなかった`）とnegative potentialはnon-entailmentのため閉じたまま。
+- movement purpose frame（`買い出しに行った`はgame1520 pin、`あやまりに行った`はgame2101 negative control）。
+- objectful/polite negative correction。

@@ -2789,4 +2789,6 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - wave-401: `疲れて/忙しくて/眠くて`はobject eventのclosed causal adjunctで、前置particle adjunct（`母と`）や後置duration（`2時間`）を伴ってもmixed-polarity chainではない。negative canonicalは単一negative object eventとしてself-reparseし、noise抑制は`忙しく` manner collisionがあるためobject action連続面で判定する。`見/読み` noiseは残さないが、count fusionと真のchain activityは閉じたまま。
 - wave-402: composite adjunct中のtarget extractionはobject-anchored/placement frameのまま、leading particle adjunctをskipしてfinal `に` complementだけをtarget key化する。`母と`等のleading adjunct自体は従来keyが保持され、`年末/朝/真面目` noise guardは閉じたまま。objectful/polite negative correctionは未対応。
 - wave-403: movementの`と/や` topic rejectionはlisting/companion leakage防止だが、語彙内部に`と/や`を含む観測destination（`ふるさと`/`ほっともっと`/`やよい軒`）だけclosed exception。`帰り道に`は後続destinationがあるときだけlead adjunctで、pinned canonical `帰り道に寄った`ではmovement argument自体なのでstripしない。purpose noun（`あやまり`等）は閉じたまま。
+- wave-404: timeless explicit `Xがあった`はepisodic pastとしてparseし、が-drop frameとのparityでconversion targetをlive化する。present `ある`はfuture-gatedのまま。bare day-of-month fallbackはgeneral existence frameより先に判定しないとoptional-time regexがdateをtopicへ飲み込んでregressionする。positive weatherのexplicit `が`はoptional particleとしてが-drop入力と同じcanonicalへ寄せる。negative occurrence/potentialはnon-entailmentで閉じたまま。
+
 

@@ -37834,9 +37834,9 @@ game1854zh_cases = [
     ("きのうぼうねんかいをさぼった", "昨日忘年会をさぼった"),
     ("きのうまらそんかんそうした", "昨日マラソンかんそうした"),
     ("きのうまらそんかんそうできなかった", "昨日マラソンを完走できなかった"),
-    ("きのうまらそんじこべすとだった", "昨日マラソンじこべすとだった"),
+    ("きのうまらそんじこべすとだった", "昨日マラソンで自己ベストだった"),
     ("きのうまらそんつかれた", "昨日マラソンで疲れた"),
-    ("きのうまらそんでじこべすとだった", "昨日マラソンでじこべすとだった"),
+    ("きのうまらそんでじこべすとだった", "昨日マラソンで自己ベストだった"),
     ("きのうまらそんでた", "昨日マラソンに出た"),
     ("きのうまらそんでつかれた", "昨日マラソンで疲れた"),
     ("きのうまらそんにでた", "昨日マラソンに出た"),
@@ -39701,7 +39701,7 @@ game1854zk_cases = [
     ("きのうついったーでふぉろーした", "昨日ツイッターでふぉろーした"),
     ("きのうついったーとうこうした", "昨日ツイッターに投稿した"),
     ("きのうついったーにとうこうした", "昨日ツイッターに投稿した"),
-    ("きのうついったーのあかうんとをつくった", "昨日ツイッターのあかうんとを作った"),
+    ("きのうついったーのあかうんとをつくった", "昨日ツイッターのアカウントを作った"),
     ("きのうついったーのふぉろわーがふえた", "昨日ツイッターのフォロワーが増えた"),
     ("きのうついったーふぉろわーふえた", "昨日ツイッターのフォロワーが増えた"),
     ("きのうついったーふぉろわーへった", "昨日ツイッターのフォロワーが減った"),
@@ -40426,8 +40426,8 @@ game1854zl_cases = [
     ("きのうかみなりがなった", "昨日雷が鳴った"),
     ("きのうかみなりすごかった", "きのう雷すごかった"),
     ("きのうかみなりがすごかった", "きのう雷がすごかった"),
-    ("きのうかみなりおとうるさかった", "きのう雷おとうるさかった"),
-    ("きのうかみなりのおとがうるさかった", "きのう雷のおとがうるさかった"),
+    ("きのうかみなりおとうるさかった", "きのう雷の音がうるさかった"),
+    ("きのうかみなりのおとがうるさかった", "きのう雷の音がうるさかった"),
     ("きのうかみなりびっくりした", "昨日雷びっくりした"),
     ("きのうかみなりでびっくりした", "昨日雷でびっくりした"),
     ("きのうかみなりちかかった", "きのう雷が近かった"),
@@ -67561,6 +67561,82 @@ def game2076zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 
 game2076zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+
+def game2077zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    saved_index_2077 = dict(srv.experience_index)
+    saved_knowledge_2077 = dict(srv.knowledge_index)
+    saved_last_event_2077 = srv.DISCOURSE_LAST_EVENT
+    server2077 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2077.serve_forever, daemon=True).start()
+    port2077 = server2077.server_address[1]
+    def post2077(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2077}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    def reset2077():
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.DISCOURSE_LAST_EVENT = None
+    try:
+        if srv.parse_event_write(srv.canonicalize_hh_event_input('きのうおやこといった')) != ('行き', '昨日親子と行った'):
+            bad.append(('oyako-conversion-parity', srv.parse_event_write(srv.canonicalize_hh_event_input('きのうおやこといった'))))
+        reset2077()
+        post2077('昨日親子と行った')
+        if post2077('親子の経験は？') != '昨日親子と行った。':
+            bad.append(('oyako-companion-reachability', dict(srv.experience_index)))
+        reset2077()
+        post2077('昨日親子と遊園地に行った')
+        if post2077('遊園地の経験は？') != '昨日親子と遊園地に行った。':
+            bad.append(('oyako-destination-reachability', dict(srv.experience_index)))
+        reset2077()
+        post2077('昨日親子と遊園地に行った')
+        if post2077('親子の経験は？') != '昨日親子と遊園地に行った。':
+            bad.append(('oyako-companion-destination-reachability', dict(srv.experience_index)))
+        reset2077()
+        post2077('昨日親子丼を食べた')
+        if post2077('親子丼の経験は？') != '昨日親子丼を食べた。':
+            bad.append(('oyakodon-lexical-control', dict(srv.experience_index)))
+        thunder_parse = srv.parse_event_write(srv.canonicalize_hh_event_input('きのうかみなりおとうるさかった'))
+        if thunder_parse != ('雷の音', 'きのう雷の音がうるさかった'):
+            bad.append(('thunder-sound-chain-order', thunder_parse))
+        reset2077()
+        post2077('きのうかみなりおとうるさかった')
+        if post2077('雷の音の経験は？') != 'きのう雷の音がうるさかった。':
+            bad.append(('thunder-sound-reachability', dict(srv.experience_index)))
+        twitter_parse = srv.parse_event_write(srv.canonicalize_hh_event_input('きのうついったーのあかうんとをつくった'))
+        if twitter_parse != ('ツイッターのアカウント', '昨日ツイッターのアカウントを作った'):
+            bad.append(('twitter-account-chain-order', twitter_parse))
+        reset2077()
+        post2077('きのうついったーのあかうんとをつくった')
+        if post2077('ツイッターのアカウントの経験は？') != '昨日ツイッターのアカウントを作った。':
+            bad.append(('twitter-account-reachability', dict(srv.experience_index)))
+        marathon_parse = srv.parse_event_write(srv.canonicalize_hh_event_input('きのうまらそんじこべすとだった'))
+        if marathon_parse != ('マラソンで自己ベスト', '昨日マラソンで自己ベストだった'):
+            bad.append(('marathon-best-chain-order', marathon_parse))
+        reset2077()
+        post2077('きのうまらそんじこべすとだった')
+        if post2077('マラソンの経験は？') != '昨日マラソンで自己ベストだった。':
+            bad.append(('marathon-best-reachability', dict(srv.experience_index)))
+    finally:
+        server2077.shutdown()
+        server2077.server_close()
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.experience_index.update(saved_index_2077)
+        srv.knowledge_index.update(saved_knowledge_2077)
+        srv.DISCOURSE_LAST_EVENT = saved_last_event_2077
+    total = 11
+    print(f"game2077zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz companion chain-order batch: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+game2077zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)

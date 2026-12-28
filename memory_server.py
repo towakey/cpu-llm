@@ -834,7 +834,7 @@ EVENT_COMPANION_WORDS = (
     "部長", "課長", "社長", "取引先", "担当者",
     # kanji variants (`幼馴染` — the list already had ひらがな 幼なじみ) and collective
     # relations (`両親`/`兄弟`/`姉妹`/`同期`/`親戚`) — high-frequency in real speech
-    "幼馴染", "同期", "両親", "兄弟", "姉妹", "親戚",
+    "幼馴染", "同期", "両親", "兄弟", "姉妹", "親戚", "親子",
     # hiragana variants — casual input writes family relations in hiragana constantly
     # (`ははとえいがをみた`); without recognition the companion fuses into a garbage
     # `とえいが` topic (write-ack lying). おじ/おば are 叔父/伯父-ambiguous and stay out
@@ -25698,7 +25698,9 @@ def canonicalize_hh_event_input(content):
     content = content.replace("まらそんつかれた", "マラソンで疲れた")
     content = content.replace("まらそんでつかれた", "マラソンで疲れた")
     content = content.replace("まらそんじこべすとだった", "マラソンで自己ベストだった")
+    content = content.replace("マラソンじこべすとだった", "マラソンで自己ベストだった")
     content = content.replace("まらそんでじこべすとだった", "マラソンで自己ベストだった")
+    content = content.replace("マラソンでじこべすとだった", "マラソンで自己ベストだった")
     content = content.replace("10きろはしった", "10キロを走った")
     content = content.replace("10きろをはしった", "10キロを走った")
     content = content.replace("5きろはしった", "5キロを走った")
@@ -27313,6 +27315,7 @@ def canonicalize_hh_event_input(content):
     content = content.replace("ついったーでdmがきた", "ツイッターでDMが来た")
     content = content.replace("ついったーあかうんとつくった", "ツイッターのアカウントを作った")
     content = content.replace("ついったーのあかうんとをつくった", "ツイッターのアカウントを作った")
+    content = content.replace("ツイッターのあかうんとをつくった", "ツイッターのアカウントを作った")
     content = content.replace("ついったーやめた", "ツイッターをやめた")
     content = content.replace("ついったーをやめた", "ツイッターをやめた")
     content = content.replace("ついったーみすぎた", "ツイッターを見すぎた")
@@ -28417,7 +28420,9 @@ def canonicalize_hh_event_input(content):
     content = content.replace("かみなりすごかった", "雷がすごかった")
     content = content.replace("かみなりがすごかった", "雷がすごかった")
     content = content.replace("かみなりおとうるさかった", "雷の音がうるさかった")
+    content = content.replace("雷おとうるさかった", "雷の音がうるさかった")
     content = content.replace("かみなりのおとがうるさかった", "雷の音がうるさかった")
+    content = content.replace("雷のおとがうるさかった", "雷の音がうるさかった")
     content = content.replace("かみなりびっくりした", "雷でびっくりした")
     content = content.replace("かみなりでびっくりした", "雷でびっくりした")
     content = content.replace("かみなりちかかった", "雷が近かった")

@@ -25502,3 +25502,21 @@ issue #14の残件である`3時間2回`型を検証した。duration+countを�
 
 残boundary:
 - duration+countを意味的に表現するframeはまだないため、validに読める文もuniform honest-None側へ落ちる。`2時間ぐらい3回`やapproximator付き、`3時間2回目`のようなordinal/count読み分けは未対応。re-reportのlast-mentioned timestamp永続化も別件。
+
+### wave-379 — companion/chain-order batch（2026-12-28）
+
+scanの残件として、`親子`がcompanion lexiconにないため`昨日親子と行った`が`親子と`へfuseし、`親子の経験は？`へ届かないwrite-ack lyingが残っていた。同時に、雷/Twitterアカウント/マラソン自己ベストのexact conversionがgeneric orthography replacementに先に潰され、意図した最終形へ届かないchain-order residualが3件残っていた。
+
+修正:
+- `親子`を`両親/兄弟/親戚`と同じcollective relation companionとして`EVENT_COMPANION_WORDS`へ追加。`昨日親子と遊園地に行った`はdestination/companion両方へ届く。`親子丼`はlexical object controlとして影響しない。
+- `雷おと…`/`雷のおと…`、`ツイッターのあかうんと…`、`マラソンじこべすと…`をlate partial-form repairで既存conversionの最終形へ寄せた。canonicalizeはposition-dependentなので、generic replacementより前へ移すのではなく最後に混字formを直す。
+
+検証:
+- `game2077` 11/11。`親子` conversion parity、companion/destination reachability、`親子丼` control、雷/Twitter/マラソンのparseとreachabilityを確認。
+- full validation 2,704 keysでfalse 4は同日control（`time_plan_query_exact`/`game729`/`game797`/`game1605`）と完全一致。standalone suites: correction 221 keys false 0、count correction 124 keys false 0、weekmonth 27 keys false 0。
+- validation中に検出したnegative iteration: `マラソン自己ベスト`の既存tuple pinはparse surfaceなので`昨日`が正しく、canonicalize中間形`きのう`へ誤ってmigrateした初回pinだけがfailした。これはimplementation regressionではなくpin migrationミスとして修正。
+- fixture scan 62,096 inputs: scan diff 5は全てintended canonical repair、canon bad 0、parse diff 5（adjacent parse差分10）は全てoyako/thunder/Twitter/marathonのintended repair/opening。pin-audit violations 0、unchanged-parse compound diff 0。
+- battery882/wave-378はFULL GREEN（correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability pass）。
+
+残boundary:
+- family companion semanticsは`親子`のlexicon追加だけで、より広いfamily relation推論は開けない。`食べ放題でもとをとった`/`さぷりめんとをのんだ`の同型chain-order残件、`学校の近くでがあった`/`ハワイに楽しかった`のmalformed particle fusionは次候補。animal-subject intransitive、duration+count positive frame、restart後re-report永続化も未対応。

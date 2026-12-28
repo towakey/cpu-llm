@@ -2756,3 +2756,4 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - wave-371: animal orthographyもchain-orderではexact contextのlate partial-form repairが必要。`いぬがえさをたべた`系はverb変換後のmixed formを`犬が餌を食べた`側へ寄せないとwave-370のanimal-agent recognitionが効かない。近接variantとanimal care/transportは残件。
 - wave-372: composite movement（`駅に電車で行った`）はdestinationをsecondary indexへ入れないとwrite-ack lying。destination訂正はfinal `に/へ`だけを置換し、source/instrument/companion/count/clockを保持する。source付きinputとquantity-removal restatementをdestination substitutionへ混入させてはいけない。
 - wave-373: compressed animal care/transportもchain-orderではlate partial-form repairが必要。既存conversionの最終形（`犬を病院に行った`等）へ寄せないと`いぬ病院`型false compound keyが残る。positive food/medicineはnegative/excessと同じrole evidenceがある形だけ補完した。
+- wave-374: petshop/stray-catも既存conversionの最終形へlate repairで寄せる。`ペットショップこいぬ`のようなfalse compound objectと`のらねこ→らねこ`切断は、exact orthography completionで潰せる。

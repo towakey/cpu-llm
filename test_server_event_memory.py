@@ -41106,10 +41106,10 @@ game1854zl_cases = [
     ("きのうこいぬをひろった", "昨日子犬を拾った"),  # mig35
     ("きのうぺっとしょっぷいった", "昨日ペットショップに行った"),
     ("きのうぺっとしょっぷにいった", "昨日ペットショップに行った"),
-    ("きのうぺっとしょっぷこねこみた", "昨日ペットショップこねこを見た"),
-    ("きのうぺっとしょっぷでこねこをみた", "昨日こねこをペットショップで見た"),
-    ("きのうぺっとしょっぷこいぬみた", "昨日ペットショップこいぬを見た"),
-    ("きのうぺっとしょっぷでこいぬをみた", "昨日こいぬをペットショップで見た"),
+    ("きのうぺっとしょっぷこねこみた", "昨日子猫をペットショップで見た"),
+    ("きのうぺっとしょっぷでこねこをみた", "昨日子猫をペットショップで見た"),
+    ("きのうぺっとしょっぷこいぬみた", "昨日子犬をペットショップで見た"),
+    ("きのうぺっとしょっぷでこいぬをみた", "昨日子犬をペットショップで見た"),
     ("きのうはむすたーかった", "昨日ハムスターを買った"),
     ("きのうはむすたーをかった", "昨日ハムスターを飼った"),
     ("きのうはむすたーえさあげた", "昨日餌をハムスターにあげた"),
@@ -67253,6 +67253,62 @@ def game2072zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 
 game2072zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+
+def game2073zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    parse_cases = [
+        ('petshop-dog-compressed', 'きのうぺっとしょっぷこいぬみた', ('子犬', '昨日子犬をペットショップで見た')),
+        ('petshop-cat-compressed', 'きのうぺっとしょっぷこねこみた', ('子猫', '昨日子猫をペットショップで見た')),
+        ('petshop-dog-explicit', 'きのうぺっとしょっぷでこいぬをみた', ('子犬', '昨日子犬をペットショップで見た')),
+        ('petshop-cat-explicit', 'きのうぺっとしょっぷでこねこをみた', ('子猫', '昨日子猫をペットショップで見た')),
+        ('stray-cat-encounter', 'きのうのらねこにあった', ('野良猫', '昨日野良猫に会った')),
+    ]
+    for label, inp, expected in parse_cases:
+        canonical = srv.canonicalize_hh_event_input(inp)
+        parsed = srv.parse_event_write(canonical)
+        topics = srv.event_compound_topics(parsed[1]) if parsed else []
+        if parsed != expected or (label.startswith('petshop') and 'ペットショップ' not in topics):
+            bad.append((label, inp, canonical, parsed, topics, expected))
+    saved_index_2073 = dict(srv.experience_index)
+    saved_knowledge_2073 = dict(srv.knowledge_index)
+    server2073 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2073.serve_forever, daemon=True).start()
+    port2073 = server2073.server_address[1]
+    def post2073(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2073}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    try:
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        post2073('きのうぺっとしょっぷこいぬみた')
+        if post2073('子犬の経験は？') != '昨日子犬をペットショップで見た。' or post2073('ペットショップの経験は？') != '昨日子犬をペットショップで見た。':
+            bad.append(('petshop-reachability', dict(srv.experience_index)))
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        post2073('きのうのらねこにあった')
+        if post2073('野良猫の経験は？') != '昨日野良猫に会った。':
+            bad.append(('stray-cat-reachability', dict(srv.experience_index)))
+    finally:
+        server2073.shutdown()
+        server2073.server_close()
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.experience_index.update(saved_index_2073)
+        srv.knowledge_index.update(saved_knowledge_2073)
+    total = len(parse_cases) + 2
+    print(f"game2073zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz petshop and stray-cat chain-order repairs: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2073zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)

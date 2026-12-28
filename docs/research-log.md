@@ -25404,3 +25404,21 @@ wave-371後も、animal care/transportのexact conversionがchain-orderでdead�
 
 残boundary:
 - animal-subject intransitive全開放はしない。`ねこが布団に入った`/`猫が膝に乗った`のようなalready-parsed animal movementのfused destination keyは別wave候補。animal care/transportもfixture確認済みform以外へは広げていない。
+
+### wave-374 — petshop/stray-cat chain-order repairs（2026-12-28）
+
+animal関連では既存のexact conversionが別のorthography conversionに先食われてdeadになる形がまだ残っていた。`ぺっとしょっぷこいぬみた`は`ペットショップこいぬ`というfalse compound objectを作り、`ぺっとしょっぷでこいぬをみた`も`こいぬ`のmixed-scriptに止まっていた。`のらねこにあった`はleading-の corruptionで`らねこ`へ切断されていた。
+
+修正:
+- 既存conversionの最終形へ寄せるlate repair: `ペットショップこねこみた`/`ペットショップでこねこをみた`→`ペットショップで子猫を見た`、`ペットショップこいぬみた`/`ペットショップでこいぬをみた`→`ペットショップで子犬を見た`。
+- `のらねこに会った`→`野良猫に会った`をexact contextで補完し、encounter objectを`野良猫`へ到達させた。
+- petshop fixture pin 4件は従来のfalse compound/mixed-script canonicalを正しいsurfaceへmigrateした。
+
+検証:
+- `game2073` 7/7。compressed/explicit petshopのobject+place retrievalとstray-cat encounter retrievalを確認。
+- full validation 2,704 keysでfalse 4は同日controlと完全一致。standalone suites: correction 221 keys false 0、count correction 124 keys false 0、weekmonth 27 keys false 0。
+- fixture scan 62,040 inputs: scan diff 5は全てintended、canon bad 0、parse diff 0。pin-audit violations 0。adjacent parse diff 5は全てintended rekey/orthography completion、unchanged-parse compound diff 0。
+- battery877/wave-373はFULL GREEN（correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability pass）。
+
+残boundary:
+- petshop compressed form以外のmissing-particle一般化はしない。`ねこが布団`/`猫が膝`型のalready-parsed animal movement fused destinationはwave-375候補。

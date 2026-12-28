@@ -2752,3 +2752,4 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - wave-367: place+`へとへと/ヘトヘト`はfirst-person exhaustion state。surfaceにplaceを保持しつつprimary keyはstateへ剥がす。placeはextractionがassociative-index済み。place+state一般化はしていない。
 - wave-368: brand/activity orthography conversionもchain-orderではexact contextのlate partial-form repairが必要。`すたばのんだ`/`どとーるのんだ`はvenue自体を飲むfalse objectなので特に優先。general missing-particle repairへは広げない。
 - wave-369: venue-object chain-order repair（McDonald's/KFC/MiniStop/UFO/BBQ/drugstore/conbini/PC data）はexact contextual repairであってgeneral object-boundary solverではない。canonical key化したvenueはextraction期待もcanonical側へmigrateする。
+- wave-370: animal-agent object eventは`EVENT_SUBJECT_CORE`へ动物を足さず、explicit `犬がXを…` shape限定でsurface保持のままobjectへre-keyする。`object_event_action_parts`にも同じagent解釈を入れないと、chain-fragment fallbackがsubjectless correctionでagentごとsurfaceを消す。animal-agent associative keyと`event_subject`認識はセット。intransitive `犬が走った`開放とは分離すること。

@@ -66995,6 +66995,88 @@ def game2068zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 game2068zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
 
+
+def game2069zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    parse_cases = [
+        ('dog-food-positive', '昨日犬が餌を食べた', ('餌', '昨日犬が餌を食べた')),
+        ('dog-medicine-negative', '昨日犬が薬を飲まなかった', ('薬', '昨日犬が薬を飲まなかった')),
+        ('dog-food-hh-mixed', 'きのういぬがえさをたべた', ('えさ', '昨日いぬがえさを食べた')),
+        ('cat-toy-positive', '昨日猫がおもちゃを壊した', ('おもちゃ', '昨日猫がおもちゃを壊した')),
+        ('dog-shampoo-progressive', '昨日犬がシャンプーを嫌がった', ('シャンプー', '昨日犬がシャンプーを嫌がった')),
+    ]
+    for label, inp, expected_parse in parse_cases:
+        canonical = srv.canonicalize_hh_event_input(inp)
+        parsed = srv.parse_event_write(canonical)
+        topics = srv.event_compound_topics(parsed[1]) if parsed else []
+        expected_animal = 'いぬ' if 'いぬ' in inp else ('犬' if '犬' in inp else '猫')
+        if parsed != expected_parse or expected_animal not in topics or (parsed and srv.event_subject(parsed[1]) != expected_animal):
+            bad.append((label, inp, canonical, parsed, topics, srv.event_subject(parsed[1]) if parsed else None, expected_parse, expected_animal))
+    conservative_cases = [
+        ('dog-intransitive-still-closed', '昨日犬が走った'),
+        ('cat-intransitive-still-closed', '昨日猫が走った'),
+    ]
+    for label, inp in conservative_cases:
+        parsed = srv.parse_event_write(inp)
+        if parsed is not None:
+            bad.append((label, inp, parsed))
+    control_cases = [
+        ('person-subject-control', '昨日母がご飯を食べた', ('ご飯', '昨日ご飯を母が食べた')),
+        ('plain-object-control', '昨日餌を食べた', ('餌', '昨日餌を食べた')),
+    ]
+    for label, inp, expected in control_cases:
+        parsed = srv.parse_event_write(inp)
+        if parsed != expected:
+            bad.append((label, inp, parsed, expected))
+    saved_index_2069 = dict(srv.experience_index)
+    saved_knowledge_2069 = dict(srv.knowledge_index)
+    server2069 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2069.serve_forever, daemon=True).start()
+    port2069 = server2069.server_address[1]
+    def post2069(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2069}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    try:
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        if post2069('昨日犬が餌を食べた') != 'はい。' or post2069('餌の経験は？') != '昨日犬が餌を食べた。' or post2069('犬の経験は？') != '昨日犬が餌を食べた。' or post2069('昨日犬は何をした？') != '昨日犬が餌を食べた。':
+            bad.append(('animal-query-reachability', dict(srv.experience_index)))
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        post2069('昨日犬が餌を食べた')
+        bare_correction_ack = post2069('いや、餌を食べなかった')
+        bare_correction_answer = post2069('餌の経験は？')
+        if bare_correction_ack == 'はい。' or bare_correction_answer != '昨日犬が餌を食べた。':
+            bad.append(('bare-subjectless-correction-conservative', bare_correction_ack, bare_correction_answer, dict(srv.experience_index)))
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        post2069('昨日犬が餌を食べた')
+        explicit_correction_ack = post2069('いや、犬が餌を食べなかった')
+        explicit_correction_answer = post2069('餌の経験は？')
+        if explicit_correction_ack != 'はい。' or explicit_correction_answer != '昨日犬が餌を食べなかった。':
+            bad.append(('explicit-animal-correction', explicit_correction_ack, explicit_correction_answer, dict(srv.experience_index)))
+    finally:
+        server2069.shutdown()
+        server2069.server_close()
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.experience_index.update(saved_index_2069)
+        srv.knowledge_index.update(saved_knowledge_2069)
+    total = len(parse_cases) + len(conservative_cases) + len(control_cases) + 3
+    print(f"game2069zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz animal-agent object rekey: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2069zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

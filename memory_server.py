@@ -6078,6 +6078,20 @@ def parse_event_write_impl(content):
         if causal_parsed:
             return causal_parsed
     parsed = _parse_event_write_impl(content)
+    if parsed:
+        # explicit animal-agent object events (`犬が餌を食べた`): the person-only subject
+        # slot deliberately does not open animal subjects globally, but leaving the object
+        # frame to fuse `犬が餌` makes the surface look correct while both object and animal
+        # retrieval miss — the wave-313 lying class. keep the natural subject-first surface
+        # verbatim and re-key only the primary topic to the object. this postprocess stays
+        # narrower than adding animals to EVENT_SUBJECT_CORE, so `犬が走った`-class
+        # intransitive openings remain untouched
+        animal_fusion = re.fullmatch(r"(?P<animal>犬|猫|愛犬|愛猫|ペット|わんこ|いぬ|ねこ)が(?P<object>[^をはがにへ？\s、。]{1,15})", parsed[0])
+        if animal_fusion:
+            rest = parsed[1][len(event_time_prefix(parsed[1])):]
+            agent_object = animal_fusion.group("animal") + "が" + animal_fusion.group("object") + "を"
+            if rest.startswith(agent_object):
+                parsed = (animal_fusion.group("object"), parsed[1])
     if parsed and re.match(r"^[てで][一-龥々]", parsed[0]):
         return None
     # objectless duration+する (`3時間した`) has no retrievable activity topic; the duration
@@ -58201,6 +58215,14 @@ def object_event_action_parts(topic, event):
         return None
     if rest.startswith(prefix):
         return split_event_adjunct(rest[len(prefix):])
+    # animal-agent object events keep subject-first surfaces (`犬が餌を食べた`) while their
+    # primary topic is the object. interpret the explicit agent as the same adjunct slot the
+    # object-first canonical carries (`餌を犬が食べた`); otherwise polarity corrections fall
+    # into the chain-fragment fallback and can delete the agent with the whole surface
+    animal_agent = re.match(r"(?P<subject>犬|猫|愛犬|愛猫|ペット|わんこ|いぬ|ねこ)が" + re.escape(prefix), rest)
+    if animal_agent:
+        adjunct, action = split_event_adjunct(rest[len(animal_agent.group(0)):])
+        return animal_agent.group("subject") + "が" + adjunct, action
     # modifier-prefixed objects (`推しのCDを`/`新しいゲームを`/`クリスマスプレゼントを`): the
     # modifier is not object identity — extract through any particle-free noun run. the
     # retrieval layer suffix-matches these keys, the filter must agree or it empties the
@@ -58933,6 +58955,13 @@ def _event_compound_topics_core(event):
     if (raw_topics or (chain_parts and chain_parts[3] and not transport_compound)) and main_topic and main_topic not in topics:
         if not re.search(r"[でにへをがは、。と]", main_topic):
             topics.append(main_topic)
+    # explicit animal-agent object surfaces stay subject-first (`犬が餌を食べた`) unlike the
+    # person canonical object-first shape. the animal is still a truthful involvement key:
+    # without it `犬の経験は？` denied the exact memory the write acknowledged. this is an
+    # associative extraction key only; it does not open animal-subject intransitive frames
+    animal_agent = re.match(r"^(?P<animal>犬|猫|愛犬|愛猫|ペット|わんこ|いぬ|ねこ)が[^を]{1,15}を", compound_rest)
+    if animal_agent and animal_agent.group("animal") not in topics:
+        topics.append(animal_agent.group("animal"))
     return topics
 
 
@@ -59515,7 +59544,14 @@ def event_subject(event):
     if not match:
         return None
     subject_match = re.match(r"(?P<subject>" + EVENT_COMPANION_CORE + r")が", match.group("action"))
-    return subject_match.group("subject") if subject_match else None
+    if subject_match:
+        return subject_match.group("subject")
+    # animal-agent object events keep their natural subject-first surface (`犬が餌を食べた`)
+    # rather than the person canonical object-first order. recognize exactly that explicit
+    # animal-agent prefix so time+subject queries can filter the memory; the echoed surface
+    # stays verbatim, so the involvement reading cannot turn into a false paraphrase
+    animal_subject = re.match(r"(?P<subject>犬|猫|愛犬|愛猫|ペット|わんこ|いぬ|ねこ)が[^を]{1,15}を", rest)
+    return animal_subject.group("subject") if animal_subject else None
 
 
 def canonical_subject_query(subject):

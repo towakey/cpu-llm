@@ -25331,3 +25331,22 @@ dead replace auditのleadを精査すると、brand/venue conversionがobject bo
 
 wave-368/369 combined validation:
 - full validation 2,704 keysでfalse 4は同日controlと完全一致（`time_plan_query_exact`, `game729_bare_day_plan_ok`, `game797_bare_day_suru_plan_ok`, `game1605_date_hiragana_ok`）。standalone suites: correction 221 keys false 0、count correction 124 keys false 0、weekmonth 22 keys false 0。
+
+### wave-370 — animal-agent object event rekey（2026-12-28）
+
+wave-369後のparser trust probeで、`昨日犬が餌を食べた`はsurfaceこそ自然に見えるが、person-only subject slotに入らないままobject frameへ落ち、primary keyが`犬が餌`へfuseしていた。surface一致fixtureは通るためwrite-ack lyingが隠れており、`餌の経験は？`でも`犬の経験は？`でも届かなかった。animal-subject intransitiveは`犬が走った`系を開けない設計境界なので、`EVENT_SUBJECT_CORE`へ动物を広げる解法は取れない。
+
+修正:
+- parse後処理で、surfaceがexplicit animal-agent object shape（`犬が餌を…`）であり、parse topicが同じ fused shapeのときだけ、surfaceを保持したままprimary keyをobject nounへre-keyする。`犬が走った`のようなintransitive openingは増やさない。
+- `object_event_action_parts`でも同じanimal-agent prefixをsubject adjunctとして解釈し、object-first canonical（`餌を犬が…`）と同じ構造へ揃える。chain-fragment fallbackがagentごとsurfaceを消すcorrection data lossを防ぐ。
+- extractionではsubject-first animalをassociative keyへ追加し、`event_subject`でも同じexplicit prefixを認識する。これで`餌の経験は？`・`犬の経験は？`・`昨日犬は何をした？`が同じverbatim surfaceへ届く。
+
+検証:
+- `game2069` isolated/full: 12/12。positive/negative/progressive、hh mixed input、person/plain-object control、intransitive保守、object/animal/time+subject query、correction E2Eを確認。
+- correction interaction: subjectless `いや、餌を食べなかった`はagentを勝手に捨てずconservative abstain。explicit `いや、犬が餌を食べなかった`はagentを保持してnegative surfaceへ置き換わる。
+- full validation 2,704 keysでfalse 4は同日controlと完全一致（`time_plan_query_exact`, `game729_bare_day_plan_ok`, `game797_bare_day_suru_plan_ok`, `game1605_date_hiragana_ok`）。standalone suites: correction 221 keys false 0、count correction 124 keys false 0、weekmonth 22 keys false 0。
+- pin tuple diffは全てsurface同一のanimal-agent intended rekey。fixture scan parse diff 113件は全てpet-agent object rekey、canon bad 0、unchanged-parse compound diff 0。
+
+残boundary:
+- animal-subject intransitive全般（`犬が走った`）は開放していない。nested clause（`犬が食べた餌`）は形態素解析なしでは厳密区別できないが、echoは常にverbatim surfaceなのでassociative involvement keyとしてはfalse paraphraseを作らない。
+- hh混在form（`いぬがえさをたべた`）のorthography統一は残件。

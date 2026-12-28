@@ -35771,8 +35771,8 @@ game1854zf_cases = [
     ("きのうべっどでぐっすりねれた", "昨日ベッドでぐっすり眠ることができた"),
     ("きのうべっどねられなかった", "昨日ベッドで寝られなかった"),
     ("きのうべっどでねられなかった", "昨日ベッドで寝られなかった"),
-    ("きのうべっどおちた", "昨日ベッドからが落ちた"),
-    ("きのうべっどからおちた", "昨日ベッドからが落ちた"),
+    ("きのうべっどおちた", "昨日ベッドから落ちた"),
+    ("きのうべっどからおちた", "昨日ベッドから落ちた"),
     ("きのうべっどおりた", "昨日ベッドを降りた"),
     ("きのうべっどをおりた", "昨日ベッドを降りた"),
     ("きのうべっどのった", "昨日ベッドに乗った"),
@@ -36219,7 +36219,7 @@ game1854zg_cases = [
     ("きのうはぎしりをした", "昨日歯ぎしりをした"),
     ("きのうねがえりうった", "昨日寝返りを打った"),
     ("きのうねがえりをうった", "昨日寝返りを打った"),
-    ("きのうねがえりでべっどからおちた", "昨日ベッドからが寝返りで落ちた"),
+    ("きのうねがえりでべっどからおちた", "昨日寝返りでベッドから落ちた"),
     ("きのうふとんけとばした", "昨日布団を蹴飛ばした"),
     ("きのうふとんをけとばした", "昨日布団をけとばした"),
     ("きのうとつぜんおきた", "昨日起きた"),
@@ -36273,7 +36273,7 @@ game1854zg_cases = [
     ("きのうひつじをかぞえてもねむれなかった", "昨日ひつじをかぞえても眠れなかった"),
     ("きのう昼寝がきもちよかった", "きのう昼寝が気持ちよかった"),
     ("きのう昼寝しすぎた", "昨日昼寝をしすぎた"),
-    ("きのうねがえりでベッドから落ちた", "昨日ベッドからが寝返りで落ちた"),
+    ("きのうねがえりでベッドから落ちた", "昨日寝返りでベッドから落ちた"),
     ("きのう布団けとばした", "昨日布団を蹴飛ばした"),
     ("きのうねるまえにスマホ見てた", "昨日スマホを寝る前に見てた"),
     ("きのうひつじかぞえても眠れなかった", "昨日羊を数えても眠れなかった"),
@@ -68726,8 +68726,82 @@ def game2089_ni_adjunct_subject_boundary():
         print('game2089_bad', row)
     return not bad
 
+
+
+def game2090_source_fall_surface_boundary():
+    bad = []
+    saved_index_2090 = dict(srv.experience_index)
+    saved_knowledge_2090 = dict(srv.knowledge_index)
+    saved_last_event_2090 = srv.DISCOURSE_LAST_EVENT
+    server2090 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2090.serve_forever, daemon=True).start()
+    port2090 = server2090.server_address[1]
+    def post2090(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2090}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    def reset2090():
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.DISCOURSE_LAST_EVENT = None
+    parse_cases = [
+        ('昨日ベッドから落ちた', ('ベッドから', '昨日ベッドから落ちた')),
+        ('昨日机から落ちた', ('机から', '昨日机から落ちた')),
+        ('昨日寝返りでベッドから落ちた', ('ベッドから', '昨日寝返りでベッドから落ちた')),
+        ('昨日ベッドから寝返りで落ちた', ('ベッドから', '昨日ベッドから寝返りで落ちた')),
+        ('きのうべっどおちた', ('ベッドから', '昨日ベッドから落ちた')),
+        ('きのうべっどからおちた', ('ベッドから', '昨日ベッドから落ちた')),
+        ('きのうねがえりでべっどからおちた', ('ベッドから', '昨日寝返りでベッドから落ちた')),
+        ('きのうねがえりでベッドから落ちた', ('ベッドから', '昨日寝返りでベッドから落ちた')),
+    ]
+    negative_parse_cases = [
+        '昨日ベッドからが落ちた',
+        '昨日ベッドからが寝返りで落ちた',
+    ]
+    retrieval_cases = [
+        ('昨日ベッドから落ちた', 'ベッドの経験は？', '昨日ベッドから落ちた。'),
+        ('昨日ベッドから落ちた', 'ベッドからの経験は？', '昨日ベッドから落ちた。'),
+        ('昨日寝返りでベッドから落ちた', 'ベッドの経験は？', '昨日寝返りでベッドから落ちた。'),
+        ('昨日寝返りでベッドから落ちた', '寝返りの経験は？', '昨日寝返りでベッドから落ちた。'),
+    ]
+    total = len(parse_cases) + len(negative_parse_cases) + len(retrieval_cases)
+    try:
+        for inp, want in parse_cases:
+            got = srv.parse_event_write(inp)
+            if got != want:
+                bad.append(('parse-' + inp, want, got))
+            elif srv.parse_event_write(got[1]) != want:
+                bad.append(('reparse-' + inp, want, srv.parse_event_write(got[1])))
+        for inp in negative_parse_cases:
+            got = srv.parse_event_write(inp)
+            if got is not None:
+                bad.append(('negative-parse-' + inp, None, got))
+        for write, query, want_response in retrieval_cases:
+            reset2090()
+            post2090(write)
+            got_response = post2090(query)
+            if got_response != want_response:
+                bad.append(('reach-' + write + '/' + query, want_response, got_response))
+    finally:
+        server2090.shutdown()
+        server2090.server_close()
+        srv.experience_index.clear(); srv.experience_index.update(saved_index_2090)
+        srv.knowledge_index.clear(); srv.knowledge_index.update(saved_knowledge_2090)
+        srv.DISCOURSE_LAST_EVENT = saved_last_event_2090
+    print('game2090_source_fall_surface_boundary', total - len(bad), '/', total)
+    for row in bad:
+        print('game2090_bad', row)
+    return not bad
+
 game2088zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 game2089_ni_adjunct_subject_boundary()
+game2090_source_fall_surface_boundary()
 
 result = {
     "expected": expected,

@@ -50570,6 +50570,26 @@ def _parse_event_write_impl(content):
         canonical_verb = "乗り遅れてない" if noriokure_negative else "乗り遅れた"
         return (noriokure_topic, noriokure_time + noriokure_topic + "に" + canonical_verb)
 
+    # source-fall complement (`ベッドから落ちた`): から is the source complement of an
+    # implicit first-person subject, not a fused subject noun. the generic occurrence frame
+    # used to insert が (`ベッドからが落ちた`), a malformed canonical surface behind a true
+    # write ack. keep the user's adjunct order verbatim for the observed rolling-over adjunct
+    # (`寝返りでベッドから落ちた` / `ベッドから寝返りで落ちた`) and never manufacture a subject
+    # particle for the source phrase.
+    source_fall = re.fullmatch(
+        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<leadadj>寝返りで)?(?P<source>[^をはがにへで？\s、。]{1,10}から)(?P<postadj>寝返りで)?(?P<verb>落ちた|落ちました)(?:の)?。?",
+        normalized,
+    )
+    if source_fall:
+        source_fall_time = source_fall.group("time")
+        if source_fall_time and is_strictly_future_write_time(source_fall_time):
+            return None
+        source_fall_topic = source_fall.group("source")
+        source_fall_surface = (source_fall.group("leadadj") or "") + source_fall_topic + (source_fall.group("postadj") or "") + source_fall.group("verb")
+        if source_fall_time:
+            source_fall_surface = canonical_time_word(source_fall_time) + source_fall_surface
+        return source_fall_topic, source_fall_surface
+
     # occurrence intransitives (`桜が咲いた`/`宿題終わった`/`風邪治った`/`試験に受かった`): the verb
     # lexicon is strictly intransitive, so the noun is unambiguously the subject — particle
     # optional in casual speech. canonical particle is verb-class dependent: が for
@@ -50673,6 +50693,8 @@ def _parse_event_write_impl(content):
         # exam-noun + 落ちた is attainment-failure (`試験落ちた` = failed the exam), not an
         # occurrence — canonicalizing to `試験が落ちた` echoes nonsense japanese. fall through
         if occurrence and occurrence.group("verb") in ("落ちた", "落ちました") and occurrence_topic in ("試験", "検定", "受験", "テスト", "入試"):
+            occurrence = None
+        if occurrence and occurrence.group("verb") in ("落ちた", "落ちました") and occurrence_topic.endswith("から"):
             occurrence = None
         # compound-verb fusion guard (`売り切れた`): 売り切れる is one compound verb — when a
         # valid compound segmentation exists the lazy topic already wins it, so a topic still
@@ -50960,6 +50982,10 @@ def _parse_event_write_impl(content):
                 break
     if symptom:
         if symptom.group("time") and is_strictly_future_write_time(symptom.group("time")):
+            return None
+        # source+subject particle stacking (`ベッドからが落ちた`) is malformed Japanese:
+        # から/まで already marks the adjunct and cannot also take the subject particle が.
+        if symptom.group("topic").endswith(("から", "まで")):
             return None
         # season/first-time attributive strip — this frame bypasses canonical_event_topic,
         # so the index-key normalization happens locally (`今年初めての雪が降った` indexed

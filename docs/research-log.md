@@ -25757,3 +25757,24 @@ wave-387/388のscan残件として、`換気扇掃除した`/`フィルター掃
 - negative potential（`DMに返信することができなかった`）とnegative ni-occurrence（`画面にヒビが入らなかった`）は現状honest-None。特にnegative potentialをbare `返信することができなかった`へ寄せるのはnon-entailmentなので開けない。
 - `花に水をやり忘れた`/`シャツにアイロンをかけた`のようなobject-action target fusionは別frameで未解決。
 - `ベッドから落ちた`のlegacy false canonical、`大掃除できれいになった`のcausal/adverbial complement、`ぐっすり眠ること`のmanner internal decompositionは未解決。
+
+
+### wave-392 — source-fall canonical surface（2026-12-28）
+
+`昨日ベッドから落ちた`はgrammaticalなsource complement+implicit subjectの形だが、generic occurrence frameがcontractionへdefault `が`を挿入し、stored canonicalが`昨日ベッドからが落ちた`という malformed Japaneseになっていた。`寝返りでベッドから落ちた`も`ベッドからが寝返りで落ちた`へscrambleし、explicit malformed input（`ベッドからが…`）までself-reparse可能だった。surfaceがfalseなのでwrite ack自体がlyingだった。
+
+修正:
+- occurrence frameの前にsource-fall専用frameを追加し、`Xから落ちた/落ちました`では`Xから`をsource complementとして扱い、subject particleを挿入しない。canonical surfaceはnormalized inputを保持する。
+- `寝返りでベッドから落ちた`と`ベッドから寝返りで落ちた`の両方のadjunct orderをsurface verbatimでself-reparse可能にした。adjunctは観測済み`寝返りで`だけに閉じ、他のcause/manner adjunctはhonest-None側へ残す。
+- explicit source+subject stacking（`ベッドからが落ちた`/`ベッドからが寝返りで落ちた`）をoccurrence/symptom両方でrejectした。`までが`も同じmalformed classとしてrejectする。
+- legacy tuple pin 4件をtruthful canonical surfaceへmigrateし、representative behaviorを`game2090`で固定した。
+
+検証:
+- `game2090` 14/14。bare/compressed/direct source-fall、両adjunct order、self-reparse、malformed stacking rejection、`ベッド`/`寝返り` reachabilityを確認。
+- full validation 2,704 keysでfalse 4は同日controlと完全一致。standalone suites: correction 221 keys false 0、count correction 124 keys false 0、weekmonth 27 keys false 0。
+- fixture scan 62,283 inputs: scan diff 0、canon bad 0。parse diff 11は全てintendedで、 malformed explicit input 1件のhonest-None化、post-adjunct input 1件のparse開放、残り9件はfalse canonical surface修正。pin-audit violations 0、unchanged-parse compound diff 0。
+- battery895/wave-391はFULL GREEN（validation false 4 control一致、correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability pass）。
+
+残boundary:
+- primary topicはlegacy互換の`ベッドから`のまま。`ベッド`/`寝返り`はsecondary keyで届くが、verb-stem `落ち` primary化は未設計。
+- `転んでベッドから落ちた`など`寝返りで`以外のcause/manner adjunct、negative fall（`落ちなかった`）、source以外のfall frameは未解決。

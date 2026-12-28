@@ -25710,3 +25710,26 @@ wave-387/388のscan残件として、`換気扇掃除した`/`フィルター掃
 残boundary:
 - `Xを変えた`はreplacement/alteration ambiguityがあるため、explicit object formの一律開放はしない。compressed `Xかえた`の既存conversionはそのまま。
 - `大掃除でゴミが出た`のようなadjunct+causal occurrenceと、`掃除の経験は？`からobject chore一般（`換気扇を掃除した`）への逆推論は未設計。
+
+
+### wave-390 — de-adjunct explicit subject boundary（2026-12-28）
+
+`昨日大掃除でゴミが出た`/`昨日風邪で熱が出た`はsurface自体は正しいのに、primary keyが`大掃除でゴミ`/`風邪で熱`へfuseしていた。explicit `が`がある以上、post-`で` nounが文法上のsubjectであり、cause/place adjunctをprimary keyへ融かすのはwrite-ack lyingだった。manner/place付きpotential nominal（`一人で起きることができた`/`電車で座ることができた`）でも同じfusionがあり、`起きることができた？`/`座ることができた？`のentailed queryへ届かなかった。
+
+修正:
+- occurrence/symptom topicに`XでY` lead分割を追加し、explicit subject `Y`をprimary key、cause/place `Xで`はsurface verbatimのままcanonical adjunct slotへ寄せた。`ゴミ`/`熱`だけでなく`大掃除`/`風邪` queryからも従来のadjunct extractionで辿れる。
+- lexical medial `で`を守るため、1-character hiragana adjunct/subject fragment、`ん`始まりsubjectをrejectし、`ゆで卵`/`なでしこ`だけclosed exceptionとしてmedial guardをexemptした。`ゆで卵ができた`/`なでしこが咲いた`は語彙topicを保持する。
+- `包みがamazonで届いた`/`荷物が家で届いた`型のpost-subject adjunctをpositive occurrence regexでself-reparse可能にした。postplaceはexplicit `が/に`がある時だけ有効で、particleなし`宝くじで一万円当たった`のbacktracking captureは禁止する。
+- `ベッドからが寝返りで落ちた`のようなsource+subject particle stackingはexplicit particle付きartifactとしてhonest-Noneにした。既存pin済みのbare `ベッドから落ちた` legacy behaviorはこのwaveでは変えていない。
+
+検証:
+- `game2088` 23/23。`大掃除/風邪` causal subject、canonical postplace、`ゆで卵/なでしこ` control、malformed source+subject negative、potential entailment query、adjunct/subject両側reachabilityを確認。
+- full validation 2,704 keysでfalse 4は同日controlと完全一致。standalone suites: correction 221 keys false 0、count correction 124 keys false 0、weekmonth 22 keys false 0。
+- fixture scan 62,235 inputs: scan diff 0、canon bad 0、parse diff 221は全てintended de-adjunct/potential subject rekeyまたはpostplace parse開放。newly-None regression 0。unchanged-parse compound diff 0。
+- pin-audit violations 0。surface identicalなtuple-pin-only internal rekeyはtopicを表現できないためwave-390 exclusionとし、代表behaviorは`game2088`でexact pin化した。
+- battery893/wave-389はFULL GREEN（validation false 4 control一致、correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability pass）。
+
+残boundary:
+- `風で目にゴミが入った`は`風で`だけ剥がれて`目にゴミ`が残る。`XにYがV`のdestination/body adjunct extractionは語彙内部`に`衝突が大きいため未設計。
+- `大掃除できれいになった`のcausal/adverbial complement、`ベッドから落ちた`のlegacy false canonical（`ベッドからが落ちた`）、`ぐっすり眠ること`のmanner internal decompositionは未解決。
+- `肌に痒みがあった`/`洗剤に効き目があった`のような`に` adjunct+existence frameは対象外。

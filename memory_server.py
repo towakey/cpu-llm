@@ -49537,6 +49537,29 @@ def parse_event_write_core(content):
 
 
 
+OCCURRENCE_LEXICAL_DE_TOPIC_NOUNS = {"なでしこ", "ゆで卵"}
+
+
+def occurrence_de_adjunct_lead_parts(topic):
+    # `XでYがV` marks X as the place/cause adjunct and Y as the explicit subject.
+    # one-character hiragana fragments before で are usually lexical-inside-noun
+    # splinters (`ゆで卵`/`なでしこ`), not adjuncts; one-char kanji places/causes
+    # (`雪`/`風`/`餅`) remain valid adjuncts.
+    # a rest starting with ん cannot begin a Japanese noun (`おもちゃでんしゃ`).
+    lead = re.match(r"^(?P<adjunct>[^をはがにへで？\s、。]{1,10}?)で(?P<subject>[^で].*)$", topic)
+    if not lead:
+        return None
+    adjunct = lead.group("adjunct")
+    subject = lead.group("subject")
+    if len(adjunct) == 1 and re.fullmatch(r"[ぁ-ゖゝゞー]", adjunct):
+        return None
+    if subject.startswith("ん"):
+        return None
+    if len(subject) == 1 and re.fullmatch(r"[ぁ-ゖゝゞー]", subject):
+        return None
+    return adjunct, subject
+
+
 def _parse_event_write_impl(content):
     # intransitive/suru たり-listing writes (`泳いだりした`/`確認したりした`): the generic parse
     # fuses verb+たり into a fake topic (`泳いだり`/`確認したり`) unreachable by any query —
@@ -50526,7 +50549,7 @@ def _parse_event_write_impl(content):
     # excluded: falling-object reading takes が but exam-fail takes に and they cannot be
     # distinguished without semantics
     occurrence = re.fullmatch(
-        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<amount>(?:[0-9]+|[一二三四五六七八九十])(?:万)?円)?(?P<verb>咲いた|咲きました|終わった|終わりました|終わってない|終わっていない|治った|治りました|生まれた|生まれました|死んだ|死にました|亡くなった|亡くなりました|なくなった|なくなりました|壊れた|壊れました|壊れてた|壊れていた|固まった|固まりました|消えた|消えました|消えてた|消えていた|消えてない|消えていない|間に合ってない|間に合っていない|残ってない|残っていない|止まった|止まりました|止まってた|止まっていた|止まってない|止まっていない|止んだ|止みました|止んでない|止んでいない|片付いてない|片付いていない|売り切れた|売り切れました|売り切れてない|売り切れていない|切れた|切れました|腫れた|腫れました|枯れた|枯れました|乾いた|乾きました|乾いてない|乾いていない|沸いた|沸きました|沸いてない|沸いていない|治ってない|治っていない|効いてない|効いていない|遅れた|遅れました|遅れてた|遅れていた|落ちた|落ちました|詰まった|詰まりました|割れた|割れました|折れた|折れました|効いた|効きました|治まった|治まりました|治まってない|治まっていない|貯まってない|貯まっていない|見つかってない|見つかっていない|決まってない|決まっていない|立ち直ってない|立ち直っていない|立ち直った|立ち直りました|直った|直りました|直ってない|直っていない|届いた|届きました|届いてない|届いていない|発送された|発送されました|盗まれた|盗まれました|引き落とされた|引き落とされました|返金された|返金されました|見つかった|見つかりました|増えた|増えました|減った|減りました|かかった|かかりました|貯まった|貯まりました|始まった|始まりました|始まってない|始まっていない|鳴った|鳴りました|荒れた|荒れました|腐った|腐りました|腐ってた|腐っていた|余った|余りました|残った|残りました|残ってた|残っていた|散らかった|散らかりました|片付いた|片付きました|受かった|受かりました|間に合った|間に合いました|決まった|決まりました|釣れた|釣れました|繋がった|繋がりました|繋がってない|繋がっていない|できた|できました|できてない|できていない|パンクした|パンクしました|故障した|故障しました|迷った|迷いました|集まった|集まりました|来てない|来ていない|混んだ|混みました|混んでた|混んでいた|倒れた|倒れました|泊まった|泊まりました|焦げた|焦げました|炊けた|炊けました|はまった|はまりました|当たった|当たりました|吠えた|吠えました|吐いた|吐きました|鳴いた|鳴きました|漏れた|漏れました|溢れた|溢れました|こぼれた|こぼれました|逃げた|逃げました|勝った|勝ちました|負けた|負けました|下がった|下がりました|下がってない|下がっていない|立ち上がってない|立ち上がっていない|立ち上がった|立ち上がりました|浮き上がった|浮き上がりました|舞い上がった|舞い上がりました|持ち上がった|持ち上がりました|駆け上がった|駆け上がりました|這い上がった|這い上がりました|積み上がった|積み上がりました|組み上がった|組み上がりました|出来上がってない|出来上がっていない|出来上がった|出来上がりました|仕上がってない|仕上がっていない|仕上がった|仕上がりました|上がった|上がりました|上がってない|上がっていない|暮れた|暮れました|昇った|昇りました|解けた|解けました|凍った|凍りました|見えた|見えました)(?:の)?。?",
+        r"(?:(?P<time>" + EVENT_TIME_PATTERN + r"))?(?P<topic>[^をはがにへ？\s、。]{1,15}?)(?P<particle>が|に)?(?P<amount>(?:[0-9]+|[一二三四五六七八九十])(?:万)?円)?(?P<postplace>[^をはがにへで？\s、。]{1,10}で)?(?P<verb>咲いた|咲きました|終わった|終わりました|終わってない|終わっていない|治った|治りました|生まれた|生まれました|死んだ|死にました|亡くなった|亡くなりました|なくなった|なくなりました|壊れた|壊れました|壊れてた|壊れていた|固まった|固まりました|消えた|消えました|消えてた|消えていた|消えてない|消えていない|間に合ってない|間に合っていない|残ってない|残っていない|止まった|止まりました|止まってた|止まっていた|止まってない|止まっていない|止んだ|止みました|止んでない|止んでいない|片付いてない|片付いていない|売り切れた|売り切れました|売り切れてない|売り切れていない|切れた|切れました|腫れた|腫れました|枯れた|枯れました|乾いた|乾きました|乾いてない|乾いていない|沸いた|沸きました|沸いてない|沸いていない|治ってない|治っていない|効いてない|効いていない|遅れた|遅れました|遅れてた|遅れていた|落ちた|落ちました|詰まった|詰まりました|割れた|割れました|折れた|折れました|効いた|効きました|治まった|治まりました|治まってない|治まっていない|貯まってない|貯まっていない|見つかってない|見つかっていない|決まってない|決まっていない|立ち直ってない|立ち直っていない|立ち直った|立ち直りました|直った|直りました|直ってない|直っていない|届いた|届きました|届いてない|届いていない|発送された|発送されました|盗まれた|盗まれました|引き落とされた|引き落とされました|返金された|返金されました|見つかった|見つかりました|増えた|増えました|減った|減りました|かかった|かかりました|貯まった|貯まりました|始まった|始まりました|始まってない|始まっていない|鳴った|鳴りました|荒れた|荒れました|腐った|腐りました|腐ってた|腐っていた|余った|余りました|残った|残りました|残ってた|残っていた|散らかった|散らかりました|片付いた|片付きました|受かった|受かりました|間に合った|間に合いました|決まった|決まりました|釣れた|釣れました|繋がった|繋がりました|繋がってない|繋がっていない|できた|できました|できてない|できていない|パンクした|パンクしました|故障した|故障しました|迷った|迷いました|集まった|集まりました|来てない|来ていない|混んだ|混みました|混んでた|混んでいた|倒れた|倒れました|泊まった|泊まりました|焦げた|焦げました|炊けた|炊けました|はまった|はまりました|当たった|当たりました|吠えた|吠えました|吐いた|吐きました|鳴いた|鳴きました|漏れた|漏れました|溢れた|溢れました|こぼれた|こぼれました|逃げた|逃げました|勝った|勝ちました|負けた|負けました|下がった|下がりました|下がってない|下がっていない|立ち上がってない|立ち上がっていない|立ち上がった|立ち上がりました|浮き上がった|浮き上がりました|舞い上がった|舞い上がりました|持ち上がった|持ち上がりました|駆け上がった|駆け上がりました|這い上がった|這い上がりました|積み上がった|積み上がりました|組み上がった|組み上がりました|出来上がってない|出来上がっていない|出来上がった|出来上がりました|仕上がってない|仕上がっていない|仕上がった|仕上がりました|上がった|上がりました|上がってない|上がっていない|暮れた|暮れました|昇った|昇りました|解けた|解けました|凍った|凍りました|見えた|見えました)(?:の)?。?",
         normalized,
     )
     occurrence_amount_reassemble = False
@@ -50543,6 +50566,11 @@ def _parse_event_write_impl(content):
         occurrence_probe_topic = occurrence.group("topic") + ((occurrence.groupdict().get("amount") or "") if occurrence_amount_reassemble else "")
     else:
         occurrence_probe_topic = ""
+    if occurrence and occurrence.groupdict().get("postplace") and not occurrence.groupdict().get("particle"):
+        # post-subject adjunct order is grammatical only with the explicit subject particle
+        # (`包みがamazonで届いた`). without が/に the optional group is just regex
+        # backtracking inside a bare noun phrase (`宝くじで…`), not an adjunct
+        occurrence = None
     if occurrence:
         occurrence_time = occurrence.group("time")
         if occurrence_time and is_strictly_future_write_time(occurrence_time):
@@ -50563,6 +50591,11 @@ def _parse_event_write_impl(content):
         # canonical が-insertion is ungrammatical (`母とが`). nouns never end in bare と/で/も,
         # so skip the occurrence frame and let the intransitive/adjunct paths own the input
         if occurrence and occurrence_probe_topic.endswith(("と", "で", "も", "や")):
+            occurrence = None
+        if occurrence and occurrence.groupdict().get("particle") and occurrence_probe_topic.endswith(("から", "まで")):
+            # `ベッドからが…` is malformed source+subject particle stacking. bare
+            # `ベッドから落ちた` keeps the legacy parse shape; only reject the explicit-
+            # particle canonical artifact rather than expanding it through postplace
             occurrence = None
         # i-adjective false split (`昨日暖かかった` -> topic `暖` + verb `かかった`): the
         # adjective lexicon owns these surface forms (adj_state lists 暖かかった/温かかった),
@@ -50643,11 +50676,11 @@ def _parse_event_write_impl(content):
         # no query can oracle — unreachable memory behind a false ack. extract the place into
         # the canonical adjunct slot instead: the parts machinery keys adjunct-in-action the
         # same way as object events (`お金を友達に貸した`), so echo keeps working
-        occurrence_place = ""
-        place_lead = re.match(r"^(?P<place>[^をはがにへで？\s、。]{1,10}?)で(?P<rest>[^で].*)$", occurrence_topic)
-        if place_lead:
-            occurrence_place = place_lead.group("place") + "で"
-            occurrence_topic = place_lead.group("rest")
+        occurrence_place = occurrence.groupdict().get("postplace") or ""
+        place_lead = occurrence_de_adjunct_lead_parts(occurrence_topic)
+        if place_lead and not occurrence_place:
+            occurrence_place = place_lead[0] + "で"
+            occurrence_topic = place_lead[1]
             if canonical_event_topic(occurrence_topic) is None:
                 occurrence = None
         # source-adjunct extraction (`友達から電話がかかった` — the te-ki collapse rewrites
@@ -50672,7 +50705,7 @@ def _parse_event_write_impl(content):
         # unsupported, so reject into honest fallback. must run AFTER the place extraction:
         # the で of a legitimate place-infix (`amazonで包みが届いた`) is medial too, and
         # extraction removes it before this check
-        if occurrence and re.search(r"[^てで][てで].", occurrence_topic):
+        if occurrence and re.search(r"[^てで][てで].", occurrence_topic) and occurrence_topic not in OCCURRENCE_LEXICAL_DE_TOPIC_NOUNS:
             occurrence = None
         # adjunct-led compound fusion, post-extraction edition (`家で読み終わった` /
         # `一人で食べ終わった` → scrambled nonsense surface `読みが家で終わった`): the bare
@@ -50904,6 +50937,12 @@ def _parse_event_write_impl(content):
         # so the index-key normalization happens locally (`今年初めての雪が降った` indexed
         # under the whole attributive and bare-noun queries denied existing memory)
         symptom_topic = re.sub(r"^(?:今年|今シーズン|今月|今週)?(?:初めて|最初)の(?=\S)", "", symptom.group("topic"))
+        symptom_de_lead = occurrence_de_adjunct_lead_parts(symptom_topic)
+        if symptom_de_lead:
+            # explicit が after the lead makes the post-で noun the grammatical subject
+            # (`大掃除でゴミが出た` keys ゴミ, not the fused adjunct string). keep the
+            # surface verbatim: the frame's surfaces already preserve user word order.
+            symptom_topic = symptom_de_lead[1]
         if symptom_topic.startswith("から") and not symptom_topic.startswith(("からあげ", "からし", "からすみ", "から揚げ")):
             return None
         present_verb = symptom.group("verb") in ("痛い", "する", "します", "出る", "出ます")

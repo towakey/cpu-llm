@@ -68551,7 +68551,88 @@ game2084zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 game2085zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 game2086zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 game2087zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+def game2088zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    saved_index_2088 = dict(srv.experience_index)
+    saved_knowledge_2088 = dict(srv.knowledge_index)
+    saved_last_event_2088 = srv.DISCOURSE_LAST_EVENT
+    server2088 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2088.serve_forever, daemon=True).start()
+    port2088 = server2088.server_address[1]
+    def post2088(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2088}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    def reset2088():
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.DISCOURSE_LAST_EVENT = None
+    parse_cases = [
+        ('昨日大掃除でゴミが出た', ('ゴミ', '昨日大掃除でゴミが出た')),
+        ('昨日掃除でゴミが出た', ('ゴミ', '昨日掃除でゴミが出た')),
+        ('昨日風邪で熱が出た', ('熱', '昨日風邪で熱が出た')),
+        ('昨日庭でごみが出た', ('ゴミ', '昨日庭でゴミが出た')),
+        ('昨日amazonで包みが届いた', ('包み', '昨日包みがamazonで届いた')),
+        ('昨日家で荷物が届いた', ('荷物', '昨日荷物が家で届いた')),
+        ('昨日ゆで卵ができた', ('ゆで卵', '昨日ゆで卵ができた')),
+        ('昨日ゆでたまごができた', ('ゆで卵', '昨日ゆで卵ができた')),
+        ('昨日なでしこが咲いた', ('なでしこ', '昨日なでしこが咲いた')),
+        ('昨日バスが雪で止まった', ('バス', '昨日バスが雪で止まった')),
+    ]
+    negative_parse_cases = [
+        '昨日ベッドからが寝返りで落ちた',
+    ]
+    retrieval_cases = [
+        ('昨日大掃除でゴミが出た', 'ゴミの経験は？', '昨日大掃除でゴミが出た。'),
+        ('昨日大掃除でゴミが出た', '大掃除の経験は？', '昨日大掃除でゴミが出た。'),
+        ('昨日風邪で熱が出た', '熱の経験は？', '昨日風邪で熱が出た。'),
+        ('昨日風邪で熱が出た', '風邪の経験は？', '昨日風邪で熱が出た。'),
+        ('昨日ゆで卵ができた', 'ゆで卵の経験は？', '昨日ゆで卵ができた。'),
+        ('昨日なでしこが咲いた', 'なでしこの経験は？', '昨日なでしこが咲いた。'),
+        ('きのうでんしゃすわれた', '座ることができた？', '昨日電車で座ることができた。'),
+        ('きのう一人で起きれた', '起きることができた？', '昨日一人で起きることができた。'),
+        ('昨日荷物が家で届いた', '荷物の経験は？', '昨日荷物が家で届いた。'),
+        ('昨日荷物が家で届いた', '家の経験は？', '昨日荷物が家で届いた。'),
+        ('昨日バスが雪で止まった', 'バスの経験は？', '昨日バスが雪で止まった。'),
+        ('昨日バスが雪で止まった', '雪の経験は？', '昨日バスが雪で止まった。'),
+    ]
+    total = len(parse_cases) + len(negative_parse_cases) + len(retrieval_cases)
+    try:
+        for inp, want in parse_cases:
+            got = srv.parse_event_write(inp)
+            if got != want:
+                bad.append(('parse-' + inp, want, got))
+            elif srv.parse_event_write(got[1]) != want:
+                bad.append(('reparse-' + inp, want, srv.parse_event_write(got[1])))
+        for inp in negative_parse_cases:
+            got = srv.parse_event_write(inp)
+            if got is not None:
+                bad.append(('negative-parse-' + inp, None, got))
+        for write, query, want_response in retrieval_cases:
+            reset2088()
+            post2088(write)
+            got_response = post2088(query)
+            if got_response != want_response:
+                bad.append(('reach-' + write + '/' + query, want_response, got_response))
+    finally:
+        server2088.shutdown()
+        server2088.server_close()
+        srv.experience_index.clear(); srv.experience_index.update(saved_index_2088)
+        srv.knowledge_index.clear(); srv.knowledge_index.update(saved_knowledge_2088)
+        srv.DISCOURSE_LAST_EVENT = saved_last_event_2088
+    print('game2088_de_adjunct_subject_boundary', total - len(bad), '/', total)
+    for row in bad:
+        print('game2088_bad', row)
+    return not bad
 
+
+game2088zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
 result = {
     "expected": expected,

@@ -25778,3 +25778,29 @@ wave-387/388のscan残件として、`換気扇掃除した`/`フィルター掃
 残boundary:
 - primary topicはlegacy互換の`ベッドから`のまま。`ベッド`/`寝返り`はsecondary keyで届くが、verb-stem `落ち` primary化は未設計。
 - `転んでベッドから落ちた`など`寝返りで`以外のcause/manner adjunct、negative fall（`落ちなかった`）、source以外のfall frameは未解決。
+
+### wave-393 — object-action target/source reachability（2026-12-28）
+
+`昨日花に水をやった`/`昨日シャツにアイロンをかけた`はcanonical surface自体は意味を保つが、target `花`/`シャツ`がsecondary keyへ載らず、`花の経験は？`/`シャツの経験は？`がwrite済みmemoryを否定していた。`昨日ばあばにお菓子をもらった`はさらに悪く、trailing-hiragana peelが`ばあばに`をobject fragmentと誤認してprimary keyを`ばあばにお菓子`へfuseしていた。`昨日しゃつにアイロンをかけた`もgeneric orthography replacementがexact conversionを先倒しで潰し、`しゃつにアイロン`へfuseしていた。
+
+修正:
+- trailing-hiragana peelで、closed person lexiconに一致するadjunct（`ばあば`等）はobject fragmentへ再結合しない。`おでん`/`おにぎり`型のfragment peelは維持しつつ、person recipient/sourceはgeneric object frameの`に` adjunctとして残る。
+- object-action target extractionをobject-anchored frame限定で追加した。`水/餌`+`やり/やっ`ではtarget（花/庭/植木/犬）、`アイロン/電話`+`かけ`ではtarget（シャツ/服/母等）をsecondary keyへ載せる。openな`やる/かける`抽出は`仕事を真面目にやった`のmanner adjunctをrecipient化するため採用しない。
+- receive-source extractionを追加し、`XをYにもらった`の`Y`がclosed person lexiconに一致する場合だけsource personをsecondary keyへ載せる。`年末に…もらった`のtime adjunctはkey化しない。
+- mixed `しゃつにアイロンをかけた/かけました`をlate chain-order repairで`シャツにアイロンをかけた/かけました`へ寄せ、object `アイロン`+target `シャツ`としてparseできるようにした。
+- stale tuple pinをtruthful canonicalへmigrateし、representative behaviorを`game2091`で固定した。
+
+negative result / boundary:
+- 最初に試したopen recipient extraction（`かけ/もら/やり/やっ`をverb-onlyで許可）は、`仕事を真面目にやった`→`真面目`、`冬休みの宿題を最後の日にやった`→`最後の日`、`年末に…もらった`→`年末`のmanner/time keyを60件級で追加した。 associative keyとして意味役割を問わないにしてもrecipient/target extractionのprecisionを落とすため不採用とし、object-anchored targetとclosed-person sourceへ絞った。
+
+検証:
+- `game2091` 26/26。watering/forgetting/ironing/receive/feeding/phone targetのparseとself-reparse、target/source両側reachability、`おにぎり/バニラ` lexical control、`真面目/年末` manner/time negative controlを確認。
+- full validation 2,704 keysでfalse 4は同日controlと完全一致。standalone suites: correction 221 keys false 0、count correction 124 keys false 0、weekmonth 22 keys false 0。
+- fixture scan 62,312 inputs: scan diff 2は全てintended ironing canonical repair、canon bad 0。scan parse diff 3は全て`ばあばにお菓子` fusion repair。compound audit parse diff 5は上記にironing canonical parse変更2件を加えた全てintended、unchanged-parse compound diff 67は全てtarget/source key追加。pin-audit violations 0。
+- battery896/wave-392はFULL GREEN（validation false 4 control一致、correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability pass）。
+
+残boundary:
+- `写真をインスタにのせた`/`そばに天ぷらを乗せた`の`のせる/乗せる` target frameは未解決。特に`そばに`はtrailing-hiragana peelがobject fragmentと誤認してprimaryをfuseする。
+- negative watering/feeding（`水を花にやらなかった`）はtarget extractionに乗らない。`かけなかった/もらわなかった`側はverb stem lookaheadで既に届く。
+- `ねるまえにスマホを見てた`/`ねるまえに本を読んだ`はexact conversionのchain-order残件で、`ねるまえにスマホ`/`ねるまえに本`へfuseする。
+

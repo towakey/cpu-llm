@@ -38531,7 +38531,7 @@ game1854zj_cases = [
     ("きのうしゃつあいろんかけた", "昨日アイロンをシャツにかけた"),
     ("きのうしゃつかった", "昨日シャツを買った"),
     ("きのうしゃつきた", "昨日シャツを着た"),
-    ("きのうしゃつにあいろんをかけた", "昨日しゃつにアイロンをかけた"),
+    ("きのうしゃつにあいろんをかけた", "昨日アイロンをシャツにかけた"),
     ("きのうしゃつをかった", "昨日シャツを買った"),
     ("きのうしゃつをきた", "昨日シャツをきた"),
     ("きのうじぇっとこーすたーがたのしかった", "昨日ジェットコースターが楽しかった"),
@@ -41005,8 +41005,8 @@ game1854zl_cases = [
     ("きのうばあばがびょういんにいった", "昨日ばあばが病院に行った"),
     ("きのうばあばあめくれた", "昨日飴をばあばがくれた"),
     ("きのうばあばがあめをくれた", "昨日飴をばあばがくれた"),
-    ("きのうばあばおかしもらった", "昨日ばあばにお菓子をもらった"),
-    ("きのうばあばにおかしをもらった", "昨日ばあばにお菓子をもらった"),
+    ("きのうばあばおかしもらった", "昨日お菓子をばあばにもらった"),
+    ("きのうばあばにおかしをもらった", "昨日お菓子をばあばにもらった"),
     ("きのうそふとあそんだ", "昨日祖父と遊んだ"),
     ("きのうそぼとあそんだ", "昨日祖母と遊んだ"),
     ("きのうそぼのりょうりおいしかった", "昨日祖母の料理が美味しかった"),
@@ -42786,7 +42786,7 @@ game1854zo_cases = [
     ("きのうしゃつきた", "昨日シャツを着た"),
     ("きのうしゃつをきた", "昨日シャツをきた"),
     ("きのうしゃつあいろんかけた", "昨日アイロンをシャツにかけた"),
-    ("きのうしゃつにあいろんをかけた", "昨日しゃつにアイロンをかけた"),
+    ("きのうしゃつにあいろんをかけた", "昨日アイロンをシャツにかけた"),
     ("きのうわいしゃつきた", "昨日ワイシャツを着た"),
     ("きのうわいしゃつをきた", "昨日ワイシャツを着た"),
     ("きのうわいしゃつかった", "昨日ワイシャツを買った"),
@@ -68799,9 +68799,96 @@ def game2090_source_fall_surface_boundary():
         print('game2090_bad', row)
     return not bad
 
+
+def game2091_object_action_target_boundary():
+    bad = []
+    saved_index_2091 = dict(srv.experience_index)
+    saved_knowledge_2091 = dict(srv.knowledge_index)
+    saved_last_event_2091 = srv.DISCOURSE_LAST_EVENT
+    server2091 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2091.serve_forever, daemon=True).start()
+    port2091 = server2091.server_address[1]
+    def post2091(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2091}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    def reset2091():
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.DISCOURSE_LAST_EVENT = None
+    parse_cases = [
+        ('昨日花に水をやった', ('水', '昨日水を花にやった')),
+        ('昨日花に水をやり忘れた', ('水', '昨日水を花にやり忘れた')),
+        ('昨日シャツにアイロンをかけた', ('アイロン', '昨日アイロンをシャツにかけた')),
+        ('昨日しゃつにアイロンをかけた', ('アイロン', '昨日アイロンをシャツにかけた')),
+        ('きのうしゃつにあいろんをかけた', ('アイロン', '昨日アイロンをシャツにかけた')),
+        ('昨日ばあばにお菓子をもらった', ('お菓子', '昨日お菓子をばあばにもらった')),
+        ('きのうばあばにおかしをもらった', ('お菓子', '昨日お菓子をばあばにもらった')),
+        ('昨日祖母にお菓子をもらった', ('お菓子', '昨日お菓子を祖母にもらった')),
+        ('昨日母に電話をかけた', ('電話', '昨日電話を母にかけた')),
+        ('昨日餌を犬にやった', ('餌', '昨日餌を犬にやった')),
+    ]
+    assoc_controls = [
+        ('昨日おにぎりをもらった', 'お'),
+        ('昨日バニラをもらった', 'バ'),
+        ('昨日仕事を真面目にやった', '真面目'),
+        ('10万円のボーナスを年末にもらった', '年末'),
+    ]
+    retrieval_cases = [
+        ('昨日花に水をやった', '水の経験は？', '昨日水を花にやった。'),
+        ('昨日花に水をやった', '花の経験は？', '昨日水を花にやった。'),
+        ('昨日花に水をやり忘れた', '水の経験は？', '昨日水を花にやり忘れた。'),
+        ('昨日花に水をやり忘れた', '花の経験は？', '昨日水を花にやり忘れた。'),
+        ('昨日シャツにアイロンをかけた', 'アイロンの経験は？', '昨日アイロンをシャツにかけた。'),
+        ('昨日シャツにアイロンをかけた', 'シャツの経験は？', '昨日アイロンをシャツにかけた。'),
+        ('昨日ばあばにお菓子をもらった', 'お菓子の経験は？', '昨日お菓子をばあばにもらった。'),
+        ('昨日ばあばにお菓子をもらった', 'ばあばの経験は？', '昨日お菓子をばあばにもらった。'),
+        ('昨日祖母にお菓子をもらった', '祖母の経験は？', '昨日お菓子を祖母にもらった。'),
+        ('昨日母に電話をかけた', '母の経験は？', '昨日電話を母にかけた。'),
+        ('昨日餌を犬にやった', '餌の経験は？', '昨日餌を犬にやった。'),
+        ('昨日餌を犬にやった', '犬の経験は？', '昨日餌を犬にやった。'),
+    ]
+    total = len(parse_cases) + len(assoc_controls) + len(retrieval_cases)
+    try:
+        for inp, want in parse_cases:
+            got = srv.parse_event_write(inp)
+            if got != want:
+                bad.append(('parse-' + inp, want, got))
+            elif srv.parse_event_write(got[1]) != want:
+                bad.append(('reparse-' + inp, want, srv.parse_event_write(got[1])))
+        for inp, forbidden in assoc_controls:
+            parsed = srv.parse_event_write(inp)
+            if parsed is None:
+                bad.append(('assoc-control-parse-' + inp, 'parse', parsed))
+            elif forbidden in srv.event_purpose_location_topics(parsed[1]):
+                bad.append(('assoc-control-' + inp, 'no ' + forbidden, srv.event_purpose_location_topics(parsed[1])))
+        for write, query, want_response in retrieval_cases:
+            reset2091()
+            post2091(write)
+            got_response = post2091(query)
+            if got_response != want_response:
+                bad.append(('reach-' + write + '/' + query, want_response, got_response))
+    finally:
+        server2091.shutdown()
+        server2091.server_close()
+        srv.experience_index.clear(); srv.experience_index.update(saved_index_2091)
+        srv.knowledge_index.clear(); srv.knowledge_index.update(saved_knowledge_2091)
+        srv.DISCOURSE_LAST_EVENT = saved_last_event_2091
+    print('game2091_object_action_target_boundary', total - len(bad), '/', total)
+    for row in bad:
+        print('game2091_bad', row)
+    return not bad
+
 game2088zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 game2089_ni_adjunct_subject_boundary()
 game2090_source_fall_surface_boundary()
+game2091_object_action_target_boundary()
 
 result = {
     "expected": expected,

@@ -5705,6 +5705,11 @@ def _refuse_trailing_hiragana_place(match):
     # おにぎり-type fragments this peel exists for are never honorific-shaped
     if re.fullmatch(r"(?:さん|くん|君|ちゃん|様|さま|先生|氏)(?:で|に|へ)", seg):
         return match
+    # closed person adjuncts are real recipients/sources even when written in hiragana
+    # (`ばあばにお菓子をもらった`). peeling `ばあばに` into the object creates the fused
+    # non-word `ばあばにお菓子`; the fragment class this peel owns is never a person noun
+    if match.group("place") == seg and re.fullmatch(EVENT_COMPANION_CORE, seg[:-1]):
+        return match
     # collective-manner adjuncts in pure hiragana (`みんなで`/`ひとりで`/`ふたりで`): these are
     # genuine group-participation adjuncts, not fragmented object nouns — peeling them fused
     # `みんなで` into the topic (`みんなで映画` junk key, write-ack lying: `映画の経験は？`
@@ -48788,6 +48793,8 @@ def canonicalize_hh_event_input(content):
         ("ワイシャツアイロンかけました", "ワイシャツにアイロンをかけました"),
         ("しゃつアイロンかけた", "シャツにアイロンをかけた"),
         ("しゃつアイロンかけました", "シャツにアイロンをかけました"),
+        ("しゃつにアイロンをかけた", "シャツにアイロンをかけた"),
+        ("しゃつにアイロンをかけました", "シャツにアイロンをかけました"),
         ("シャツアイロンかけた", "シャツにアイロンをかけた"),
         ("シャツアイロンかけました", "シャツにアイロンをかけました"),
         ("ふくアイロンかけました", "服にアイロンをかけました"),
@@ -58900,6 +58907,22 @@ def event_purpose_location_topics(event):
             continue
         if recipient and recipient not in topics:
             topics.append(recipient)
+    # object-action target adjuncts (`水を花にやった`/`アイロンをシャツにかけた`):
+    # に is the target of the action only for these object-anchored frames. open やる/かける
+    # extraction would mistake manner/time adjuncts (`仕事を真面目にやった`) for recipients.
+    for object_re, verb_re in ((r"(?:アイロン|電話)", r"(?:かけ)"), (r"(?:水|餌)", r"(?:やり|やっ)")):
+        for target in re.findall(object_re + r"を([^をはがにへでと、。]{1,15})に(?=" + verb_re + r")", event):
+            target = re.sub(r"^(?:" + EVENT_TIME_PATTERN + r")", "", target)
+            target = strip_event_adjunct_quantity_prefix(target)
+            if "て" in target or "で" in target:
+                continue
+            if target and target not in topics:
+                topics.append(target)
+    # receive-source adjuncts (`お菓子をばあばにもらった`): に marks the closed-person source.
+    # time adjuncts (`年末に…もらった`) are not involvement keys, so require the person lexicon.
+    for source in re.findall(r"[^をはがにへでと、。]{1,15}を([^をはがにへでと、。]{1,15})に(?=もら)", event):
+        if re.fullmatch(EVENT_COMPANION_CORE, source) and source not in topics:
+            topics.append(source)
     # ni-adjunct occurrence/state surfaces (`画面にヒビが入った`/`セーターに毛玉ができた`):
     # the post-に noun is the explicit subject, but the destination/body part is still a
     # truthful involvement key. use the same lexical-boundary helper as the parse rekey:

@@ -907,6 +907,11 @@ def coordination_topic_elements(topic):
         index += 1
     if len(elements) < 2:
         return []
+    # a trailing bare か fragment is the uncertainty/listing particle in `牛乳とか`,
+    # not a coordinated object. lexical nouns ending in とか (`せとか`) are consumed
+    # by the rejoin pass above, so this only fires when the fragment stayed bare
+    if elements[-1] == "か":
+        return []
     if any(re.search(r"[でにへをがは、。]", element) for element in elements):
         return []
     return elements
@@ -6195,7 +6200,11 @@ def parse_event_write_impl(content):
         #買わなきゃ` indexed under `沖縄なんか`/`牛乳ばっかり` — diminisher/limitative
         # particles are never part of the topic noun. longest first so ばっかり wins over ばっか
         for adv in ("ばっかり", "ばっか", "なんか", "なんて", "くらい", "ぐらい", "こそ", "すら", "さえ", "しか", "など", "ほんと", "マジ", "めちゃ", "すごく", "とか", "だけ"):
-            if parsed and parsed[0] == "せとか" and adv == "とか":
+            if parsed and adv == "とか" and any(
+                parsed[0].endswith(lexical)
+                for lexical in EVENT_NON_COORDINATING_TO_NOUNS
+                if lexical.endswith("とか")
+            ):
                 continue
             if parsed and parsed[0].endswith(adv) and len(parsed[0]) > len(adv) and parsed[0][:-len(adv)] in parsed[1]:
                 parsed = (parsed[0][:-len(adv)], parsed[1])

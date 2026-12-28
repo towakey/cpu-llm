@@ -66457,6 +66457,30 @@ def game2053zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 game2053zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
 
+def game2054zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    cases = [
+        ('lexical-mixed-toka', '昨日卵とせとかを買った', ('卵とせとか', '昨日卵とせとかを買った'), ['卵', 'せとか'], []),
+        ('lexical-uncertain-toka', '昨日せとかとかを買った', ('せとか', '昨日せとかとかを買った'), [], ['か']),
+        ('ordinary-uncertain-toka', '昨日牛乳とかを買った', ('牛乳', '昨日牛乳とかを買った'), [], ['か']),
+        ('true-coordination-control', '昨日卵と牛乳を買った', ('卵と牛乳', '昨日卵と牛乳を買った'), ['卵', '牛乳'], []),
+        ('lexical-bare-control', '昨日せとかを買った', ('せとか', '昨日せとかを買った'), [], ['せ', 'か']),
+    ]
+    for label, inp, expected_parse, required_keys, forbidden_keys in cases:
+        parsed = srv.parse_event_write(inp)
+        topics = srv.event_compound_topics(parsed[1]) if parsed else []
+        missing = [key for key in required_keys if key not in topics]
+        forbidden = [key for key in forbidden_keys if key in topics]
+        if parsed != expected_parse or missing or forbidden:
+            bad.append((label, inp, parsed, topics, expected_parse, missing, forbidden))
+    total = len(cases)
+    print(f"game2054zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz trailing toka lexical boundary: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2054zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)
 game1818_shiai = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうしあいにでた")) is not None
 game1818_bukatsu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうぶかつにでた")) is not None

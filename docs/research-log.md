@@ -25092,3 +25092,21 @@ negative result / casualty:
 残boundary:
 - `すきなひと/好きな人`はobject-list coordinationでは救えても、explicit companion/subject lexiconではないため`すきなひとと映画を見た`のprimary object fusionが残る。
 - `ほんと映画` discourse fusion、`卵とせとか` primary truncationは別wave。
+
+
+### wave-353 — trailing `とか` lexical boundary（2026-12-28）
+
+wave-352後のcompound diffで、`牛乳とか`の不確定/列挙particleがcoordination element`か`としてsecondary key化され、`卵とせとか`のprimary topicがtrailing `とか` stripで`卵とせ`に短縮されることを確認した。`せとか`は語彙nounなのでstripしてはいけないが、既存guardはtopic全体が`せとか`の場合だけで、mixed coordination `卵とせとか`を救えていなかった。
+
+修正:
+- trailing `とか` stripのguardを、topicが`とか`で終わる登録lexical nounで終わる場合へ一般化した。現行登録では`せとか`のみが該当し、`卵とせとか`は`卵とせとか`のまま保持される。
+- coordination splitで末尾elementがbare `か`ならsplit自体をrejectした。`牛乳とか`/`せとかとか`の`か`は不確定particleであってobjectではない。`せとか`自体はwave-350のlexical rejoinで消費されるため、このguardはbare fragmentが残った場合だけに効く。
+
+検証:
+- `game2054` isolated/full: 5/5。`卵とせとか` primary保持+`卵`/`せとか` secondary、`せとかとか`/`牛乳とか`の`か` key消去、true coordination `卵と牛乳`保持を確認。
+- full validation false 4は同日controlと完全一致（`time_plan_query_exact`, `game729_bare_day_plan_ok`, `game797_bare_day_suru_plan_ok`, `game1605_date_hiragana_ok`）。standalone suites: correction keys 221 / false 0、count correction keys 124 / false 0、weekmonth keys 22 / false 0。pin-audit violations 0。
+- fixture scan 61,944 inputs: scan diff 0、canon bad 0、parse diff 1（`卵とせとか`のintended repairのみ）。compound topic diffは2件で、どちらもbare `か` noise除去。
+
+残boundary:
+- `ほんと映画` discourse emphasisはprimary topicこそ既存prefix stripで`映画`になるが、extraction側は`ほん`+`映画`へ誤splitする。`ほんとう`/`本当`はprimary topic自体が`う映画`/`本当映画`化する。
+- `カラオケひとりで行った`のようなparticle省略surfaceは`カラオケひとり` keyを出す。standalone participant-count anchorと混同しないsuffix normalizationが必要。

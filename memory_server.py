@@ -49350,6 +49350,22 @@ def canonicalize_hh_event_input(content):
     content = content.replace("おおそうじが間に合った", "大掃除が間に合った")
     content = content.replace("おおそうじ間に合わなかった", "大掃除が間に合わなかった")
     content = content.replace("おおそうじが間に合わなかった", "大掃除が間に合わなかった")
+    content = content.replace("べらんだ掃除した", "ベランダを掃除した")
+    content = content.replace("ベランダ掃除した", "ベランダを掃除した")
+    content = content.replace("トマトしゅうかくした", "トマトを収穫した")
+    content = content.replace("トマトをしゅうかくした", "トマトを収穫した")
+    content = content.replace("ピーマンしゅうかくした", "ピーマンを収穫した")
+    content = content.replace("ピーマンをしゅうかくした", "ピーマンを収穫した")
+    content = content.replace("くりすますいぶにプレゼントこうかんした", "クリスマスイブにプレゼントを交換した")
+    content = content.replace("くりすますにプレゼントこうかんした", "クリスマスにプレゼントを交換した")
+    content = content.replace("貯金つみたてした", "貯金をつみたてした")
+    content = content.replace("プレゼントらっぴんぐした", "プレゼントをラッピングした")
+    content = content.replace("プレゼントをらっぴんぐした", "プレゼントをラッピングした")
+    content = content.replace("お弁当つくるのめんどくさかった", "お弁当を作るのがめんどくさかった")
+    content = content.replace("お弁当作るのめんどくさかった", "お弁当を作るのがめんどくさかった")
+    content = content.replace("ゲーム1にちじゅうしてた", "ゲームを1日中してた")
+    content = content.replace("ゲーム1日中してた", "ゲームを1日中してた")
+    content = content.replace("コンタクト外した", "コンタクトをはずした")
     return content
 
 

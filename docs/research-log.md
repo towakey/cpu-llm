@@ -25608,3 +25608,20 @@ wave-382と同じchain-order residualのうち、通信・図書・game cluster�
 
 残boundary:
 - bare correction（`いや、間に合わなかった`）はnoun-topic occurrence全般で未対応。`試験が間に合わなかった`はexplicit particleとしてtruthfulに保持するが、deadline読みを推測repairはしない。
+
+### wave-385 — household/hobby chain-order batch（2026-12-28）
+
+object-action residual scanのうち、自然なsuru-compoundではなく「object＋actionがfuseしてunreachable topicになる」形だけをまとめて検証した。`オンライン会議した`/`マリオカートした`/`テスト勉強した`/`ガーデニングした`は自然なcompoundとしてcontrol固定し、object化しなかった。
+
+修正:
+- ベランダ掃除、トマト/ピーマン収穫、クリスマスのプレゼント交換（`に`付きchain-order残余）、貯金つみたて、プレゼントラッピング、お弁当を作るのがめんどくさかった、ゲームを1日中してた、コンタクトをはずしたをlate partial-form repairで最終形へ寄せた。
+- いずれも既存conversionまたはdirect kanji入力のparse可能な意図形へ限定し、`お風呂の掃除をした`型のattributive-object retrieval設計には踏み込まなかった。
+
+検証:
+- `game2083` 25/25。20 parse（自然なcompound control 4件を含む）とベランダ/トマト/プレゼント/貯金/ゲームのreachabilityを確認。
+- full validation 2,704 keysでfalse 4は同日controlと完全一致。standalone suites: correction 221 keys false 0、count correction 124 keys false 0、weekmonth 27 keys false 0。
+- fixture scan 62,143 inputs: scan diff 27は全てintended canonical repair、canon bad 0。pin-audit violations 0。compound audit parse diff 18は全てintended rekey/repair、unchanged-parse compound diff 0。
+- battery888/wave-384はFULL GREEN（validation false 4 control一致、correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability pass）。
+
+残boundary:
+- `お風呂の掃除をした`型はsurfaceは自然だが`お風呂`/`掃除` queryへ分解できないattributive-object indexing問題が残る。negative occurrenceのbare correctionと`締め切りに間に合わなかった`のtopic inversionは次waveで扱う。

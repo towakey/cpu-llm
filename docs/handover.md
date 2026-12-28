@@ -2758,3 +2758,4 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 - wave-373: compressed animal care/transportもchain-orderではlate partial-form repairが必要。既存conversionの最終形（`犬を病院に行った`等）へ寄せないと`いぬ病院`型false compound keyが残る。positive food/medicineはnegative/excessと同じrole evidenceがある形だけ補完した。
 - wave-374: petshop/stray-catも既存conversionの最終形へlate repairで寄せる。`ペットショップこいぬ`のようなfalse compound objectと`のらねこ→らねこ`切断は、exact orthography completionで潰せる。
 - wave-375: already-parsed animal locative movementは`猫が膝` fusionをsurfaceごと拒否せず、primary keyだけdestinationへrekeyする。訂正もanimal subjectを保持する。`犬が走った`を開けずに済む境界。
+- wave-376: explicit object eventのagent rekeyは、agent coreをobject action分解・associative extraction・subject queryで同時に揃えないとcorrection/queryが片手落ちになる。recipient-first feedingはobject-first canonicalへ寄せるとrecipient extractionに乗る。

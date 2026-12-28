@@ -854,6 +854,16 @@ EVENT_COMPANION_CORE = r"(?:(?:" + "|".join(EVENT_COMPANION_WORDS) + r")(?:の�
 # generic-statement rejection — battery102 intrans_place regression). the animal set is the
 # tail slice added in #1339
 EVENT_ANIMAL_WORDS = ("犬", "猫", "愛犬", "愛猫", "ペット", "わんこ")
+# explicit-agent object events (`ルンバがコードを巻き込んだ`/`インコが言葉を覚えた`) need
+# a wider agent class than the animal companion list: the object frame already parses the
+# surface, and this core is used only to rekey/interpret explicit object events. it never
+# opens animal/device-subject intransitives (`犬が走った` stays rejected)
+EVENT_OBJECT_AGENT_WORDS = tuple(sorted((
+    "犬", "猫", "愛犬", "愛猫", "ペット", "わんこ", "いぬ", "ねこ",
+    "インコ", "ルンバ", "るんば",
+), key=len, reverse=True))
+EVENT_OBJECT_AGENT_BASE_CORE = r"(?:" + "|".join(EVENT_OBJECT_AGENT_WORDS) + r")"
+EVENT_OBJECT_AGENT_CORE = r"(?:うちの" + EVENT_OBJECT_AGENT_BASE_CORE + r"|" + EVENT_OBJECT_AGENT_BASE_CORE + r")"
 EVENT_SUBJECT_WORDS = tuple(w for w in EVENT_COMPANION_WORDS if w not in EVENT_ANIMAL_WORDS)
 EVENT_SUBJECT_CORE = r"(?:(?:" + "|".join(EVENT_SUBJECT_WORDS) + r")(?:の人|の方)?|[^をは？\s、。でにへと]{1,10}?(?:さん|くん|君|ちゃん))"
 EVENT_SUBJECT_PATTERN = r"(?:(?P<subject>" + EVENT_SUBJECT_CORE + r")が)?"
@@ -6086,7 +6096,7 @@ def parse_event_write_impl(content):
         # verbatim and re-key only the primary topic to the object. this postprocess stays
         # narrower than adding animals to EVENT_SUBJECT_CORE, so `犬が走った`-class
         # intransitive openings remain untouched
-        animal_fusion = re.fullmatch(r"(?P<animal>犬|猫|愛犬|愛猫|ペット|わんこ|いぬ|ねこ)が(?P<object>[^をはがにへ？\s、。]{1,15})", parsed[0])
+        animal_fusion = re.fullmatch(r"(?P<animal>" + EVENT_OBJECT_AGENT_CORE + r")が(?P<object>[^をはがにへ？\s、。]{1,15})", parsed[0])
         if animal_fusion:
             rest = parsed[1][len(event_time_prefix(parsed[1])):]
             agent_object = animal_fusion.group("animal") + "が" + animal_fusion.group("object") + "を"
@@ -49136,6 +49146,9 @@ def canonicalize_hh_event_input(content):
     content = content.replace("ねこが布団に入ってきた", "猫が布団に入ってきた")
     content = content.replace("ねこそばで寝た", "猫がそばで寝た")
     content = content.replace("ねこがそばで寝た", "猫がそばで寝た")
+    content = content.replace("うさぎに餌をあげた", "餌をうさぎにあげた")
+    content = content.replace("るんばが靴下をまきこんだ", "ルンバが靴下を巻き込んだ")
+    content = content.replace("ルンバが靴下をまきこんだ", "ルンバが靴下を巻き込んだ")
     content = content.replace("会社早く上がった", "会社を早く上がった")
     content = content.replace("しごと暇だった", "仕事が暇だった")
     content = content.replace("仕事暇だった", "仕事が暇だった")
@@ -58316,7 +58329,7 @@ def object_event_action_parts(topic, event):
     # primary topic is the object. interpret the explicit agent as the same adjunct slot the
     # object-first canonical carries (`餌を犬が食べた`); otherwise polarity corrections fall
     # into the chain-fragment fallback and can delete the agent with the whole surface
-    animal_agent = re.match(r"(?P<subject>犬|猫|愛犬|愛猫|ペット|わんこ|いぬ|ねこ)が" + re.escape(prefix), rest)
+    animal_agent = re.match(r"(?P<subject>" + EVENT_OBJECT_AGENT_CORE + r")が" + re.escape(prefix), rest)
     if animal_agent:
         adjunct, action = split_event_adjunct(rest[len(animal_agent.group(0)):])
         return animal_agent.group("subject") + "が" + adjunct, action
@@ -59075,7 +59088,7 @@ def _event_compound_topics_core(event):
     # person canonical object-first shape. the animal is still a truthful involvement key:
     # without it `犬の経験は？` denied the exact memory the write acknowledged. this is an
     # associative extraction key only; it does not open animal-subject intransitive frames
-    animal_agent = re.match(r"^(?P<animal>犬|猫|愛犬|愛猫|ペット|わんこ|いぬ|ねこ)が[^を]{1,15}を", compound_rest)
+    animal_agent = re.match(r"^(?P<animal>" + EVENT_OBJECT_AGENT_CORE + r")が[^を]{1,15}を", compound_rest)
     if animal_agent and animal_agent.group("animal") not in topics:
         topics.append(animal_agent.group("animal"))
     return topics
@@ -59651,7 +59664,7 @@ def _events_for_time(time_word, future=False):
 
 
 FIRST_PERSON_WORDS = ("私", "僕", "俺", "わたし", "ぼく", "おれ")
-QUERY_SUBJECT_PATTERN = r"(?:" + "|".join(FIRST_PERSON_WORDS) + r"|" + EVENT_COMPANION_CORE + r")"
+QUERY_SUBJECT_PATTERN = r"(?:" + "|".join(FIRST_PERSON_WORDS) + r"|" + EVENT_COMPANION_CORE + r"|" + EVENT_OBJECT_AGENT_CORE + r")"
 
 
 def event_subject(event):
@@ -59666,7 +59679,7 @@ def event_subject(event):
     # rather than the person canonical object-first order. recognize exactly that explicit
     # animal-agent prefix so time+subject queries can filter the memory; the echoed surface
     # stays verbatim, so the involvement reading cannot turn into a false paraphrase
-    animal_subject = re.match(r"(?P<subject>犬|猫|愛犬|愛猫|ペット|わんこ|いぬ|ねこ)が[^を]{1,15}を", rest)
+    animal_subject = re.match(r"(?P<subject>" + EVENT_OBJECT_AGENT_CORE + r")が[^を]{1,15}を", rest)
     return animal_subject.group("subject") if animal_subject else None
 
 

@@ -25441,3 +25441,23 @@ wave-370でanimal-agent object eventはsurfaceを保ったままobject keyへ直
 
 残boundary:
 - `犬が走った`型animal-subject intransitive全開放はしない。count/source付きanimal movement訂正は未対応。`ルンバがコード`/`インコが言葉`/`うちの猫がゲロ`型のnoncanonical agent fusionはwave-376候補。
+
+### wave-376 — object-agent/pet recipient rekeys（2026-12-28）
+
+wave-370/375のanimal rekey後も、explicit objectを持つagent surfaceがいくつかfused primary keyのままだった。`ルンバがコードを巻き込んだ`は`ルンバがコード`、`インコが言葉を覚えた`は`インコが言葉`、`うちの猫がゲロを吐いた`は`うちの猫がゲロ`へfuseし、surfaceは正しいのにobject/agent retrievalが両方外れていた。さらに`うさぎに餌をあげた`だけはrecipient-first surfaceが`うさぎに餌`へfuseし、犬/猫/ハムスター/金魚/亀と非対称だった。
+
+修正:
+- explicit object event専用のagent coreを追加し、既存animalに加えて`インコ`と`ルンバ/るんば`、および`うちの`付きanimalをrekey対象へ拡張。object frameが既にparseしているsurfaceのprimary keyをobjectへ変えるだけで、animal/device-subject intransitiveは開けない。
+- object action分解・associative agent extraction・time+subject queryのexplicit object event認識を同じcoreに揃えた。`ルンバの経験は？`/`昨日ルンバは何をした？`がobject eventへ届く。
+- `うさぎに餌をあげた`はobject-first canonical `餌をうさぎにあげた`へexact reorderし、recipient extractionを他petと揃えた。
+- `るんばが靴下をまきこんだ`系は既存conversionの最終形`ルンバが靴下を巻き込んだ`へlate repairした。
+- subjectless bare correctionはwave-370 doctrineどおりconservativeのまま。explicit `インコが言葉を覚えなかった`訂正だけ確認した。
+
+検証:
+- `game2075` 17/17。roomba/parrot/home-cat/rabbitのparse、object+agent reachability、subject query、explicit polarity correction、device intransitive controlを確認。
+- full validation 2,704 keysでfalse 4は同日controlと完全一致。standalone suites: correction 221 keys false 0、count correction 124 keys false 0、weekmonth 27 keys false 0。
+- scan diff 3は全てintended conversion/reorder、canon bad 0、parse diff 16は全てintended rekey。pin-audit violations 0。adjacent parse diff 19は全てintended、unchanged-parse compound diff 0。
+- battery879/wave-375はFULL GREEN（correction/count/weekmonth/scaling badbool 0、realworld 82/82、crowding 27/27、scaling 49/49、reliability pass）。
+
+残boundary:
+- `ハムスター/うさぎ/金魚`等の未観測agent-subject object拡張はしていない。`ルンバが壊れた`型occurrenceはsubject query対象外。`また`重複や同一canonical再報告のcount inflationはissue #14としてwave-377候補。

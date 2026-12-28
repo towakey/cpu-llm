@@ -35528,7 +35528,7 @@ game1854zf_cases = [
     ("きのうるんばこーどまきこんだ", "昨日ルンバがコードを巻き込んだ"),
     ("きのうるんばがこーどをまきこんだ", "昨日ルンバがコードを巻き込んだ"),
     ("きのうるんばくつしたまきこんだ", "昨日ルンバが靴下を巻き込んだ"),
-    ("きのうるんばがくつしたをまきこんだ", "昨日るんばが靴下をまきこんだ"),
+    ("きのうるんばがくつしたをまきこんだ", "昨日ルンバが靴下を巻き込んだ"),
     ("きのうくいっくるわいぱーつかった", "昨日クイックルワイパーを使った"),
     ("きのうくいっくるわいぱーをつかった", "昨日クイックルワイパーを使った"),
     ("きのうはたきつかった", "昨日ハタキを使った"),
@@ -41118,8 +41118,8 @@ game1854zl_cases = [
     ("きのうはむすたーがまわしぐるまではしってた", "昨日むすたーがまわしぐるまで走ってた"),
     ("きのううさぎかった", "昨日うさぎを買った"),
     ("きのううさぎをかった", "昨日うさぎを飼った"),
-    ("きのううさぎえさあげた", "昨日うさぎに餌をあげた"),
-    ("きのううさぎにえさをあげた", "昨日うさぎに餌をあげた"),
+    ("きのううさぎえさあげた", "昨日餌をうさぎにあげた"),
+    ("きのううさぎにえさをあげた", "昨日餌をうさぎにあげた"),
     ("きのううさぎなでた", "昨日うさぎを撫でた"),
     ("きのううさぎをなでた", "昨日うさぎを撫でた"),
     ("きのういんこかった", "昨日インコを買った"),
@@ -67382,6 +67382,83 @@ def game2074zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
 
 
 game2074zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
+
+
+def game2075zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz():
+    bad = []
+    parse_cases = [
+        ('roomba-code-compressed', 'きのうるんばこーどまきこんだ', ('コード', '昨日ルンバがコードを巻き込んだ')),
+        ('roomba-code-explicit', 'きのうるんばがこーどをまきこんだ', ('コード', '昨日ルンバがコードを巻き込んだ')),
+        ('roomba-socks-compressed', 'きのうるんばくつしたまきこんだ', ('靴下', '昨日ルンバが靴下を巻き込んだ')),
+        ('roomba-socks-explicit-chainrepair', 'きのうるんばがくつしたをまきこんだ', ('靴下', '昨日ルンバが靴下を巻き込んだ')),
+        ('parrot-words-compressed', 'きのういんことばおぼえた', ('言葉', '昨日インコが言葉を覚えた')),
+        ('parrot-words-explicit', 'きのういんこがことばをおぼえた', ('言葉', '昨日インコが言葉を覚えた')),
+        ('home-cat-vomit-direct', 'うちの猫がゲロを吐いた', ('ゲロ', 'うちの猫がゲロを吐いた')),
+        ('home-cat-vomit-compressed', 'うちの猫ゲロ吐いた', ('ゲロ', 'うちの猫がゲロを吐いた')),
+        ('rabbit-feeding-compressed', 'きのううさぎえさあげた', ('餌', '昨日餌をうさぎにあげた')),
+        ('rabbit-feeding-explicit', 'きのううさぎにえさをあげた', ('餌', '昨日餌をうさぎにあげた')),
+    ]
+    for label, inp, expected in parse_cases:
+        canonical = srv.canonicalize_hh_event_input(inp)
+        parsed = srv.parse_event_write(canonical)
+        if parsed != expected:
+            bad.append((label, inp, canonical, parsed, expected))
+    if srv.parse_event_write('昨日ルンバが走った') is not None:
+        bad.append(('device-intransitive-control', srv.parse_event_write('昨日ルンバが走った')))
+    saved_index_2075 = dict(srv.experience_index)
+    saved_knowledge_2075 = dict(srv.knowledge_index)
+    server2075 = ThreadingHTTPServer(("127.0.0.1", 0), srv.Handler)
+    threading.Thread(target=server2075.serve_forever, daemon=True).start()
+    port2075 = server2075.server_address[1]
+    def post2075(content):
+        body = json.dumps({"messages": [{"role": "user", "content": content}], "temperature": 0.0, "max_tokens": 120}, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port2075}/v1/chat/completions",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))["choices"][0]["message"]["content"]
+    try:
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        post2075('きのうるんばがこーどをまきこんだ')
+        if post2075('コードの経験は？') != '昨日ルンバがコードを巻き込んだ。' or post2075('ルンバの経験は？') != '昨日ルンバがコードを巻き込んだ。':
+            bad.append(('roomba-reachability', dict(srv.experience_index)))
+        if post2075('昨日ルンバは何をした？') != '昨日ルンバがコードを巻き込んだ。':
+            bad.append(('roomba-subject-query', dict(srv.experience_index)))
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        post2075('昨日うちの猫がゲロを吐いた')
+        if post2075('ゲロの経験は？') != '昨日うちの猫がゲロを吐いた。' or post2075('うちの猫の経験は？') != '昨日うちの猫がゲロを吐いた。':
+            bad.append(('home-cat-reachability', dict(srv.experience_index)))
+        if post2075('昨日うちの猫は何をした？') != '昨日うちの猫がゲロを吐いた。':
+            bad.append(('home-cat-subject-query', dict(srv.experience_index)))
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        post2075('きのううさぎえさあげた')
+        if post2075('餌の経験は？') != '昨日餌をうさぎにあげた。' or post2075('うさぎの経験は？') != '昨日餌をうさぎにあげた。':
+            bad.append(('rabbit-feeding-reachability', dict(srv.experience_index)))
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        post2075('きのういんこがことばをおぼえた')
+        post2075('いや、インコが言葉を覚えなかった')
+        if post2075('言葉の経験は？') != '昨日インコが言葉を覚えなかった。':
+            bad.append(('parrot-polarity-correction', dict(srv.experience_index)))
+    finally:
+        server2075.shutdown()
+        server2075.server_close()
+        srv.experience_index.clear()
+        srv.knowledge_index.clear()
+        srv.experience_index.update(saved_index_2075)
+        srv.knowledge_index.update(saved_knowledge_2075)
+    total = len(parse_cases) + 1 + 6
+    print(f"game2075zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz object-agent and pet recipient rekeys: {total - len(bad)} of {total} bad: {bad}")
+    assert not bad
+
+
+game2075zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz()
 
 
 # game1818: generic にでた + household-trouble + work-yearend + conversions wave (patch1818)

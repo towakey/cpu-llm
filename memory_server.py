@@ -5769,7 +5769,16 @@ def _refuse_trailing_hiragana_place(match):
     # denies the memory). the おでん-fragments this peel exists for are never collective words
     if re.fullmatch(r"(?:みんな|ひとり|ふたり|みな)(?:で)", seg):
         return match
-    kept = match.group("place")[:-len(seg)] or None
+    kept_text = match.group("place")[:-len(seg)]
+    # the peel is only coherent when nothing remains or the remainder is itself a complete
+    # particle-terminated place (`コンビニでおにぎり` → kept `コンビニで`). a particle-less
+    # remainder (`遊びで`/`釣りで` manner-context adjuncts peel to kept `遊`/`釣`) cannot
+    # function as a place and welds onto the verb downstream (`遊釣った` — impossible
+    # Japanese, write-ack lying). masu-stem activity adjuncts are never object fragments,
+    # so the peel does not own them — leave the match unpeeled, preserving the adjunct
+    if kept_text and not kept_text.endswith(("で", "に", "へ")):
+        return match
+    kept = kept_text or None
     return _RefusedPlaceMatch(match, seg + match.group("topic"), kept)
 
 

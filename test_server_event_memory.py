@@ -6825,7 +6825,11 @@ game910_ok = (
     and srv.parse_event_write("昨日テストがあった") is not None
     # te-fragment corruption guard: unregistered chain-lead verbs fragmented into the object
     # capture (`昨日転んで膝を怪我した` -> topic `んで膝`, canonical nonsense). honest-None now
-    and srv.parse_event_write("昨日転んで膝を怪我した") is None
+    # wave-430: the peel guard restructure parses this truthfully — `転んで` survives as a
+    # manner adjunct (`膝を転んで怪我した`) instead of fragmenting into `んで膝`. the pin's
+    # corruption intent stays impossible (particle-less remainders are unpeelable); migrated
+    # from honest-None to the truthful surface per the game1854zj/game1662 doctrine
+    and srv.parse_event_write("昨日転んで膝を怪我した") == ("膝", "昨日膝を転んで怪我した")
     and srv.parse_event_write("昨日膝を怪我した") is not None
 )
 print("game910_measure_fusion_guard_ok:", game910_ok)
@@ -38441,7 +38445,7 @@ game1854zj_cases = [
     ("きのうげーむせんたーいった", "昨日ゲームセンターに行った"),
     ("きのうげーむせんたーがたのしかった", "昨日ゲームせんたーが楽しかった"),
     ("きのうげーむせんたーたのしかった", "きのうゲームせんたー楽しかった"),
-    ("きのうげーむせんたーでufoきゃっちゃーをした", "昨日せんたーでUFOキャッチャーをゲームした"),
+    ("きのうげーむせんたーでufoきゃっちゃーをした", "昨日UFOキャッチャーをゲームせんたーでした"),
     ("きのうげーむせんたーにいった", "昨日ゲームせんたーに行った"),
     ("きのうげーむぜんくりした", "昨日ゲームを全クリした"),
     ("きのうげーむつまらなかった", "きのうゲームつまらなかった"),

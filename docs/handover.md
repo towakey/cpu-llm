@@ -2823,13 +2823,17 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 object変更訂正でinput明示のcompanion/targetが無視され旧eventのadjunctが残留する不変条件違反（issue #16）を、object_replace armのcomponent-wise mergeで修復。explicit-in-input beats inherited。correction suite false 0・scan/compound/pin clean確認済み、残りvalidation中。wave-418候補: obj+place同時訂正のcandidate matching。wave-419候補: same-object rewrite armのtarget drop。
 
 
-## wave-423-427 batch (2026-05-18)
+## wave-423-432 batch (2026-05-18)
 
 - wave-423 `7af1c6e1`: quantity-positive supersede — `2時間やった`でもnegative completion失効(te-stemをbare actionへ正規化)
 - wave-424 `3d485a1b`: `Xを変えた` conversion-parity修復——schedule guardのoverfireを閉じtime-strip+fullmatchで修正、physical replacement(電球/餌/携帯等)開通。settrace line-diff手法確立(巨大parse関数のrejection箇所自動特定)
 - wave-425 `1c31b821`: timeless meal negative wo-marked parity——`夕食を食べなかった`がhonest-Noneだったcoverage asymmetryを修復。negative_write_timeでmeal noun 13語timeless許容、discourse層が今日bind。non-mealはdate requirement維持。re-dating翌日`昨日`rendering確認済み
 - wave-426 `9ab7ce2b`: manner-adverb戸collision——`ドアをそっと閉めた`→garbage`そっ戸を`のwrite-ack lying修復。lookbehind guard(っ/り/ん)でadverb語尾保護、hh door conversion(`としめた`→`戸を閉めた`)保持
-- wave-427 (landing pending): `授業参観に行った`がreparseで`授業参を観に行った`に破壊されるconversion-parity violation修復——PURPOSE_LEXICAL_ACTIVITY_NOUNSに`授業参観`追加。scan不可視(write path不変)、suites全green
+- wave-427 `d0cf3536`: `授業参観に行った`がreparseで`授業参を観に行った`に破壊されるconversion-parity violation修復——PURPOSE_LEXICAL_ACTIVITY_NOUNSに`授業参観`追加。scan不可視(write path不変)、suites全green
+- wave-430 `24f0bae1`: activity-adjunct peel verb-weld——`釣りで/遊びで/紅葉狩りで`等masu-stem adjunctで`釣釣った`級garbage(write-ack lying)を構造guard(particle-less remainderはpeelしない)で修復。pin migration 2件(game1854zj/game910`転んで`行)
+- wave-432 `8b017b65`: hh nested purpose movement fossil key——`えきにむかえにいった`が`行き`keyでkanji query否認——double-に trailing stem rekey
+- battery926/927 FULL GREEN。self-reparse audit残存218→74件、natural-input corruption classは空に
+- genre fuzz有効性確認: 30文×5バッチでwave-430発見、以降新規corruption 0——収束状態
 - wave-428 cancelled: third-person subject intransitive stem-keying(`母が帰った`→`帰り`key)はfixture pin群(1122/10056/7150)の意図的設計と判明——park memoはresearch-log
 - wave-429 park: どこも/にも canonical非対称——micro
 - state of research: corruption seamは設計意図内に収束。natural fuzz 20文 corruption 0、polarity-mix/multi-day aggregation/negative semantics全truthful。残存はcoverage(doctrine-low)とowner design判断案件

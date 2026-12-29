@@ -56622,6 +56622,23 @@ def parse_event_correction(content):
                     # nothing is being corrected — the independent-write fallthrough stores a
                     # timeless duplicate of the same claim beside the dated original
                     return "noop", None, None, None, None
+                if (
+                    adj_parts and vo_parts and adj_parts[1] and vo_parts[1]
+                    and adj_parts[1] == vo_parts[1]
+                    and adj_parts[0] and not vo_parts[0]
+                    and event_time_prefix(vo_event)
+                    and event_time_prefix(adjacent) == event_time_prefix(vo_event)
+                ):
+                    # adjunctless restatement of an adjuncted event (`いや、昨日餌をやった`
+                    # after `昨日餌を猫にやった`): the input carries no new information — an
+                    # absent adjunct is not a retraction (minimal-edit; retractions need
+                    # explicit negatives) — but the fallthrough stored an independent
+                    # duplicate beside the original, inflating every query surface with a
+                    # phantom second occurrence. same time + same object + same action
+                    # (quantity included in the action comparison) + empty input adjunct
+                    # means nothing is being corrected — noop exactly like the exact
+                    # restatement arm above
+                    return "noop", None, None, None, None
                 vo_single_de = bool(re.fullmatch(r"[^をはがにへでと、。]{1,15}で", vo_parts[0] or ""))
                 vo_action_matches = adj_parts and vo_parts and adj_parts[1] and vo_parts[1] and (adj_parts[1] == vo_parts[1] or (vo_single_de and quantityless_event_action(adj_parts[1]) == vo_parts[1]))
                 if vo_action_matches and adj_parts[0] != vo_parts[0]:

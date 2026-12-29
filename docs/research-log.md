@@ -26309,3 +26309,52 @@ copy-cache evictionのregret-rate計測(issue #17 experiment 1)を設計する�
 - `明日の朝7時に起きなきゃ` → `明日の予定は？`でもretrieve不能(要query form調査)
 
 含意: copy-cache evictionの"lying"懸念はcopy layerがretrievalに寄与する経路でのみ実害化するが、現行の製品surfaceではparser event/knowledgeのsymbolic layerが支配的で、それらはevictされない。計測experimentが意味を持つには「copy layerの内容がどのquery/会話経路で表面化するか」の特定が前提——おそらくopen-ended会話のecho/boost経路であり、離散queryではない。issue #17のexperiment 1はこのscoping問題の解消が前提条件。eviction自体はarch_compare.pyのcopy cache segment eviction(max access最小episodeをwholesale eviction、tombstone無し)で、MAX_COPY_ENTRIES envで小容量化して加速可能なことは確認済み。
+
+## wave-420 (検証中): adjunctless restatement duplicate-write count inflation
+
+`昨日餌を猫にやった`+`いや、昨日餌をやった`で、adjunct無しrestatementが独立writeへfallthroughし同一occurrenceが`昨日餌を猫にやった`/`昨日餌をやった`の2件として全query surfaceにechoされるcount inflation(write-ack lying)。absent adjunctはretractionではない(minimal-edit——retractionはexplicit negativeが必要)ため、inputに新情報がないこのcaseはnoopがtruthful。gate: input/旧event両方が同一canonical time・同一object・同一action(quantity含む)・input adjunct空。timeless inputやquantity差は対象外(conservative)。
+
+E2E: T1 noop重複なし/T2異時刻は独立write維持/T3新adjunct入力はmerge維持、全pass。control確認: `餌の経験は？`が2行echoしていた corruption が修復。
+
+残件: `いや、一昨日餌をやった`型のrestatement-redateは独立write化する——redate machinery(fragment `いや、一昨日だった`)とは別経路でmurky。wave-421候補。
+
+## issue #15 棚卸し (experiment 1 第一列): state系メモリ現行storage表現 2026-12-29
+
+issue #15の共通スキーマ(asserted_at/valid_from/valid_until/polarity/status)に対し、現行の表現力を実probeで棚卸し:
+
+| family | 例 | 現行storage | polarity | validity | status |
+|---|---|---|---|---|---|
+| availability | `日曜は空いてる` | event `1月3日空いてる`、topic `空いてる`、write時に次回日曜へ日付解決+`__dates__` | positiveのみ surface埋め込み | target-day解決はするが失効logic無し——当日過ぎても残存 | 無し(retraction=削除) |
+| negative availability | `空いてない` | 同family surface埋め込み | negative検出はevent_is_negativeで機械可読 | 同上 | 無し |
+| negative completion | `まだ宿題をやってない` | `宿題をやってない` timeless surface——`まだ`はdrop | surface埋め込み | 無し——positive実行でsupersedeするlogicの有無は未監査 | 無し |
+| negative existence | `卵がなかった` | surfaceのみ | surface埋め込み | 無し | 無し |
+| present-state | `眠い`/`頭痛い` | **一切storage無し——write時点でdrop** | — | — | — |
+| habitual | `いつもは何時に` | 未調査(次回) | — | — | — |
+| anticipation | `楽しみだな` | 未調査(次回) | — | — | — |
+
+判明した構造的gap:
+
+1. **polarityはsurface埋め込みでメタデータ無し**——`event_is_negative()`のsurface判定が唯一の真相源。schemaの`polarity`フィールドは表面形解析で大部分は導出可能だが、metadata authoritative原則(#481)からは逆行
+2. **validityは`__dates__`のepisodic日付のみ**——availabilityのtarget-dayはwrite時解決で固定されるが失効処理無し。「失効後honest unknown」の要件に対応する機構が存在しない
+3. **status/ledger無し**——現行correctionはdelete/rewriteで履歴を残さない。issue #16側の不変条件(旧値queryでdenial)とledger化(履歴監査可能)は両立可能だが、index構造の変更が要る
+4. **present-stateは完全未実装**——experiment 2はゼロからの実装になる
+
+次の棚卸し作業: habitual/anticipationの現行挙動、negative completionのpositive supersede有無、availability失効後query挙動。
+
+追記(棚卸し第二列 2026-12-29):
+
+5. **negative completion supersede不成立(違反)**: `まだ宿題をやってない`→`昨日宿題をやった`の後、`宿題やった？`が`宿題をやってない`を先頭にpositiveと並べてecho——現行主張はpositiveのみであるべき(towakey issue #15明示: positive実行でsupersede)が、stale negativeが残存するtruth-status違反。supersede機構自体が存在しない
+6. **habitual完全未開通**: `いつも7時に起きる`はhonest None——storageすら未確認(少なくともquery到達不能)。頻度主張として別status保持というissue #15の方向と整合的に「未実装」
+7. **anticipation同様未開通**: `旅行が楽しみだな`もhonest None
+
+wave-421候補: negative completion supersede——positive write時に同object+actionのtimeless negative completionを検索しretract。修正classは小さいがtruth-status規律の最初の実装例になる
+
+## wave-421 (検証中): negative completion truth-status supersede
+
+issue #15の最初の実装installment。`まだ宿題をやってない`→`昨日宿題をやった`で、positive実行がtimeless negative completionをsupersedeしないため、query`宿題やった？`がstale negativeを先頭にpositiveと並べてechoしていたtruth-status違反を修復。
+
+実装: `supersede_negative_completions`——positive past write時に同topic bucketのtimeless negative completion(`Xをやってない`系)をverb-family match+exactly-one gateで削除。te-form stemが全godan/ichidan positive pastのprefixになる性質(`買っ`→`買った`/`書い`→`書いた`/`食べ`→`食べた`)でverb family判定。既存obligation supersedeと同じ保守gate設計。dated negative(`3日前飲んでない`)はtruthful historyなので対象外。
+
+E2E全pass: T1 supersede動作/T2無関係動詞(見た)は非supersede/T3 dated保持/T4 ambiguity gate(してない+していない併存時は両方保持)/ichidan/godan両系。documented casualty: recurring task共存(`昨日掃除をやった`で今日分pendingが消える)はissue #15の「positive実行でsupersede」明示指定どおり。
+
+correction suite 248 false 0確認済み。full validation中。

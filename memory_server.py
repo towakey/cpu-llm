@@ -4621,7 +4621,7 @@ EVENT_MOVEMENT_OBJECT_CHAIN_RE = re.compile(
     + EVENT_COMPANION_PATTERN
     + EVENT_PLACE_PATTERN
     + EVENT_COMPANION_AFTER_PATTERN
-    + r"(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ)(?P<movement_action>" + "|".join(MOVEMENT_TE_ACTIONS) + r")(?P<object>[^をはがにへ？\s、。]{1,15})を(?P<action>[^をはがにへ？\s、。]{1,15}(?:た|だ|ました|る|ます))(?:よね|よ|ね|の)?。?$"
+    + r"(?P<topic>[^をは？\s、。]{1,15})(?P<particle>に|へ)(?P<movement_action>" + "|".join(MOVEMENT_TE_ACTIONS) + r")(?P<object>[^をはがにへ？\s、。]{1,15})を(?P<action>[^をはがにへ？\s、。]{1,15}(?:た|だ|ました|る|ます))(?P<plan>予定)?(?:よね|よ|ね|の)?。?$"
 )
 
 
@@ -4762,7 +4762,11 @@ def parse_movement_object_chain_write(normalized):
     # `行って映画` key + reordered nonsense surface — corruption, not honest rejection. future
     # chains canonicalize with the 予定 suffix exactly like object future chains (#1381); the
     # visit half of the plan is keyed under the destination either way (#1390)
-    future_chain = bool(time_word and is_future_time_word(time_word))
+    # the canonical future surface carries 予定 — reparsing it must recognize the marker or the
+    # write falls through to the generic object frame which fuses `行って映画` and reorders the
+    # adjuncts into nonsense (write-ack lying on pinned wave-344 chains). an explicit 予定 in the
+    # input is itself the future marker, so timeless plan writes keep their 予定 surface stable
+    future_chain = bool(time_word and is_future_time_word(time_word)) or bool(match.groupdict().get("plan"))
     surface_topic = match.group("topic")
     topic = strip_movement_chain_topic_prefix(surface_topic)
     if "と" in topic or "や" in topic or invalid_ni_initial_topic(topic):

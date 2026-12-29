@@ -70072,6 +70072,34 @@ def game2109_exit_conversion_collision_boundary():
 
 game2109_exit_conversion_collision_boundary()
 
+
+def game2110_future_chain_yotei_reparse_boundary():
+    bad = []
+    parse_cases = [
+        ('明日計測館に行って映画を見る', ('計測館', '明日計測館に行って映画を見る予定')),
+        ('明日計測館に行って映画を見る予定', ('計測館', '明日計測館に行って映画を見る予定')),
+        ('計測館に行って映画を見る予定', ('計測館', '計測館に行って映画を見る予定')),
+    ]
+    control_cases = [
+        ('計測館に行って映画を見る', ('計測館', '計測館に行って映画を見る')),
+        ('昨日計測館に行って映画を見た', ('計測館', '昨日計測館に行って映画を見た')),
+        ('3回計測館に行って映画を見た', ('計測館', '3回計測館に行って映画を見た')),
+        ('明日計測館に行って映画を見ます', ('計測館', '明日計測館に行って映画を見ます')),
+    ]
+    total = len(parse_cases) + len(control_cases)
+    for inp, want in parse_cases + control_cases:
+        parsed = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+        reparsed = srv.parse_event_write(parsed[1]) if parsed else None
+        if parsed != want or reparsed != parsed:
+            bad.append(('parse-' + inp, want, parsed, reparsed))
+    print('game2110_future_chain_yotei_reparse_boundary', total - len(bad), '/', total)
+    for row in bad:
+        print('game2110_bad', row)
+    return not bad
+
+
+game2110_future_chain_yotei_reparse_boundary()
+
 result = {
     "expected": expected,
     "actual": actual,

@@ -26438,3 +26438,29 @@ self-reparse audit残存80件(218から激減)の大部分はhh compression nois
 ## state of research (2026-12-29): corruption seam thin
 
 wave-415-426でself-reparse audit残存218→80件(大半hh noise)、natural fuzz 20文でcorruption 0件(8件のhonest-Noneは全て複文/te-chain/`ので`原因adjunct——単一event architecture境界の設計どおり)。truthfulness seamは設計意図内に収束。残存research direction: (1)coverage expansion(doctrine-low、architecture級の複文対応)、(2)issue #17 eviction copy-layer surfacing経路特定(blocked)、(3)owner design判断案件群(expiry spec/どこもcanonical/third-person stem-keying——全てai-chat #998とlogに記載済み)。
+
+## wave-430 (検証中): masu-stem activity adjunct peel verb-weld
+
+natural fuzz(genre拡大)で発見: `昨日釣りで40センチの鯛を釣った`が`('りで鯛','昨日40センチのりで鯛を釣釣った')`という二重garbage(garbage key+verb doubled)になるsevere write-ack lying。メカニズム(settrace line-diffで特定、line 51802): `_refuse_trailing_hiragana_place`のpeelが`遊びで`/`釣りで`/`泳ぎで`等のmasu-stem activity context adjunctに誤発火——trailing hiragana seg(`びで`/`りで`)をtopicへfuseし、kept remainder(`遊`/`釣`)がparticle-lessのままdownstreamでverbへwelding(`遊釣った`不可能日本語)。
+
+修正は構造的: peelはremainder無し(おでん型)かremainderがparticle終端(コンビニで連鎖place)の時のみcoherent——particle-less remainderはpeelしない。lexicon不要で両classを完全分離。`練習で`等のsuru-noun adjunctは元来無事、`バイトで`/`買い物で`/`散歩で`等のcontext adjunct群も正常確認。self-reparse stable。
+
+## wave-431 memo (park — design analysis): negative-degree adverb entailment
+
+genre fuzzで`全然寝られなかった`/`あまり勉強しなかった`がhonest-Noneのcoverage gapと判明。展開の可否はentailmentで分岐:
+- 全然/ぜんぜん/一度も/少しも+neg: plain negativeを含意(total negation emphasis)——drop展開はtruthful-safe。positive強調用法(全然大丈夫)もintensifierでdrop truth-preserving
+- あまり/あんまり+neg: "not much"でplain negativeを含意しない(少しはしたかも)——dropはstrengthening lying——honest-None維持かquantity-scoped negative表現が必要
+
+実装はnegative write chainのstrip統合が必要でsentence-initial限定のlead-adverb機構では不十分(time prefix後の位置解析が要る)。doctrine-lowのcoverage拡張であり中規模——park。`なかなか`のみhh keyed conversionで部分的対応済み。
+
+## wave-432 candidate: hh purpose movement key fossil
+
+`きのうじいじにあいにいった`(hh input)が`行き`fossil keyにwriteされ、kanji query`じいじに会いに行った？`が「会いの経験はまだ覚えていません」とmemory否認——write-ack lying。hh query(`あいにいった？`)やscan query(`どこか行った？`)は届く。kanji input`会いに行った`はpurpose-stem`会い`keyで正しい——wave-413のdestination rekeyがpurpose-formをcoverしていない残余。self-reparse auditでもdrift検出済み(`行き`→`あい`)。script-family reachability asymmetry(wave-415 class)。
+
+## wave-430 validation note: game1854zj pin migration
+
+validationが`きのうげーむせんたーでufoきゃっちゃーをした`のpin(corrupt surface`昨日せんたーでUFOキャッチャーをゲームした`——verb mutation+place fragment)を捕捉。wave-406/413 doctrineどおりtruthful surface`昨日UFOキャッチャーをゲームせんたーでした`へpin migration(wave-107 era pinはcorruption未知の時代のbest-known parseを固定していた)。
+
+## wave-432 (検証中): hh nested purpose movement fossil key
+
+`えきにむかえにいった`/`ともだちにあいにいった`が`行き`fossil keyにwriteされkanji query`会いに行った？`がmemory否認(write-ack lying)。wave-413 rekey armが`Xに`destination単独のみcoverし、nested double-に destination+purpose構造をparticle含有でrejectしていた。double-に chainはplain destinationになり得ないためtrailing stemへrekey(kanji frame`迎え`/`会い`keyingと一致、self-reparse stable)。pin`かいだしにいった`→None保持、`えきにいった`/`じょぎんぐにいった`/既存正解`えきにかいものにいった`無変化。残余: script-family cross-reachability(hh write key`むかえ`とkanji query key`迎え`のorthography indexing asymmetry)は別設計課題。

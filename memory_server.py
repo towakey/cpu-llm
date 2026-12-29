@@ -6580,7 +6580,7 @@ def canonicalize_hh_event_input(content):
     content = content.replace("ぼらんてぃあした", "ボランティアした")
     content = content.replace("ぼらんてぃあをした", "ボランティアをした")
     # watch-purpose movement: bare `えいがみにいった` junked to topic 行き (write-ack lying)
-    for watch_hh, watch_kanji in (("えいが", "映画"), ("やきゅう", "野球"), ("しあい", "試合"), ("はなび", "花火"), ("ばすけ", "バスケ"), ("さっかー", "サッカー"), ("らいぶ", "ライブ"), ("こんさーと", "コンサート"), ("すもう", "相撲")):
+    for watch_hh, watch_kanji in (("えいが", "映画"), ("やきゅう", "野球"), ("しあい", "試合"), ("はなび", "花火"), ("ばすけ", "バスケ"), ("さっかー", "サッカー"), ("らいぶ", "ライブ"), ("こんさーと", "コンサート"), ("すもう", "相撲"), ("いるみねーしょん", "イルミネーション")):
         content = content.replace(watch_hh + "みにいった", watch_kanji + "を見に行った")
         content = content.replace(watch_hh + "をみにいった", watch_kanji + "を見に行った")
     # key on post-conversion state: おくれた→遅れた fires upstream (line 5944),
@@ -51930,6 +51930,38 @@ def _parse_event_write_impl(content):
             quantity = intransitive.groupdict().get("quantity") or ""
             action = EVENT_INTRANSITIVE_HIRAGANA_FORMS.get(intransitive.group("action"), intransitive.group("action"))
             event = canonical_time_word(intransitive.group("time") or "") + event_adjunct_from_match(intransitive) + quantity + action
+            # hh movement destination rekey (`ジョギングにいった`/`実家にかえった` keyed `行き`/`帰り`):
+            # hh movement actions are registered in the intransitive lexicon, so `Xにいった` parses
+            # through this frame keying the bare verb stem — write-ack lying, since the kanji surface
+            # it builds reparses under the movement frame keyed on the destination. a simple `Xに`
+            # place adjunct of an hh movement action is a destination, so key it like the kanji
+            # frame does. closed-purpose nouns (`買い出しにいった`) fall honest-None matching the pin
+            place413 = intransitive.groupdict().get("place") or ""
+            if intransitive.group("action") in ("いった", "いきました", "かえった", "かえりました") and place413.endswith("に"):
+                dest413 = place413[:-1]
+                if split_purpose_movement_topic(dest413) or dest413.endswith("だし"):
+                    return None
+                # compressed watch-purpose (`Xみに行った` = `Xを見に行った`) is a different frame
+                # keyed per-noun in canonicalize (game1711 doctrine) — rekeying to the み-fused
+                # string would write a garbage key, so the intransitive frame keeps the legacy
+                # stem key for unconverted nouns rather than owning them
+                if dest413.endswith("み"):
+                    dest413 = ""
+                if dest413 and not re.search(r"[をはがにへでとや、。0-9０-９]", dest413):
+                    topic = dest413
+                    # movement-canonical quantity order (`2時間ジョギングに行った`): the generic
+                    # intransitive construction places quantity after the place adjunct, which
+                    # reparses into a reordered surface — a new self-reparse instability. rebuild
+                    # with quantity before the destination like the movement frame does
+                    if quantity:
+                        adj413 = ""
+                        subj413 = intransitive.groupdict().get("subject")
+                        if subj413:
+                            adj413 += EVENT_SUBJECT_CORE.get(subj413, subj413) + "が"
+                        comps413 = [EVENT_COMPANION_ORTHOGRAPHY.get(c, c) for c in (intransitive.groupdict().get("companion"), intransitive.groupdict().get("companion_after"), intransitive.groupdict().get("companion_late")) if c]
+                        if comps413:
+                            adj413 += "".join(c + "と" for c in comps413)
+                        event = canonical_time_word(intransitive.group("time") or "") + adj413 + quantity + place413 + action
             return topic, event
         movement_future = parse_movement_future_write(normalized)
         if movement_future:

@@ -34089,8 +34089,8 @@ game1854zc_cases = [
     ("きのういるみねーしょんがすごかった", "きのうイルミネーションがすごかった"),
     ("きのういるみねーしょんよかった", "昨日イルミネーションが良かった"),
     ("きのういるみねーしょんがよかった", "きのうイルミネーションがよかった"),
-    ("きのういるみねーしょんみにいった", "昨日イルミネーションみに行った"),
-    ("きのういるみねーしょんをみにいった", "昨日イルミネーションをみにいった"),
+    ("きのういるみねーしょんみにいった", "昨日イルミネーションを見に行った"),
+    ("きのういるみねーしょんをみにいった", "昨日イルミネーションを見に行った"),
     ("きのうくりすますいぶ出かけた", "昨日クリスマスイブに出かけた"),
     ("きのうくりすますいぶパーティーした", "昨日クリスマスイブにパーティーした"),
     ("きのうくりすますいぶデートした", "昨日クリスマスイブにデートした"),
@@ -36994,8 +36994,8 @@ game1854zh_cases = [
     ("きのういるみねーしょんさむかった", "きのうイルミネーションが寒かった"),
     ("きのういるみねーしょんででーとした", "昨日イルミネーションでデートした"),
     ("きのういるみねーしょんでーとした", "昨日イルミネーションデートした"),
-    ("きのういるみねーしょんみにいった", "昨日イルミネーションみに行った"),
-    ("きのういるみねーしょんをみにいった", "昨日イルミネーションをみにいった"),
+    ("きのういるみねーしょんみにいった", "昨日イルミネーションを見に行った"),
+    ("きのういるみねーしょんをみにいった", "昨日イルミネーションを見に行った"),
     ("きのううぉーきんぐがきもちよかった", "きのうウォーキングが気持ちよかった"),
     ("きのううぉーきんぐきもちかった", "きのうウォーキング気持ちよかった"),
     ("きのううぉーきんぐはじめた", "昨日ウォーキングを始めた"),
@@ -70099,6 +70099,53 @@ def game2110_future_chain_yotei_reparse_boundary():
 
 
 game2110_future_chain_yotei_reparse_boundary()
+
+
+def game2111_hh_movement_destination_rekey_boundary():
+    bad = []
+    parse_cases = [
+        ('ジョギングにいった', ('ジョギング', 'ジョギングに行った')),
+        ('きのうじょぎんぐいった', ('ジョギング', '昨日ジョギングに行った')),
+        ('きのうじょぐいった', ('ジョギング', '昨日ジョギングに行った')),
+        ('昨日母とジョギングにいった', ('ジョギング', '昨日母とジョギングに行った')),
+        ('実家にかえった', ('実家', '実家に帰った')),
+        ('きのうちちとごるふにいった', ('ゴルフ', '昨日父とゴルフに行った')),
+        ('きのうおみあいにいった', ('お見合い', '昨日お見合いに行った')),
+        ('きのうでーとにいった', ('デート', '昨日デートに行った')),
+        ('きのうばいきんぐにいった', ('バイキング', '昨日バイキングに行った')),
+        ('2時間ジョギングにいった', ('ジョギング', '2時間ジョギングに行った')),
+        ('きのういるみねーしょんみにいった', ('イルミネーション', '昨日イルミネーションを見に行った')),
+        ('きのういるみねーしょんをみにいった', ('イルミネーション', '昨日イルミネーションを見に行った')),
+    ]
+    control_cases = [
+        ('買い出しに行った', None),
+        ('買い出しにいった', None),
+        ('3かいにいった', ('行き', '3かいに行った')),
+        ('えいがみにいった', ('映画', '映画を見に行った')),
+        ('かぶきみにいった', ('行き', 'かぶきみに行った')),
+        ('ジョギングに行った', ('ジョギング', 'ジョギングに行った')),
+        ('電車でいった', ('行き', '電車で行った')),
+        ('昨日疲れた', ('疲れ', '昨日疲れた')),
+    ]
+    total = len(parse_cases) + len(control_cases)
+    for inp, want in parse_cases:
+        parsed = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+        reparsed = srv.parse_event_write(parsed[1]) if parsed else None
+        if parsed != want or reparsed != parsed:
+            bad.append(('parse-' + inp, want, parsed, reparsed))
+    # controls assert exact parse only — `3かいにいった` is a pinned fossilized parse whose
+    # reparse instability is pre-existing and out of scope for this wave
+    for inp, want in control_cases:
+        parsed = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+        if parsed != want:
+            bad.append(('control-' + inp, want, parsed))
+    print('game2111_hh_movement_destination_rekey_boundary', total - len(bad), '/', total)
+    for row in bad:
+        print('game2111_bad', row)
+    return not bad
+
+
+game2111_hh_movement_destination_rekey_boundary()
 
 result = {
     "expected": expected,

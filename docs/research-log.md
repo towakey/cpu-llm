@@ -26291,3 +26291,21 @@ object変更訂正のobject_replace armが「旧eventのadjunctを保持した�
 検証: correction suite 221 false 0(w417シナリオ8+place3件全pass——target/companion/placeそれぞれinput explicit優先、bare inputは継承、mixedでcompanion置換+target継承)、count 124 false 0、weekmonth 27 false 0、memory validation false 4同日control一致、scan/canon/compound diff 0、pin violations 0。isolated E2E T1-T5全pass。main baselineとの対比でplace case(`先週舞台を計測館で見た`lying surface)も同時修復を確認——当初wave-418候補の半分はこのwaveで解決。
 
 negative result/残件: (1)複数same-object/same-action event存在時のscan ambiguityによる訂正不発は設計判断事項としてpark(現行fallback writeはdefensibleだがackがmildにdishonest——towakey判断案件)。(2)same-object rewrite armのtarget drop(wave-419候補、main pre-existing確認済み——`昨日餌を猫にやった`+`いや、ばあばと餌をやった`で猫への給餌事実喪失)。(3)`誰かと`companionのmerge classificationは最終版で修正(初期patchの`かと`例外は根拠なき瑕疵——除去済み、validationは除去前版で実施、correction suite再実行で最終版をcover)。
+
+## wave-419 (検証中): same-object adjunct correction minimal-edit merge (issue #16 第二installment)
+
+same-object eventへのadjunct訂正(`いや、昨日ばあばと餌をやった` after `昨日餌を猫にやった`)で、input adjunctがold adjunctをwholesale replaceし、異particle typeのsegmentがdropされていた不変条件違反(main pre-existing確認済み——猫への給餌事実が消えるwrite-ack lying)。fireしているのはscan-fallback arm(adj_replace_scan)で、build siteはinput adjunctをwholesale pass。apply siteのsegment-wise substitutionはcomposite old adjunct(len>1)のみ適用で、single×singleの異particle caseが抜けていた。
+
+修復: apply siteでsingle×single×異particleの場合にcanonical order merge(`ばあばと`+`猫に`→`ばあばと猫に`)。同particle family(に/へ同一視)はvalue correctionとしてwholesale維持、solo marker(`一人で`等)はcontradiction回避でwholesale維持。全adjunct_replace armに統一適用されるapply site対応とし、build siteには触らない設計。
+
+E2E: T1 companion+target merge(`昨日餌をばあばと猫にやった`+猫query hit)/T2 same-particle replace/T3 place+companion merge/T4 solo wholesale全pass。bare input(adjunct無し)のwholesale wipeは別classとしてpark——`いや、餌をやった`がadjunct全撤回を意味するかは更にambiguousでfixture整備が先。
+
+## issue #17 eviction計測のscoping調査結果 (2026-12-29)
+
+copy-cache evictionのregret-rate計測(issue #17 experiment 1)を設計するためlayer別retrievabilityをprobe:
+
+- `好きな色は赤です`/`誕生日は4月1日です` → knowledge store(symbolic)へ入り、`好きな色は？`/`誕生日は？`で正答。eviction対象外
+- `隣の人が本を読んでいた`(parserがevent化しない三人称観察) → **pre-overflowでも一切retrieve不能**(`すみません、それにはまだ上手く答えられません`)。copy-cache layerの内容はquery interface経由ではそもそも表面化しない
+- `明日の朝7時に起きなきゃ` → `明日の予定は？`でもretrieve不能(要query form調査)
+
+含意: copy-cache evictionの"lying"懸念はcopy layerがretrievalに寄与する経路でのみ実害化するが、現行の製品surfaceではparser event/knowledgeのsymbolic layerが支配的で、それらはevictされない。計測experimentが意味を持つには「copy layerの内容がどのquery/会話経路で表面化するか」の特定が前提——おそらくopen-ended会話のecho/boost経路であり、離散queryではない。issue #17のexperiment 1はこのscoping問題の解消が前提条件。eviction自体はarch_compare.pyのcopy cache segment eviction(max access最小episodeをwholesale eviction、tombstone無し)で、MAX_COPY_ENTRIES envで小容量化して加速可能なことは確認済み。

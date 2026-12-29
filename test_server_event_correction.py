@@ -399,6 +399,17 @@ post("いや、先々週映画館で紙芝居を見た")
 w417_place_surface = list(srv.experience_index.get("紙芝居", []))
 w417_place_old = post("計測館の経験は？")
 
+post("6日前猫に餌をやった")
+post("いや、6日前ばあばと餌をやった")
+w419_target_kept = list(srv.experience_index.get("餌", []))
+w419_cat = post("猫の経験は？")
+post("7日前猫に餌をやった")
+post("いや、7日前犬に餌をやった")
+w419_samepart_surface = [event for event in list(srv.experience_index.get("餌", [])) if "7日前" in event]
+post("8日前じいじと時代劇を見た")
+post("いや、8日前一人で時代劇を見た")
+w419_solo_surface = [event for event in list(srv.experience_index.get("時代劇", [])) if "8日前" in event]
+
 post("5日前じいじと花に水をやった")
 post("いや、5日前ばあばとお茶をやった")
 w417_mixed_surface = list(srv.experience_index.get("お茶", []))
@@ -646,6 +657,13 @@ result = {
     "w417_place_input_wins": "先々週紙芝居を映画館で見た" in w417_place_surface,
     "w417_place_no_inherited": not any("計測館で" in e and "紙芝居" in e for e in w417_place_surface),
     "w417_place_old_empty": "紙芝居" not in w417_place_old,
+    "w419_input_merge_target_kept": "6日前餌をばあばと猫にやった" in w419_target_kept,
+    "w419_cat_query_hit": "6日前餌をばあばと猫にやった" in w419_cat,
+    "w419_same_particle_replaces": w419_samepart_surface == ["7日前餌を犬にやった"],
+    "w419_solo_wholesale": w419_solo_surface == ["8日前時代劇を一人で見た"],
+    "w419_target_actual": ",".join(w419_target_kept),
+    "w419_samepart_actual": ",".join(w419_samepart_surface),
+    "w419_solo_actual": ",".join(w419_solo_surface),
     "w417_place_surface_actual": ",".join(w417_place_surface),
     "w417_mixed_actual": ",".join(w417_mixed_surface),
 }

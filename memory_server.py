@@ -62886,6 +62886,34 @@ def latest_user_memory_text(messages):
                             app_same = [seg for seg in app_particle_old_segs if (app_solo and seg[-1] == "と") or (not app_solo and (seg[-1] == app_particle or (app_particle in "にへ" and seg[-1] in "にへ")))]
                             if len(app_same) == 1 and app_same[0] != app_new_segs[0]:
                                 new_adjunct = app_old_parts[0].replace(app_same[0], app_new_segs[0], 1)
+                        if (
+                            new_adjunct == event_correction[3]
+                            and len(app_new_segs) == 1 and "".join(app_new_segs) == new_adjunct
+                            and len(app_old_segs) == 1 and "".join(app_old_segs) == app_old_parts[0]
+                        ):
+                            # minimal-edit for single-segment × different-particle (issue #16
+                            # wave-419): input `ばあばと` against old `猫に` asserts the companion
+                            # without retracting the target — wholesale replacement drops
+                            # never-retracted facts (the cat feeding vanished). same-particle
+                            # families stay wholesale (that IS a value correction); different
+                            # particles merge in canonical adjunct order. solo markers contradict
+                            # any companion, so they keep wholesale semantics
+                            app_new_particle = app_new_segs[0][-1]
+                            app_old_particle = app_old_segs[0][-1]
+                            app_same_family = app_new_particle == app_old_particle or (app_new_particle in "にへ" and app_old_particle in "にへ")
+                            app_new_solo = bool(re.fullmatch(r"(?:一人っきりで|一人で|独りで|ひとりで|ぼっちで|単独で)", app_new_segs[0]))
+                            if not app_same_family and not app_new_solo:
+                                def adjunct_segment_type419(segment):
+                                    if segment.endswith("と一緒に") or segment.endswith("と"):
+                                        return 0
+                                    if segment.endswith("から"):
+                                        return 2
+                                    if segment.endswith("に") or segment.endswith("へ"):
+                                        return 1
+                                    if segment.endswith("で"):
+                                        return 3
+                                    return 4
+                                new_adjunct = "".join(sorted([app_new_segs[0], app_old_segs[0]], key=adjunct_segment_type419))
                     prefix = event_time_prefix(event)
                     rest_surface = event[len(prefix):] if prefix else event
                     # split at the FIRST を: chains carry multiple object clauses

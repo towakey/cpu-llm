@@ -379,6 +379,30 @@ resched_asatte = post("明後日は何かある？")
 resched_asu = post("明日は何かある？")
 resched_ok = "はい" in resched and "美容院" in resched_asatte and "美容院" not in resched_asu
 
+# wave-417: issue #16 object-change correction truthful adjunct merge —
+# explicit-in-input beats inherited for companion/target components
+post("4日前花に水をやった")
+post("いや、昨日は猫に餌をやった")
+w417_target_old = post("花の経験は？")
+w417_target_new = post("猫の経験は？")
+w417_target_surface = list(srv.experience_index.get("餌", []))
+post("3日前じいじと時代劇を見た")
+post("いや、3日前ばあばと紙芝居を見た")
+w417_comp_old = post("じいじの経験は？")
+w417_comp_new = post("ばあばの経験は？")
+w417_comp_surface = list(srv.experience_index.get("紙芝居", []))
+post("先週じいじと時代劇を見た")
+post("いや、先週紙芝居を見た")
+w417_inherit_surface = list(srv.experience_index.get("紙芝居", []))
+post("先々週計測館で時代劇を見た")
+post("いや、先々週映画館で紙芝居を見た")
+w417_place_surface = list(srv.experience_index.get("紙芝居", []))
+w417_place_old = post("計測館の経験は？")
+
+post("5日前じいじと花に水をやった")
+post("いや、5日前ばあばとお茶をやった")
+w417_mixed_surface = list(srv.experience_index.get("お茶", []))
+
 server.shutdown()
 server.server_close()
 
@@ -604,6 +628,26 @@ result = {
     "resched_ok": resched_ok,
     "desire_cancel_ok": desire_cancel_ok,
     "iranai_cancel_ok": iranai_cancel_ok,
+    "w417_target_input_wins": w417_target_surface == ["昨日餌を猫にやった"],
+    "w417_target_surface_actual": ",".join(w417_target_surface),
+    "w417_target_old_empty": "餌" not in w417_target_old,
+    "w417_target_old_actual": w417_target_old,
+    "w417_target_new_actual": w417_target_new,
+    "w417_comp_old_actual": w417_comp_old,
+    "w417_comp_new_actual": w417_comp_new,
+    "w417_target_new_hit": w417_target_new == "昨日餌を猫にやった。",
+    "w417_comp_input_wins": w417_comp_surface == ["3日前紙芝居をばあばと見た"],
+    "w417_comp_surface_actual": ",".join(w417_comp_surface),
+    "w417_comp_old_no_chess": "紙芝居" not in w417_comp_old,
+    "w417_comp_new_hit": w417_comp_new == "3日前紙芝居をばあばと見た。",
+    "w417_bare_input_inherits": "先週紙芝居をじいじと見た" in w417_inherit_surface,
+    "w417_inherit_actual": ",".join(w417_inherit_surface),
+    "w417_mixed_comp_replace_target_inherit": w417_mixed_surface == ["5日前お茶をばあばと花にやった"],
+    "w417_place_input_wins": "先々週紙芝居を映画館で見た" in w417_place_surface,
+    "w417_place_no_inherited": not any("計測館で" in e and "紙芝居" in e for e in w417_place_surface),
+    "w417_place_old_empty": "紙芝居" not in w417_place_old,
+    "w417_place_surface_actual": ",".join(w417_place_surface),
+    "w417_mixed_actual": ",".join(w417_mixed_surface),
 }
 RESULT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
 print(json.dumps(result, ensure_ascii=False))

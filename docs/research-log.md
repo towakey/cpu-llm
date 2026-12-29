@@ -26275,3 +26275,19 @@ VIOLATION の详细: `3日前花に水をやった` → `いや、昨日は猫�
 - obj+target (前述): arm fire・target 保持で `餌を花にやった` 無意味 surface。
 
 設計原則 (issue #16 不変条件に対応): explicit-in-input beats inherited。object 変更訂正の merge は adjunct component ごとに input explicit を優先し、candidate matching は object+action の一致で行い adjunct mismatch で弾かない (adjunct の違いこそ訂正内容であるため)。wave-417 は arm 到達caseの companion/target truthful merge、wave-418 は candidate matching の adjunct 許容、を検討。
+
+wave-417検証中の追加観察 (wave-419候補): same-object eventが既に存在する文脈での訂正入力はobject_replaceではなくsame-object eventのrewriteと解釈される(真のambiguity)。その際event_rewrite armはinput surfaceをwholesale採用し、inputにないtarget(`猫に`)は継承されずdropされる — `昨日餌を猫にやった`に対し`いや、5日前ばあばと餌をやった`で`5日前餌をばあばとやった`となり猫への給餌事実が消える。companion/time訂正でtargetを撤回する意図は通常ないため、これもexplicit-in-input/inherit doctrineの適用候補。ただしwholesale replacement自体には「訂正入力を完全な再表明と見なす」設計解釈もあり得るため、fixture整備してから判断。
+
+wave-419 arm分析メモ: adjunct_replace arm (apply site行62825〜)は既にsegment-wise substitution実装済み("preserving segments the user never retracted" minimal-edit principle)で同type segmentのみ置換——健全。violationが起きるのはfull restatement shape(`いや、昨日ばあばと餌をやった`)が通るevent_rewrite系armで、new_eventがbuild site側でwholesale構築されるためapply siteでのmerge介入が難しい。wave-419はbuild site各所にsegment mergeを入れるか、applyでevent/old/newを再分解して修復するかの設計判断が要る。objectと違いadjunct変更はユーザーの撤回意図解釈が難しい(input explicit = replacement or addition?)ためfixture整備が先決。
+
+wave-417 scope訂正: 当初wave-418候補としていたobj+place同時訂正も、isolated条件ではobject_replace armが正しくfireしており、wave-417のcomponent merge(type 3 `で`)で既に修復されることを確認——main baselineでは`先週舞台を計測館で見た`(input明示`映画館`を無視し旧place継承のlying surface)だったのに対し、probeでは`先週舞台を映画館で見た`+旧key空。wave-418の残存scopeは「複数same-object/same-action event存在時のscan ambiguityで訂正がfireせずfallback write+stale残存」のみに縮小。
+
+scan ambiguity設計メモ: 複数same-action event存在時に訂正がfallback writeへ倒れる現行挙動は「ambiguousな訂正をguessしない」意味ではdefensible——stale eventはretractされていない事実として残る。ただしack`はい`が訂正成功をimplyする点でmildなwrite-ack dishonesty。clarification要求応答を返す設計もあり得るが、会話machineryが大きいためpark。towakeyの判断待ち候補。
+
+## wave-417: issue #16 object-change correction truthful adjunct merge — validation complete
+
+object変更訂正のobject_replace armが「旧eventのadjunctを保持したままobject tokenのみ置換する」文字列surgeryで、訂正入力のexplicit adjunctを完全に無視していた不変条件違反(issue #16)を修復。apply siteでcorrection入力をwrite-parseし、同一object+actionにparseされる場合はadjunct componentごとにinput explicitを優先するmerge(explicit-in-input beats inherited)。inputにないtypeのcomponentは旧eventから継承(conservation doctrine)。quantity含有action partはlegacy path維持。対象type: companion(と)=0/target・destination(に・へ)=1/source(から)=2/place(で)=3。
+
+検証: correction suite 221 false 0(w417シナリオ8+place3件全pass——target/companion/placeそれぞれinput explicit優先、bare inputは継承、mixedでcompanion置換+target継承)、count 124 false 0、weekmonth 27 false 0、memory validation false 4同日control一致、scan/canon/compound diff 0、pin violations 0。isolated E2E T1-T5全pass。main baselineとの対比でplace case(`先週舞台を計測館で見た`lying surface)も同時修復を確認——当初wave-418候補の半分はこのwaveで解決。
+
+negative result/残件: (1)複数same-object/same-action event存在時のscan ambiguityによる訂正不発は設計判断事項としてpark(現行fallback writeはdefensibleだがackがmildにdishonest——towakey判断案件)。(2)same-object rewrite armのtarget drop(wave-419候補、main pre-existing確認済み——`昨日餌を猫にやった`+`いや、ばあばと餌をやった`で猫への給餌事実喪失)。(3)`誰かと`companionのmerge classificationは最終版で修正(初期patchの`かと`例外は根拠なき瑕疵——除去済み、validationは除去前版で実施、correction suite再実行で最終版をcover)。

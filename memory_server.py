@@ -62647,6 +62647,46 @@ def latest_user_memory_text(messages):
                         if action_bare and action_part.endswith(action_bare):
                             action_part = action_part[:-len(action_bare)] + replacement_action
                     new_event = (replacement_time or prefix) + new_object + "を" + action_part
+                    # issue #16 truthful adjunct merge: when the correction input itself
+                    # parses as a write of the same object+action and carries explicit
+                    # adjunct components (companion/target/place/...), those replace
+                    # same-type inherited components — the inherited adjunct is context
+                    # for what the user did not mention, never an override of what they
+                    # explicitly corrected. quantity-bearing action parts stay on the
+                    # legacy inherit-only path (quantity merge is its own correction kind)
+                    correction_prefix417 = CORRECTION_PREFIX_RE.match(content.strip())
+                    if correction_prefix417:
+                        correction_write417 = parse_event_write(correction_prefix417.group("rest"))
+                        if correction_write417 and correction_write417[0] == new_object:
+                            input_surface417 = correction_write417[1]
+                            input_prefix417 = event_time_prefix(input_surface417)
+                            input_rest417 = input_surface417[len(input_prefix417):] if input_prefix417 else input_surface417
+                            if input_rest417.startswith(new_object + "を"):
+                                input_action417 = input_rest417[len(new_object) + 1:]
+                                quantity417a, _, _ = split_event_action_quantity(action_part)
+                                quantity417b, _, _ = split_event_action_quantity(input_action417)
+                                if not quantity417a and not quantity417b:
+                                    inherited_adjunct417, inherited_verb417 = split_event_adjunct(action_part)
+                                    input_adjunct417, input_verb417 = split_event_adjunct(input_action417)
+                                    if input_adjunct417 and input_verb417 == inherited_verb417:
+                                        def adjunct_component_type417(component):
+                                            if component.endswith("と一緒に") or component.endswith("と"):
+                                                return 0
+                                            if component.endswith("から"):
+                                                return 2
+                                            if component.endswith("に") or component.endswith("へ"):
+                                                return 1
+                                            if component.endswith("で"):
+                                                return 3
+                                            return 4
+                                        input_components417 = split_adjunct_components(input_adjunct417)
+                                        inherited_components417 = split_adjunct_components(inherited_adjunct417)
+                                        input_types417 = {adjunct_component_type417(c) for c in input_components417}
+                                        kept417 = [c for c in inherited_components417 if adjunct_component_type417(c) not in input_types417]
+                                        merged417 = sorted(input_components417 + kept417, key=adjunct_component_type417)
+                                        merged_action417 = "".join(merged417) + inherited_verb417
+                                        if merged_action417 != action_part:
+                                            new_event = (replacement_time or prefix) + new_object + "を" + merged_action417
                     old_dates = dict(event_date_counts(event))
                     delete_experience_event(topic, event)
                     write_experience_event(new_object, new_event)

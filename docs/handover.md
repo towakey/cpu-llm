@@ -2803,3 +2803,12 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 
 - wave-411: place-exit変換`Xでた`→`Xを出た`は`Xで`+た-initial動詞内で誤発火する。chain末尾の`を出た(?=[まめ])`→`でた` repairで修復——ま/め継続の`を出た`はlegitimate日本語に存在しない。
 - wave-412: canonical future surfaceの`予定`はchain regexが読めないとreparseでgeneric object frameへ落ち`行って映画` fusionを起こす。action末尾`(?P<plan>予定)?`+future_chain判定拡張で修復。
+
+## wave-415 (89f99825, 2026-12-28): charset-blocked orthography retrieval parity
+
+えび/かぎ/さいふ hh入力のscript fragmentation修復（EVENT_TOPIC_ORTHOGRAPHY + charset-blocked pre-pass）。battery917 FULL GREEN。
+
+## wave-417 (検証中): issue #16 object-change correction truthful adjunct merge
+
+object変更訂正でinput明示のcompanion/targetが無視され旧eventのadjunctが残留する不変条件違反（issue #16）を、object_replace armのcomponent-wise mergeで修復。explicit-in-input beats inherited。correction suite false 0・scan/compound/pin clean確認済み、残りvalidation中。wave-418候補: obj+place同時訂正のcandidate matching。wave-419候補: same-object rewrite armのtarget drop。
+

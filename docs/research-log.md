@@ -26464,3 +26464,12 @@ validationが`きのうげーむせんたーでufoきゃっちゃーをした`�
 ## wave-432 (検証中): hh nested purpose movement fossil key
 
 `えきにむかえにいった`/`ともだちにあいにいった`が`行き`fossil keyにwriteされkanji query`会いに行った？`がmemory否認(write-ack lying)。wave-413 rekey armが`Xに`destination単独のみcoverし、nested double-に destination+purpose構造をparticle含有でrejectしていた。double-に chainはplain destinationになり得ないためtrailing stemへrekey(kanji frame`迎え`/`会い`keyingと一致、self-reparse stable)。pin`かいだしにいった`→None保持、`えきにいった`/`じょぎんぐにいった`/既存正解`えきにかいものにいった`無変化。残余: script-family cross-reachability(hh write key`むかえ`とkanji query key`迎え`のorthography indexing asymmetry)は別設計課題。
+
+## wave-433 (検証中): FACT_QUERY については doubling + retrieval改善
+
+`映画については？`がunknown reply`映画についてについてはまだ知りません`とdoubling corruption(user-visible、honest-None pathでもcorrupt echo)。原因: FACT_QUERY_REのsuffix alternationに`については？`が無く、lazy captureが`映画について`まで拡張。suffix追加でcapture`映画`へ。副次効果: `寿司については？`等がinverse aspect scanへ正しく届きfact retrieval改善。`Xは？`bare topicalized queryのevent memory reach gapは別coverage issueとしてpark。
+
+
+## wave-433 (landed 3cb011bf): FACT_QUERY については capture修復
+
+validation false 4 control一致・corr/count/wm false 0でlanding完了。query-side micro fixだがdoubling echoはuser-visible corruptionだった。`Xは？`bare topicalized event reach gapはpark継続。

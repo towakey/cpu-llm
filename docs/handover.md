@@ -2831,6 +2831,8 @@ object変更訂正でinput明示のcompanion/targetが無視され旧eventのadj
 - wave-426 `9ab7ce2b`: manner-adverb戸collision——`ドアをそっと閉めた`→garbage`そっ戸を`のwrite-ack lying修復。lookbehind guard(っ/り/ん)でadverb語尾保護、hh door conversion(`としめた`→`戸を閉めた`)保持
 - wave-427 `d0cf3536`: `授業参観に行った`がreparseで`授業参を観に行った`に破壊されるconversion-parity violation修復——PURPOSE_LEXICAL_ACTIVITY_NOUNSに`授業参観`追加。scan不可視(write path不変)、suites全green
 - wave-430 `24f0bae1`: activity-adjunct peel verb-weld——`釣りで/遊びで/紅葉狩りで`等masu-stem adjunctで`釣釣った`級garbage(write-ack lying)を構造guard(particle-less remainderはpeelしない)で修復。pin migration 2件(game1854zj/game910`転んで`行)
+
+- wave-433 (3cb011bf): FACT_QUERY_RE suffix`については？`追加——`Xについては？`のcapture`Xについて`化によるecho doubling(`についてについて`)修復+inverse aspect retrieval改善。validation false 4 control・suites false 0。
 - wave-432 `8b017b65`: hh nested purpose movement fossil key——`えきにむかえにいった`が`行き`keyでkanji query否認——double-に trailing stem rekey
 - battery926/927 FULL GREEN。self-reparse audit残存218→74件、natural-input corruption classは空に
 - genre fuzz有効性確認: 30文×5バッチでwave-430発見、以降新規corruption 0——収束状態

@@ -26380,3 +26380,15 @@ pin migration 1件: `symp_nemui_ok`——`眠い`timeless echoを期待してい
 追記(wave-422 temporal probe 2026-12-29 MEMORY_TODAY検証): **re-dating機構が既存でsurface rot無し**——`今日眠い`は翌日queryで`昨日眠い。`へ動的再日付されtruthfulな歴史的記述になる。つまりwave-422(day-canonicalize)+既存re-datingでstale-state lyingは実質解消: (1)timeless echoは消え(2)翌日のechoは日付正しい過去記述。`__dates__`にwrite-date metadataあり。
 
 残るspec gap(issue #15 experiment 2厳密要件): towakey specは「翌日queryはhonest unknown」だが、現行+wave-422は`昨日眠い`を返す。これは嘘ではない(現在の眠さを主張しない)がpresent questionへのnon-answer。expiry enforcement(present-tense state queryでfresh state無し→honest unknown)はwave-423候補——ただし「最新stateを日付付きで返す」現行の方が情報量的に優れる面もありowner判断案件。副次gap: `昨日眠かった？`は形容詞inflection不一致(`眠かった`vs stored`眠い`)でdenial——履歴参照は辿れない(conservative safe側)。
+
+## wave-423 (検証中): quantity-positive negative completion supersede拡張
+
+wave-421 documented gapの修復。`まだ宿題をやってない`→`昨日宿題を2時間やった`で、quantity prefix(`2時間`)がverb-family startswith判定を阻害しsupersede不発だったのを、`split_event_action_quantity`でquantity/manner stripしてから判定へ修正。quantityは計量であって動作の相違ではない——positive実行であることに変わりなし。manner adverb(`たくさん食べた`)も同様にsupersede。
+
+E2E全pass: T1 quantity supersede/T2 bare非退行/T3無関係動詞+quantity非supersede/T4 manner supersede。
+
+並行probe発見(wave-424+候補): desire retraction family(`泳ぎたくなくなった`/`泳ぎたくない`)は全てhonest-None——corruption無し・false ack無しの安全側だが未開通。`眠くなくなった`→`眠くがなくなった`garbage surface corruptionは稀なinvented formで低優先。ledger化(issue #15 experiment 3)の最初の適用候補family。
+
+追記(desire family棚卸し訂正 2026-12-29): desire cancellationはgame861/1282/1290/1293で**既に完全実装済み**——positive desire+cancel(`泳ぎたくなくなった`/`やっぱり泳ぎたくない`)で削除+query honest denial確認。cancel対象無しの孤立否定はhonest-None(正しい)。desireはobligationと違い実行では失効しない(`泳いだ`後も`泳ぎたい`存続——standing preferenceとして正しい语义)。habitual(`毎朝ジョギングしてる`)はstorageされecho/count分離も健全——`何回`queryはepisodic優先でhabitual混入なし、date query非污染。coverage gap残存: `いつも7時に起きる`/`普段は電車通勤`/anticipation`旅行が楽しみだな`はhonest-None(安全側・ledger設計案件)。
+
+結論としてissue #15のtruth-status machinery現状: obligation supersede✓ negative completion supersede✓(wave-421/423) desire cancellation✓ present-state day-scoping✓(wave-422)。残り大物はledger履歴(architecture)とexpiry-literal(owner判断——ai-chat #998で質問提示済み)のみ。

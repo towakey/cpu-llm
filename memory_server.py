@@ -60133,6 +60133,10 @@ def supersede_negative_completions(topic, event):
         return
     if not verb:
         return
+    # quantity-positive completions (`昨日宿題を2時間やった`) fulfill the pending completion
+    # exactly like the bare verb — the quantity is measure, not a different action. strip
+    # it before the verb-family test or the prefix match never fires (wave-421 gap)
+    verb = split_event_action_quantity(verb)[2] or verb
     matched = []
     for candidate in list(experience_index.get(topic) or []):
         if candidate == event:

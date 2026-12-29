@@ -51225,6 +51225,13 @@ def _parse_event_write_impl(content):
     if adj_state:
         if adj_state.group("time") and is_strictly_future_write_time(adj_state.group("time")):
             return None
+        # present-tense self-state adjectives (`眠い`/`だるい`/`恥ずかしい`) without a time
+        # prefix are today's state — the same canonicalization the 忙しい/present_adj frame
+        # applies. timeless storage of a present-tense claim echoes it as currently-true
+        # forever (stale-state lying, issue #15): day-scoping makes the echo a truthful
+        # dated record instead. past forms (かった/すぎた/だった) are already historical
+        if not adj_state.group("time") and adj_state.group("adj") in ("だるい", "眠い", "恥ずかしい", "珍しい", "うるさい"):
+            return adj_state.group("adj"), "今日" + normalized
         return adj_state.group("adj"), canonicalize_surface_time(normalized, adj_state.group("time"), False) if adj_state.group("time") else normalized
     # present-day self-state (`忙しい`/`今日は忙しい`/`今暇だ`): bare present adjectives are
     # today's state in conversation. day-level memory stores them canonicalized under 今日
@@ -51942,6 +51949,13 @@ def _parse_event_write_impl(content):
             quantity = intransitive.groupdict().get("quantity") or ""
             action = EVENT_INTRANSITIVE_HIRAGANA_FORMS.get(intransitive.group("action"), intransitive.group("action"))
             event = canonical_time_word(intransitive.group("time") or "") + event_adjunct_from_match(intransitive) + quantity + action
+            # present-tense symptom contractions (`頭痛い`/`眠たい`/`腰痛い`) are current-state
+            # claims like the 忙しい frame — the が-forms (`頭が痛い`) already day-canonicalize
+            # in the symptom frame, and timeless present-tense storage echoes the state as
+            # currently-true forever (stale-state lying, issue #15). bare present forms get
+            # the same 今日 scope; explicit-time and past/negative forms are untouched
+            if not intransitive.group("time") and re.fullmatch(r"(?:[^をはがにへでと]{1,6}(?:痛い|かゆい)|眠たい|ねむたい)", action) and not quantity and not event_adjunct_from_match(intransitive):
+                event = "今日" + event
             # hh movement destination rekey (`ジョギングにいった`/`実家にかえった` keyed `行き`/`帰り`):
             # hh movement actions are registered in the intransitive lexicon, so `Xにいった` parses
             # through this frame keying the bare verb stem — write-ack lying, since the kanji surface

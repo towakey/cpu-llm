@@ -1823,7 +1823,7 @@ symp_hara_ga_ok = srv.parse_event_write("お腹がすいた") == ("お腹", "お
 symp_nodo_write = post("27日前喉乾いた")
 symp_nodo_ok = "27日前喉が乾いた" in post("喉乾いた？")
 symp_nemui_write = post("眠い")
-symp_nemui_ok = post("眠い？") == "眠い。"
+symp_nemui_ok = post("眠い？") == "今日眠い。"
 symp_nemukatta_ok = srv.parse_event_write("眠たかった") == ("眠", "眠たかった")
 symp_azu_ga_ok = srv.parse_event_write("頭が痛かった") == ("頭", "頭が痛かった")
 print("symp_zutsu_ok:", symp_zutsu_ok)
@@ -1876,7 +1876,7 @@ pain_koshi_write = post("20日前腰痛かった")
 pain_koshi_ok = post("腰痛かった？") == "20日前腰痛かった。"
 pain_koshi_exp_ok = "20日前腰痛かった" in post("腰の経験は？")
 pain_ha_write = post("歯痛い")
-pain_ha_ok = post("歯痛い？") == "歯痛い。"
+pain_ha_ok = post("歯痛い？") == "今日歯痛い。"
 pain_nodo_ok = srv.parse_event_write("喉痛かった") == ("喉", "喉痛かった")
 pain_ashi_ok = srv.parse_event_write("昨日足痛かった") == ("足", "昨日足痛かった")
 pain_ga_symptom_ok = srv.parse_event_write("背中が痛い") == ("背中", "今日背中が痛い")
@@ -17751,7 +17751,7 @@ game1662_koshi = srv.parse_event_write("きのうこしがいたかった") == (
 game1662_kata = srv.parse_event_write("かたがいたい") == ("肩", "今日肩が痛い")
 # pin migration: #1707 body-part parity normalizes bare-X-痛い to Xが痛い+今日 (matches が-variant)
 game1662_nodo = srv.parse_event_write("のどいたい") == ("喉", "今日喉が痛い")
-game1662_ha = srv.parse_event_write("はいたい") == ("歯", "歯痛い")
+game1662_ha = srv.parse_event_write("はいたい") == ("歯", "今日歯痛い")
 game1662_pain_wave_ok = all((game1662_koshi, game1662_kata, game1662_nodo, game1662_ha))
 assert isinstance(game1662_pain_wave_ok, bool)
 print("game1662_pain_wave_ok:", game1662_pain_wave_ok)

@@ -26376,3 +26376,7 @@ parse確認: present bare形のみ今日prefix、explicit-time(昨日眠い)/過
 pin migration 1件: `symp_nemui_ok`——`眠い`timeless echoを期待していたが、これはstale-lying挙動の固定だったため`今日眠い`echoへ移行(wave-406荷物pinと同 doctrine——ownerはissue #15で当日限りvalidityを明示要求)。
 
 未実装(次wave候補): (a)翌日expiry——`今日眠い`は翌日もechoされるsurface rot残存、towakey specの「翌日honest unknown」にはquery側validity enforcementが必要(wave-423候補)(b)negation supersede——`もう眠くない`/`眠くない`はparse Noneでhonest-None(false ack無しは安全側)だがstate retractされない(c)`今日の経験は？`listingで`頭痛い`がbare surface混入するrendering経路差異(軽微)。
+
+追記(wave-422 temporal probe 2026-12-29 MEMORY_TODAY検証): **re-dating機構が既存でsurface rot無し**——`今日眠い`は翌日queryで`昨日眠い。`へ動的再日付されtruthfulな歴史的記述になる。つまりwave-422(day-canonicalize)+既存re-datingでstale-state lyingは実質解消: (1)timeless echoは消え(2)翌日のechoは日付正しい過去記述。`__dates__`にwrite-date metadataあり。
+
+残るspec gap(issue #15 experiment 2厳密要件): towakey specは「翌日queryはhonest unknown」だが、現行+wave-422は`昨日眠い`を返す。これは嘘ではない(現在の眠さを主張しない)がpresent questionへのnon-answer。expiry enforcement(present-tense state queryでfresh state無し→honest unknown)はwave-423候補——ただし「最新stateを日付付きで返す」現行の方が情報量的に優れる面もありowner判断案件。副次gap: `昨日眠かった？`は形容詞inflection不一致(`眠かった`vs stored`眠い`)でdenial——履歴参照は辿れない(conservative safe側)。

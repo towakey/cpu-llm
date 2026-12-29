@@ -26413,3 +26413,16 @@ parse: physical全開通/schedule全block維持/self-reparse stable。E2E: write
 parked memoの訂正: 当初「conversion-parity violation」としたが、実probeでdrop-wo storageは正しくdated(`今日`prefix)と判明——lying classではなく純粋なcoverage asymmetryだった。severityは低め。
 
 E2E全pass: T1 dated storage(`今日夕食を食べなかった`)/T2 echo/T3 nonmeal honest-None/T4 correction interaction(positive→negative訂正正常)。
+
+## wave-426 (検証中): manner-adverb 戸 conversion collision
+
+`ドアをそっと閉めた`/`本をそっと開けた`がwrite時点でgarbage surface(`ドアをそっ戸を閉めた`/`本をそっ戸を開けた`)になるwrite-ack lyingを修復。原因はconversion層のblanket replace `と開けた`→`戸を開けた`(hh compressed door入力用)がmanner adverb語尾の`と`に衝突——wave-411(`を出ためた`)/wave-381(`飲みすぎ`)と同じlexicon内部衝突class。lookbehind guardでadverb形成語尾(っ/り/ん)直前の`と`を除外。`ゆっくりと閉めた`も同collisionだった。hh intended conversion(`としめた`→`戸を閉めた`/`きのうとしめた`→`昨日戸を閉めた`)は保持。scan diff 1/55618=intended修復自体のみ、E2E T1-T4 pass。
+
+## wave-427 investigation memo (park): bare non-digit time strip design
+
+self-reparse audit残存80件(218から激減)の大部分はhh compression noise。natural-input class 2件を調査:
+
+1. `冬至にかぼちゃを食べた` — canonical `冬至かぼちゃを食べた`がreparse fusion(`冬至かぼちゃ`topic)。原因: `冬至`だけcanonical_time_wordでdigitizeされない(クリスマス→12月25日等はdigitize済み)。しかしdigitizeは冬至の天文学的変動(2024-25=12/21, 2026-27=12/22)でtruthfulness問題。根本はdesign: bare non-digit time wordはobject-writeでstripされない(`明日かぼちゃを食べた`→None、`ハロウィンかぼちゃ`fusion)。digit-dateだけがbare strip可能。
+2. `年末映画を見た`(particleless) — canonical `映画を見た`へ`年末`silent drop(data-loss class)。しかし`明日かぼちゃ`はhonest-Noneで`年末`だけdropするのはinconsistent。bare-time strip policy全体の設計問題で、修正は全time wordにregression surfaceを持つ中規模change。
+
+判断: 両方park。fixture稀(1-2件)でvalueに対しdesign regression riskが大きい。`年末に`(particle有り)は正しく動作(`映画を年末に見た` reparse stable)——user-facing影響はparticleless colloquial inputのみ。

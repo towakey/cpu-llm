@@ -2822,3 +2822,13 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 
 object変更訂正でinput明示のcompanion/targetが無視され旧eventのadjunctが残留する不変条件違反（issue #16）を、object_replace armのcomponent-wise mergeで修復。explicit-in-input beats inherited。correction suite false 0・scan/compound/pin clean確認済み、残りvalidation中。wave-418候補: obj+place同時訂正のcandidate matching。wave-419候補: same-object rewrite armのtarget drop。
 
+
+## wave-423-426 batch (2026-05-18)
+
+- wave-423 `7af1c6e1`: quantity-positive supersede — `2時間やった`でもnegative completion失効(te-stemをbare actionへ正規化)
+- wave-424 `3d485a1b`: `Xを変えた` conversion-parity修復——schedule guardのoverfireを閉じtime-strip+fullmatchで修正、physical replacement(電球/餌/携帯等)開通。settrace line-diff手法確立(巨大parse関数のrejection箇所自動特定)
+- wave-425 `1c31b821`: timeless meal negative wo-marked parity——`夕食を食べなかった`がhonest-Noneだったcoverage asymmetryを修復。negative_write_timeでmeal noun 13語timeless許容、discourse層が今日bind。non-mealはdate requirement維持。re-dating翌日`昨日`rendering確認済み
+- wave-426 (landing pending): manner-adverb戸collision——`ドアをそっと閉めた`→garbage`そっ戸を`のwrite-ack lying修復。lookbehind guard(っ/り/ん)でadverb語尾保護、hh door conversion(`としめた`→`戸を閉めた`)保持
+- battery921/922/923 FULL GREEN。self-reparse audit残存218→80件に激減
+- wave-427 park: bare non-digit time strip design(冬至/年末)——中規模design changeでfixture稀、value対risk不釣り合い。ai-chat #998にowner判断案件(expiry spec)残置
+

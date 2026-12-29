@@ -26485,3 +26485,24 @@ FACT_QUERY echo fuzz（wave-433後）: 自然なquery形は全てclean（`映画
 実装probeで判明: lead-adverb lexicon追加だけでは不十分——`parse_negative_event_write`はraw input probeで`NEGATIVE_UNSUPPORTED_MODIFIER_RE`(5484)を検査し、modifier検出時はquantity salvage以外を明示reject。`全然/ぜんぜん/一度も/少しも/すこしも`は既にこのblocklist入りで、設計コメントは"rejects rather than stripping"を明記。さらに`一度も`には専用のcount-negative fusion guard(6036付近——`一度泳`junk keyのwrite-ack lying防止)が独立存在。
 
 実装する場合のmap: (1)total-emphasis subclass(全然/ぜんぜん/一度も/少しも/すこしも)をblocklistから分離、(2)normalizedからのpre-stripをmodifier probe前に挿入、(3)一度もfusion guardとの整合——strip後に一度もが残らないことを確認、(4)quantity salvage経路との相互作用検証、(5)positive側への影響——`全然`はpositive slang用法もありlead strip位置依存。base negatives(`昨日寝られなかった`等)は全てparseするため、strip後の到達性は担保される。doctrine-low + 高risk領域(negative scopeの多重guard)のためowner判断材料としてpark継続。
+
+
+## wave-434 (検証中): bare sentence-boundary temporal inheritance
+
+発見: `昨日泳いだ。疲れた。`で`疲れた`がtimeless storageされ、`昨日疲れた？`がmemory否認——write-ack lying seam。multi-write machineryは`そして`connectiveとclause connector(から/ので/時に等)にはtime inheritanceするが、bare `。`境界は"scope genuinely ambiguous"として意図的除外されていた(コメント明記)。言語学的には日本語の無標識過去形連続文は時間frameを共有するのがdefaultで、ambiguity主張は弱い——discourse coherenceの原則。
+
+実装: inheritance条件に`(results and inherited_time)`追加——同一utterance内で先行clauseにtime frameがある場合のみbare boundaryでも継承。habitual(`毎日`等)は自前のframeを持つため除外(single-write pathと同じguard)。検証: `昨日泳いだ。寝た。`→`昨日寝た`継承、`毎日納豆食べてる`非継承、`明日は休みだ`own-time無干渉、eval attach無変化。habitual混入`納豆は毎朝食べる`はpresent-tense非parseでhonest-None(pre-existing)。design reversalのためvalidation pin群がdeliberate-design証拠を持つか精査——pin conflict出た場合はdoctrine精査の上owner判断へ。
+
+park候補: wave-435 time+も additive(`昨日も走った`)——`も`はadditive emphasisでplain assertionを含意(drop safe)だが、EVENT_TIME_PATTERNは巨大で全frameのseparator surfaceが対象+`もう`collision risk——doctrine-low coverageとしてpark。
+
+
+## wave-434補足probe: negative compound clause gap (park)
+
+`昨日走ったが疲れなかった`/`昨日雨だったので行かなかった`はNone——frameless negative clauseはparse自体が失敗し、inheritance armに到達する前にmulti全体がNone化。connective frame-retry経路はconnective限定でconnector-linked/bare negative clauseをcoverしない。negative epistemics(date requirement)とcompound inheritanceの交差——設計判断要のためpark。positive connective系(`ので/のに/たら/時に/後で`)は全てinheritance正常動作確認。
+
+
+## wave-434 (park — deliberate design確定): bare sentence-boundary inheritance
+
+validation false 7 = control 4 + 3件のpin証拠: `multisentence_timeless_exact`(pin名自体がtimeless動作を固定)、`game1156_connector_time_inheritance_ok`(`本を読んだ`timelessを明示assert)、`game1215_connective_chain_guard_ok`(コメント"both clauses write (second timeless, pre-existing design)"明記)。code comment "without a connective the scope is ambiguous"と合わせ、timeless設計はcorruption workaroundではなくsemantic conservatismの意図的設計と確定。issue #13の保守主義doctrineに照らしowner判断案件としてpark——実装patchはprobeに保存済み(`/tmp/w434probe`、3行変更+habitual guard)。
+
+owner判断材料: (a)現状維持の根拠——無標識連続文の時間scopeは確かに文脈依存で、誤inheritanceはdate fabrication lyingになる(b)変更の根拠——日本語discourse coherenceでは同frame readingがdefaultで、`昨日疲れた？`否認はuser-visible write-ack lying。折衷案: 同時frame推定をecho時のみ行いstorageはtimeless維持(query-side leniency)——だがこれはtruthfulness原則と緊張する。post-validation suites: corr/count/wm全てfalse 0だった点は記録——影響はmulti-sentence semantic pinsのみに局所化。

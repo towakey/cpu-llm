@@ -59952,6 +59952,7 @@ def write_experience_event(topic, event, write_source=None):
         if event_range:
             experience_index.setdefault(EVENT_RANGE_KEY, {})[event] = list(event_range)
     supersede_completed_obligations(topic, event)
+    supersede_negative_completions(topic, event)
     save_experience_index(experience_index)
 
 
@@ -60064,6 +60065,69 @@ def supersede_completed_obligations(topic, event):
                     cross.append((x_topic, candidate))
         if len(cross) == 1:
             delete_experience_event(cross[0][0], cross[0][1])
+
+
+def negative_completion_te_stem(candidate, topic):
+    # negative-completion surfaces are `(time)?(topic)(を)?(stem)(てない|ていない|でない|でいない)`
+    # — the stem is the te-form base of the verb, which is exactly the pre-た shape of
+    # every godan/ichidan positive past surface (`買っ`→`買った`, `書い`→`書いた`,
+    # `食べ`→`食べた`), so a simple startswith check is the verb-family test
+    if event_time_prefix(candidate):
+        # dated negatives (`昨日やってない`) are claims about that date, not current pending
+        # state — superseding them on a positive write would erase truthful history
+        return None
+    ender = re.search(r"(?:ていない|てない|でいない|でない)(?:んだ|の)?$", candidate)
+    if not ender:
+        return None
+    body = candidate
+    if body.startswith(topic + "を"):
+        stem = body[len(topic) + 1:ender.start()]
+    elif body.startswith(topic):
+        stem = body[len(topic):ender.start()]
+    else:
+        return None
+    if not stem or len(stem) > 4:
+        return None
+    return stem
+
+
+def supersede_negative_completions(topic, event):
+    # truth-status supersede (issue #15): a positive past write on the same object+verb
+    # family supersedes the timeless negative completion (`まだ宿題をやってない` then
+    # `昨日宿題をやった` — the negative completion is a claim about an open pending state
+    # and the positive execution closes it). without this both surfaces echo side by
+    # side forever and the answer leads with the stale negative. conservative gates
+    # mirror the obligation supersede: verb-family match + exactly-one candidate, and
+    # only timeless negatives qualify (dated ones are truthful history). recurring-task
+    # coexistence (`昨日掃除をやった` while today's round is pending) is a documented
+    # casualty — issue #15 specifies positive-execution supersede as the default TTL
+    if topic.startswith("__"):
+        return
+    if event_is_negative(event) or event_is_future(event):
+        return
+    if re.search(r"(?:なきゃ|ないといけない|ないと|たい|たくない)$", event):
+        return
+    if not re.search(r"(?:た|だ|ました)$", event):
+        return
+    prefix = event_time_prefix(event)
+    body = event[len(prefix):] if prefix else event
+    if body.startswith(topic + "を"):
+        verb = body[len(topic) + 1:]
+    elif body.startswith(topic):
+        verb = body[len(topic):]
+    else:
+        return
+    if not verb:
+        return
+    matched = []
+    for candidate in list(experience_index.get(topic) or []):
+        if candidate == event:
+            continue
+        stem = negative_completion_te_stem(candidate, topic)
+        if stem and verb.startswith(stem):
+            matched.append(candidate)
+    if len(matched) == 1:
+        delete_experience_event(topic, matched[0])
 
 
 def time_target_date(time_word, future=False):

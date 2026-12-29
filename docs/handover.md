@@ -1,3 +1,21 @@
+# cpu-llm 引き継ぎドキュメント(2026-12-29 最新)
+# arc: corruption seam収束——wave-423〜435調査完了、残件は全てowner判断かアーキテクチャ級
+
+## 現在状態(2026-12-29時点・最優先参照)
+
+**収束宣言**: write-side corruption seamは掃討完了。self-reparse audit残存218→74件で全てhh compression noise/orthography cosmetic(natural-input class 0)。validation false 4 control固定、battery929 FULL GREEN。14連続fuzz batch(travel/work/health/weather/passive/polite/counter/ちゃう-form/multi-turn/script-cross/clause-connective等)全てcleanかcoverage-edgeのみ。
+
+**owner判断待ち案件**(全てresearch-logに証拠+実装map記録、実装patchはprobe保存済みのものもある):
+1. wave-434 bare sentence-boundary time inheritance——`昨日泳いだ。疲れた。`のtimeless storageはpin固定済みdeliberate design(multisentence_timeless_exact/game1156/1215)。discourse coherence vs fabrication riskのトレードオフ
+2. wave-431 negative emphasis(全然/一度も/少しも)——entailment分析済み(total-negation emphasisはdrop safe)だがNEGATIVE_UNSUPPORTED_MODIFIER_RE+count fusion多重guard領域
+3. expiry-literal spec(ai-chat #998)——`昨日眠い`re-dating挙動のspec整合
+4. どこも/にも canonical(wave-429 memo)、third-person stem-keying(wave-428 pinned design)
+5. issue #17 eviction——copy-layer surfacing path特定が前提でblocked
+
+**coverage parks**(doctrine-low): time+も additive(`昨日も走った`)、negative compound clause(`昨日走ったが疲れなかった`全体None)、composite date+daypart(`昨日の夜`——deliberate ambiguity guard、delimited形のみoverfire修正余地)、bare allergy subjectless形
+
+以下は歴史記録——最新のwave詳細はresearch-log.md参照。
+
 
 
 # cpu-llm 引き継ぎドキュメント(2026-12-23 最新)

@@ -50345,7 +50345,23 @@ def _parse_event_write_impl(content):
         if not volitional_kind.startswith("volitional") or not time_match or not is_future_write_time(time_match.group(0)):
             return None
         normalized = volitional_normalized
-    if re.search(r"(?:を|に)(?:変えた|変えました|変更した|変更しました|延期した|延期しました|ずらした|ずらしました)(?:の)?。?$", normalized):
+    # schedule-meta-operation writes (`予約を変えた`/`会議を延期した`): a plan object being
+    # changed/postponed carries reschedule semantics the store cannot represent, and the
+    # nominalized frame owns the truthful shape (`予定の変更をした`). the guard is scoped
+    # to schedule nouns only — physical replacement (`電球を変えた`/`犬の餌を変えた`) is a
+    # plain episodic object event, and the hh conversion layer already canonicalizes those
+    # inputs into exactly this surface: blocking them here wrote unre-readable canonicals
+    # (conversion-parity violation, self-reparse instability). unlisted schedule-ish topics
+    # now store the truthful change event — the stale-original-plan problem is a supersede
+    # question the blanket refusal never solved either
+    schedule_guard_body = normalized
+    schedule_guard_time = re.match(EVENT_TIME_PATTERN + r"[、は]?", normalized)
+    if schedule_guard_time:
+        schedule_guard_body = normalized[schedule_guard_time.end():]
+    schedule_change_guard = re.fullmatch(r"(?P<stopic>[^をはがにへ？\s、。]{1,15}?)(?:を|に)(?:変えた|変えました|変更した|変更しました|延期した|延期しました|ずらした|ずらしました)(?:の)?。?$", schedule_guard_body)
+    if schedule_change_guard and schedule_change_guard.group("stopic") in ("予約", "予定", "会議", "時間", "日時", "日程", "締め切り", "シフト", "打ち合わせ", "面接", "面談", "試験", "授業", "ミーティング", "アポ", "アポイント", "予約日", "納期", "期限", "デッドライン"):
+        return None
+    if not schedule_change_guard and re.search(r"に(?:変えた|変えました|変更した|変更しました|延期した|延期しました|ずらした|ずらしました)(?:の)?。?$", normalized):
         return None
     booking = re.fullmatch(
         r"(?P<time>" + EVENT_TIME_PATTERN + r")(?:の)?(?P<clock>(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?に)?(?:は)?(?P<topic>[^をはがにへ？\s、。]{1,15}?)の予約を(?:入れた|入れました|した|しました|取った|取りました)(?:の)?。?",

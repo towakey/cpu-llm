@@ -26392,3 +26392,16 @@ E2E全pass: T1 quantity supersede/T2 bare非退行/T3無関係動詞+quantity非
 追記(desire family棚卸し訂正 2026-12-29): desire cancellationはgame861/1282/1290/1293で**既に完全実装済み**——positive desire+cancel(`泳ぎたくなくなった`/`やっぱり泳ぎたくない`)で削除+query honest denial確認。cancel対象無しの孤立否定はhonest-None(正しい)。desireはobligationと違い実行では失効しない(`泳いだ`後も`泳ぎたい`存続——standing preferenceとして正しい语义)。habitual(`毎朝ジョギングしてる`)はstorageされecho/count分離も健全——`何回`queryはepisodic優先でhabitual混入なし、date query非污染。coverage gap残存: `いつも7時に起きる`/`普段は電車通勤`/anticipation`旅行が楽しみだな`はhonest-None(安全側・ledger設計案件)。
 
 結論としてissue #15のtruth-status machinery現状: obligation supersede✓ negative completion supersede✓(wave-421/423) desire cancellation✓ present-state day-scoping✓(wave-422)。残り大物はledger履歴(architecture)とexpiry-literal(owner判断——ai-chat #998で質問提示済み)のみ。
+
+## wave-424 (検証中): physical replacement `Xを変えた` conversion-parity修復
+
+root cause trace(settrace line-diff): `Xを変えた`/`変更した`/`延期した`/`ずらした`はline 50348のschedule meta-operation guard(commit 047c8e00)で一律rejectされていた——`予約を変えた`等のreschedule semanticsをunsupported storeが拒否する意図。しかしhh conversion layer(`きのうけいたいかえた`→`昨日携帯を変えた`等、pin多数)がまさにそのsurfaceをcanonicalとして生成——conversion-parity violation: hh入力はwriteされるがkanji同一surface入力はreject、かつcanonical surfaceがself-reparse不能。
+
+設計: guardをschedule noun closed list(予約/予定/会議/時間/日時/日程/締め切り/シフト/打ち合わせ/面接/面談/試験/授業/ミーティング等)へnarrowing。physical replacement(電球/犬の餌/携帯/布巾/プラン/見た目)はplain episodic object eventとして開通。schedule semanticsはnominalized frame(`予定の変更をした`)が既にowner——guardの根本意図は維持。time prefix strip漏れをfullmatch+time-stripで修正。unlisted schedule-ish topicはtruthful change event storageへ(元plan staleはblanket refusalでも解決していなかったsupersede問題として分離)。
+
+parse: physical全開通/schedule全block維持/self-reparse stable。E2E: write→experience/confirmation echo/hh conversion echo全pass、schedule入力honest-None維持。
+
+## wave-425候補 (parked調査メモ): timeless negative object parity violation
+
+`夕食食べなかった`(drop-wo)→canonical`夕食を食べなかった`でwriteされるが、同一surfaceのobject入力`夕食を食べなかった`はNone——wave-424と同型のconversion-parity violationがtimeless negative object family全体に存在。rootは"episodic negatives need a date for safe correction/supersede"設計(59727)——しかしnegative completion(`まだX食べてない`)はtimelessでstorageされている(wave-421 machineryが依存)ため既に系内不整合。開放方向はcorrection ambiguity risk、閉鎖方向はcoverage喪失。negative completionとepisodic negativeの区別(未完state vs非発生事実)を設計軸に要検討——大きいのでwave-424 landing後に扱う。
+追記: timeless_meal_simple_negative helperが既存——meal negative家族は別扱い設計あり。wave-425調査時に解読必須。

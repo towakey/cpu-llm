@@ -69933,6 +69933,40 @@ def game2105_attributive_no_dropwo_boundary():
 
 game2105_attributive_no_dropwo_boundary()
 
+
+def game2106_nounadjunct_temporal_boundary():
+    bad = []
+    parse_cases = [
+        ('映画を昼前に見た', ('映画', '映画を昼前に見た')),
+        ('昼前に映画を見た', ('映画', '映画を昼前に見た')),
+        ('映画を夕方前に見た', ('映画', '映画を夕方前に見た')),
+        ('映画を昼食前に見た', ('映画', '映画を昼食前に見た')),
+        ('ご飯を会社の後で食べた', ('ご飯', 'ご飯を会社の後で食べた')),
+        ('会社の後でご飯を食べた', ('ご飯', 'ご飯を会社の後で食べた')),
+        ('映画を仕事の後で見た', ('映画', '映画を仕事の後で見た')),
+    ]
+    control_cases = [
+        ('映画を見る前にパンを食べた', ('パン', 'パンを食べた')),
+        ('映画を見るために測時台に行った', ('測時台', '測時台に行った')),
+        ('映画を寝る前に見た', ('映画', '映画を寝る前に見た')),
+        ('映画を起きる前に見た', ('映画', '映画を起きる前に見た')),
+    ]
+    total = len(parse_cases) + len(control_cases) + 1
+    for inp, want in parse_cases + control_cases:
+        parsed = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+        reparsed = srv.parse_event_write(parsed[1]) if parsed else None
+        if parsed != want or reparsed != parsed:
+            bad.append(('parse-' + inp, want, parsed, reparsed))
+    if srv.parse_event_write(srv.canonicalize_hh_event_input('映画を見ているうちに寝た')) is not None:
+        bad.append(('uchi-ni-control', None, 'parsed'))
+    print('game2106_nounadjunct_temporal_boundary', total - len(bad), '/', total)
+    for row in bad:
+        print('game2106_bad', row)
+    return not bad
+
+
+game2106_nounadjunct_temporal_boundary()
+
 result = {
     "expected": expected,
     "actual": actual,

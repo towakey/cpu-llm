@@ -26116,3 +26116,21 @@ committed conversion `こんびににもつとりにいった`→`コンビニ�
 - `の`で終わる真のobject nounは理論上あり得るがscan 62,447 inputsで退行なし。
 - objectful/polite negative correction（cross-polarity target substitution）。
 - movement purpose frame（pin済み境界）。
+
+### wave-408 — noun-adjunct temporal strip exemption（2026-12-28）
+
+strict self-reparse audit（fixture 62,449 inputsのcanonical surface再parse）で、production path filter後も`映画を昼前に見た`が`('見','見た')`へ全崩壊するclassを検出。temporal-subordinate strip（`を…前に/後で`）は真のverb subordinate（`映画を見る前にパンを食べた`）のwrite-ack lying防止機構だが、`昼`/`夕方`/`仕事の`等のNOUN adjunctをverb subordinateと区別せずobjectごと剥がしていた。lead-position（`昼前に映画を見た`）もcanonical surfaceがpost-objectへ並べ替えられるためreparseで同じ崩壊を起こしていた。
+
+修正:
+- strip regexのmid（`を`と`前に/後で`の間）をcaptureし、mid末尾が`の`またはverb-ending kana（う/く/ぐ/す/つ/ぬ/ぶ/む/る）以外ならnoun adjunctとしてexempt。verb subordinateは必ずverb-ending kanaで終わる構造的性質を利用。empty midは従来どおりstrip。
+- `映画を昼前に見た`/`ご飯を会社の後で食べた`等はobject frameがverbatim surfaceでself-reparse安定parseすることを確認済み。
+
+検証:
+- `game2106` 12/12。true subordinate（`映画を見る前にパンを食べた`→`パン`）、うちにmulti-path所有、wave-394/397 control全保持。
+- fixture scan 62,449 inputs: scan diff 0、canon bad 0、parse diff 0（既存inputに変更ゼロ——target classはfixtureに存在しなかった）。compound auditのparse diff 5は全てnew game2106 inputsのintended開通。pin violations 0。
+- full validation false 4は同日controlと完全一致。correction/count/weekmonth suitesはlanding後に実施。
+- battery911/wave-407はFULL GREEN。
+
+残boundary:
+- hh `ひるまえに`のcanonicalize gap（topic fusion`ひるまえに映画`、surfaceはverbatim安定）。
+- `映画を見る前に`のsubordinate event自体はindexされない（従来設計）。

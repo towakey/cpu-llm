@@ -6095,7 +6095,21 @@ def parse_event_write_impl(content):
         if re.search(r"を(?:寝る|起きる|来る|帰る|着く)(?:前に|うちに|後で|あとで|ために)", whole):
             return whole
         return match.group(1)
-    content = re.sub(r"((?:" + EVENT_TIME_PATTERN + r")?)[ぁ-ん一-龯ァ-ヶ]{1,15}を[ぁ-ん一-龯ァ-ヶ]{0,10}?(?:前に|うちに|後で|あとで|ために)(?=[ぁ-ん一-龯ァ-ヶ])", strip_temporal_object_clause, content)
+    # noun-adjunct exemption (`映画を昼前に見た`/`ご飯を会社の後で食べた`): the strip exists for
+    # true verb subordinates (`映画を見る前に…`), but a NOUN adjunct before 前に/後で is a simple
+    # time adjunct of the main clause — stripping it deletes the object and collapses the write
+    # to the bare verb (`見`/`食べ` data loss). structurally the subordinate verb always ends in
+    # a verb-ending kana (う/く/ぐ/す/つ/ぬ/ぶ/む/る), while noun adjuncts end in kanji or の.
+    # empty mid (`を前に`) is malformed and keeps the strip
+    def strip_temporal_object_clause_nounaware(match):
+        whole = match.group(0)
+        if re.search(r"を(?:寝る|起きる|来る|帰る|着く)(?:前に|うちに|後で|あとで|ために)", whole):
+            return whole
+        mid = match.group("tsub_mid")
+        if mid and (mid.endswith("の") or mid[-1] not in "うくぐすつぬぶむる"):
+            return whole
+        return match.group(1)
+    content = re.sub(r"((?:" + EVENT_TIME_PATTERN + r")?)[ぁ-ん一-龯ァ-ヶ]{1,15}を(?P<tsub_mid>[ぁ-ん一-龯ァ-ヶ]{0,10}?)(?:前に|うちに|後で|あとで|ために)(?=[ぁ-ん一-龯ァ-ヶ])", strip_temporal_object_clause_nounaware, content)
     # concessive connectors (`疲れたのに泳いだ`/`疲れたが泳いだ`): both clauses are true
     # events (the concession is discourse structure, not negation), so the multi path splits
     # them like the causal/temporal cases. past-tense anchoring keeps the subject particle

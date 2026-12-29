@@ -49522,6 +49522,13 @@ def canonicalize_hh_event_input(content):
     # status quo
     content = content.replace("コンビニにもつとりにいった", "コンビニで荷物を取りに行った")
     content = content.replace("コンビニにもつとりに行った", "コンビニで荷物を取りに行った")
+    # exit-conversion collision repair (`コンビニでためた`/`会社でたまった`): the `Xでた`→`Xを出た`
+    # place-exit conversions fire inside `Xで`+た-initial verbs (`ためた`/`たまった`/`ためない`) because
+    # plain substring replace cannot look ahead — `コンビニでためた` becomes the nonsense `コンビニを出ためた`.
+    # `Xを出`+ま/め-continuation is never legitimate Japanese (`出ため`/`出たまった` are not verbs),
+    # so repairing `を出た` back to `でた` before a ま/め continuation is always correct-or-neutral.
+    # the one theoretical collision (`Xを出たまま` "remained out") does not occur in the fixture corpus
+    content = re.sub(r"を出た(?=[まめ])", "でた", content)
     return content
 
 

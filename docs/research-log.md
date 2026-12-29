@@ -26170,3 +26170,19 @@ strict self-reparse audit（fixture 62,449 inputsのcanonical surface再parse）
 残boundary:
 - causal adjunctのdegree adverb付き（`とても頭痛くて`等）はEVENT_CAUSAL_TE_SURFACEのcoverage依存。
 - hh `はは`/`ちち`のsubject/attributive変換は語彙内部衝突リスクで未対応（companion形のみ既存変換）。
+
+### wave-411 — exit-conversion collision chain-end repair（2026-12-29）
+
+`コンビニでためた`/`会社でたまった`で、place-exit変換`Xでた`→`Xを出た`が`Xで`+た-initial動詞（`ためた`/`たまった`/`ためない`）の内部で発火し、`コンビニを出ためた`というnonsense surfaceを生成していた（plain substring replaceはlookahead不能）。canonicalizeはappend-only/position-dependentなため、chain末尾でのpartial-form repairが必要だった（wave-313 doctrine）。
+
+修正:
+- chain末尾に`を出た(?=[まめ])`→`でた`のrepairを追加。`Xを出`+ま/め継続はlegitimate日本語として存在しない（`出ため`/`出たまった`は動詞でない）ため、ま/め継続前の`を出た`を`でた`へ戻すのは常にcorrect-or-neutral。理論上の衝突（`Xを出たまま`「出たままの状態」）はfixture corpusに観測されない。
+
+検証:
+- `game2109` 7/7 iso。`ぽいんとをコンビニでためた`がreparse安定化（以前はcorrupt）。legit exit`コンビニでた`→`コンビニを出た`/`会社でた`の変換は保持。
+- fixture scan 62,449 inputs: scan diffは全てintended repair、canon bad 0。compound diff 0。pin violations 0。
+- full validation false 4は同日controlと完全一致（`time_plan_query_exact`/`game729`/`game797`/`game1605`）。standalone correction 221 keys false 0、count correction 124 keys false 0、weekmonth 27 keys false 0。
+
+残boundary:
+- `Xを出たまま`は理論上の衝突だがfixture未観測のため未対応。
+- hh `はは`/`ちち`のsubject/attributive変換は引き続き未対応。

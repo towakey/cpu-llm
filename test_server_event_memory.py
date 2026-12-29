@@ -70038,6 +70038,40 @@ def game2108_causal_ni_drop_movement_boundary():
 
 game2108_causal_ni_drop_movement_boundary()
 
+
+def game2109_exit_conversion_collision_boundary():
+    bad = []
+    parse_cases = [
+        ('ぽいんとをコンビニでためた', ('ぽいんと', 'ぽいんとをコンビニでためた')),
+        ('きのうこんびにでぽいんとをためた', ('ぽいんと', '昨日ぽいんとをコンビニでためた')),
+    ]
+    control_cases = [
+        ('コンビニでた', ('コンビニ', 'コンビニを出た')),
+        ('会社でた', ('会社', '会社を出た')),
+    ]
+    canon_cases = [
+        ('コンビニでためた', 'コンビニでためた'),
+        ('会社でたまった', '会社でたまった'),
+        ('カフェでためない', 'カフェでためない'),
+    ]
+    total = len(parse_cases) + len(control_cases) + len(canon_cases)
+    for inp, want in parse_cases + control_cases:
+        parsed = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+        reparsed = srv.parse_event_write(parsed[1]) if parsed else None
+        if parsed != want or reparsed != parsed:
+            bad.append(('parse-' + inp, want, parsed, reparsed))
+    for inp, want in canon_cases:
+        got = srv.canonicalize_hh_event_input(inp)
+        if got != want:
+            bad.append(('canon-' + inp, want, got))
+    print('game2109_exit_conversion_collision_boundary', total - len(bad), '/', total)
+    for row in bad:
+        print('game2109_bad', row)
+    return not bad
+
+
+game2109_exit_conversion_collision_boundary()
+
 result = {
     "expected": expected,
     "actual": actual,

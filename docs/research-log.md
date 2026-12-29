@@ -26506,3 +26506,10 @@ park候補: wave-435 time+も additive(`昨日も走った`)——`も`はadditi
 validation false 7 = control 4 + 3件のpin証拠: `multisentence_timeless_exact`(pin名自体がtimeless動作を固定)、`game1156_connector_time_inheritance_ok`(`本を読んだ`timelessを明示assert)、`game1215_connective_chain_guard_ok`(コメント"both clauses write (second timeless, pre-existing design)"明記)。code comment "without a connective the scope is ambiguous"と合わせ、timeless設計はcorruption workaroundではなくsemantic conservatismの意図的設計と確定。issue #13の保守主義doctrineに照らしowner判断案件としてpark——実装patchはprobeに保存済み(`/tmp/w434probe`、3行変更+habitual guard)。
 
 owner判断材料: (a)現状維持の根拠——無標識連続文の時間scopeは確かに文脈依存で、誤inheritanceはdate fabrication lyingになる(b)変更の根拠——日本語discourse coherenceでは同frame readingがdefaultで、`昨日疲れた？`否認はuser-visible write-ack lying。折衷案: 同時frame推定をecho時のみ行いstorageはtimeless維持(query-side leniency)——だがこれはtruthfulness原則と緊張する。post-validation suites: corr/count/wm全てfalse 0だった点は記録——影響はmulti-sentence semantic pinsのみに局所化。
+
+
+## composite date+daypart memo (park — design分析): `昨日の夜`系
+
+wave-435 probeで判明: `昨日の夜映画を見た`のrejectionは意図的guard(50285付近)——`昨日の夜空を見た`(night-sky)との曖昧性を理由にdelimiter-lessを明示rejectする設計。ただし実装はguard regexがdaypart後方を見ないため、`昨日の夜は/、/に`のdelimited forms(曖昧性なし——`は`でtime-topic確定)もcollateral rejectしている。design commentの意図はdelimiter-less限定なので、delimited exemptは設計反転ではなくoverfire修正として整合。
+
+採用見送りの理由: 自然な日本語ではcasual delimiter-less形(`昨日の夜映画見た`)が主流で、それは真に曖昧なのでreject維持が正しい——delimited形のみ開放するcoverage gainはmarginal。実装map: composite time alternative追加(EVENT_TIME_PATTERN、probe検証済み——pattern matchは正しい)+guardをdaypart後が`は/、`の場合exempt。`昨夜`は既に`昨日`へcanonicalizeされるため日常的な夜間参照はcover済み。`金曜日の夜`はweekday+daypart patternで既にparseしconcrete date resolutionされる(夜dropはweakening-safe)。

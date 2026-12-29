@@ -2808,6 +2808,16 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 
 えび/かぎ/さいふ hh入力のscript fragmentation修復（EVENT_TOPIC_ORTHOGRAPHY + charset-blocked pre-pass）。battery917 FULL GREEN。
 
+## wave-417/419/420/421 landed (58c48c8f/96a2fe21/64507975/563d5e20, 2026-12-29) + wave-422検証中
+
+- wave-417: issue #16 object変更訂正のtruthful adjunct merge——explicit-in-input beats inherited。
+- wave-419: same-object adjunct訂正single×single minimal-edit merge（`いや、ばあばと餌をやった`で猫への給餌が消えるwrite-ack lying修復）。adj_replace_scan(scan-fallback arm)経由でfireするためapply-site修正——arm特定はinstrument-print tracing必須。
+- wave-420: adjunctless restatement(`いや、昨日餌をやった`)のduplicate-write count inflation修復——同一time/object/action+input adjunct空はnoop。absent adjunctはretractionではない。
+- wave-421: negative completion truth-status supersede(issue #15初実装)——positive past writeが同object+verb familyのtimeless negative completionを削除。te-form stemは全godan/ichidan positive pastのprefix(買っ→買った/書い→書いた/食べ→食べた)でverb family判定はstartswith。exactly-one gate+timelessのみ。quantity付きpositive(2時間やった)はverb抽出阻害で非supersede(documented gap)。
+- wave-422(検証中): present-state symptom/self-adj(`眠い`/`頭痛い`/`だるい`)を`今日`day-canonicalize——`頭が痛い`/忙しいfamilyの既存前例に統一。pin migration: symp_nemui_ok。
+- test_server_adjunct_propagation.py常設化(2071aaf4)——battery920から組込み。
+- issue #15棚卸し: polarityはsurface埋め込み、validity/status無し、habitual/anticipation未実装、negative completion supersede不成立(→wave-421で修復)、`もう眠くない`negationはparse None(honest、supersede無し)。翌日expiryは未実装——query側validity enforcement必要(wave-423候補)。
+
 ## wave-417 (検証中): issue #16 object-change correction truthful adjunct merge
 
 object変更訂正でinput明示のcompanion/targetが無視され旧eventのadjunctが残留する不変条件違反（issue #16）を、object_replace armのcomponent-wise mergeで修復。explicit-in-input beats inherited。correction suite false 0・scan/compound/pin clean確認済み、残りvalidation中。wave-418候補: obj+place同時訂正のcandidate matching。wave-419候補: same-object rewrite armのtarget drop。

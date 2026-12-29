@@ -26358,3 +26358,21 @@ issue #15の最初の実装installment。`まだ宿題をやってない`→`昨
 E2E全pass: T1 supersede動作/T2無関係動詞(見た)は非supersede/T3 dated保持/T4 ambiguity gate(してない+していない併存時は両方保持)/ichidan/godan両系。documented casualty: recurring task共存(`昨日掃除をやった`で今日分pendingが消える)はissue #15の「positive実行でsupersede」明示指定どおり。
 
 correction suite 248 false 0確認済み。full validation中。
+
+訂記(棚卸し訂正 2026-12-29 第二probe): 初回inventoryは`眠い`「storage無し」と記したがdump truncationによるfalse negativeだった。実測の正確な現状:
+
+- **symptom states(`眠い`/`頭痛い`等)**: timeless surfaceでstorageされる(`眠い`→topic`眠い`/`頭痛い`→topic`頭痛`正規化)。query`眠い？`/`頭痛い？`はecho到達。**違反: present-tense主張がtimelessなので恒久echo——翌週に`眠い？`へ`眠い`と答えるのはstale lying**。`眠かった`等の過去形は正当な歴史的記録なので対象外
+- **`忙しい`/`暇`/`空いてる` family**: `今日忙しい`へday-canonicalize storage。reachabilityは当初評価より健全——`今日空いてる？`→`いいえ。今日忙しい。`のnegative availability回答、`忙しいの経験は？`/`今日の予定は？`echo全て到達。bare `忙しい？`/`今日忙しい？`のみhonest-None(限界だが重大度低)
+- **continuous states(`疲れてる`/`落ち込んでる`等)**: `今日疲れてる`day-canonicalize、`疲れてる？`echo到達
+
+wave-422設計判断(issue #15 experiment 2のpartial): symptom present-state(`眠い`/`頭痛い`等のpresent形)を`忙しい`familyと同じく`今日`-prefix day-canonicalizeへ寄せる。効果: (1)echo surfaceがday-qualifiedになりpresent-tense恒久主張でなくなる(2)availability/date-scoped queryと整合(3)`もう眠くない`系supersedeの土台。過去形(`眠かった`)は変更しない。relative-time surface rot(`今日`が翌日読むと腐る)はsystemic pre-existingで対象外。
+
+## wave-422 (検証中): present-state symptom/self-adjective day-canonicalization
+
+issue #15 experiment 2 partial。`眠い`/`頭痛い`/`だるい`等のpresent-tense state主張がtimeless storageで恒久echoされるstale-state lyingを修復——`忙しい`familyや`頭が痛い`が-formsと同じ`今日`day-canonicalizationへ統一。patch 2箇所: (1)adj_state arm(だるい/眠い/恥ずかしい/珍しい/うるさい)(2)intransitive armのsymptom contraction(頭痛い/腰痛い/眠たい等——closed regex: body-part+痛い/かゆい/眠たい、quantity/adjunct無しbare形のみ)。
+
+parse確認: present bare形のみ今日prefix、explicit-time(昨日眠い)/過去形(眠かった)/非対象intransitive(疲れた/走った)全て不変。self-reparse stable。E2E: `眠い`→`眠い？`で`今日眠い。`echo、過去形control不変。
+
+pin migration 1件: `symp_nemui_ok`——`眠い`timeless echoを期待していたが、これはstale-lying挙動の固定だったため`今日眠い`echoへ移行(wave-406荷物pinと同 doctrine——ownerはissue #15で当日限りvalidityを明示要求)。
+
+未実装(次wave候補): (a)翌日expiry——`今日眠い`は翌日もechoされるsurface rot残存、towakey specの「翌日honest unknown」にはquery側validity enforcementが必要(wave-423候補)(b)negation supersede——`もう眠くない`/`眠くない`はparse Noneでhonest-None(false ack無しは安全側)だがstate retractされない(c)`今日の経験は？`listingで`頭痛い`がbare surface混入するrendering経路差異(軽微)。

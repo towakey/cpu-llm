@@ -2802,3 +2802,4 @@ canonicalize keysは41k超。約3.2ms/input(負荷時)まで線形増大。pyaho
 
 
 - wave-411: place-exit変換`Xでた`→`Xを出た`は`Xで`+た-initial動詞内で誤発火する。chain末尾の`を出た(?=[まめ])`→`でた` repairで修復——ま/め継続の`を出た`はlegitimate日本語に存在しない。
+- wave-412: canonical future surfaceの`予定`はchain regexが読めないとreparseでgeneric object frameへ落ち`行って映画` fusionを起こす。action末尾`(?P<plan>予定)?`+future_chain判定拡張で修復。

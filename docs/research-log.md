@@ -26186,3 +26186,65 @@ strict self-reparse audit（fixture 62,449 inputsのcanonical surface再parse）
 残boundary:
 - `Xを出たまま`は理論上の衝突だがfixture未観測のため未対応。
 - hh `はは`/`ちち`のsubject/attributive変換は引き続き未対応。
+
+### wave-412 — future-chain 予定 reparse boundary fix（2026-12-29）
+
+`明日計測館に行って映画を見る予定`で、canonical future surfaceの`予定` markerをEVENT_MOVEMENT_OBJECT_CHAIN_REが認識せず、reparseがgeneric object frameへ落ちて`行って映画`をfusionしadjunctをnonsense並びへ再配置していた（write-ack lying——pinned wave-344 chainでsurfaceは正しいのにretrieval topicがcorrupt）。
+
+修正:
+- chain regexのaction末尾に`(?P<plan>予定)?`を追加し、future_chain判定を`time_word未来 or plan marker有無`へ拡張。explicit予定入力はそれ自体がfuture markerなのでtimeless plan writeも予定surfaceを安定的に保持。
+
+検証:
+- `game2110` 7/7。`明日計測館に行って映画を見る`±`予定`でreparse安定、control（過去形/3回/ます形）全保持。
+- fixture scan 62,449 inputs: scan diff 0、canon bad 0、parse diff 4は全てintended rekey（`行って映画` garbage→`計測館`正解key）。compound diff 0。pin violations 0。
+- full validation false 4は同日controlと完全一致。game2110 7/7 in validation log。
+
+negative result:
+- `明日計測館に行って映画を見ます予定`（非文法的）は`予定`を落とす——nonsense入力のdegradationとして受容。
+
+### wave-413 — hh movement destination rekey（2026-12-29、検証中）
+
+hh入力`ジョギングにいった`/`実家にかえった`で、hh移動動詞`いった`/`かえった`がintransitive lexiconに登録されているため`Xにいった`がintransitive frameでparseされ、verb stem `行き`/`帰り`にkey化されていた（write-ack lying——構築されるkanji surface `Xに行った`はreparseでmovement frameのdestination keyになる）。kanji入力はmovement frameが先にparseするため正しかった。strict self-reparse auditの最大残存class（約20件）。
+
+修正:
+- positive intransitive constructionで、hh移動動詞+simple`Xに`place adjunctの場合にdestination keyへrekey。closed-purpose noun（`買い出し`）はhonest-Noneでpin一致。`だし`/`み`終わりはpurpose圧縮形の別frameなのでrekey対象外（`み`はgame1711 keyed conversion doctrine、未登録語はlegacy stem key維持で退行なし）。
+- quantity付きはmovement canonical語順（`2時間ジョギングに行った`）へ再構築——generic intransitive constructionはquantityをplace後に置き、新たなself-reparse不安定を生むため。
+- `いるみねーしょん`をwatch-purpose keyed conversionへ追加（game1711 doctrine、conversion-parity: kanji`イルミネーション見に行った`は正しくparse）。
+
+検証:
+- `game2111` 20/20。`ジョギング/お見合い/デート/バイキング/ゴルフ/らんち/ご飯`等のdestination key化+reparse安定。control: `買い出しにいった`None（pin一致）、`3かいにいった`floor pin保持、`えいがみにいった` game1711 pin保持、`かぶきみにいった` legacy stem維持、`電車でいった`非rekey、`疲れた`不変。
+- fixture scan 62,507 inputs: scan diff 2（イルミネーション変換2件、intended）、canon bad 0、parse diff 22は全てintended rekey。compound diff 0。pin violations 2は`いるみねーしょん` canon pinがpre-conversion surfaceを固定していたもの——conversion-parity doctrineどおりtruthful surfaceへmigrateし、exact topic pinはgame2111へ移動。
+
+残boundary:
+- companion+quantity-first複合（`昨日母と2時間ジョギングにいった`）はintransitive regex slot順とinput語順が合わずlegacy stem keyのまま。
+- `Xしにいった`（`勉強しに行った`型）purpose圧縮は未対応。
+- negative hh移動（`いかなかった`）は対象外。
+
+### wave-414 — hh parent birthday attributive conversion（2026-12-29、検証中）
+
+`きのうははのたんじょうびだった`でowner`はは`が全喪失し`はの誕生日`garbage key+surface`昨日の誕生日だった`のwrite-ack lyingになっていた。root causeはhh`はは`がparse時の笑い声stripと衝突することで、canonicalize通過後は`はは`が残っているのにparse段階で剥がれる。`ちちのたんじょうび`はhh surfaceが未変換のまま残るconversion-parity違反だった。
+
+修正:
+- keyed whole-phrase conversion: `ははの誕生日`→`母の誕生日`、`ちちの誕生日`→`父の誕生日`、bare形は`母誕生日`/`父誕生日`（kanji bareがnative parseする形へ——ユーザーの書かなかった`の`を挿入しない）。post-conversion stateにkeyを合わせる（たんじょうび→誕生日変換がupstreamで発火——#1685/#1711と同じ教訓）。
+
+検証:
+- `game2112` 11/11。の-form/bare-formともにtruthful key+reparse安定。timeless入力はkanjiと同じくhonest-Noneでparity一致。`ははのひ`（母の日）/`てつだい`等の既存conversionは不変。
+- fixture scan 62,518 inputs: scan diff 7は全てintended conversion、canon bad 0、parse diff 6は全てintended rekey+owner復元、compound diff 0。pin violations 4はfossil pin——`ちち`系はhh surface固定、`はは`系はcorrupt surface固定——をtruthful surfaceへmigrate、exact topic pinはgame2112へ移動。
+
+残boundary:
+- `はははおもしろかった`（母は面白かった）は笑い声stripとの衝突でhonest-Noneのまま——`ははは`のstrip/母はの区別は形態素なしでは不可能。
+- hh parent系の他attributive（`ははのX`一般）はfixture観測分のみkeyed対応——一般化は語彙内部衝突リスクで未対応。
+
+### wave-415 — charset-blocked orthography retrieval fragmentation fix（2026-12-29、検証中）
+
+`きのうえびたべた`でfirst parseはhh`えび`にkey化されるが、parseがsurfaceへ`を`を挿入すると`昨日えびを食べた`はcanonicalizeで`エビ`変換されreparseは`エビ`key——scriptの異なるkeyへの分岐でretrieval fragmentation（write-ack lying: hh writeがkanji queryから届かない）。root causeはwrite-side conversionが`を`-anchoredで、bare drop-wo入力には`を`が無く変換windowを逃れること。
+
+修正:
+- `えび`/`かぎ`/`さいふ`をEVENT_TOPIC_ORTHOGRAPHYテーブルとcharset-blocked orthography pre-passの両方へ追加（えいが-classの既存機構——action lookaheadでtopic positionへ限定）。unambiguous readingのみ（`えびす`/`えびせん`はaction非継続で衝突しない）。
+
+検証:
+- `game2113`（probe時点で全ケースpass）。drop-wo3語がkanji key+reparse安定。`えびせんたべた`は`えびせん`保持、`えびすにいった`不変、explicit`かぎをみつけた`不変。
+
+残boundary:
+- `くうこうまにあった`等のmovement frame系script差はdrop-wo pre-passの対象外（frame別）。
+- `かぞくかえった`のsubject/stem topic-diffは未調査。

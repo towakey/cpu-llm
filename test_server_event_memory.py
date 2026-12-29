@@ -40907,8 +40907,8 @@ game1854zl_cases = [
     ("きのうちちがかぜをひいた", "昨日風邪を父が引いた"),
     ("きのうちちびょういんいった", "昨日父が病院に行った"),
     ("きのうちちがびょういんにいった", "昨日父が病院に行った"),
-    ("きのうちちたんじょうびだった", "昨日ちち誕生日だった"),
-    ("きのうちちのたんじょうびだった", "昨日ちちの誕生日だった"),
+    ("きのうちちたんじょうびだった", "昨日父誕生日だった"),
+    ("きのうちちのたんじょうびだった", "昨日父の誕生日だった"),
     ("きのうちちぷれぜんとあげた", "昨日プレゼントを父にあげた"),
     ("きのうちちにぷれぜんとをあげた", "昨日プレゼントを父にあげた"),
     ("きのうちちぷれぜんとよろこんだ", "昨日プレゼントを父が喜んだ"),
@@ -40946,8 +40946,8 @@ game1854zl_cases = [
     ("きのうははがかぜをひいた", "昨日風邪を母が引いた"),
     ("きのうははびょういんいった", "昨日母が病院に行った"),
     ("きのうははがびょういんにいった", "昨日母が病院に行った"),
-    ("きのうははたんじょうびだった", "昨日誕生日だった"),
-    ("きのうははのたんじょうびだった", "昨日の誕生日だった"),
+    ("きのうははたんじょうびだった", "昨日母誕生日だった"),
+    ("きのうははのたんじょうびだった", "昨日母の誕生日だった"),
     ("きのうははぷれぜんとあげた", "昨日プレゼントを母にあげた"),
     ("きのうははにぷれぜんとをあげた", "昨日プレゼントを母にあげた"),
     ("きのうははぷれぜんとよろこんだ", "昨日プレゼントを母が喜んだ"),
@@ -70146,6 +70146,42 @@ def game2111_hh_movement_destination_rekey_boundary():
 
 
 game2111_hh_movement_destination_rekey_boundary()
+
+
+def game2112_hh_parent_birthday_attributive_boundary():
+    bad = []
+    parse_cases = [
+        ('きのうははのたんじょうびだった', ('母の誕生日', '昨日母の誕生日だった')),
+        ('きのうちちのたんじょうびだった', ('父の誕生日', '昨日父の誕生日だった')),
+        ('きのうははたんじょうびだった', ('母誕生日', '昨日母誕生日だった')),
+        ('きのうちちたんじょうびだった', ('父誕生日', '昨日父誕生日だった')),
+        ('昨日ちちの誕生日だった', ('父の誕生日', '昨日父の誕生日だった')),
+    ]
+    control_cases = [
+        ('ははのたんじょうびだった', None),
+        ('母の誕生日だった', None),
+        ('父誕生日だった', None),
+        ('きのうははのひだった', ('母の日', '昨日母の日だった')),
+        ('きのうははのてつだいをした', ('母の手伝い', '昨日母の手伝いをした')),
+        ('きのうははたべた', ('食べ', '昨日母と食べた')),
+    ]
+    total = len(parse_cases) + len(control_cases)
+    for inp, want in parse_cases:
+        parsed = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+        reparsed = srv.parse_event_write(parsed[1]) if parsed else None
+        if parsed != want or reparsed != parsed:
+            bad.append(('parse-' + inp, want, parsed, reparsed))
+    for inp, want in control_cases:
+        parsed = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+        if parsed != want:
+            bad.append(('control-' + inp, want, parsed))
+    print('game2112_hh_parent_birthday_attributive_boundary', total - len(bad), '/', total)
+    for row in bad:
+        print('game2112_bad', row)
+    return not bad
+
+
+game2112_hh_parent_birthday_attributive_boundary()
 
 result = {
     "expected": expected,

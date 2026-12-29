@@ -9403,6 +9403,17 @@ def canonicalize_hh_event_input(content):
     content = content.replace("ちちをてつかった", "父を手伝った")
     content = content.replace("ははのてつだいをした", "母の手伝いをした")
     content = content.replace("ちちのてつだいをした", "父の手伝いをした")
+    # hh parent birthday attributive: `ははのたんじょうび` dropped the owner wholesale in parse
+    # (hh `はは` collides with the laughter strip) and `ちちのたんじょうび` kept the hh surface
+    # unconverted — both against conversion-parity since kanji `母の誕生日`/`父の誕生日` parse
+    # cleanly. keyed whole-phrase conversions; bare forms convert to the bare kanji shape
+    # (`父誕生日` parses natively) rather than inserting の the user did not write
+    # keyed on post-conversion state: たんじょうび→誕生日 fires upstream, so the hh keys
+    # never match at this point — same lesson as 初詣いった (#1685) and 遅れた (#1711)
+    content = content.replace("ははの誕生日", "母の誕生日")
+    content = content.replace("ちちの誕生日", "父の誕生日")
+    content = content.replace("はは誕生日", "母誕生日")
+    content = content.replace("ちち誕生日", "父誕生日")
     content = content.replace("りょうしんと電話した", "両親と電話した")
     content = content.replace("りょうしんとでんわした", "両親と電話した")
     content = content.replace("いやされた", "癒された")

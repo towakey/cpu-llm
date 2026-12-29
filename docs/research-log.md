@@ -26405,3 +26405,11 @@ parse: physical全開通/schedule全block維持/self-reparse stable。E2E: write
 
 `夕食食べなかった`(drop-wo)→canonical`夕食を食べなかった`でwriteされるが、同一surfaceのobject入力`夕食を食べなかった`はNone——wave-424と同型のconversion-parity violationがtimeless negative object family全体に存在。rootは"episodic negatives need a date for safe correction/supersede"設計(59727)——しかしnegative completion(`まだX食べてない`)はtimelessでstorageされている(wave-421 machineryが依存)ため既に系内不整合。開放方向はcorrection ambiguity risk、閉鎖方向はcoverage喪失。negative completionとepisodic negativeの区別(未完state vs非発生事実)を設計軸に要検討——大きいのでwave-424 landing後に扱う。
 追記: timeless_meal_simple_negative helperが既存——meal negative家族は別扱い設計あり。wave-425調査時に解読必須。
+
+## wave-425 (検証中): timeless meal negative wo-marked parity
+
+`夕食食べなかった`(drop-wo)はdiscourse redateで`今日夕食を食べなかった`として正しくstorageされるのに、同義のwo-marked入力`夕食を食べなかった`はhonest-Noneだったcoverage asymmetryを修復。`negative_write_time`でmeal noun(朝食/昼食/夕食/夜食/晩飯等13語)のtimelessを許容——meal nounはintrinsically daypart-framedでimplicit-today conventionが既存設計(drop-wo pathと同一)。non-meal negative(映画を見なかった)はdate requirement維持でhonest-None不変(correction safety)。
+
+parked memoの訂正: 当初「conversion-parity violation」としたが、実probeでdrop-wo storageは正しくdated(`今日`prefix)と判明——lying classではなく純粋なcoverage asymmetryだった。severityは低め。
+
+E2E全pass: T1 dated storage(`今日夕食を食べなかった`)/T2 echo/T3 nonmeal honest-None/T4 correction interaction(positive→negative訂正正常)。

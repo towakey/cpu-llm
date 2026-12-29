@@ -4280,6 +4280,15 @@ def is_future_write_time(time_word):
 
 def negative_write_time(match):
     if not match.group("time"):
+        # meal nouns are intrinsically daypart-framed: the bare utterance `夕食を食べなかった`
+        # uses the same implicit-today convention the drop-wo path already relies on (its
+        # timeless canonical is redated by the discourse layer). returning the empty time
+        # here lets the wo-marked form parse timelessly so parse_event_write_discourse
+        # applies the identical 今日 bind — closing the drop-wo/wo-marked coverage asymmetry
+        # without relaxing the date requirement for non-meal negatives (correction safety)
+        meal_topic = (match.groupdict().get("topic") or "")
+        if meal_topic in ("朝食", "朝ご飯", "朝飯", "昼食", "昼ご飯", "昼飯", "夕食", "夕飯", "夜食", "夜ご飯", "夜飯", "晩ご飯", "晩飯"):
+            return ""
         return None
     # strict-future must be checked on the RAW time word, not the canonicalized one: a bare
     # weekday is tense-directed — past inside a negative-past write — but canonicalization

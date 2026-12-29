@@ -70009,6 +70009,35 @@ def game2107_continuative_negative_movement_boundary():
 
 game2107_continuative_negative_movement_boundary()
 
+
+def game2108_causal_ni_drop_movement_boundary():
+    bad = []
+    parse_cases = [
+        ('頭痛くて内科行った', ('内科', '頭痛くて内科に行った')),
+        ('昨日頭痛くて内科行った', ('内科', '昨日頭痛くて内科に行った')),
+        ('疲れて家帰った', ('家', '疲れて家に帰った')),
+        ('昨日頭痛くて病院行かなかった', ('病院', '昨日頭痛くて病院に行かなかった')),
+    ]
+    control_cases = [
+        ('頭痛くて内科に行った', ('内科', '頭痛くて内科に行った')),
+        ('内科行った', ('内科', '内科に行った')),
+        ('コンビニ行った', ('コンビニ', 'コンビニに行った')),
+        ('昨日コンビニ行かなかった', ('コンビニ', '昨日コンビニに行かなかった')),
+    ]
+    total = len(parse_cases) + len(control_cases)
+    for inp, want in parse_cases + control_cases:
+        parsed = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+        reparsed = srv.parse_event_write(parsed[1]) if parsed else None
+        if parsed != want or reparsed != parsed:
+            bad.append(('parse-' + inp, want, parsed, reparsed))
+    print('game2108_causal_ni_drop_movement_boundary', total - len(bad), '/', total)
+    for row in bad:
+        print('game2108_bad', row)
+    return not bad
+
+
+game2108_causal_ni_drop_movement_boundary()
+
 result = {
     "expected": expected,
     "actual": actual,

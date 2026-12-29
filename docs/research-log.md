@@ -26153,3 +26153,20 @@ strict self-reparse audit（fixture 62,449 inputsのcanonical surface再parse）
 残boundary:
 - vague-time continuative（`先週会社に行ってない`）はnegative pathをreject後にpositive intransitiveへfall-throughし`行き`key化する（timeless解決より稀なので残件）。
 - `戻ってない`/`通っていない`/`着いていない`/`帰ってこない`はhonest-None維持（wave-346のらなかった形と別 coverage）。
+
+### wave-410 — causal-adjunct ni-drop movement fusion fix（2026-12-28）
+
+`頭痛くて内科行った`/`疲れて家帰った`で、causal te-adjunct（`頭痛くて`/`疲れて`）がni-drop movement frameのtopic charsetに粒子なしで融合し、`頭痛くて内科`というfake destination key化していた（write-ack lying——`内科の経験は？`から届かない）。に-marked入力（`頭痛くて内科に行った`）はEVENT_PLACE_PATTERNのcausal surfaceで正しくparseできていたため、canonical surface自体はreparse正解だった。
+
+修正:
+- ni-drop regex（positive/negative両方）に`(?P<cte>EVENT_CAUSAL_TE_SURFACE)?` groupをtadj直後へ追加し、surface constructionでtopicの前へ再配置。positive constructionとnegative construction（`行かなかった` surrogate path）双方でre-emit。
+
+検証:
+- `game2108` 8/8。`頭痛くて内科行った`→`内科`+surface`頭痛くて内科に行った`でreparse安定。control（`内科行った`/`コンビニ行った`/negative）全保持。
+- fixture scan 62,449 inputs: scan diff 0、canon bad 0。parse diff 1はfixture入力`昨日頭痛くて内科行った`のintended rekey。compound diff 0。pin violations 0。
+- full validation false 4は同日controlと完全一致。standalone correction 221 keys false 0、count correction 124 keys false 0、weekmonth 27 keys false 0。
+- battery913/wave-409はFULL GREEN。
+
+残boundary:
+- causal adjunctのdegree adverb付き（`とても頭痛くて`等）はEVENT_CAUSAL_TE_SURFACEのcoverage依存。
+- hh `はは`/`ちち`のsubject/attributive変換は語彙内部衝突リスクで未対応（companion形のみ既存変換）。

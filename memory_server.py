@@ -5047,6 +5047,7 @@ def parse_negative_intransitive_write(normalized):
                 r"(?:(?P<clock>(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?に))?"
                 r"(?P<manner>歩いて|走って|泳いで|自転車で|新幹線で|飛行機で|地下鉄で|タクシーで|バイクで|電車で|バスで|徒歩で|車で)?"
                 r"(?P<tadj>[^をはがにへ？\s、。]{1,10}(?:上がり|終わり|帰り|あがり|おわり|かえり)に)?"
+                r"(?P<cte>" + EVENT_CAUSAL_TE_SURFACE + r")?"
                 r"(?P<topic>[^をはがにへ？\s、。]{1,10}?)(?P<action>行ってきました|行ってきた|行きました|行った)(?:の)?。?",
                 surrogate,
             )
@@ -5074,7 +5075,7 @@ def parse_negative_intransitive_write(normalized):
             # `どこも行かなかった`: negative-polarity indefinites take に BEFORE も —
             # `どこもに` is nonsense, `どこにも` preserves the meaning exactly
             ni_surface_place = "どこにも" if ni_topic == "どこも" else ni_topic + "に"
-            event = time_word + (ni_drop.groupdict().get("clock") or "") + (ni_drop.group("companion") or "") + (ni_drop.groupdict().get("manner") or "") + (ni_drop.groupdict().get("tadj") or "") + ni_quantity_prefix + ni_surface_place + negative_action
+            event = time_word + (ni_drop.groupdict().get("clock") or "") + (ni_drop.group("companion") or "") + (ni_drop.groupdict().get("manner") or "") + (ni_drop.groupdict().get("tadj") or "") + (ni_drop.groupdict().get("cte") or "") + ni_quantity_prefix + ni_surface_place + negative_action
             return ni_topic, event
         time_word = negative_write_time(intransitive)
         quantity = intransitive.groupdict().get("quantity") or ""
@@ -52130,6 +52131,7 @@ def _parse_event_write_impl(content):
             r"(?:(?P<clock>(?:午前|午後)?(?:[0-9]+|[一二三四五六七八九十]{1,2})時(?:半(?:ごろ|頃)?|ごろ|頃|すぎ|過ぎ|前)?に))?"
             r"(?P<manner>歩いて|走って|泳いで|自転車で|新幹線で|飛行機で|地下鉄で|タクシーで|バイクで|電車で|バスで|徒歩で|車で)?"
             r"(?P<tadj>[^をはがにへ？\s、。]{1,10}(?:上がり|終わり|帰り|あがり|おわり|かえり)に)?"
+                r"(?P<cte>" + EVENT_CAUSAL_TE_SURFACE + r")?"
             r"(?P<topic>[^をはがにへ？\s、。]{1,10}?)(?P<action>行ってきました|行ってきた|行っていない|行ってない|行きました|行った|来ました|来た|帰っていない|帰ってない|帰りました|帰った|寄りました|寄った|着きました|着いた|出かけました|出かけた|向かいました|向かった|乗りました|乗った|入りました|入った|行ってくる|行ってきます|行く|行きます|帰る|帰ります|来る|来ます|寄る|寄ります|着く|着きます|出かける|出かけます|向かう|向かいます|乗る|乗ります|入る|入ります)(?P<plan>予定)?(?:の)?。?",
             normalized,
         )
@@ -52205,7 +52207,7 @@ def _parse_event_write_impl(content):
                         # a person. the subject reading is the only viable one for person topics
                         event = canonical_time_word(ni_drop.group("time") or "", future=future) + (ni_drop.groupdict().get("clock") or "") + ni_quantity_prefix + topic + "が" + action
                         return topic, event
-                    event = canonical_time_word(ni_drop.group("time") or "", future=future) + (ni_drop.groupdict().get("clock") or "") + (ni_drop.group("companion") or "") + (ni_drop.groupdict().get("manner") or "") + (ni_drop.groupdict().get("tadj") or "") + ni_quantity_prefix + topic + "に" + action
+                    event = canonical_time_word(ni_drop.group("time") or "", future=future) + (ni_drop.groupdict().get("clock") or "") + (ni_drop.group("companion") or "") + (ni_drop.groupdict().get("manner") or "") + (ni_drop.groupdict().get("tadj") or "") + (ni_drop.groupdict().get("cte") or "") + ni_quantity_prefix + topic + "に" + action
                     return topic, event
         # objectless suru-verbs: `昨日ジョギングした`. the activity noun itself is the topic
         # (`ジョギングの経験は？` is the natural query). stored particle-less; conservative:

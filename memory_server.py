@@ -4368,6 +4368,8 @@ MOVEMENT_NEGATIVE_TO_POSITIVE = {
     "入ってこなかった": "入った", "入ってきませんでした": "入りました",
     "帰ってこなかった": "帰った", "帰ってきませんでした": "帰りました",
     "出てこなかった": "出た", "出てきませんでした": "出ました",
+    "行っていない": "行った", "行ってない": "行った",
+    "帰っていない": "帰った", "帰ってない": "帰った",
     "行かなかった": "行った", "行きませんでした": "行きました",
     "来なかった": "来た", "来ませんでした": "来ました",
     "出かけなかった": "出かけた", "出かけませんでした": "出かけました",
@@ -4397,7 +4399,16 @@ def parse_negative_movement_write(normalized):
         time_word = negative_write_time(movement)
         quantity = movement.groupdict().get("quantity") or ""
         quantity_ok = wellformed_full_quantity(quantity, TIME_DURATION_QUANTITY_FULL_RE) or wellformed_full_quantity(quantity, LENGTH_QUANTITY_FULL_RE)
-        if time_word is None or (quantity and not quantity_ok):
+        # て-continuative state negatives (`会社に行ってない`) are inherently present-relevant —
+        # "haven't been going" is a state assertion about now, not a dated non-event — so the
+        # timeless-negative gate (designed for なかった event negatives) does not apply. vague/
+        # future time words still reject through the same day-precision validation
+        continuative_state = negative_action in ("行っていない", "行ってない", "帰っていない", "帰ってない")
+        if time_word is None:
+            if not continuative_state or movement.group("time"):
+                return None
+            time_word = ""
+        if quantity and not quantity_ok:
             return None
         # manner/degree adverbs hidden in an instrument capture (`ゆっくり電車で行かなかった`)
         # are scope-bearing: the sentence does not assert the bare non-go event, and the
@@ -5520,7 +5531,13 @@ def parse_negative_event_write(content, raw_content=None):
     present_arrival = parse_present_negative_occurrence_completion_write(normalized)
     if present_arrival:
         return present_arrival
-    if not re.search(r"(?:なかった|ませんでした|していない|してない)(?:よね|よ|ね|の)?。?$", normalized):
+    # て-continuative negatives (`行ってない`/`帰っていない`) share the gate: the positive
+    # intransitive registration otherwise owns them and keys the verb stem `行き`/`帰り`
+    # even when a destination is marked (`会社に行ってない`) — inconsistent with positive
+    # movement keying and unreachable from `会社の経験は？` (write-ack lying). bare/object
+    # continuatives fall through the negative sub-parsers unchanged, so the extension only
+    # bites where a negative movement surrogate actually matches
+    if not re.search(r"(?:なかった|ませんでした|していない|してない|てない|ていない)(?:よね|よ|ね|の)?。?$", normalized):
         return None
     # restriction/exemplifying scope before an object marker changes negative meaning;
     # do not canonicalize it away as a bare object

@@ -69967,6 +69967,48 @@ def game2106_nounadjunct_temporal_boundary():
 
 game2106_nounadjunct_temporal_boundary()
 
+
+def game2107_continuative_negative_movement_boundary():
+    bad = []
+    parse_cases = [
+        ('会社に行ってない', ('会社', '会社に行ってない')),
+        ('会社に行っていない', ('会社', '会社に行っていない')),
+        ('社宅に帰ってない', ('社宅', '社宅に帰ってない')),
+        ('社宅に帰っていない', ('社宅', '社宅に帰っていない')),
+        ('昨日会社に行ってない', ('会社', '昨日会社に行ってない')),
+        ('測時台に行ってない', ('測時台', '測時台に行ってない')),
+        ('社宅帰ってない', ('社宅', '社宅に帰ってない')),
+    ]
+    control_cases = [
+        ('行ってない', ('行き', '行ってない')),
+        ('宿題をやってない', ('宿題', '宿題をやってない')),
+        ('昨日会社に行かなかった', ('会社', '昨日会社に行かなかった')),
+        ('社宅に帰った', ('社宅', '社宅に帰った')),
+        ('学校に来ていない', ('学校', '学校に来ていない')),
+    ]
+    none_cases = [
+        '会社に行かなかった',
+        '明日会社に行ってない',
+        '実家に戻ってない',
+    ]
+    total = len(parse_cases) + len(control_cases) + len(none_cases)
+    for inp, want in parse_cases + control_cases:
+        parsed = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+        reparsed = srv.parse_event_write(parsed[1]) if parsed else None
+        if parsed != want or reparsed != parsed:
+            bad.append(('parse-' + inp, want, parsed, reparsed))
+    for inp in none_cases:
+        parsed = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+        if parsed is not None:
+            bad.append(('none-' + inp, None, parsed))
+    print('game2107_continuative_negative_movement_boundary', total - len(bad), '/', total)
+    for row in bad:
+        print('game2107_bad', row)
+    return not bad
+
+
+game2107_continuative_negative_movement_boundary()
+
 result = {
     "expected": expected,
     "actual": actual,

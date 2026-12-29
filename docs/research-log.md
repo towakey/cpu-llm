@@ -26134,3 +26134,22 @@ strict self-reparse audit（fixture 62,449 inputsのcanonical surface再parse）
 残boundary:
 - hh `ひるまえに`のcanonicalize gap（topic fusion`ひるまえに映画`、surfaceはverbatim安定）。
 - `映画を見る前に`のsubordinate event自体はindexされない（従来設計）。
+
+### wave-409 — て-continuative negative movement destination key（2026-12-28）
+
+`会社に行ってない`/`社宅に帰ってない`がpositive intransitive registration（`行ってない`はbare continuative用に登録済み）に所有され、positive movement keyingと矛盾するverb stem `行き`/`帰り`をkeyとしていた——`会社の経験は？`からnegative statementが届かないwrite-ack lying。`昨日`付きでも同じだった。
+
+修正:
+- `MOVEMENT_NEGATIVE_TO_POSITIVE`へ`行っていない/行ってない→行った`、`帰っていない/帰ってない→帰った`のsurrogateを追加。
+- negative gate regexを`てない|ていない`へ拡張。object/bare continuativeはnegative sub-parserが一致せずfall-throughするため既存挙動を変えない。
+- timeless gate調整:て-continuativeは「（今も）行っていない」という現在性のstate assertionであり、event negative（なかった）用のtimeless gateは不適用。vague/futureの時間語は従来どおりday-precision validationでreject（`明日会社に行ってない`はNone維持）。
+
+検証:
+- `game2107` 15/15。bare `行ってない`→`行き`、object `宿題をやってない`、positive control全保持。
+- fixture scan 62,449 inputs: scan diff 0、canon bad 0。parse diff 5は全てintended rekey（`祖父母宅に行ってない`等のfixture入力がdestination keyへ修正）。compound diff 0。pin violations 0。
+- full validation false 4は同日controlと完全一致。standalone correction 221 keys false 0、count correction 124 keys false 0、weekmonth 27 keys false 0。
+- battery912/wave-408はFULL GREEN。
+
+残boundary:
+- vague-time continuative（`先週会社に行ってない`）はnegative pathをreject後にpositive intransitiveへfall-throughし`行き`key化する（timeless解決より稀なので残件）。
+- `戻ってない`/`通っていない`/`着いていない`/`帰ってこない`はhonest-None維持（wave-346のらなかった形と別 coverage）。

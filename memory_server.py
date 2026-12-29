@@ -1999,7 +1999,7 @@ EVENT_DROP_WO_FUTURE_QUERY_RE = re.compile(
 )
 
 PURPOSE_MASU_STEMS = tuple(sorted({action[:-2] for action in EVENT_DROP_WO_FUTURE_ACTIONS if action.endswith("ます") and "て" not in action}, key=len, reverse=True))
-PURPOSE_LEXICAL_ACTIVITY_NOUNS = {"花見", "お花見", "月見", "お月見", "雪見", "お使い", "見送り", "お見送り", "落書き", "立ち飲み", "立ち食べ", "見聞き"}
+PURPOSE_LEXICAL_ACTIVITY_NOUNS = {"花見", "お花見", "月見", "お月見", "雪見", "お使い", "見送り", "お見送り", "落書き", "立ち飲み", "立ち食べ", "見聞き", "授業参観"}
 
 
 def valid_purpose_object_stem(object_topic, stem):

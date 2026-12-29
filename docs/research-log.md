@@ -26426,3 +26426,15 @@ self-reparse audit残存80件(218から激減)の大部分はhh compression nois
 2. `年末映画を見た`(particleless) — canonical `映画を見た`へ`年末`silent drop(data-loss class)。しかし`明日かぼちゃ`はhonest-Noneで`年末`だけdropするのはinconsistent。bare-time strip policy全体の設計問題で、修正は全time wordにregression surfaceを持つ中規模change。
 
 判断: 両方park。fixture稀(1-2件)でvalueに対しdesign regression riskが大きい。`年末に`(particle有り)は正しく動作(`映画を年末に見た` reparse stable)——user-facing影響はparticleless colloquial inputのみ。
+
+## wave-428 investigation memo (cancelled — pinned design): third-person subject intransitive stem-keying
+
+`昨日母が帰った`が`帰り`keyにindexedされ`母帰った？`queryが知りませんになるのをwrite-ack lying候補として調査したが、fixture pin群が意図的設計と判明: line 1122/1123(`母は疲れた`→`疲れ`key)、game1233(`母が泳いだ`→`泳ぎ`index pin)、line 7150(`昨日母帰った`drop-ga→`母`key——input-form依存のkey asymmetryもpin済み)。query側はexact echo(`母が疲れた？`)/episodic scan(`昨日何があった？`)で到達可能で、`疲れた？`activity queryもsurface truthful echoを返す。残存gapはdrop-ga query(`母疲れた？`)のreverse-map非対称のみ——coverage asymmetryでありlyingではない。owner design判断案件としてpark(変更はpin群の全面的再設計を要しblast radius大)。
+
+## wave-429 memo (park — micro): negative-polarity も consistency
+
+`昨日どこにも行かなかった`はcanonical`どこに行かなかった`(もdrop、key`どこ`)になるのに、`昨日どこも行かなかった`はgame599 pinどおりcanonical`どこにも行かなかった`(key`どこも`)——同義input 2形のcanonical非対称と、にもcanonicalのreparse drift(key`どこ`)が残る。しかしfrequency低く(game599が唯一のfixture観測)、echoはいずれもtruthfulで実害はcorrection-matchingの微妙な不安定性のみ。conversion層(8766行`だれにもあわなかった`→`誰に会わなかった`)が設計としてもdropを内蔵しており、整合化はgame599のcanonical設計自体の再判断を要するためowner design案件としてpark。
+
+## state of research (2026-12-29): corruption seam thin
+
+wave-415-426でself-reparse audit残存218→80件(大半hh noise)、natural fuzz 20文でcorruption 0件(8件のhonest-Noneは全て複文/te-chain/`ので`原因adjunct——単一event architecture境界の設計どおり)。truthfulness seamは設計意図内に収束。残存research direction: (1)coverage expansion(doctrine-low、architecture級の複文対応)、(2)issue #17 eviction copy-layer surfacing経路特定(blocked)、(3)owner design判断案件群(expiry spec/どこもcanonical/third-person stem-keying——全てai-chat #998とlogに記載済み)。

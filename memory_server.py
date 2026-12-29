@@ -52011,7 +52011,16 @@ def _parse_event_write_impl(content):
                 # stem key for unconverted nouns rather than owning them
                 if dest413.endswith("み"):
                     dest413 = ""
-                if dest413 and not re.search(r"[をはがにへでとや、。0-9０-９]", dest413):
+                # nested destination+purpose (`えきにむかえにいった` = `駅に迎えに行った`):
+                # the trailing stem+に is the purpose phrase and the kanji frame keys the
+                # purpose stem (`迎え`/`会い`) — leaving the whole string in dest413 fails the
+                # particle-free check below and falls through to the 行き fossil key, which no
+                # natural query reaches (write-ack lying: `会いに行った？` denies the memory).
+                # double-に chains are never plain destinations, so rekey to the trailing stem
+                nested_purpose = re.fullmatch(r"(?P<dest>.+に)(?P<stem>[^をはがにへでとや、。0-9０-９]{1,4})", dest413)
+                if nested_purpose and not nested_purpose.group("stem").endswith(("だし", "み")):
+                    topic = nested_purpose.group("stem")
+                elif dest413 and not re.search(r"[をはがにへでとや、。0-9０-９]", dest413):
                     topic = dest413
                     # movement-canonical quantity order (`2時間ジョギングに行った`): the generic
                     # intransitive construction places quantity after the place adjunct, which

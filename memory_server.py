@@ -2283,6 +2283,7 @@ EVENT_TOPIC_ORTHOGRAPHY = {
     # #1660: food/drink — high-frequency meal vocabulary
     "なっとう": "納豆", "みそしる": "味噌汁", "こーひー": "コーヒー", "おちゃ": "お茶",
     "らーめん": "ラーメン", "すし": "寿司", "じゅーす": "ジュース", "びーる": "ビール",
+    "えび": "エビ", "かぎ": "鍵", "さいふ": "財布",
 }
 
 def canonical_event_topic(topic):
@@ -2990,7 +2991,7 @@ HIRAGANA_DROP_WO_TO_KANJI_SORTED = sorted(HIRAGANA_DROP_WO_TO_KANJI.items(), key
 
 _CHARSET_BLOCKED_ORTHOGRAPHY_ACTIONS = "|".join(sorted(set(EVENT_DROP_WO_ACTIONS) | set(HIRAGANA_DROP_WO_TO_KANJI) | {"見ちゃった", "見てた", "食べちゃった", "食べてた", "飲んじゃった", "飲んでた", "読んじゃった", "読んでた"}, key=len, reverse=True))
 EVENT_CHARSET_BLOCKED_ORTHOGRAPHY_RE = re.compile(
-    r"(?P<hira>えいが|てがみ|まんが|おんがく|はつもうで)(?=" + _CHARSET_BLOCKED_ORTHOGRAPHY_ACTIONS + r")"
+    r"(?P<hira>えいが|てがみ|まんが|おんがく|はつもうで|えび|かぎ|さいふ)(?=" + _CHARSET_BLOCKED_ORTHOGRAPHY_ACTIONS + r")"
 )
 
 

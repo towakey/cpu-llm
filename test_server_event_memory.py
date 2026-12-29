@@ -37029,7 +37029,7 @@ game1854zh_cases = [
     ("きのうえいごたのしかった", "きのう英語楽しかった"),
     ("きのうえいごできた", "昨日英語ができた"),
     ("きのうえいごむずかしかった", "きのう英語が難しかった"),
-    ("きのうえびたべた", "昨日えびを食べた"),
+    ("きのうえびたべた", "昨日エビを食べた"),
     ("きのうえびをたべた", "昨日エビを食べた"),
     ("きのうえまかいた", "昨日絵馬を書いた"),
     ("きのうえまかけた", "昨日絵馬をかけた"),
@@ -43340,8 +43340,8 @@ game1854zt_cases = [
     ("きのうじゅくれんしゃだった", "昨日熟練者だった"),
     ("きのうみじゅくだった", "昨日未熟だった"),
     ("きのうみつかった", "昨日見つかった"),
-    ("きのうさいふみつけた", "昨日さいふを見つけた"),
-    ("きのうかぎみつけた", "昨日かぎを見つけた"),
+    ("きのうさいふみつけた", "昨日財布を見つけた"),
+    ("きのうかぎみつけた", "昨日鍵を見つけた"),
     ("きのういぬみつけた", "昨日犬を見つけた"),
     ("きのうしごとみつけた", "昨日仕事を見つけた"),
     ("きのうあしあとみつけた", "昨日あしあとを見つけた"),
@@ -44350,7 +44350,7 @@ game1854zzl_cases = [
     ("きのうほっけつかった", "昨日ほっけを使った"),
     ("きのうししゃもつかった", "昨日ししゃを使った"),
     ("きのういくらつかった", "昨日いくらを使った"),
-    ("きのうえびつかった", "昨日えびを使った"),
+    ("きのうえびつかった", "昨日エビを使った"),
     ("きのういかつかった", "昨日いかを使った"),
     ("きのうたこつかった", "昨日たこを使った"),
     ("きのうあわびつかった", "昨日あわびを使った"),
@@ -70182,6 +70182,39 @@ def game2112_hh_parent_birthday_attributive_boundary():
 
 
 game2112_hh_parent_birthday_attributive_boundary()
+
+
+def game2113_charset_blocked_orthography_boundary():
+    bad = []
+    parse_cases = [
+        ('きのうえびたべた', ('エビ', '昨日エビを食べた')),
+        ('きのうえびつかった', ('エビ', '昨日エビを使った')),
+        ('きのうかぎみつけた', ('鍵', '昨日鍵を見つけた')),
+        ('きのうさいふみつけた', ('財布', '昨日財布を見つけた')),
+        ('きのうかぎをみつけた', ('鍵', '昨日鍵を見つけた')),
+    ]
+    control_cases = [
+        ('きのうえびせんたべた', ('えびせん', '昨日えびせんを食べた')),
+        ('きのうえいがみた', ('映画', '昨日映画を見た')),
+        ('えびすにいった', ('えびす', 'えびすに行った')),
+    ]
+    total = len(parse_cases) + len(control_cases)
+    for inp, want in parse_cases:
+        parsed = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+        reparsed = srv.parse_event_write(srv.canonicalize_hh_event_input(parsed[1])) if parsed else None
+        if parsed != want or reparsed != parsed:
+            bad.append(('parse-' + inp, want, parsed, reparsed))
+    for inp, want in control_cases:
+        parsed = srv.parse_event_write(srv.canonicalize_hh_event_input(inp))
+        if parsed != want:
+            bad.append(('control-' + inp, want, parsed))
+    print('game2113_charset_blocked_orthography_boundary', total - len(bad), '/', total)
+    for row in bad:
+        print('game2113_bad', row)
+    return not bad
+
+
+game2113_charset_blocked_orthography_boundary()
 
 result = {
     "expected": expected,

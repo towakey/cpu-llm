@@ -26248,3 +26248,30 @@ hh入力`ジョギングにいった`/`実家にかえった`で、hh移動動�
 残boundary:
 - `くうこうまにあった`等のmovement frame系script差はdrop-wo pre-passの対象外（frame別）。
 - `かぞくかえった`のsubject/stem topic-diffは未調査。
+
+## wave-417 pre-study: issue #16 adjunct secondary-index propagation audit (2026-12-28)
+
+issue #16 (Q24) の不変条件を in-process probe で实测。对象変更以外の propagation は healthy:
+
+| adjunct type | correction propagation | result |
+|---|---|---|
+| destination (`計測館に`→`博物館に`) | 旧key空・新key hit | PASS |
+| companion (`母と`→`父と`) | 旧key空・新key hit | PASS |
+| quantity (`2時間`→`3時間`) | 旧event置換 | PASS |
+| place (`計測館で`→`映画館で`) | 旧key空・新key hit | PASS |
+| time (`昨日`→`一昨日`) | 旧event置換 | PASS |
+| **object+target (`水を花に`→`猫に餌を`)** | **FAIL** | **VIOLATION** |
+
+VIOLATION の详细: `3日前花に水をやった` → `いや、昨日は猫に餌をやった` で stored event が `昨日餌を花にやった` になる。object は置換されるが target は旧eventの `花` が残留し、訂正入力の明示 target `猫` は完全にdropされる。結果として (1) 旧target key `花` から stale で意味的に無意味な surface (`餌を花にやった`) が引ける、(2) 新target key `猫` には一切 index されない — write-ack lying の二重 violation。機構: object 訂正が「旧eventの adjunct を保持したまま object token のみ置換する」文字列レベル merge で、訂正入力側の explicit adjunct を再parseして merge に反映しないため。
+
+ truthful merge rule (设计案): explicit-in-input beats inherited — 訂正入力が explicit に adjunct を持つ场合はそれが优先し、入力にない adjunct のみ旧eventから继承する。polarity flip (`いや、…やらなかった`) は旧positiveの削除自体は propagate する。
+
+注: 初回 probe で見えた companion `2回` count inflation は probe 手順の artifact (同じ companion event を2度書き込んでいた) で、clean probe では再現せず — negative result として記録。
+
+追記 (同日 probe 拡張): violation は object 変更訂正全般に及ぶ —
+
+- obj+companion (`昨日母と映画を見た` + `いや、昨日父と舞台を見た`): object_replace arm が fire するが companion は旧 `母` を保持し input explicit `父` を drop → stored `昨日舞台を母と見た` は user の意図と正反対。父 key 空・母 key stale hit。
+- obj+place (`先週計測館で映画を見た` + `いや、先週映画館で舞台を見た`): object_replace arm が fire せず (candidate matching が adjunct mismatch で弾く) fallback write となり、旧 `先週映画を計測館で見た` が残存 → 計測館 key から stale hit。
+- obj+target (前述): arm fire・target 保持で `餌を花にやった` 無意味 surface。
+
+設計原則 (issue #16 不変条件に対応): explicit-in-input beats inherited。object 変更訂正の merge は adjunct component ごとに input explicit を優先し、candidate matching は object+action の一致で行い adjunct mismatch で弾かない (adjunct の違いこそ訂正内容であるため)。wave-417 は arm 到達caseの companion/target truthful merge、wave-418 は candidate matching の adjunct 許容、を検討。

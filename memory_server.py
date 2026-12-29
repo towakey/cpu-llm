@@ -10091,10 +10091,14 @@ def canonicalize_hh_event_input(content):
     content = content.replace("でかった", "で買った")
     content = content.replace("かみとかした", "髪をとかした")
     content = content.replace("くつみがいた", "靴を磨いた")
-    content = content.replace("とあけた", "戸を開けた")
-    content = content.replace("としめた", "戸を閉めた")
-    content = content.replace("と開けた", "戸を開けた")
-    content = content.replace("と閉めた", "戸を閉めた")
+    # manner adverbs end in と (そっと/ざっと/ゆっくりと/きちんと): a blanket substring
+    # replacement rewrites the adverb tail (そっと開けた → そっ戸を開けた garbage). the door
+    # reading only holds when と is the topic noun itself, never when it closes an adverb —
+    # guard with a lookbehind on the adverb-forming finals (っ/り/ん)
+    content = re.sub(r"(?<![っりん])とあけた", "戸を開けた", content)
+    content = re.sub(r"(?<![っりん])としめた", "戸を閉めた", content)
+    content = re.sub(r"(?<![っりん])と開けた", "戸を開けた", content)
+    content = re.sub(r"(?<![っりん])と閉めた", "戸を閉めた", content)
     content = content.replace("さんたきた", "サンタが来た")
     content = content.replace("サンタきた", "サンタが来た")
     content = content.replace("すのぼいった", "スノボに行った")

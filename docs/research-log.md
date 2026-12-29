@@ -26473,3 +26473,15 @@ validationが`きのうげーむせんたーでufoきゃっちゃーをした`�
 ## wave-433 (landed 3cb011bf): FACT_QUERY については capture修復
 
 validation false 4 control一致・corr/count/wm false 0でlanding完了。query-side micro fixだがdoubling echoはuser-visible corruptionだった。`Xは？`bare topicalized event reach gapはpark継続。
+
+
+## query echo surface memo (park): degenerate capture garbage
+
+FACT_QUERY echo fuzz（wave-433後）: 自然なquery形は全てclean（`映画のことは？`→`映画`、`あの映画は？`→`映画`正規化済み）。残存garbageはdegenerate inputのみ: `については？`→capture空でdoubling、`のことは？`→`のこ` fragment echo、`って？`→particle echo。全てtopic無しの非自然入力で、honest-None意図は保持される。`映画とかは？`/`だっけ`はinput-faithfulだが文法的にawkwardなecho——cosmetic。実害クラスではないためpark。wave-433と同種の真のcorruptionはfixturescan相当のquery側fixtureが無いと系統掃討できない——query surface fixture整備は別途検討。
+
+
+## wave-431 deep-dive update (park継続 — implementation map)
+
+実装probeで判明: lead-adverb lexicon追加だけでは不十分——`parse_negative_event_write`はraw input probeで`NEGATIVE_UNSUPPORTED_MODIFIER_RE`(5484)を検査し、modifier検出時はquantity salvage以外を明示reject。`全然/ぜんぜん/一度も/少しも/すこしも`は既にこのblocklist入りで、設計コメントは"rejects rather than stripping"を明記。さらに`一度も`には専用のcount-negative fusion guard(6036付近——`一度泳`junk keyのwrite-ack lying防止)が独立存在。
+
+実装する場合のmap: (1)total-emphasis subclass(全然/ぜんぜん/一度も/少しも/すこしも)をblocklistから分離、(2)normalizedからのpre-stripをmodifier probe前に挿入、(3)一度もfusion guardとの整合——strip後に一度もが残らないことを確認、(4)quantity salvage経路との相互作用検証、(5)positive側への影響——`全然`はpositive slang用法もありlead strip位置依存。base negatives(`昨日寝られなかった`等)は全てparseするため、strip後の到達性は担保される。doctrine-low + 高risk領域(negative scopeの多重guard)のためowner判断材料としてpark継続。

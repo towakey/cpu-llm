@@ -5861,7 +5861,7 @@ def parse_event_write_impl(content):
     # negative-ending inputs only: positive count uses (`一度行った`) are untouched, and
     # scope-limiting adverbs (`あまり`/bare `少し`) keep their deliberate rejections below
     if re.search(r"(?:なかった|ませんでした)(?:んだ|の)?。?$", content.strip()):
-        content = re.sub(r"全然|ぜんぜん|全く|まったく|一度も|1度も|少しも|すこしも", "", content.strip())
+        content = re.sub(r"まだ|全然|ぜんぜん|全く|まったく|一度も|1度も|少しも|すこしも", "", content.strip())
     # non-wearable object + 履いた is a false lexical frame: car parts/fluids/inspection
     # and small covers cannot be worn on the body. the inputs usually intend a homophone
     # or shorthand the parser cannot know (`タイヤ` is the real vehicle-履く exception),

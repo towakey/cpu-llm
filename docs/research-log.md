@@ -26586,12 +26586,12 @@ time+も additive(`昨日も走った`)のcoverage gapについてentailment分�
 教訓: entailment分析はstrip安全性の必要条件だが、**曖昧性分析(他の合法readingとの衝突)は別途必要**——`全然`系は副詞がnounに化けないため衝突しなかったが、`も`は助詞としてnoun隣接が起きうる。
 
 
-## wave-440 (validation green — landing保留): negative compound clause frame-retry
+## wave-440 (採用 2026-12-30): negative compound clause frame-retry
 
 negative compound全滅の構造原因: `昨日走った。泳がなかった`で第二clause`泳がなかった`がparse時点でdate requirementに落ち、wave-434のinheritance適用前にmulti全体がNone化。connective frame-retry経路はconnective限定でbare boundary/connector-linked negative clauseをcoverしていなかった。
 
 実装: inherited_time存在時にnegative-ending(なかった/ませんでした)clauseのparse失敗で`parse_event_write(inherited_time+part)`retry——wave-434 owner承認inheritance semanticsの自然な延長。direction coherence:`明日映画を見る。泳がなかった`(未来frame+過去否定)はretry不発でhonest-None維持。てない-form(negative completion present)は対象外——過去frame継承は意味論的に不正なため。
 
-検証: scan diff 0/64,235、validation false 4 control一致(bools 2704)。suites結果待ち。landingはowner scope確認のうえ明朝実施予定(wave-434承認の延長解釈のため念のため報告済み)。
+検証: scan diff 0/64,235、validation false 4 control一致(bools 2704)。suites badbool 0、battery936 FULL GREEN、E2E write→query echo全てtruthful(`昨日泳がなかった？`確認/`昨日何をした？`両event/causal form開通)。commit 5ea54a38。edge検証: polite negative・quantity negative・wave-435 strip composition・range-time pin deliberate reject維持・`先週泳いだ。疲れなかった`はrange-negative pinでhonest-None(設計整合)。
 
 probe確認済み truthfulness: `昨日雨だったので行かなかった`→`昨日行かなかった` inherit(causal connectorで同frame自然)、`昨日走ったが疲れなかった`→`昨日疲れなかった`(contrastive がでも同様)。

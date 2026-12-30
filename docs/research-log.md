@@ -26557,3 +26557,14 @@ wave-431と同じentailment class——`全く泳がなかった`は「全く=to
 検証: validation false 4 control完全一致、correction/count/weekmonth badbool 0、scan 64,235 inputs diff 0、battery932 FULL GREEN。commit 0b5e5259。
 
 未踏入力form probe(ず-form/volitional/causative/potential): 全てtruthful storage or honest-None——corruption seam再確認なし。coverage edge(volitional past・causative-passive・potential-passiveのNone化)はdoctrine-low park。
+
+
+## wave-436: te-negative time-prefixed adverb strip (採用 2026-12-30)
+
+wave-435後のstrip coverage matrix調査(position×ending×time-prefix)で発見: leading stripはabsolute start限定で、time prefix付きinput(`昨日全く宿題をやってない`)は全てkey汚染(`全く宿題`/`まだ宿題`/`全然宿題`)——write-ack lying。infix/post-particle/timelessは正常だったためfuzz未踏の交差領域に潜んでいた。修正: strip regexをEVENT_TIME_PATTERN optional prefix対応に拡張しtime保存で副詞drop。progressive `まだ見てる`はgate外で無影響。
+
+検証: validation false 4 control一致、suites badbool 0、scan diff 0、pin migration不要、battery933 FULL GREEN。commit ea7408c0。
+
+## wave-437 (検証中): まだ+なかった strip
+
+同matrix調査の第2の穴: `まだ`+なかった+objectでkey `まだ映画`汚染、intransitiveはguard rejectでNone——非対称。`まだ泳がなかった`(still-hadn't)は当該時間枠のplain negativeを含意(weakening方向safe)するためwave-431 entry stripに`まだ`追加。negative completion present(`まだやってない`)とprogressive(`まだ見てる`)はgate外(てない/てる endings)で無影響、timeless negative date requirement維持を確認済み。scan/validation中。

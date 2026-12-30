@@ -2033,7 +2033,7 @@ def split_purpose_movement_topic(topic):
     return None
 
 
-EVENT_SUBJECT_RE = re.compile(r"^(?:私|僕|俺|わたし|ぼく|おれ)(?:は|が)")
+EVENT_SUBJECT_RE = re.compile(r"^(?:私|僕|俺|わたし|ぼく|おれ|自分|うち)(?:は|が)")
 EVENT_THIRD_SUBJECT_RE = re.compile(r"^(?P<subject>" + EVENT_COMPANION_CORE + r")(?:は|が)")
 # manner/aspect and quantity/degree adverbs are safe to drop from object identity; short
 # additive/frequency adverbs like `も`/`また` are ambiguous with real nouns such as `もも`/`またたび`
@@ -49457,7 +49457,7 @@ def canonicalize_hh_event_input(content):
         surface = match.string[match.start(2):]
         if lexical_daypart_compound(surface) or surface.startswith(("朝風呂", "昼寝", "朝食べた", "昼食べた", "夜食べた", "朝はしった", "昼はしった", "夜はしった")):
             return match.group(0)
-        first_person_subject = re.search(r"(?:私|わたし|僕|ぼく|俺|おれ|自分)[がは]$", match.string[:match.start()])
+        first_person_subject = re.search(r"(?:私|わたし|僕|ぼく|俺|おれ|自分|うち)[がは]$", match.string[:match.start()])
         if first_person_subject and not prefix:
             return daypart_kanji.get(daypart, daypart)
         return prefix

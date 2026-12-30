@@ -26604,3 +26604,14 @@ first-person fuzzで`昨日うちは泳いだ`→`昨日うちを泳いだ` nons
 検証: validation false 4 control一致、suites badbool 0、scan diff 0/64,235。commit ff55b670。
 
 残るfirst-person lexicon断片化: query側FIRST_PERSON_WORDS(60423)は自分/うち未含有だが、explicit subject queryは稀でhonest fallbackのためcoverage edge扱い。
+
+
+## wave-442: plural first-person subject strip (採用 2026-12-31)
+
+wave-441のfuzzで同型class発見——`昨日私たちは泳いだ`→`昨日私たちを泳いだ` nonsense(write-ack lying)。plural/clausal first-person(私たち/私達/わたしたち/わたし達/僕ら/ぼくら/俺ら/おれら)を同一strip lexiconにlongest-firstで追加。`私たちを見た`object usage無影響。検証: validation false 4 control一致、suites badbool 0、scan diff 0。commit f6079583。
+
+**park確定**: `あなたは`/`あの人は`のsecond/third-person sparse reference——同型corruptionするが(a)second-person writeはpersonal memory domainでincoherent(b)third-person keyingはowner-pinned deliberate design(wave-428)に隣接——設計判断案件としてpark。家族third-person(彼/彼女/父/母/祖母)は既に正常canonicalize確認済み。
+
+## 2026-12-30〜31 総括——small-fix frontier完走宣言
+
+1日でiter9000 checkpoint採用+9 wave landing(434/431/435/436/437/438/440/441/442)+wave-439 negative result。systematic sweep完走した領域: negative emphasis副詞matrix(position×ending×time-prefix)、multi-clause inheritance(positive/negative/causal/contrastive/connector)、first-person subject全variant(single/plural/dialectal)、hh orthographic variants。残件は全てowner判断(third-person sparse reference、second-person write handling、expiry spec、どこもcanonical)かアーキテクチャ級(issue #17 eviction、真の複文architecture)——small-fix frontireは枯渇。今後の corruption 発見は production 実運用報告または新規 input family のみ待つ状態。

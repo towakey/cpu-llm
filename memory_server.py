@@ -49975,8 +49975,10 @@ def _parse_event_write_impl(content):
     # negative-ending-only: progressive `まだ見てる` keeps its (unsupported) shape
     # `全然`/`全く` are negative-polarity adverbs — they never carry positive meaning, so
     # stripping them loses nothing; leaving them corrupts the topic the same way (`全然宿題`)
-    if re.match(r"^(?:まだ|全然|ぜんぜん|全く|まったく)", content.strip()) and re.search(r"(?:てない|ていない|でない|でいない)(?:んだ|の)?。?$", content.strip()):
-        content = re.sub(r"^\s*(?:まだ|全然|ぜんぜん|全く|まったく)", "", content.strip())
+    if re.match(r"^(?:" + EVENT_TIME_PATTERN + r")?(?:まだ|全然|ぜんぜん|全く|まったく)", content.strip()) and re.search(r"(?:てない|ていない|でない|でいない)(?:んだ|の)?。?$", content.strip()):
+        # time-prefixed leading adverbs corrupt the topic key the same way (`昨日全く宿題を
+        # やってない` -> key `全く宿題` — write-ack lying): keep the time, drop the adverb
+        content = re.sub(r"^\s*((?:" + EVENT_TIME_PATTERN + r")?)(?:まだ|全然|ぜんぜん|全く|まったく)", r"\1", content.strip())
     # infix aspect adverbs (`宿題はまだやってない`/`宿題を全然やってない`): same corruption class —
     # the object frame swallows the adverb into the action and echo matching then compares
     # the wrong stem. limited to negative-completion sentences where they are unambiguous

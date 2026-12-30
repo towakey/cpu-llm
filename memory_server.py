@@ -5483,7 +5483,7 @@ def parse_negative_suru_write(normalized):
 
 NEGATIVE_UNSUPPORTED_MODIFIER_RE = re.compile(
     r"たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ"
-    r"|特に|あまり|全く|ほとんど|全部|半分|一部|二度と"
+    r"|特に|あまり|ほとんど|全部|半分|一部|二度と"
     r"|もう一度|とりあえず|一応|ちょっと|ちゃんと|やっと|ようやく|無事に"
     r"|よく|たまに|時々|いつも|たいてい"
     # manner adverbs scope-limit the negative (`楽しく泳がなかった` ≠ `泳がなかった`) — same
@@ -5538,8 +5538,8 @@ def parse_negative_event_write(content, raw_content=None):
     # weakens the claim, so strip-and-parse is truthful. `二度と` stays rejected: it is a
     # never-again COMMITMENT, not an episodic emphasis. probe and content are stripped
     # consistently so the count-fusion guard below never sees the removed `一度も`
-    content = re.sub(r"全然|ぜんぜん|一度も|1度も|少しも|すこしも", "", content)
-    raw_content = re.sub(r"全然|ぜんぜん|一度も|1度も|少しも|すこしも", "", raw_content)
+    content = re.sub(r"全然|ぜんぜん|全く|まったく|一度も|1度も|少しも|すこしも", "", content)
+    raw_content = re.sub(r"全然|ぜんぜん|全く|まったく|一度も|1度も|少しも|すこしも", "", raw_content)
     normalized = normalize_event_text(content)
     modifier_probe = re.sub(EVENT_CAUSAL_TE_SURFACE, "", raw_content)
     if NEGATIVE_UNSUPPORTED_MODIFIER_RE.search(modifier_probe):
@@ -5861,7 +5861,7 @@ def parse_event_write_impl(content):
     # negative-ending inputs only: positive count uses (`一度行った`) are untouched, and
     # scope-limiting adverbs (`あまり`/bare `少し`) keep their deliberate rejections below
     if re.search(r"(?:なかった|ませんでした)(?:んだ|の)?。?$", content.strip()):
-        content = re.sub(r"全然|ぜんぜん|一度も|1度も|少しも|すこしも", "", content.strip())
+        content = re.sub(r"全然|ぜんぜん|全く|まったく|一度も|1度も|少しも|すこしも", "", content.strip())
     # non-wearable object + 履いた is a false lexical frame: car parts/fluids/inspection
     # and small covers cannot be worn on the body. the inputs usually intend a homophone
     # or shorthand the parser cannot know (`タイヤ` is the real vehicle-履く exception),
@@ -50000,9 +50000,9 @@ def _parse_event_write_impl(content):
     # already reject. honest rejection beats both corruption and scope-inversion — the
     # negative scope rejection is longstanding deliberate design (negative_scope_rejected)
     if re.search(r"(?:なかった|ませんでした)(?:んだ|の)?。?$", content.strip()):
-        if re.search(r"(?<=[はを])(?:まだ|全く|まったく|あまり|あんまり|少し(?!も)|すこし(?!も)|ちょっと|ほとんど|ちゃんと|いつも|全部|半分|一部)", content.strip()):
+        if re.search(r"(?<=[はを])(?:まだ|あまり|あんまり|少し(?!も)|すこし(?!も)|ちょっと|ほとんど|ちゃんと|いつも|全部|半分|一部)", content.strip()):
             return None
-        if re.search(r"(?<=.)(?:まだ|全く|まったく|あまり|あんまり|少し(?!も)|すこし(?!も)|ちょっと|ほとんど|ちゃんと|いつも|全部|半分|一部)(?=[^をはにへ？\s、。]{1,8}(?:なかった|ませんでした))", content.strip()):
+        if re.search(r"(?<=.)(?:まだ|あまり|あんまり|少し(?!も)|すこし(?!も)|ちょっと|ほとんど|ちゃんと|いつも|全部|半分|一部)(?=[^をはにへ？\s、。]{1,8}(?:なかった|ませんでした))", content.strip()):
             return None
     content = resolve_bare_weekend(content)
     content = resolve_bare_weekday(content)

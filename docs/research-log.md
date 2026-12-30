@@ -26513,3 +26513,23 @@ owner判断材料: (a)現状維持の根拠——無標識連続文の時間scop
 wave-435 probeで判明: `昨日の夜映画を見た`のrejectionは意図的guard(50285付近)——`昨日の夜空を見た`(night-sky)との曖昧性を理由にdelimiter-lessを明示rejectする設計。ただし実装はguard regexがdaypart後方を見ないため、`昨日の夜は/、/に`のdelimited forms(曖昧性なし——`は`でtime-topic確定)もcollateral rejectしている。design commentの意図はdelimiter-less限定なので、delimited exemptは設計反転ではなくoverfire修正として整合。
 
 採用見送りの理由: 自然な日本語ではcasual delimiter-less形(`昨日の夜映画見た`)が主流で、それは真に曖昧なのでreject維持が正しい——delimited形のみ開放するcoverage gainはmarginal。実装map: composite time alternative追加(EVENT_TIME_PATTERN、probe検証済み——pattern matchは正しい)+guardをdaypart後が`は/、`の場合exempt。`昨夜`は既に`昨日`へcanonicalizeされるため日常的な夜間参照はcover済み。`金曜日の夜`はweekday+daypart patternで既にparseしconcrete date resolutionされる(夜dropはweakening-safe)。
+
+
+## wave-434+431 (owner承認・実装完了 — validation待ち): batch仕様
+
+owner判断(2026-12-30): 推奨どおりwave-434/431採用、3/4/5現状維持。
+
+**wave-434 bare sentence-boundary inheritance実装**: inheritance条件に`(results and inherited_time)`追加+2つのguard——(1)habitual(`毎日`等)は自前frameで除外(2)**direction coherence guard**: `明日映画を見る。カレーを食べた`で`明日カレーを食べた`のincoherent fabricationを防ぐ——`is_future_time_word(inherited) != event_is_future(event)`なら継承しない。後者はconnective経路のpre-existing incoherenceも同時修復(副作用positive)。pin migration 3件: multisentence_timeless(`25日前チェスを指した`へ)、game1156(`昨日本を読んだ`)、game1215(けど chain継承)——全てowner承認のtruthful migration、コメント更新済み。
+
+**wave-431 negative emphasis実装**: 3層構成——(1)parse_event_write_impl entryでnegative-ending入力のみ`全然|ぜんぜん|一度も|少しも|すこしも`strip(quantity/count processingより前——`一度も`がcount pathに divert されるのを防止)(2)upstream scope guard(49997付近)から全然/ぜんぜん除去+`少し(?!も)`lookahead化(3)parse_negative_event_write内strip+NEGATIVE_UNSUPPORTED_MODIFIER_RE更新。`あまり`/bare`少し`(scope-limiting)と`二度と`(never-again commitment)はreject維持——entailment境界を正確に遵守。`全く`は同classだがowner承認scope外で今回対象外(次wave候補)。
+
+検証済みprobe: emphasis negative全parse stable、scope-limiting reject維持、positive count無影響、E2E write→query echo正確、inverse-positive queryはbase同挙動(pre-existing)。残検証: full validation+scan diff+suites——学習run(serial運用)完了後に実施。
+
+
+## width256 iter9000長期学習run (owner依頼 2026-12-30 — 評価中)
+
+owner依頼「あとまた大きめの学習を行ってほしい」に対応。documented recipe厳守(ASSOC 0.0/EPISODIC 0.4/NEGATIVE 0.6/DELIM 0.35/REPEAT 0.25/NOVEL_KIND 0.8/VARIETY 0.5/PREFIX 0.5/KANJI 0.3/REALWORD 0.2、bs32、data/japanese_greedy640)、arch env完全、width256 chain(INIT=doc1500)、MAX_ITERS=9000(通常1500の6倍)。procedural episode generationのため長期runは古典的overfittingではなく有意味なscale-up。
+
+結果: final_loss 0.1395(loss curve 0.006〜0.16で変動——fresh procedural samplesなので正常)、elapsed 6885sec(~115分、~1.31iter/sec)、params 3,480,884、出力checkpoints/japanese_width256_iter9000_seed1337.pt(13.9MB)。torch 2.16 dynamoがpython 3.11.0rc1で`sys.get_int_max_str_digits`欠落により死ぬ問題はshim launcherで解決(memory記録済み)。
+
+採用判断は全benchmark無退行+CPU実用性確認後——battery930をCHECKPOINT overrideで稼働中、battery929(copycachegate2安定版)結果との比較で判定。旧checkpoint温存のためproductionリスクなし。

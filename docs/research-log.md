@@ -26533,3 +26533,18 @@ owner依頼「あとまた大きめの学習を行ってほしい」に対応。
 結果: final_loss 0.1395(loss curve 0.006〜0.16で変動——fresh procedural samplesなので正常)、elapsed 6885sec(~115分、~1.31iter/sec)、params 3,480,884、出力checkpoints/japanese_width256_iter9000_seed1337.pt(13.9MB)。torch 2.16 dynamoがpython 3.11.0rc1で`sys.get_int_max_str_digits`欠落により死ぬ問題はshim launcherで解決(memory記録済み)。
 
 採用判断は全benchmark無退行+CPU実用性確認後——battery930をCHECKPOINT overrideで稼働中、battery929(copycachegate2安定版)結果との比較で判定。旧checkpoint温存のためproductionリスクなし。
+
+
+## wave-434+431 landing + iter9000 checkpoint採用 (2026-12-30)
+
+**validation結果**: probe full validation false 4 control完全一致(bools 2704)、correction/count/weekmonth badbool 0、fixture scan 64,235 inputs diff 5件のみ全てwave-431意図修復(`昨日全然泳がなかった`→`昨日泳がなかった`等)、退行ゼロ。
+
+**pin migration追加6件**: 初回validationで`game1854zzr_wave141_ok`失敗——`g6zzr`が「全然+否定reject固定」のrejection-era pinと判明。owner承認のwave-431がsupersedeするため全洗い出し実施: zenzen_negative_rejected(L1189)・game1259(2件)・game1204(results[0]/[1]—digit variant `1度も`もstrip対象に追加し両方migration)・negative_scope_rejected tuple(全然entry除去、ちゃんと/全部/半分/ほとんど/いつもはreject維持)・game1157_b(E2E write reject pin→truthful write断言へ)・repeat pin 4件(g6zzr/g6zzs/g5zzt/g5zzu)。entailment境界確認: `二度と`/`あまり`はreject維持。
+
+**scanハーネス教訓**: fixture scanをsystem python3.10で実行するとatomic-group regex `(?>...)`(python 3.11+構文、main既存コード)が該当path到達inputでのみcrashしwave-431をbugと誤診しかけた——venv python必須(memory記録済み)。
+
+**iter9000 checkpoint採用**: battery930 candidate checkpoint FULL GREEN(battery929 productionと完全一致signature)。同一arch/paramsでCPU inference cost不変。evalenv.sh+memory_server.py defaultを更新しproduction化、checkpoint file commit(36ea487b)。旧checkpoint温存。
+
+commits: 2dfc6f4d(wave-434+431)/36ea487b(checkpoint採用)。battery931最終検証中。
+
+残件: `全く`negative emphasis(全然と同entailment classだがowner承認scope外——wave-435候補として推奨予定)、negative compound clause、time+も、issue #17 eviction(blocked)。

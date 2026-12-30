@@ -26548,3 +26548,12 @@ owner依頼「あとまた大きめの学習を行ってほしい」に対応。
 commits: 2dfc6f4d(wave-434+431)/36ea487b(checkpoint採用)。battery931最終検証中。
 
 残件: `全く`negative emphasis(全然と同entailment classだがowner承認scope外——wave-435候補として推奨予定)、negative compound clause、time+も、issue #17 eviction(blocked)。
+
+
+## wave-435: 全く/まったく negative emphasis strip (採用 2026-12-30)
+
+wave-431と同じentailment class——`全く泳がなかった`は「全く=totally」でplain negativeを含意。positive形は既にstrip済み(game1259 pin)で、negative形だけが残った非対称を解消。5箇所の最小変更: wave-431 strip 3箇所に全く/まったく追加、upstream scope guard 2箇所から除去、NEGATIVE_UNSUPPORTED_MODIFIER_REから全く除去。`二度と`/`あまり`はentailment境界どおりreject維持。pin競合ゼロ(既存pinは全てte-formかpositive形——影響なし)。
+
+検証: validation false 4 control完全一致、correction/count/weekmonth badbool 0、scan 64,235 inputs diff 0、battery932 FULL GREEN。commit 0b5e5259。
+
+未踏入力form probe(ず-form/volitional/causative/potential): 全てtruthful storage or honest-None——corruption seam再確認なし。coverage edge(volitional past・causative-passive・potential-passiveのNone化)はdoctrine-low park。

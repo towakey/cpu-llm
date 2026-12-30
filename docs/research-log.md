@@ -26595,3 +26595,12 @@ negative compound全滅の構造原因: `昨日走った。泳がなかった`�
 検証: scan diff 0/64,235、validation false 4 control一致(bools 2704)。suites badbool 0、battery936 FULL GREEN、E2E write→query echo全てtruthful(`昨日泳がなかった？`確認/`昨日何をした？`両event/causal form開通)。commit 5ea54a38。edge検証: polite negative・quantity negative・wave-435 strip composition・range-time pin deliberate reject維持・`先週泳いだ。疲れなかった`はrange-negative pinでhonest-None(設計整合)。
 
 probe確認済み truthfulness: `昨日雨だったので行かなかった`→`昨日行かなかった` inherit(causal connectorで同frame自然)、`昨日走ったが疲れなかった`→`昨日疲れなかった`(contrastive がでも同様)。
+
+
+## wave-441: 自分/うち first-person subject strip (採用 2026-12-30)
+
+first-person fuzzで`昨日うちは泳いだ`→`昨日うちを泳いだ` nonsense surface(write-ack lying)と`自分は泳いだ`→同型corruptionを発見。leading subject strip(EVENT_SUBJECT_RE)が私/僕/俺/わたし/ぼく/おれのみで自分/うちを欠き、downstream consumer(51922/51927/49460)は既に自分をfirst-person扱いしていた断片化が原因。`うち`はhouse/we両義だがevent frame内ではperson readingが支配的でhouse-topic解釈は元々nonsense surface化していたため実害なし——`うちを出た`/`うちに帰った`はを/に-markedで無影響を確認。
+
+検証: validation false 4 control一致、suites badbool 0、scan diff 0/64,235。commit ff55b670。
+
+残るfirst-person lexicon断片化: query側FIRST_PERSON_WORDS(60423)は自分/うち未含有だが、explicit subject queryは稀でhonest fallbackのためcoverage edge扱い。

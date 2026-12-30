@@ -1,7 +1,38 @@
+# cpu-llm 引き継ぎドキュメント(2026-12-30 最新)
+# arc: iter9000 checkpoint採用+wave-434〜440完走——small-fix frontier枯渇、残件はowner判断かアーキテクチャ級
+
+## 現在状態(2026-12-30深夜時点・最優先参照)
+
+**production**: checkpoint `japanese_width256_iter9000_seed1337.pt`(owner依頼の大きめ学習——documented recipe・MAX_ITERS=9000・final_loss 0.1395・battery930で全benchmark無退行確認のうえ採用。旧doc1500はtree内温存)。battery936 FULL GREEN(false 4 control固定、stress 82/82、crowding 27/27、scaling 49/49)。
+
+**本日landingのwave**(全てvalidation false 4 control一致・suites badbool 0・scan diff 0〜5意図修復のみ):
+- wave-434: bare sentence-boundary time inheritance(owner承認)——`昨日泳いだ。疲れた。`で第二句が時間継承。direction coherence guard付き(未来frame+過去形矛盾を防止——connective経路pre-existingも同時修復)。pin migration 3件
+- wave-431: negative emphasis adverbs(owner承認)——全然/ぜんぜん/一度も/1度も/少しも/すこしも+否定はplain negativeを含意するためstrip。あまり/bare少し/二度とはreject維持。pin migration 9件
+- wave-435: 全く/まったく同class追加
+- wave-436: te-form否定のtime-prefixed leading adverb strip(`昨日全く宿題をやってない`のkey `全く宿題`汚染修復——write-ack lying)
+- wave-437: まだ+なかった strip(still-hadn'tはplain negative含意)
+- wave-438: hiragana いちども variant
+- wave-440: negative compound frame-retry(`昨日走った。泳がなかった`whole-None修復——wave-434 inheritanceを否定句へ延長。E2E write→query echo検証済み)
+- wave-439: **棄却(negative result)**——time+も additiveは桃/餅/もやし等のも-initial nounと真正の曖昧性、pin 586 deliberate design確認。恒久close
+
+**owner判断済み**: wave-434/431採用、expiry-literal/どこも/third-person stem-keyingは現状維持(2026-12-30「ぜんぶ推奨対応に任せる」)
+
+**残件**(全てowner判断かアーキテクチャ級——small-fix frontierは枯渇):
+1. issue #17 eviction——copy-layer surfacing path特定が前提でblocked
+2. 複文architecture級投資(negative compound第一clause等)
+3. composite daypart delimited form(marginal——研究log分析済み採用見送り)
+4. coverage edge群(volitional past/causative-passive/potential-passiveのNone——honest-Noneでsafe、doctrine-low)
+
+**教訓追加**: entailment分析はstrip安全性の必要条件だが曖昧性分析(他の合法readingとの衝突)は別途必要(wave-439)。scan/suite/audit scriptはvenv python必須——system python3.10はatomic-group regex非対応。torch dynamo/python3.11.0rc1はshim launcher必須(/tmp/train_launcher.py pattern、memory記録)。
+
+以下は歴史記録——最新のwave詳細はresearch-log.md参照。
+
+
+
 # cpu-llm 引き継ぎドキュメント(2026-12-29 最新)
 # arc: corruption seam収束——wave-423〜435調査完了、残件は全てowner判断かアーキテクチャ級
 
-## 現在状態(2026-12-29時点・最優先参照)
+## (2026-12-29時点の記録——上記12-30セクションで更新済み)
 
 **収束宣言**: write-side corruption seamは掃討完了。self-reparse audit残存218→74件で全てhh compression noise/orthography cosmetic(natural-input class 0)。validation false 4 control固定、battery929 FULL GREEN。14連続fuzz batch(travel/work/health/weather/passive/polite/counter/ちゃう-form/multi-turn/script-cross/clause-connective等)全てcleanかcoverage-edgeのみ。
 

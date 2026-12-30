@@ -2033,7 +2033,7 @@ def split_purpose_movement_topic(topic):
     return None
 
 
-EVENT_SUBJECT_RE = re.compile(r"^(?:私|僕|俺|わたし|ぼく|おれ|自分|うち)(?:は|が)")
+EVENT_SUBJECT_RE = re.compile(r"^(?:私たち|私達|わたしたち|わたし達|僕ら|ぼくら|俺ら|おれら|私|僕|俺|わたし|ぼく|おれ|自分|うち)(?:は|が)")
 EVENT_THIRD_SUBJECT_RE = re.compile(r"^(?P<subject>" + EVENT_COMPANION_CORE + r")(?:は|が)")
 # manner/aspect and quantity/degree adverbs are safe to drop from object identity; short
 # additive/frequency adverbs like `も`/`また` are ambiguous with real nouns such as `もも`/`またたび`

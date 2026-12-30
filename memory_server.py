@@ -5483,7 +5483,7 @@ def parse_negative_suru_write(normalized):
 
 NEGATIVE_UNSUPPORTED_MODIFIER_RE = re.compile(
     r"たくさん|いっぱい|少し|かなり|とても|すごく|めちゃくちゃ|めっちゃ|めちゃ"
-    r"|全然|ぜんぜん|特に|あまり|全く|ほとんど|全部|半分|一部|一度も|二度と|少しも|すこしも"
+    r"|特に|あまり|全く|ほとんど|全部|半分|一部|二度と"
     r"|もう一度|とりあえず|一応|ちょっと|ちゃんと|やっと|ようやく|無事に"
     r"|よく|たまに|時々|いつも|たいてい"
     # manner adverbs scope-limit the negative (`楽しく泳がなかった` ≠ `泳がなかった`) — same
@@ -5533,6 +5533,13 @@ def parse_negative_event_write(content, raw_content=None):
     # modifiers change negative scope (`少し疲れなかった` != `疲れなかった`) but the
     # positive-oriented lead-adverb normalizer can drop them before parsing; reject on the raw input
     raw_content = content if raw_content is None else raw_content
+    # total-negation emphasis adverbs (`全然寝られなかった`/`一度も行かなかった`) ENTAIL the
+    # plain negative — unlike scope-limiting modifiers (`あまり` = not much), dropping them
+    # weakens the claim, so strip-and-parse is truthful. `二度と` stays rejected: it is a
+    # never-again COMMITMENT, not an episodic emphasis. probe and content are stripped
+    # consistently so the count-fusion guard below never sees the removed `一度も`
+    content = re.sub(r"全然|ぜんぜん|一度も|1度も|少しも|すこしも", "", content)
+    raw_content = re.sub(r"全然|ぜんぜん|一度も|1度も|少しも|すこしも", "", raw_content)
     normalized = normalize_event_text(content)
     modifier_probe = re.sub(EVENT_CAUSAL_TE_SURFACE, "", raw_content)
     if NEGATIVE_UNSUPPORTED_MODIFIER_RE.search(modifier_probe):
@@ -5849,6 +5856,12 @@ def parse_event_write_impl(content):
     # entry so the chain machinery applies; echo loses the comma (punctuation-only nuance,
     # same contract as the lead-adverb strips)
     content = re.sub(r"([てで])、", r"\1", content)
+    # total-negation emphasis adverbs (`全然/一度も/少しも`+negative) entail the plain
+    # negative — strip before everything so quantity/count processing never sees `一度も`.
+    # negative-ending inputs only: positive count uses (`一度行った`) are untouched, and
+    # scope-limiting adverbs (`あまり`/bare `少し`) keep their deliberate rejections below
+    if re.search(r"(?:なかった|ませんでした)(?:んだ|の)?。?$", content.strip()):
+        content = re.sub(r"全然|ぜんぜん|一度も|1度も|少しも|すこしも", "", content.strip())
     # non-wearable object + 履いた is a false lexical frame: car parts/fluids/inspection
     # and small covers cannot be worn on the body. the inputs usually intend a homophone
     # or shorthand the parser cannot know (`タイヤ` is the real vehicle-履く exception),
@@ -49987,9 +50000,9 @@ def _parse_event_write_impl(content):
     # already reject. honest rejection beats both corruption and scope-inversion — the
     # negative scope rejection is longstanding deliberate design (negative_scope_rejected)
     if re.search(r"(?:なかった|ませんでした)(?:んだ|の)?。?$", content.strip()):
-        if re.search(r"(?<=[はを])(?:まだ|全然|ぜんぜん|全く|まったく|あまり|あんまり|少し|すこし|ちょっと|ほとんど|ちゃんと|いつも|全部|半分|一部)", content.strip()):
+        if re.search(r"(?<=[はを])(?:まだ|全く|まったく|あまり|あんまり|少し(?!も)|すこし(?!も)|ちょっと|ほとんど|ちゃんと|いつも|全部|半分|一部)", content.strip()):
             return None
-        if re.search(r"(?<=.)(?:まだ|全然|ぜんぜん|全く|まったく|あまり|あんまり|少し|すこし|ちょっと|ほとんど|ちゃんと|いつも|全部|半分|一部)(?=[^をはにへ？\s、。]{1,8}(?:なかった|ませんでした))", content.strip()):
+        if re.search(r"(?<=.)(?:まだ|全く|まったく|あまり|あんまり|少し(?!も)|すこし(?!も)|ちょっと|ほとんど|ちゃんと|いつも|全部|半分|一部)(?=[^をはにへ？\s、。]{1,8}(?:なかった|ませんでした))", content.strip()):
             return None
     content = resolve_bare_weekend(content)
     content = resolve_bare_weekday(content)
@@ -52620,9 +52633,17 @@ def parse_event_write_multi(content):
         # `そして本を読んだ` continues the temporal context of the previous clause or, at the
         # start of a turn, the previous utterance; without a connective the scope is ambiguous
         event_time = event_time_prefix(event)
-        if (connective or connector_linked) and not event_time:
+        if (connective or connector_linked or (results and inherited_time)) and not event_time:
+            if re.match(r"^(?:毎日|毎朝|毎晩|毎週|毎月)", event):
+                results.append((topic, event))
+                continue
             if inherited_time:
-                event = inherited_time + event
+                # direction coherence: a past-tense event cannot inherit a future frame
+                # (`明日映画を見る。カレーを食べた` -> `明日カレーを食べた` is incoherent
+                # fabrication), nor a future plan a past frame. mismatched direction leaves
+                # the clause timeless — honest-None beats invented temporality
+                if is_future_time_word(inherited_time) == event_is_future(event):
+                    event = inherited_time + event
             elif not results:
                 discourse_time = discourse_time_for_event(event)
                 if discourse_time:

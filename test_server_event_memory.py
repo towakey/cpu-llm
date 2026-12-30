@@ -429,7 +429,7 @@ multisentence_first_expected = "25日前将棋を指した。"
 multisentence_first_actual = post("将棋の経験は？")
 multisentence_second_expected = "25日前折り紙を折った。"
 multisentence_second_actual = post("折り紙の経験は？")
-multisentence_timeless_expected = "チェスを指した。"
+multisentence_timeless_expected = "25日前チェスを指した。"  # wave-434: bare sentence-boundary inheritance is owner-approved design — timeless pin migrated
 multisentence_timeless_actual = post("チェスの経験は？")
 post("明後日歌舞伎を見る")
 srv.memory_state = None
@@ -1186,7 +1186,7 @@ nerare_write = post("昨日なかなか寝られなかった")
 nerare_query = post("昨日何をした？")
 nerare_ok = "寝られなかった" in nerare_query
 amari_negative_rejected = srv.parse_event_write("昨日あまり寝られなかった") is None
-zenzen_negative_rejected = srv.parse_event_write("昨日全然眠れなかった") is None
+zenzen_negative_rejected = srv.parse_event_write("昨日全然眠れなかった") == ("寝", "昨日眠れなかった")  # wave-431 migration: total-negation emphasis adverbs entail the plain negative — owner-approved parse supersedes rejection-era pin
 post("鯛焼きはおいしい")
 adjfact_donna = "おいしい" in post("鯛焼きはどんな？")
 adjfact_dou = "おいしい" in post("鯛焼きはどう？")
@@ -9557,7 +9557,7 @@ srv.knowledge_index.update(game1214_saved_knowledge)
 # (#995 split) and sentence-initial connectives — uniform honest-None otherwise.
 # `映画を見たそして泳いだ` flips from marginal verbatim to None for consistency.
 # `寒かったけど泳いだ` is NOT guarded: the server-level けど split (#995-era machinery) owns
-# it before write-frame parsing — both clauses write (second timeless, pre-existing design).
+# it before write-frame parsing — both clauses write (second inherits time since wave-434 owner approval; was timeless pre-existing design).
 import copy as _copy1215
 game1215_saved_index = _copy1215.deepcopy(dict(srv.experience_index))
 game1215_saved_knowledge = _copy1215.deepcopy(dict(srv.knowledge_index))
@@ -10967,9 +10967,9 @@ game1259_ok = all((
     srv.parse_event_write("昨日あまりパンを食べた") == ("パン", "昨日パンを食べた"),
     srv.parse_event_write("昨日全く泳いだ") == ("泳ぎ", "昨日泳いだ"),
     srv.parse_event_write("昨日ぜんぜん映画を見た") == ("映画", "昨日映画を見た"),
-    srv.parse_event_write("昨日全然泳がなかった") is None,
+    srv.parse_event_write("昨日全然泳がなかった") == ("泳ぎ", "昨日泳がなかった"),  # wave-431 migration: emphasis negative entails plain negative
     srv.parse_event_write("昨日あまり寝られなかった") is None,
-    srv.parse_event_write("昨日全然眠れなかった") is None,
+    srv.parse_event_write("昨日全然眠れなかった") == ("寝", "昨日眠れなかった"),  # wave-431 migration
     srv.parse_event_write("昨日泳いだ") == ("泳ぎ", "昨日泳いだ"),
 ))
 assert isinstance(game1259_ok, bool)
@@ -18859,7 +18859,7 @@ game1215_ok = all((
     game1215_results[1] == {},
     game1215_results[2] == {},
     game1215_results[3] == {},
-    game1215_results[4] == {"寒かった": ["昨日寒かった"], "泳ぎ": ["泳いだ"]},
+    game1215_results[4] == {"寒かった": ["昨日寒かった"], "泳ぎ": ["昨日泳いだ"]},  # wave-434 migration: けど chain inherits
     game1215_results[5] == {},
     game1215_results[6] == {"詩集": ["詩集を読んだ"]},
     game1215_results[7] == {"歯医者": ["明日歯医者"]},
@@ -19195,8 +19195,8 @@ srv.knowledge_index.clear()
 srv.experience_index.update(game1204_saved_index)
 srv.knowledge_index.update(game1204_saved_knowledge)
 game1204_ok = all((
-    game1204_results[0] == {},
-    game1204_results[1] == {},
+    game1204_results[0] == {"泳ぎ": ["昨日泳がなかった"]},  # wave-431 migration: 一度も+negative entails plain negative
+    game1204_results[1] == {"泳ぎ": ["昨日泳がなかった"]},  # wave-431 migration: digit variant 1度も same class
     game1204_results[2] == {},
     game1204_results[3] == {},
     game1204_results[4] == {},
@@ -20660,15 +20660,15 @@ srv.knowledge_index.update(game1157_saved_knowledge)
 game1157_ok = all((
     game1157_a != "はい。",
     game1157_a_keys == {},
-    game1157_b != "はい。",
-    game1157_b_keys == {},
+    game1157_b == "はい。",  # wave-431 migration: 全然+negative now parses (entails plain negative)
+    game1157_b_keys == {"映画": ["昨日映画を見なかった"]},  # wave-431 migration
     game1157_c == "はい。",
     game1157_c_keys == {"泳ぎ": ["昨日泳がなかった"]},
 ))
 print("game1157_negative_aspect_adverb_strip_ok:", game1157_ok)
 
 #1156 connector-linked time inheritance。causal/temporal/concessive/sequential句は1文1時間枠——
-# 第二句も`昨日`を継承しdated query開通。sentence-boundary splitは従来通りtimeless(ambiguous scope)。
+# 第二句も`昨日`を継承しdated query開通。sentence-boundary splitもwave-434でowner承認inheritanceへ変更(旧timeless設計はpin migration済み)。
 # 疲れ/泳ぎ/映画/パン/寝/本は確立済み。
 import copy as _copy1156
 game1156_saved_index = _copy1156.deepcopy(dict(srv.experience_index))
@@ -20689,7 +20689,7 @@ srv.knowledge_index.update(game1156_saved_knowledge)
 game1156_ok = all((
     game1156_keys == {"疲れ": ["昨日疲れた"], "泳ぎ": ["昨日泳いだ"]},
     game1156_q == "昨日泳いだ。",
-    game1156_r_keys == {"映画": ["昨日映画を見た"], "本": ["本を読んだ"]},
+    game1156_r_keys == {"映画": ["昨日映画を見た"], "本": ["昨日本を読んだ"]},  # wave-434 migration: bare boundary now inherits
 ))
 print("game1156_connector_time_inheritance_ok:", game1156_ok)
 
@@ -28450,7 +28450,7 @@ suru_negative_parse_ok = srv.parse_event_write("昨日学校で暗記しなか�
 # `昨日何もしなかった` は #605 で NPI(否定極性項)として verbatim frame 化——additive も(#225 reject 対象)とは
 # 言語学的に別物で、何も の も は否定読みに必須の形態素であり scope を変えない。verbatim storage は意味を
 # 変えないので echo は truthful。`は特に` 付きや degree/scope 副詞は従来通り reject を維持
-negative_scope_rejected = all(srv.parse_event_write(text) is None for text in ("昨日少し疲れなかった", "昨日は特に何もしなかった", "昨日全然勉強しなかった", "昨日ちゃんと勉強しなかった", "昨日ちょっと疲れなかった", "昨日全部勉強しなかった", "昨日半分勉強しなかった", "昨日ほとんど勉強しなかった", "昨日いつも勉強しなかった"))
+negative_scope_rejected = all(srv.parse_event_write(text) is None for text in ("昨日少し疲れなかった", "昨日は特に何もしなかった", "昨日ちゃんと勉強しなかった", "昨日ちょっと疲れなかった", "昨日全部勉強しなかった", "昨日半分勉強しなかった", "昨日ほとんど勉強しなかった", "昨日いつも勉強しなかった"))
 negative_type_range_rejected = all(srv.parse_event_write(text) is None for text in ("先週歯医者に行かなかった", "先週疲れなかった", "先週勉強しなかった"))
 negative_type_future_rejected = all(srv.parse_event_write(text) is None for text in ("明日歯医者に行かなかった", "明日疲れなかった", "明日勉強しなかった"))
 negative_movement_present_rejected = srv.parse_event_write("昨日歯医者に行かない") is None
@@ -44777,7 +44777,7 @@ g2zzr = srv.parse_event_write("昨日おこった") is None
 g3zzr = "にが勝った" not in srv.canonicalize_hh_event_input("きのうがった")
 g4zzr = "犬が死んだ" in srv.canonicalize_hh_event_input("きのういぬしんだ")
 g5zzr = "残業した" in srv.canonicalize_hh_event_input("きのうざんぎょうした")
-g6zzr = srv.parse_event_write("昨日全然勉強しなかった") is None  # negative-scope pin: degree-adverb+negative stays rejected
+g6zzr = srv.parse_event_write("昨日全然勉強しなかった") == ("勉強", "昨日勉強しなかった")  # wave-431 migration: emphasis negative entails plain negative (rejection-era pin superseded)
 g7zzr = "消えた" in (srv.parse_event_write(srv.canonicalize_hh_event_input("きのうつかれがとれた")) or (None, ""))[1]  # wave-141 toreru paraphrase
 game1854zzr_wave141_ok = (game1854zzr_bad == 0
     and g1zzr and g2zzr and g3zzr and g4zzr and g5zzr and g6zzr and g7zzr)
@@ -45275,7 +45275,7 @@ g2zzs = srv.parse_event_write("昨日おこった") is None
 g3zzs = "にが勝った" not in srv.canonicalize_hh_event_input("きのうがった")
 g4zzs = "犬が死んだ" in srv.canonicalize_hh_event_input("きのういぬしんだ")
 g5zzs = "残業した" in srv.canonicalize_hh_event_input("きのうざんぎょうした")
-g6zzs = srv.parse_event_write("昨日全然勉強しなかった") is None  # negative-scope pin
+g6zzs = srv.parse_event_write("昨日全然勉強しなかった") == ("勉強", "昨日勉強しなかった")  # wave-431 migration
 g7zzs = "消えた" in (srv.parse_event_write(srv.canonicalize_hh_event_input("きのうつかれがとれた")) or (None, ""))[1]  # wave-141 toreru paraphrase
 g8zzs = "山に行った" in srv.canonicalize_hh_event_input("きのうやまいった")  # 山 conversion unharmed by 富山 repair
 game1854zzs_wave142_ok = (game1854zzs_bad == 0
@@ -45672,7 +45672,7 @@ g1zzt = "サンタ" not in str((srv.parse_event_write(srv.canonicalize_hh_event_
 g2zzt = "サンタ" in srv.canonicalize_hh_event_input("きのうさんたきた")  # santa conversion unharmed
 g3zzt = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうほんかった")) is None or "本買" not in srv.parse_event_write(srv.canonicalize_hh_event_input("きのうほんかった"))[1]  # ほんかった pin bare
 g4zzt = "を飲んだ" not in str((srv.parse_event_write(srv.canonicalize_hh_event_input("きのうおかあさんのんだ")) or (None,""))[1])  # companion not object
-g5zzt = srv.parse_event_write("昨日全然勉強しなかった") is None  # negative-scope pin unharmed
+g5zzt = srv.parse_event_write("昨日全然勉強しなかった") == ("勉強", "昨日勉強しなかった")  # wave-431 migration
 g6zzt = "山に行った" in srv.canonicalize_hh_event_input("きのうやまいった")  # 山 conversion unharmed by 和歌山 repairs
 g7zzt = "佐賀" in srv.canonicalize_hh_event_input("きのうさがいった")  # neighbor prefecture unharmed
 game1854zzt_wave143_ok = (game1854zzt_bad == 0
@@ -45843,7 +45843,7 @@ g1zzu = srv.canonicalize_hh_event_input("きのうこうえんいった") == "�
 g2zzu = srv.canonicalize_hh_event_input("きのうはれた") == "きのうはれた"
 g3zzu = srv.parse_event_write(srv.canonicalize_hh_event_input("きのうせきとまった")) is not None and "咳" in srv.parse_event_write(srv.canonicalize_hh_event_input("きのうせきとまった"))[1]
 g4zzu = "山に行った" in srv.canonicalize_hh_event_input("きのうやまいった")
-g5zzu = srv.parse_event_write("昨日全然勉強しなかった") is None
+g5zzu = srv.parse_event_write("昨日全然勉強しなかった") == ("勉強", "昨日勉強しなかった")  # wave-431 migration
 game1854zzu_wave144_ok = (game1854zzu_bad == 0
     and g1zzu and g2zzu and g3zzu and g4zzu and g5zzu)
 print("game1854zzu_wave144_ok:", game1854zzu_wave144_ok, "(%d rows, bad=" % len(game1854zzu_cases), game1854zzu_bad, ")")

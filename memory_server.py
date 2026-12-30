@@ -52618,6 +52618,14 @@ def parse_event_write_multi(content):
             prev_time = event_time_prefix(results[-1][1])
             eval_composed = (prev_time or "") + prev_topic + "は" + part
             parsed = parse_event_write(eval_composed)
+        if not parsed and inherited_time and re.search(r"(?:なかった|ませんでした)(?:んだ|の)?$", part.strip()):
+            # negative clauses die on the episodic date requirement before inheritance can
+            # supply the frame (`昨日走った。泳がなかった` whole-None — write-ack silence).
+            # same wave-434 inheritance semantics extended to negative clauses: retry the
+            # parse with the frame prepended so the date requirement is honestly satisfied.
+            # direction coherence: なかった is past-tense — a future frame is incoherent
+            if not is_future_time_word(inherited_time):
+                parsed = parse_event_write(inherited_time + part)
         if not parsed and connective:
             # timeless future forms need a temporal frame before the directional future parser
             # accepts them. later clauses use the clause frame; only a connective at turn start

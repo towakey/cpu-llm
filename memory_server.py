@@ -26,7 +26,7 @@ os.environ.setdefault("SEMANTIC_WRITE", "0")
 import arch_compare as ac
 
 ROOT = Path(__file__).parent
-CHECKPOINT_PATH = ROOT / os.environ.get("CHECKPOINT", "checkpoints/japanese_width256_doc1500_seed1337.pt")
+CHECKPOINT_PATH = ROOT / os.environ.get("CHECKPOINT", "checkpoints/japanese_width256_iter9000_seed1337.pt")
 MEMORY_PATH = Path(os.environ.get("MEMORY_PATH", str(ROOT / "hermes_fast_memory.pt")))
 KNOWLEDGE_PATH = Path(os.environ.get("KNOWLEDGE_PATH", str(ROOT / "hermes_knowledge.json")))
 EXPERIENCE_INDEX_PATH = Path(os.environ.get("EXPERIENCE_INDEX_PATH", str(ROOT / "hermes_experience_index.json")))

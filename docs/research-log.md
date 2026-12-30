@@ -26568,3 +26568,19 @@ wave-435後のstrip coverage matrix調査(position×ending×time-prefix)で発�
 ## wave-437 (検証中): まだ+なかった strip
 
 同matrix調査の第2の穴: `まだ`+なかった+objectでkey `まだ映画`汚染、intransitiveはguard rejectでNone——非対称。`まだ泳がなかった`(still-hadn't)は当該時間枠のplain negativeを含意(weakening方向safe)するためwave-431 entry stripに`まだ`追加。negative completion present(`まだやってない`)とprogressive(`まだ見てる`)はgate外(てない/てる endings)で無影響、timeless negative date requirement維持を確認済み。scan/validation中。
+
+
+## wave-438: hiragana いちども strip (採用 2026-12-30)
+
+一度も/1度ものorthographic variant——ぜんぜん/すこしもと同じ先例でstrip対象に追加。kanji/hh input完全収束確認。commit 0315302d。validation false 4 control一致、suites badbool 0、scan diff 0。
+
+## wave-439 (棄却 — negative result): time+も additive strip
+
+time+も additive(`昨日も走った`)のcoverage gapについてentailment分析ではstrip安全(も additiveは当該eventの発生をassertするためplain eventを含意)と判断しprobe実装したが、**2つの決定的証拠で棄却**:
+
+1. **pin 586 `short_adverbs_rejected`が`昨日も映画を見た`のrejectを意図的固定**——deliberate design確定(wave-434 doctrine)
+2. **も-initial noun衝突の実害確認**: naive stripは`昨日もちを食べた`をkey `ち`/surface`昨日ちを食べた`にcorruptionし、`昨日ももを食べた`をNone化——桃/餅/もやし等のも-initial nounと`time+も`additiveは**真正の曖昧性**であり、position-anchored stripでは区別不可能(`昨日も`の次が`ちを`でも`映画を`でも構造的に同じ)
+
+重要な副次発見: 同じrepetition-additive classの`また`は#845で既にstrip済み(`昨日また映画を見た`→truthful parse、"repetition nuance drops, core event keeps")——`また`はnoun-initial衝突がないため安全だった。`も`はこの非対称によりreject維持が正しい設計。time+も parkは証拠付きで恒久close。lookaheadに noun listを入れる手もあるが、open-ended noun辞書依存はdoctrine違反(true-homophone keyed conversion禁止と同根)。
+
+教訓: entailment分析はstrip安全性の必要条件だが、**曖昧性分析(他の合法readingとの衝突)は別途必要**——`全然`系は副詞がnounに化けないため衝突しなかったが、`も`は助詞としてnoun隣接が起きうる。
